@@ -55,6 +55,14 @@ export class ConfiguracionService {
     return this.http.put<RespuestaDe<'/configuracion-seguridad', 'put'>>(urlApi(`/configuracion-seguridad`), cuerpo);
   }
 
+  activar(codigo: string): Observable<LicenciaLocal> {
+    const cuerpo: CuerpoDe<'/licencia-local/activar', 'post'> = { codigo };
+
+    return this.http
+      .post<RespuestaDe<'/licencia-local/activar', 'post'>>(urlApi(`/licencia-local/activar`), cuerpo)
+      .pipe(map((r) => r.data));
+  }
+
   /**
    * 404 si el tenant no tiene una licencia local registrada -- el llamador
    * decide como reaccionar (ver ConfiguracionComponent: oculta la sección

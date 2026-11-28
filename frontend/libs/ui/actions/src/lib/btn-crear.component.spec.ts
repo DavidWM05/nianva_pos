@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SOLO_LECTURA } from '@nianva/ui-feedback';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -48,5 +50,25 @@ describe('BotonCrearComponent', () => {
     (fixture.componentInstance as unknown as { onClick: () => void }).onClick();
 
     expect(emitir).not.toHaveBeenCalled();
+  });
+
+  it('en solo lectura se deshabilita salvo que la accion lo permita', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [BotonCrearComponent],
+      providers: [
+        provideRouter([]),
+        { provide: SOLO_LECTURA, useValue: signal(true) },
+      ],
+    });
+    const fixture = TestBed.createComponent(BotonCrearComponent);
+    fixture.componentRef.setInput('objeto', 'producto');
+    fixture.detectChanges();
+    const boton = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+    expect(boton.disabled).toBe(true);
+    fixture.componentRef.setInput('permiteSoloLectura', true);
+    fixture.detectChanges();
+    expect(boton.disabled).toBe(false);
   });
 });

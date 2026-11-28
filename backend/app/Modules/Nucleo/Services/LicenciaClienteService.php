@@ -39,7 +39,7 @@ class LicenciaClienteService
     {
         $codigo = trim($codigo);
         if ($codigo === '' || strlen($codigo) > 40) {
-            throw new LicenciaActivacionFallidaException('Ingresa un código de activación válido.');
+            throw new LicenciaActivacionFallidaException('Ingresa un código de activación válido.', 'codigo_invalido');
         }
 
         return $this->conBloqueo($tenant->id, function () use ($tenant, $codigo): LicenciaLocal {
@@ -50,21 +50,27 @@ class LicenciaClienteService
                 ? $licencia->getAttribute('token_firmado') : null;
             $respuesta = $this->contactar($codigo, $instancia, $token);
             if ($respuesta === null) {
-                throw new LicenciaActivacionFallidaException('No se pudo contactar al servidor de licencias.');
+                throw new LicenciaActivacionFallidaException('No se pudo contactar al servidor de licencias.', 'sin_conexion');
             }
 
             if ($respuesta->status() === 404) {
-                throw new LicenciaActivacionFallidaException('El servidor no tiene ninguna licencia registrada para ese producto y código de activación.');
+                throw new LicenciaActivacionFallidaException('El servidor no tiene ninguna licencia registrada para ese producto y código de activación.', 'codigo_no_encontrado');
             }
 
             $firmado = $this->tokenDeRespuesta($respuesta, $instancia);
             if ($firmado === null) {
+                $motivo = match ($respuesta->json('estado')) {
+                    'instancia_distinta' => 'instancia_distinta',
+                    'revocada' => 'revocada',
+                    'vencida' => 'vencida',
+                    default => 'token_invalido',
+                };
                 throw new LicenciaActivacionFallidaException(match ($respuesta->json('estado')) {
                     'instancia_distinta' => 'La licencia está vinculada a otra instalación.',
                     'revocada' => 'El emisor revocó la licencia.',
                     'vencida' => 'El emisor confirmó que la licencia venció.',
                     default => 'El emisor no devolvió un token POS válido para esta instalación.',
-                });
+                }, $motivo);
             }
 
             $licencia->setAttribute('codigo_activacion', $codigo);

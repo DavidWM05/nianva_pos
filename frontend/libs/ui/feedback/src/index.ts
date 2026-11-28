@@ -8,3 +8,4 @@ export * from './lib/confirm-dialog/confirm-dialog.service';
 export * from './lib/confirm-dialog/confirm-dialog-host.component';
 export * from './lib/alert/alert.component';
 export * from './lib/kpi/kpi.component';
+export * from './lib/solo-lectura/solo-lectura';

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ContentChildren, ElementRef, Input, QueryList, TemplateRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ContentChildren, ElementRef, Input, QueryList, TemplateRef, effect, inject, input, signal } from '@angular/core';
 import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
 
 export interface RecordTabConfig {
@@ -38,12 +38,18 @@ export interface RecordTabConfig {
 })
 export class RecordTabsComponent {
   @Input({ required: true }) tabs: RecordTabConfig[] = [];
+  /** Pestana inicial (por ejemplo, ?tab=licencia). Aditivo: por defecto 0. */
+  readonly tabInicial = input(0);
 
   @ContentChildren(TemplateRef) templates!: QueryList<TemplateRef<unknown>>;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly activa = signal(0);
+
+  constructor() {
+    effect(() => this.activa.set(this.tabInicial()));
+  }
 
   /**
    * El ng-template de la pestana `indice`. La consulta de contenido tambien

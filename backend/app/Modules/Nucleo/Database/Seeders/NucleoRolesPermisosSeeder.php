@@ -51,6 +51,7 @@ class NucleoRolesPermisosSeeder extends Seeder
         'reglas_precio' => ['ver', 'crear', 'editar', 'eliminar'],
         'cupones' => ['ver', 'crear', 'editar', 'eliminar'],
         'configuracion' => ['ver', 'editar'],
+        'licencia' => ['activar'],
         'reportes' => ['ver', 'exportar', 'costos'],
         'auditoria' => ['ver'],
         // Modulos nuevos

@@ -13,5 +13,20 @@ use RuntimeException;
  * Solo la usa licencia:activar (CLI) hoy -- no se lanza desde ningun
  * Controller, por eso no extiende ExcepcionNegocio ni declara un error_code
  * HTTP.
+ *
+ * P2 (correccion): el endpoint HTTP nuevo captura esta excepcion en la
+ * Action y la traduce a una excepcion de negocio; la clase conserva su
+ * jerarquia de RuntimeException para no cambiar el contrato de la CLI.
  */
-class LicenciaActivacionFallidaException extends RuntimeException {}
+class LicenciaActivacionFallidaException extends RuntimeException
+{
+    public function __construct(string $mensaje, private readonly ?string $motivo = null)
+    {
+        parent::__construct($mensaje);
+    }
+
+    public function motivo(): ?string
+    {
+        return $this->motivo;
+    }
+}

@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
+import { SOLO_LECTURA } from '@nianva/ui-feedback';
 
 export type TipoAccion =
   | 'ver'
@@ -51,6 +52,9 @@ interface MenuAccion {
 export class RowActionsComponent {
   readonly acciones = input.required<readonly AccionFila[]>();
   readonly accion = output<AccionEmitida>();
+  readonly permiteSoloLectura = input(false);
+  private readonly soloLectura = inject(SOLO_LECTURA);
+  protected readonly bloqueado = computed(() => this.soloLectura() && !this.permiteSoloLectura());
 
   protected readonly accionesOrdenadas = computed(() => {
     return this.acciones()
@@ -73,15 +77,19 @@ export class RowActionsComponent {
             ? `${accion.etiqueta} — ${accion.motivoDeshabilitada}`
             : accion.etiqueta,
           icon: accion.icono,
-          disabled: Boolean(accion.motivoDeshabilitada),
+          disabled: Boolean(accion.motivoDeshabilitada) || this.bloqueada(accion),
           command: () => this.ejecutar(accion),
           accion,
         }))
       : [];
   });
 
+  protected bloqueada(accion: AccionInterna): boolean {
+    return this.bloqueado() && !['ver', 'imprimir', 'historial'].includes(accion.tipo);
+  }
+
   protected ejecutar(accion: AccionInterna): void {
-    if (accion.motivoDeshabilitada) {
+    if (accion.motivoDeshabilitada || this.bloqueada(accion)) {
       return;
     }
 
@@ -95,6 +103,7 @@ export class RowActionsComponent {
   }
 
   protected aria(accion: AccionInterna): string {
+    if (this.bloqueada(accion)) return `${accion.etiqueta}: La licencia está en solo lectura`;
     return accion.motivoDeshabilitada ? `${accion.etiqueta}: ${accion.motivoDeshabilitada}` : accion.etiqueta;
   }
 

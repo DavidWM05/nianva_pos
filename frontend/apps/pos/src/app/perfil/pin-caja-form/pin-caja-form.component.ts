@@ -24,7 +24,7 @@ import { ToastService } from '@nianva/ui-shared';
         <ui-input-pin formControlName="pin" [longitud]="6" />
       </ui-campo>
       <ui-form-actions>
-        <ui-btn-enviar etiqueta="Guardar PIN" [enviando]="enviando()" />
+        <ui-btn-enviar etiqueta="Guardar PIN" [enviando]="enviando()" [permiteSoloLectura]="true" />
       </ui-form-actions>
     </form>
   `,

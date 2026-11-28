@@ -92,5 +92,16 @@ class NucleoServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', function ($request) {
             return Limit::perMinute(5)->by($request->ip());
         });
+
+        RateLimiter::for('licencia-activar', function ($request) {
+            $usuario = $request->user();
+            $llave = ($usuario === null ? 'sin-tenant' : $usuario->tenant_id).'|'
+                .($usuario === null ? 'invitado' : $usuario->id).'|'.$request->ip();
+
+            return [
+                Limit::perMinute(5)->by($llave),
+                Limit::perHour(20)->by($llave),
+            ];
+        });
     }
 }

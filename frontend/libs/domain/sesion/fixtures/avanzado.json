@@ -106,6 +106,7 @@
             "inventario.editar",
             "inventario.eliminar",
             "inventario.ver",
+            "licencia.activar",
             "listas_precio.crear",
             "listas_precio.editar",
             "listas_precio.eliminar",

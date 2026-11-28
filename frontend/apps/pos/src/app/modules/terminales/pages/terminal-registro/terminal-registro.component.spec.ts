@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SOLO_LECTURA } from '@nianva/ui-feedback';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { Sesion, SesionActualService } from '@nianva/domain-sesion';
 import { ConfirmDialogService, ToastService } from '@nianva/ui-feedback';
@@ -13,7 +15,7 @@ import { TerminalRegistroComponent } from './terminal-registro.component';
 describe('TerminalRegistroComponent', () => {
   const terminal = { id: 9, nombre: 'Caja de sucursal', sucursal_id: 3 };
 
-  function montar(id: string | null, permisos: string[]) {
+  function montar(id: string | null, permisos: string[], soloLectura = false) {
     const respuesta = new Subject<typeof terminal>();
     const obtener = vi.fn(() => respuesta);
     const crear = vi.fn(() => of(terminal));
@@ -32,6 +34,7 @@ describe('TerminalRegistroComponent', () => {
         { provide: ConfirmDialogService, useValue: { confirmarEliminacion } },
         { provide: BUSCADOR_SUCURSAL, useValue: buscador },
         { provide: ToastService, useValue: toast },
+        { provide: SOLO_LECTURA, useValue: signal(soloLectura) },
       ],
     });
     TestBed.inject(SesionActualService).establecer({
@@ -113,5 +116,11 @@ describe('TerminalRegistroComponent', () => {
     componente['nombre'].setValue('Caja reciente');
     componente['guardar']();
     expect(crear).toHaveBeenCalledWith({ nombre: 'Caja reciente', sucursal_id: 7 });
+  });
+
+  it('en solo lectura el alta de terminal queda deshabilitada', () => {
+    const { el } = montar(null, ['terminales.administrar'], true);
+
+    expect(el.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(true);
   });
 });

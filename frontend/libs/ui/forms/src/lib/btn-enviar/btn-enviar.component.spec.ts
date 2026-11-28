@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { UMBRAL_INDICADOR_MS } from '@nianva/ui-feedback';
+import { SOLO_LECTURA, UMBRAL_INDICADOR_MS } from '@nianva/ui-feedback';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BtnEnviarComponent } from './btn-enviar.component';
@@ -125,5 +125,21 @@ describe('BtnEnviarComponent', () => {
     boton.click();
     fixture.detectChanges();
     expect(fixture.componentInstance.enviado()).toBe(true);
+  });
+
+  it('en solo lectura se deshabilita salvo que la accion lo permita', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [BtnEnviarComponent],
+      providers: [{ provide: SOLO_LECTURA, useValue: signal(true) }],
+    });
+    const fixture = TestBed.createComponent(BtnEnviarComponent);
+    fixture.detectChanges();
+    const boton = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+
+    expect(boton.disabled).toBe(true);
+    fixture.componentRef.setInput('permiteSoloLectura', true);
+    fixture.detectChanges();
+    expect(boton.disabled).toBe(false);
   });
 });

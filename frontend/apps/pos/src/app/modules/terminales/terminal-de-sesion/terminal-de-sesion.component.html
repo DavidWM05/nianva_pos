@@ -15,7 +15,7 @@
           }
         </select>
       </ui-campo>
-      <ui-btn-enviar etiqueta="Cambiar terminal" [enviando]="enviando()" [deshabilitado]="seleccion() === null || seleccion() === actual()?.id" />
+      <ui-btn-enviar etiqueta="Cambiar terminal" [permiteSoloLectura]="true" [enviando]="enviando()" [deshabilitado]="seleccion() === null || seleccion() === actual()?.id" />
     </form>
   }
 }

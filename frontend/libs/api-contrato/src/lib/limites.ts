@@ -760,6 +760,14 @@ export const LIMITES = {
       }
     }
   },
+  "/licencia-local/activar": {
+    "post": {
+      "codigo": {
+        "requerido": true,
+        "maxLength": 40
+      }
+    }
+  },
   "/precios/listas": {
     "post": {
       "nombre": {
