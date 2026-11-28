@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  EventEmitter,
   OnInit,
+  Output,
   computed,
   inject,
   signal,
@@ -46,6 +48,7 @@ import { finalize } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PerfilGiroComponent implements OnInit {
+  @Output() readonly aplicado = new EventEmitter<void>();
   private readonly servicio = inject(PerfilGiroService);
   private readonly confirmar = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
@@ -108,6 +111,7 @@ export class PerfilGiroComponent implements OnInit {
           this.toast.success(
             `Perfil aplicado: ${c.atributos} atributos, ${c.valores} valores, ${c.categorias} categorías y ${c.unidades} unidades nuevas.`,
           );
+          this.aplicado.emit();
         },
         error: (e) => this.toast.error(mensajeError(e, 'No se pudo aplicar el perfil.')),
       });

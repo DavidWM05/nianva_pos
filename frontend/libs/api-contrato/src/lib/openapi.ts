@@ -1232,6 +1232,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/licencia-local/activar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["licenciaLocal.activar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/licencia-local": {
         parameters: {
             query?: never;
@@ -2602,6 +2618,10 @@ export interface components {
          * @enum {string}
          */
         AccionSupervisor: "ventas.anular" | "ventas.descuento" | "apartados.cancelar" | "caja.cerrar" | "caja.cerrar_remota" | "caja.abrir_tardia" | "devoluciones.reembolsar";
+        /** ActivarLicenciaRequest */
+        ActivarLicenciaRequest: {
+            codigo: string;
+        };
         /** ActualizarConfiguracionRequest */
         ActualizarConfiguracionRequest: {
             cupon_combinable_con_promociones?: boolean;
@@ -4443,6 +4463,7 @@ export type AbonoCuentaResource = components['schemas']['AbonoCuentaResource'];
 export type AbonoPagarResource = components['schemas']['AbonoPagarResource'];
 export type AbrirCajaRequest = components['schemas']['AbrirCajaRequest'];
 export type AccionSupervisor = components['schemas']['AccionSupervisor'];
+export type ActivarLicenciaRequest = components['schemas']['ActivarLicenciaRequest'];
 export type ActualizarConfiguracionRequest = components['schemas']['ActualizarConfiguracionRequest'];
 export type ActualizarConfiguracionSeguridadRequest = components['schemas']['ActualizarConfiguracionSeguridadRequest'];
 export type ActualizarCotizacionRequest = components['schemas']['ActualizarCotizacionRequest'];
@@ -7772,6 +7793,34 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "licenciaLocal.activar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivarLicenciaRequest"];
+            };
+        };
+        responses: {
+            /** @description `LicenciaLocalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LicenciaLocalResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "licenciaLocal.show": {

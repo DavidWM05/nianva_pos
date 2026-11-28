@@ -35,7 +35,7 @@ import { SesionEntrePestanasService } from '../sesion-entre-pestanas.service';
           <ui-form-actions>
             <button matButton="outlined" type="button" (click)="salir()">Cerrar sesión</button>
             <!-- Sin deshabilitar por el largo del PIN: un Enter justo tras el ultimo digito debe enviar. -->
-            <ui-btn-enviar etiqueta="Desbloquear" [enviando]="enviando()" />
+            <ui-btn-enviar etiqueta="Desbloquear" [enviando]="enviando()" [permiteSoloLectura]="true" />
           </ui-form-actions>
         </form>
       </ui-pantalla-bloqueo>

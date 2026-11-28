@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SOLO_LECTURA } from '@nianva/ui-feedback';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AccionFila, RowActionsComponent } from './row-actions.component';
@@ -107,5 +109,36 @@ describe('RowActionsComponent', () => {
 
     expect(fixture.nativeElement.textContent).not.toContain('Exportar PDF');
     expect(botones(fixture)[0]?.getAttribute('aria-label')).toBe('Exportar PDF');
+  });
+
+  function renderConSoloLectura(acciones: AccionFila[], permiteSoloLectura = false) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [RowActionsComponent],
+      providers: [{ provide: SOLO_LECTURA, useValue: signal(true) }],
+    });
+    const fixture = TestBed.createComponent(RowActionsComponent);
+    fixture.componentRef.setInput('acciones', acciones);
+    fixture.componentRef.setInput('permiteSoloLectura', permiteSoloLectura);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('en solo lectura deja consultar e imprimir y bloquea las acciones de escritura', () => {
+    const consulta = renderConSoloLectura([{ tipo: 'ver' }, { tipo: 'imprimir' }, { tipo: 'historial' }]);
+    expect(botones(consulta).every((boton) => !boton.disabled)).toBe(true);
+
+    const escritura = renderConSoloLectura([
+      { tipo: 'editar' },
+      { tipo: 'eliminar' },
+      { tipo: 'custom', id: 'x', icono: 'pi pi-x', descripcion: 'Acción' },
+    ]);
+    expect(botones(escritura).every((boton) => boton.disabled)).toBe(true);
+  });
+
+  it('con permiteSoloLectura todas las acciones siguen habilitadas', () => {
+    const fixture = renderConSoloLectura([{ tipo: 'ver' }, { tipo: 'editar' }, { tipo: 'eliminar' }], true);
+
+    expect(botones(fixture).every((boton) => !boton.disabled)).toBe(true);
   });
 });

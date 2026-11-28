@@ -1,7 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { signal } from '@angular/core';
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ToastService } from '@nianva/ui-shared';
+import { SOLO_LECTURA } from '@nianva/ui-feedback';
+import { SesionActualService } from '@nianva/domain-sesion';
 import { Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -59,6 +64,7 @@ describe('ConfiguracionComponent', () => {
     respuesta: 'ok' | 'sin-permiso',
     respuestaSeguridad: 'ok' | 'sin-permiso' = 'ok',
     respuestaLicencia: 'ok' | 'sin-licencia' | LicenciaLocal = 'ok',
+    soloLectura = false,
   ): Promise<void> {
     configuracionService = {
       obtener:
@@ -84,9 +90,16 @@ describe('ConfiguracionComponent', () => {
         provideAnimationsAsync(),
         { provide: ConfiguracionService, useValue: configuracionService },
         { provide: ToastService, useValue: toastService },
+        { provide: SOLO_LECTURA, useValue: signal(soloLectura) },
       ],
     }).compileComponents();
 
+    TestBed.inject(SesionActualService).establecer({
+      permisos: ['licencia.activar'],
+      licencia: null,
+      plan: null,
+      limites: null,
+    } as never);
     fixture = TestBed.createComponent(ConfiguracionComponent);
     fixture.detectChanges();
   }
@@ -162,7 +175,7 @@ describe('ConfiguracionComponent', () => {
 
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(texto).toContain('activa');
-    expect(texto).toContain('saas');
+    expect(texto).toContain('SaaS');
     expect(fixture.nativeElement.querySelector('ui-badge .ui-badge')).toBeNull();
   });
 
@@ -201,4 +214,32 @@ describe('ConfiguracionComponent', () => {
     expect(toastService.error).toHaveBeenCalledWith('Revisa los umbrales.');
   });
 
+
+  it('el formulario de activacion sigue habilitado en solo lectura', async () => {
+    await crearComponente('ok', 'ok', 'ok', true);
+    const boton = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
+      .find((candidato) => candidato.textContent?.includes('Activar licencia')) as HTMLButtonElement;
+
+    expect(boton).toBeDefined();
+    expect(boton.disabled).toBe(false);
+  });
+
+  it('etiqueta todas las features de los tres fixtures sin claves internas', async () => {
+    await crearComponente('ok');
+    const componente = fixture.componentInstance as unknown as {
+      etiquetaFeature(feature: string): string;
+    };
+
+    for (const nombre of ['basico', 'avanzado', 'pro']) {
+      const fixtureJson = JSON.parse(
+        readFileSync(join(process.cwd(), 'libs/domain/sesion/fixtures', `${nombre}.json`), 'utf8'),
+      ) as { data: { plan: { features: string[] } } };
+
+      for (const feature of fixtureJson.data.plan.features) {
+        const etiqueta = componente.etiquetaFeature(feature);
+        expect(etiqueta, `${nombre}: ${feature}`).not.toContain('_');
+        expect(etiqueta, `${nombre}: ${feature}`).not.toBe(feature);
+      }
+    }
+  });
 });

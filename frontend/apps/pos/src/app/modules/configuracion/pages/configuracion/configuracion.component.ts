@@ -1,10 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute } from '@angular/router';
+import { finalize } from 'rxjs';
 import { ChangeDetectionStrategy, Component, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { RecordTabConfig, RecordTabsComponent, ToastService, mensajeError } from '@nianva/ui-shared';
-import { DatosComponent, EstadoPagina, PageComponent, PageHeaderComponent, SectionComponent } from '@nianva/ui-layout';
+import { DatosComponent, EstadoPagina, PageComponent, PageHeaderComponent, REGISTRO_NAVEGACION, SectionComponent } from '@nianva/ui-layout';
 import { AlertComponent, BadgeComponent, SkeletonComponent, estadoVisual } from '@nianva/ui-feedback';
 import { FechaHoraPipe, FechaPipe } from '@nianva/ui-format';
+import { SesionActualService } from '@nianva/domain-sesion';
+import { AuthStateService } from '../../../../auth/auth-state.service';
 
+import { FormsModule } from '@angular/forms';
+import { BtnEnviarComponent, CampoComponent } from '@nianva/ui-forms';
 import { ConfiguracionFormComponent } from '../../configuracion-form/configuracion-form.component';
 import { ConfiguracionSeguridadFormComponent } from '../../configuracion-seguridad-form/configuracion-seguridad-form.component';
 import { ConfiguracionSeguridad, ConfiguracionService, ConfiguracionTenant, ConfiguracionTenantFormPayload, LicenciaLocal } from '@nianva/domain-configuracion';
@@ -28,7 +34,7 @@ import { PerfilGiroComponent } from '../../perfil-giro/perfil-giro.component';
 @Component({
   selector: 'nucleo-configuracion',
   standalone: true,
-  imports: [AlertComponent, BadgeComponent, ConfiguracionFormComponent, DatosComponent, ConfiguracionSeguridadFormComponent, FechaHoraPipe, FechaPipe, PageComponent, PageHeaderComponent, PerfilGiroComponent, RecordTabsComponent, SectionComponent, SkeletonComponent],
+  imports: [AlertComponent, BadgeComponent, BtnEnviarComponent, CampoComponent, ConfiguracionFormComponent, DatosComponent, ConfiguracionSeguridadFormComponent, FechaHoraPipe, FechaPipe, FormsModule, PageComponent, PageHeaderComponent, PerfilGiroComponent, RecordTabsComponent, SectionComponent, SkeletonComponent],
   templateUrl: './configuracion.component.html',
   styleUrl: './configuracion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,9 +42,15 @@ import { PerfilGiroComponent } from '../../perfil-giro/perfil-giro.component';
 export class ConfiguracionComponent implements OnInit {
   private readonly configuracionService = inject(ConfiguracionService);
   private readonly toast = inject(ToastService);
+  private readonly sesion = inject(SesionActualService);
+  private readonly authState = inject(AuthStateService, { optional: true });
+  private readonly route = inject(ActivatedRoute);
+  private readonly registro = inject(REGISTRO_NAVEGACION);
 
   @ViewChild(ConfiguracionFormComponent) private formulario?: ConfiguracionFormComponent;
   @ViewChild(ConfiguracionSeguridadFormComponent) private formularioSeguridad?: ConfiguracionSeguridadFormComponent;
+
+  protected readonly tabInicial = this.route.snapshot.queryParamMap.get('tab') === 'licencia' ? 1 : 0;
 
   protected readonly tabs: RecordTabConfig[] = [
     { label: 'Empresa', icon: 'pi pi-briefcase' },
@@ -57,6 +69,13 @@ export class ConfiguracionComponent implements OnInit {
 
   protected readonly licenciaCargando = signal(true);
   protected readonly licencia = signal<LicenciaLocal | null>(null);
+  protected readonly codigoActivacion = signal('');
+  protected readonly activando = signal(false);
+  protected readonly errorActivacion = signal('');
+  protected readonly licenciaSesion = computed(() => this.sesion.licencia());
+  protected readonly plan = computed(() => this.sesion.sesion()?.plan ?? null);
+  protected readonly limites = computed(() => this.sesion.sesion()?.limites ?? null);
+  protected readonly puedeActivar = computed(() => (this.sesion.sesion()?.permisos ?? []).includes('licencia.activar'));
   // El estado normal de la licencia no lleva badge (UI-06), pero es el dato principal de la
   // pestana: se dice en texto.
   protected readonly licenciaEnEstadoNormal = computed(() => {
@@ -87,6 +106,11 @@ export class ConfiguracionComponent implements OnInit {
       error: () => this.seguridadVisible.set(false),
     });
 
+    this.cargarLicencia();
+  }
+
+  private cargarLicencia(): void {
+    this.licenciaCargando.set(true);
     this.configuracionService.obtenerLicencia().subscribe({
       next: (licencia) => {
         this.licencia.set(licencia);
@@ -97,8 +121,89 @@ export class ConfiguracionComponent implements OnInit {
       // ocultando el tab (a diferencia de las secciones gateadas por
       // permiso, aqui no hay nada que ocultar: cualquier usuario
       // autenticado puede ver que no hay licencia).
-      error: () => this.licenciaCargando.set(false),
+      error: () => {
+        this.licencia.set(null);
+        this.licenciaCargando.set(false);
+      },
     });
+  }
+
+  protected onActivar(): void {
+    const codigo = this.codigoActivacion().trim().toUpperCase();
+    if (codigo === '' || this.activando()) return;
+
+    this.activando.set(true);
+    this.errorActivacion.set('');
+    this.configuracionService.activar(codigo)
+      .pipe(finalize(() => this.activando.set(false)))
+      .subscribe({
+        next: () => {
+          this.codigoActivacion.set('');
+          this.toast.success('Licencia activada.');
+          this.authState?.refrescarCapacidades();
+          this.cargarLicencia();
+        },
+        error: (error: unknown) => {
+          this.errorActivacion.set(mensajeError(error, 'No se pudo activar la licencia.'));
+        },
+      });
+  }
+
+  protected motivoTexto(motivo: string | null): string {
+    switch (motivo) {
+      case 'revocada':
+        return 'La licencia fue revocada por el emisor. Puedes consultar y exportar, pero no guardar cambios.';
+      case 'instancia_distinta':
+        return 'La licencia pertenece a otra instalación. Usa el código de esta instalación.';
+      case 'token_invalido':
+        return 'No se pudo verificar la licencia instalada. Revisa la activación.';
+      case 'gracia_agotada':
+        return 'La gracia terminó. Activa la licencia para volver a operar.';
+      default:
+        return 'La licencia está en solo lectura. Puedes consultar y exportar lo autorizado.';
+    }
+  }
+
+
+  private readonly etiquetasFeature: Record<string, string> = {
+    tpv: 'TPV',
+    catalogo: 'Catálogo',
+    caja: 'Caja',
+    inventario: 'Inventario',
+    compras_proveedores: 'Compras y proveedores',
+    devoluciones: 'Devoluciones',
+    reportes: 'Reportes',
+    administracion: 'Administración',
+    multicaja: 'Multicaja',
+    clientes: 'Clientes',
+    apartados: 'Apartados',
+    cupones_promociones_mayoreo: 'Cupones, promociones y mayoreo',
+    credito_clientes: 'Crédito a clientes',
+    cotizaciones: 'Cotizaciones',
+    notas_credito: 'Notas de crédito',
+    gift_cards: 'Gift cards',
+    reportes_csv: 'Exportación CSV',
+    cxp: 'Cuentas por pagar',
+    ventas_plazos: 'Ventas a plazos',
+    produccion: 'Producción',
+    multisucursal: 'Multisucursal',
+  };
+
+  protected tipoTexto(tipo: string): string {
+    return { saas: 'SaaS', pago_unico: 'Pago único', anual: 'Anual', demo: 'Demo' }[tipo] ?? tipo;
+  }
+
+  protected etiquetaFeatures(features: readonly string[]): string {
+    return features.map((feature) => this.etiquetaFeature(feature)).join(', ');
+  }
+
+  private etiquetaFeature(feature: string): string {
+    const entrada = this.registro.find((item) => item.feature === feature);
+    if (entrada !== undefined) return entrada.nombre;
+    return this.etiquetasFeature[feature] ?? feature;
+  }
+  protected onGiroAplicado(): void {
+    this.authState?.refrescarCapacidades();
   }
 
   onGuardar(payload: ConfiguracionTenantFormPayload): void {

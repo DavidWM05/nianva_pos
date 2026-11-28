@@ -10,6 +10,8 @@ import { appRoutes } from './app.routes';
 import { authInterceptor } from './auth/auth.interceptor';
 import { csrfRetryInterceptor, xsrfInterceptor } from '@nianva/core-http';
 import { AuthStateService } from './auth/auth-state.service';
+import { SOLO_LECTURA } from '@nianva/ui-feedback';
+import { SesionActualService } from '@nianva/domain-sesion';
 import { credentialsInterceptor } from './auth/credentials.interceptor';
 import { AuditoriaService } from './core/auditoria.service';
 import { erroresInterceptor } from './core/errores.interceptor';
@@ -91,6 +93,7 @@ export const appConfig: ApplicationConfig = {
     // a /login por una fraccion de segundo antes de confirmar que si tiene
     // sesion.
     provideAppInitializer(() => inject(AuthStateService).initialize()),
+    { provide: SOLO_LECTURA, useFactory: () => inject(SesionActualService).soloLectura },
     provideAppInitializer(() => inject(TemaService).inicializar()),
     provideAppInitializer(() => inject(SesionEntrePestanasService).inicializar()),
     // Tras el login o el 2FA (que solo traen el usuario) carga GET /sesion.

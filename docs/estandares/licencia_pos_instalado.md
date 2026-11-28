@@ -10,7 +10,9 @@ El responsable de producto agrega el ID de `nianva-pos` en `config/licencias.php
 
 ## Pantalla de licencia en P2
 
-`GET /api/v1/licencia-local`, `GET /api/v1/sesion` y los controles de PIN siguen accesibles en solo lectura. La activación y la revalidación se ejecutan por CLI en S2. Si P2 ofrece esa recuperación desde la pantalla, sus futuras rutas deberán quedar fuera de `licencia.operativa`. Desde S3, consultar y elegir terminal forman parte de la sesión en solo lectura. P2 puede abrir la pantalla de licencia aunque aún no se haya elegido terminal.
+Con el interruptor `LICENCIAS_PERMITIR_CONCESION_LOCAL` en `true`, el backend acepta `LICENCIAS_PRODUCTO_ID` y `LICENCIAS_LLAVES` para pruebas: el primero fija el entero de producto y el segundo una carpeta con los PEM de prueba. Con el interruptor en `false` ambos se ignoran y rigen el producto y los PEM de `resources/licencias` del código. El ajuste solo existe para permitir el e2e con un emisor falso; no es un bypass de producción.
+
+`GET /api/v1/licencia-local`, `GET /api/v1/sesion` y los controles de PIN siguen accesibles en solo lectura. La revalidación se ejecuta por CLI en S2. P2 agrega `POST /api/v1/licencia-local/activar` con `permiso:licencia.activar`, fuera de `licencia.operativa`, con límite de intentos y auditoría sin el código ni el JWT. El campo de activación es texto en mayúsculas, de 8 a 40 caracteres; no se publica ningún secreto. Desde S3, consultar y elegir terminal forman parte de la sesión en solo lectura. P2 puede abrir la pantalla de licencia aunque aún no se haya elegido terminal.
 
 ## PRO-01
 

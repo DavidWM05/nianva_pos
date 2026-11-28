@@ -1,7 +1,7 @@
 <ui-page-header clave="empresa" subtitulo="Datos de la empresa, seguridad y licencia" />
 
 <ui-page [estado]="estadoPagina()" forma="detalle">
-  <nucleo-record-tabs [tabs]="tabs">
+  <nucleo-record-tabs [tabs]="tabs" [tabInicial]="tabInicial">
     <ng-template>
       <div class="configuracion__tab">
         @if (visible() && configuracion(); as configuracionActual) {
@@ -28,36 +28,93 @@
     <ng-template>
       <div class="configuracion__tab">
         <ui-section titulo="Licencia">
-        @if (licenciaCargando()) {
-          <ui-skeleton forma="bloque" etiqueta="Cargando licencia" />
-        } @else if (licencia(); as licenciaActual) {
-          @if (licenciaActual.en_periodo_gracia) {
-            <div class="configuracion__licencia-estado">
+          @if (licenciaCargando()) {
+            <ui-skeleton forma="bloque" etiqueta="Cargando licencia" />
+          } @else {
+            @if (licenciaSesion()?.modo_operativo === 'solo_lectura') {
+              <ui-alert tono="peligro">
+                {{ motivoTexto(licenciaSesion()?.motivo ?? null) }}
+              </ui-alert>
+            } @else if (licenciaSesion()?.gracia_hasta) {
               <ui-alert tono="advertencia">
-                Última validación exitosa hace {{ licenciaActual.dias_desde_ultima_validacion }} día(s), reintentando
+                La licencia está en periodo de gracia hasta {{ licenciaSesion()?.gracia_hasta | fechaHora }}. Puedes
+                seguir operando; revisa la licencia.
+              </ui-alert>
+            } @else if (licencia()?.en_periodo_gracia) {
+              <ui-alert tono="advertencia">
+                Última validación exitosa hace {{ licencia()?.dias_desde_ultima_validacion }} día(s), reintentando
                 conexión con el servidor de licencias.
               </ui-alert>
-            </div>
-          }
+            }
 
-          <dl uiDatos>
-            <dt>Estado</dt>
-            <dd>
-              <ui-badge entidad="licencia" [estado]="licenciaActual.estado" />
-              @if (licenciaEnEstadoNormal()) {
-                Licencia activa
-              }
-            </dd>
-            <dt>Tipo</dt>
-            <dd>{{ licenciaActual.tipo }}</dd>
-            <dt>Vence</dt>
-            <dd>{{ licenciaActual.fecha_expiracion ? (licenciaActual.fecha_expiracion | fecha) : 'Sin vencimiento' }}</dd>
-            <dt>Última validación</dt>
-            <dd>{{ licenciaActual.ultima_validacion ? (licenciaActual.ultima_validacion | fechaHora) : 'Nunca' }}</dd>
-          </dl>
-        } @else {
-          <p class="configuracion__proximamente">Este tenant todavía no tiene una licencia activada.</p>
-        }
+            @if (licencia(); as licenciaActual) {
+              <dl uiDatos>
+                <dt>Estado</dt>
+                <dd>
+                  <ui-badge entidad="licencia" [estado]="licenciaActual.estado" />
+                  @if (licenciaEnEstadoNormal()) {
+                    Licencia activa
+                  }
+                </dd>
+                <dt>Modo operativo</dt>
+                <dd>{{ licenciaSesion()?.modo_operativo === 'solo_lectura' ? 'Solo lectura' : 'Operativa' }}</dd>
+                <dt>Tipo</dt>
+                <dd>{{ tipoTexto(licenciaActual.tipo) }}</dd>
+                <dt>Vence</dt>
+                <dd>{{ licenciaActual.fecha_expiracion ? (licenciaActual.fecha_expiracion | fecha) : 'Sin vencimiento' }}</dd>
+                <dt>Última validación</dt>
+                <dd>{{ licenciaActual.ultima_validacion ? (licenciaActual.ultima_validacion | fechaHora) : 'Nunca' }}</dd>
+                @if (licenciaSesion()?.gracia_hasta) {
+                  <dt>Gracia hasta</dt>
+                  <dd>{{ licenciaSesion()?.gracia_hasta | fechaHora }}</dd>
+                }
+                @if (licenciaSesion()?.soporte_hasta) {
+                  <dt>Soporte hasta</dt>
+                  <dd>{{ licenciaSesion()?.soporte_hasta | fecha }}</dd>
+                }
+              </dl>
+            } @else {
+              <p>Este equipo todavía no tiene una licencia activada.</p>
+            }
+
+            @if (plan(); as planActual) {
+              <h3>Plan</h3>
+              <p>{{ planActual.nombre }}</p>
+              <small>Funciones concedidas: {{ etiquetaFeatures(planActual.features) }}</small>
+            }
+
+            @if (limites(); as cuotas) {
+              <h3>Cuotas</h3>
+              <dl uiDatos>
+                <dt>Terminales</dt>
+                <dd>{{ cuotas.terminales.uso }} de {{ cuotas.terminales.maximo }}</dd>
+                <dt>Sucursales</dt>
+                <dd>{{ cuotas.sucursales.uso }} de {{ cuotas.sucursales.maximo }}</dd>
+              </dl>
+            }
+
+            @if (puedeActivar()) {
+              <h3>Activar licencia</h3>
+              <p>Ingresa el código de activación de esta instalación.</p>
+              <form (ngSubmit)="onActivar()">
+                <ui-campo #campoActivacion etiqueta="Código de activación" [requerido]="true">
+                  <input
+                    [id]="campoActivacion.controlId()"
+                    type="text"
+                    name="codigo"
+                    autocomplete="off"
+                    spellcheck="false"
+                    [ngModel]="codigoActivacion()"
+                    (ngModelChange)="codigoActivacion.set($event)"
+                  />
+                </ui-campo>
+                @if (errorActivacion()) {
+                  <ui-alert tono="peligro">{{ errorActivacion() }}</ui-alert>
+                }
+                <ui-btn-enviar etiqueta="Activar licencia" [enviando]="activando()" [permiteSoloLectura]="true" />
+              </form>
+            }
+          }
         </ui-section>
       </div>
     </ng-template>
@@ -70,7 +127,7 @@
           </small>
           @if (visible()) {
             @defer (on viewport) {
-              <nucleo-perfil-giro />
+              <nucleo-perfil-giro (aplicado)="onGiroAplicado()" />
             } @placeholder {
               <ui-skeleton forma="bloque" />
             }

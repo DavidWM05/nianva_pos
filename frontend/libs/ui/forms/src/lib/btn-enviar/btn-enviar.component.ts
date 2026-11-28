@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { conUmbral } from '@nianva/ui-feedback';
+import { SOLO_LECTURA, conUmbral } from '@nianva/ui-feedback';
 
 @Component({
   selector: 'ui-btn-enviar',
@@ -11,7 +11,7 @@ import { conUmbral } from '@nianva/ui-feedback';
       matButton="filled"
       type="submit"
       class="ui-btn-enviar"
-      [disabled]="enviando() || deshabilitado()"
+      [disabled]="enviando() || deshabilitado() || bloqueado()"
       [attr.aria-busy]="enviando()"
       (click)="alClick($event)"
     >
@@ -30,10 +30,14 @@ export class BtnEnviarComponent {
   // Deshabilitado por una condicion del formulario (por ejemplo, un abono sin monto), sin estar
   // enviando: no muestra indicador ni aria-busy.
   readonly deshabilitado = input(false);
+  /** Permite esta accion concreta aunque la licencia este en solo lectura. */
+  readonly permiteSoloLectura = input(false);
+  private readonly soloLectura = inject(SOLO_LECTURA);
+  protected readonly bloqueado = computed(() => this.soloLectura() && !this.permiteSoloLectura());
   protected readonly mostrarIndicador = conUmbral(this.enviando);
 
   protected alClick(evento: MouseEvent): void {
-    if (this.enviando()) {
+    if (this.enviando() || this.bloqueado()) {
       evento.preventDefault();
       evento.stopPropagation();
     }

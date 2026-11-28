@@ -91,6 +91,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/sesion/desbloquear', [PinSesionController::class, 'desbloquear'])->name('sesion.desbloquear');
         Route::get('/sesion/terminales', [SesionController::class, 'terminales'])->middleware('permiso:caja.ver');
         Route::put('/sesion/terminal', [SesionController::class, 'elegirTerminal']);
+
+        // P2: recuperacion desde la pantalla. Debe quedar fuera de licencia.operativa;
+        // en solo lectura la tienda no podria salir de ese estado.
+        Route::post('/licencia-local/activar', [LicenciaLocalController::class, 'activar'])
+            ->middleware(['permiso:licencia.activar', 'throttle:licencia-activar']);
     });
 
     // Rutas de modulos reales (Inventario, TPV, etc.): las escrituras requieren licencia operativa.

@@ -11,7 +11,7 @@
         type="button"
         class="ui-row-actions__accion"
         [class.ui-row-actions__accion--peligro]="accion.tono === 'danger'"
-        [disabled]="!!accion.motivoDeshabilitada"
+        [disabled]="bloqueada(accion) || !!accion.motivoDeshabilitada"
         [attr.title]="aria(accion)"
         [attr.aria-label]="aria(accion)"
         (click)="ejecutar(accion)"
