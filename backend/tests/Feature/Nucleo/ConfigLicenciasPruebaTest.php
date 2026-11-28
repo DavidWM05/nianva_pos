@@ -46,8 +46,23 @@ final class ConfigLicenciasPruebaTest extends TestCase
             ->mapWithKeys(fn (string $ruta): array => [pathinfo($ruta, PATHINFO_FILENAME) => $ruta])
             ->all();
 
-        $this->assertNull($config['producto_id']);
+        $this->assertSame(2, $config['producto_id']);
         $this->assertSame($esperadas, $config['llaves']);
+    }
+
+    public function test_publica_el_producto_y_la_llave_oficiales_del_emisor(): void
+    {
+        $this->definir('LICENCIAS_PERMITIR_CONCESION_LOCAL', 'false');
+
+        $config = require config_path('licencias.php');
+
+        $this->assertSame(2, $config['producto_id']);
+        $this->assertSame(['1'], array_map('strval', array_keys($config['llaves'])));
+        $llave = openssl_pkey_get_public((string) file_get_contents($config['llaves']['1']));
+        $this->assertNotFalse($llave);
+        $detalles = openssl_pkey_get_details($llave);
+        $this->assertSame(OPENSSL_KEYTYPE_RSA, $detalles['type']);
+        $this->assertSame(2048, $detalles['bits']);
     }
 
     public function test_sin_concesion_local_ignora_las_concesiones_por_tenant(): void

@@ -4,6 +4,8 @@ La activación solicita el código con entrada oculta al ejecutar `php artisan l
 
 El responsable de producto agrega el ID de `nianva-pos` en `config/licencias.php` y publica la llave PEM oficial en `backend/resources/licencias/<kid>.pem` antes de entregar a un cliente. Se distribuyen solo llaves públicas. En una rotación se agrega la nueva llave antes de que el emisor la use. Se conservan las llaves anteriores mientras haya tokens vigentes que las necesiten. Los tests generan sus propias llaves. Las llaves privadas de prueba permanecen en memoria.
 
+Valores vigentes (2026-11-28): el emisor de producción es `https://licencias.nianva.com`; `nianva-pos` es el producto 2 y su llave activa tiene kid `1` (`backend/resources/licencias/1.pem`, RSA 2048). Los planes se identifican por slug: `basico`, `avanzado` y `pro`.
+
 `LICENCIAS_ARCHIVO_INSTANCIA` permite ubicar el UUID fuera de la base de datos. La instalación conserva ese archivo entre reinicios. El respaldo de datos de Fase 8 lo excluye. Un traslado autorizado requiere liberar la instancia en el panel del emisor y volver a activar el POS. El JWT devuelto tras validar firma la instalación y el ID del producto.
 
 `LICENCIAS_PERMITIR_CONCESION_LOCAL` es falso por defecto. Fase 8 mantiene ese valor al instalar para clientes. Desarrollo y Playwright habilitan explícitamente la concesión de instalación. Sin una concesión aplicable, el catálogo queda en Básico.
