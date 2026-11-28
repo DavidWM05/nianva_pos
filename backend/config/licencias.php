@@ -2,7 +2,8 @@
 
 // El emisor de licencias vive en otro repositorio. Este cliente usa el slug fijo nianva-pos.
 $concesionLocal = (bool) env('LICENCIAS_PERMITIR_CONCESION_LOCAL', false);
-$productoOficial = null;
+// ID de nianva-pos en el emisor de producción (https://licencias.nianva.com); su llave es resources/licencias/1.pem.
+$productoOficial = 2;
 $productoPrueba = env('LICENCIAS_PRODUCTO_ID');
 $llavesPrueba = env('LICENCIAS_LLAVES');
 $llavesOficiales = collect(glob(resource_path('licencias/*.pem')) ?: [])
