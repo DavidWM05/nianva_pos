@@ -4259,7 +4259,7 @@ export interface components {
                 /** @enum {string} */
                 modo_operativo: "operativa" | "solo_lectura";
                 /** @enum {string|null} */
-                motivo: "revocada" | "instancia_distinta" | "token_invalido" | "gracia_agotada" | "prueba_vencida" | null;
+                motivo: "revocada" | "instancia_distinta" | "token_invalido" | "gracia_agotada" | "prueba_vencida" | "reloj_atrasado" | null;
                 gracia_hasta: string | null;
                 soporte_hasta: string | null;
                 prueba_hasta: string | null;

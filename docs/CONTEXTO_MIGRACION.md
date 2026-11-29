@@ -122,7 +122,7 @@ Un solo POS funcional y adaptable:
 | 4 | TPV, terminales, sesiones de caja, folios por serie e impresos; bloqueo de pantalla con PIN (SEG-12) y autorización de supervisor (SEG-05); TPV desde cero con Nianva POS Ropa como referencia | — |
 | 5 | Apartados, devoluciones y cambios, crédito (libro), cotizaciones, compras (sugieren el precio), cuentas por pagar y gastos | — |
 | 6 | Capa de métricas y reportes; Inicio con KPIs del negocio | — |
-| 7 | Perfiles de giro, planes del tabulador, licencia firmada | — |
+| 7 | Perfiles de giro, planes del tabulador, licencia firmada | **Hecho** el 2026-11-28 |
 | 8 | Entornos: escritorio, LAN, servidor, SaaS; instalador y actualizador | — |
 
 

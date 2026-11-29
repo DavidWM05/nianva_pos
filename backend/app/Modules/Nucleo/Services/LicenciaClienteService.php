@@ -174,6 +174,7 @@ class LicenciaClienteService
     /** @param array{token: string, tipo: string, fecha_expiracion: ?string, soporte_hasta: ?string} $datos */
     private function confirmar(LicenciaLocal $licencia, array $datos, \DateTimeImmutable $momento): void
     {
+        // F7-CIERRE: un token activo válido guarda la hora actual y permite recuperar un reloj corregido.
         $licencia->forceFill([
             'estado' => 'activa',
             'rechazo_remoto' => null,

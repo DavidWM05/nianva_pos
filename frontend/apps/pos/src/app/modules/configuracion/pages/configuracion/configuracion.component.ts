@@ -159,6 +159,8 @@ export class ConfiguracionComponent implements OnInit {
         return 'No se pudo verificar la licencia instalada. Revisa la activación.';
       case 'prueba_vencida':
         return 'El periodo de prueba terminó. Puedes consultar y exportar; activa la licencia para volver a guardar cambios.';
+      case 'reloj_atrasado':
+        return 'El reloj del equipo está atrasado; corrige la fecha y hora del sistema.';
       case 'gracia_agotada':
         return 'La gracia terminó. Activa la licencia para volver a operar.';
       default:

@@ -47,6 +47,21 @@ class SesionResource extends JsonResource
      *     perfil_giro: array{clave: string, nombre: string}|null
      * }
      */
+    // F7-CIERRE: el motivo también puede indicar un reloj atrasado en anual o demo.
+    /**
+     * @return array{
+     *     usuario: UsuarioResource,
+     *     sucursal: array{id: int, nombre: string}|null,
+     *     terminal: array{id: int, nombre: string, sucursal_id: int}|null,
+     *     plan?: array{codigo: string, nombre: string, features: list<string>}|null,
+     *     limites?: array{terminales: array{maximo: int, uso: int}, sucursales: array{maximo: int, uso: int}}|null,
+     *     permisos: list<string>,
+     *     modulos_activos: list<string>,
+     *     regional: array{locale: string, moneda: string, zona_horaria: string},
+     *     licencia: array{estado: 'sin_licencia'|'activa'|'prueba'|'vencida'|'revocada', modo_operativo: 'operativa'|'solo_lectura', motivo: 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|'reloj_atrasado'|null, gracia_hasta: string|null, soporte_hasta: string|null, prueba_hasta: string|null}|null,
+     *     perfil_giro: array{clave: string, nombre: string}|null
+     * }
+     */
     public function toArray(Request $request): array
     {
         $sesion = $this->resource;
