@@ -17,6 +17,7 @@ return new class extends Migration
             $table->boolean('activo')->default(true);
             $table->dateTime('created_at')->useCurrent();
             $table->dateTime('updated_at')->useCurrent()->useCurrentOnUpdate();
+            $table->unique(['tenant_id', 'nombre']);
         });
     }
 

@@ -26,7 +26,7 @@ const MENU_AVANZADO = [
   'apartados', 'notas-credito', 'gift-cards', 'reporte-cuentas-cobrar',
 ];
 const MENU_PRO = [
-  'cuentas-pagar', 'ventas-plazos', 'insumos', 'recetas', 'ordenes-produccion',
+  'cuentas-pagar', 'ventas-plazos', 'insumos', 'recetas', 'ordenes-produccion', 'sucursales',
   'transformaciones', 'reporte-cuentas-pagar',
 ];
 

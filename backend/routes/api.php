@@ -39,6 +39,7 @@ use App\Modules\Nucleo\Http\Controllers\PermisoController;
 use App\Modules\Nucleo\Http\Controllers\PinSesionController;
 use App\Modules\Nucleo\Http\Controllers\RolController;
 use App\Modules\Nucleo\Http\Controllers\SesionController;
+use App\Modules\Nucleo\Http\Controllers\SucursalAdministracionController;
 use App\Modules\Nucleo\Http\Controllers\SucursalController;
 use App\Modules\Nucleo\Http\Controllers\TerminalController;
 use App\Modules\Nucleo\Http\Controllers\TwoFactorController;
@@ -160,6 +161,13 @@ Route::middleware('auth:sanctum')->group(function () {
         // CRUD (ver el reporte): sin CRUD propio, fuera de alcance de esta
         // fase, solo el listado que necesita el formulario.
         Route::get('/sucursales', [SucursalController::class, 'index'])->middleware('permiso:usuarios.ver');
+
+        // SUC: administracion de sucursales. GET /sucursales conserva su contrato anterior.
+        Route::get('/administracion/sucursales', [SucursalAdministracionController::class, 'adminIndex'])->middleware(['permiso:sucursales.ver', 'feature:multisucursal']);
+        Route::get('/sucursales/{sucursal}', [SucursalAdministracionController::class, 'show'])->whereNumber('sucursal')->middleware('permiso:sucursales.ver');
+        Route::post('/sucursales', [SucursalAdministracionController::class, 'store'])->middleware(['permiso:sucursales.crear', 'feature:multisucursal']);
+        Route::put('/sucursales/{sucursal}', [SucursalAdministracionController::class, 'update'])->whereNumber('sucursal')->middleware('permiso:sucursales.editar');
+        Route::patch('/sucursales/{sucursal}/estado', [SucursalAdministracionController::class, 'estado'])->whereNumber('sucursal')->middleware('permiso:sucursales.eliminar');
 
         // CRM: primer modulo de negocio real conectado al shell.
         Route::get('/clientes', [ClienteController::class, 'index'])->middleware('permiso:clientes.ver')->middleware('feature:clientes');

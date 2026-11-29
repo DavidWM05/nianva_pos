@@ -1585,6 +1585,45 @@ export const LIMITES = {
       }
     }
   },
+  "/sucursales": {
+    "post": {
+      "nombre": {
+        "requerido": true,
+        "maxLength": 150
+      },
+      "direccion": {
+        "requerido": false,
+        "maxLength": 255
+      },
+      "telefono": {
+        "requerido": false,
+        "maxLength": 20
+      }
+    }
+  },
+  "/sucursales/{sucursal}": {
+    "put": {
+      "nombre": {
+        "requerido": true,
+        "maxLength": 150
+      },
+      "direccion": {
+        "requerido": false,
+        "maxLength": 255
+      },
+      "telefono": {
+        "requerido": false,
+        "maxLength": 20
+      }
+    }
+  },
+  "/sucursales/{sucursal}/estado": {
+    "patch": {
+      "activo": {
+        "requerido": true
+      }
+    }
+  },
   "/terminales": {
     "post": {
       "activo": {

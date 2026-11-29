@@ -24,7 +24,7 @@ La concesión por tenant usa `plan_codigo` para presentación, `features` para a
 | `cxp` | Pro | Módulo `cxp`, permisos `cuentas_pagar.*` y `reportes_cuentas_pagar.ver`. |
 | `ventas_plazos` | Pro | Módulo del mismo nombre, rutas y permisos `ventas_plazos.*`. |
 | `produccion` | Pro | Módulo del mismo nombre, rutas y permisos `produccion.*`. |
-| `multisucursal` | Pro en entorno propio | Alta de sucursales adicionales por el servicio de aprovisionamiento, con su cuota. |
+| `multisucursal` | Pro en entorno propio | Alta de sucursales adicionales con `POST /sucursales` (`feature:multisucursal`) y su cuota. |
 
 CRM avanzado, Delivery, Nómina y Préstamos quedan fuera de la oferta. Sus slugs `crm_avanzado`, `delivery`, `payroll` y `prestamos` son válidos en concesiones explícitas. El catálogo comercial del POS los excluye.
 

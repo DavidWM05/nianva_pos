@@ -20,9 +20,7 @@ final class FeaturesPorRutaTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const EXCEPCIONES = [
-        'multisucursal' => 'Sin ruta HTTP de alta todavía; la guarda vive en la acción de aprovisionamiento; la ruta llega con el encargo del alta de sucursal.',
-    ];
+    private const EXCEPCIONES = [];
 
     private const RUTAS = [
         'tpv' => 'ventas',
@@ -45,6 +43,7 @@ final class FeaturesPorRutaTest extends TestCase
         'cxp' => 'cuentas-pagar',
         'ventas_plazos' => 'planes-pago-cliente',
         'produccion' => 'insumos',
+        'multisucursal' => 'administracion/sucursales',
     ];
 
     public function test_cada_feature_instalada_tiene_evidencia_y_las_guardas_son_conocidas(): void

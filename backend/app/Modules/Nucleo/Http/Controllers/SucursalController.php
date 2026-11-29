@@ -14,6 +14,9 @@ use App\Modules\Nucleo\Services\TenantContext;
  * alcance de esta fase -- Tenant/Sucursal son administracion de MAS alto
  * nivel (multi-tenant), no parte de lo pedido (Usuarios/Roles/Metodos de
  * pago/Categorias/Departamentos/Inicio/Auditoria).
+ *
+ * SUC: la administracion completa vive en SucursalAdministracionController;
+ * este selector conserva su contrato y permiso para Usuarios.
  */
 class SucursalController extends Controller
 {
