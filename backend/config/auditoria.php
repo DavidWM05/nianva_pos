@@ -24,6 +24,7 @@ use App\Modules\NotasCredito\Models\NotaCredito;
 use App\Modules\Nucleo\Models\MetodoPago;
 use App\Modules\Nucleo\Models\Rol;
 use App\Modules\Nucleo\Models\RolPermiso;
+use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Terminal;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Models\UsuarioRol;
@@ -152,6 +153,7 @@ return [
         Usuario::class,
         Terminal::class,
         Rol::class,
+        Sucursal::class,
         Producto::class,
         ProductoVariante::class,
         Atributo::class,

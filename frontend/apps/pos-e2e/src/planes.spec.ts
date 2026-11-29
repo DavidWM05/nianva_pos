@@ -85,3 +85,19 @@ test.describe('P2 · planes', () => {
     sinErrores(errores, '/planes/solo-lectura');
   });
 });
+
+test('Pro puede dar de alta una sucursal nueva', async ({ page }) => {
+  await iniciarSesion(page, PLANES.pro);
+  await abrirPantalla(page, '/sucursales');
+  await page.getByText('Nueva sucursal', { exact: true }).click();
+  await page.locator('input[name="nombre"]').fill(`Sucursal E2E ${Date.now()}`);
+  await page.getByRole('button', { name: 'Crear sucursal' }).click();
+  await expect(page).toHaveURL(/\/sucursales\/\d+$/);
+  await expect(page.getByText(/Sucursal E2E/)).toBeVisible();
+});
+
+test('Avanzado no ve Sucursales en el menú por plan', async ({ page }) => {
+  await iniciarSesion(page, PLANES.avanzado);
+  await abrirPantalla(page, '/nucleo');
+  await expect(page.getByText('Sucursales', { exact: true })).toHaveCount(0);
+});

@@ -2278,11 +2278,59 @@ export interface paths {
         };
         get: operations["sucursal.index"];
         put?: never;
+        post: operations["sucursalAdministracion.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/administracion/sucursales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sucursalAdministracion.adminIndex"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/sucursales/{sucursal}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sucursalAdministracion.show"];
+        put: operations["sucursalAdministracion.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sucursales/{sucursal}/estado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["sucursalAdministracion.estado"];
         trace?: never;
     };
     "/terminales": {
@@ -2826,6 +2874,10 @@ export interface components {
         CambiarEstadoPedidoRequest: {
             /** @enum {string} */
             estado: "pendiente" | "preparando" | "en_camino" | "entregado" | "cancelado";
+        };
+        /** CambiarEstadoSucursalRequest */
+        CambiarEstadoSucursalRequest: {
+            activo: boolean;
         };
         /** CambiarPasswordRequest */
         CambiarPasswordRequest: {
@@ -3592,6 +3644,12 @@ export interface components {
             descripcion?: string | null;
             permisos?: number[] | null;
         };
+        /** GuardarSucursalRequest */
+        GuardarSucursalRequest: {
+            nombre: string;
+            direccion?: string | null;
+            telefono?: string | null;
+        };
         /** GuardarTerminalRequest */
         GuardarTerminalRequest: {
             activo?: boolean;
@@ -4282,6 +4340,14 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /** SucursalResource */
+        SucursalResource: {
+            id: number;
+            nombre: string;
+            direccion: string | null;
+            telefono: string | null;
+            activo: boolean;
+        };
         /** SupervisorDisponibleResource */
         SupervisorDisponibleResource: {
             id: number;
@@ -4484,6 +4550,7 @@ export type CajaSaldoResource = components['schemas']['CajaSaldoResource'];
 export type CajaSesionResource = components['schemas']['CajaSesionResource'];
 export type CambiarEstadoOrdenRequest = components['schemas']['CambiarEstadoOrdenRequest'];
 export type CambiarEstadoPedidoRequest = components['schemas']['CambiarEstadoPedidoRequest'];
+export type CambiarEstadoSucursalRequest = components['schemas']['CambiarEstadoSucursalRequest'];
 export type CambiarPasswordRequest = components['schemas']['CambiarPasswordRequest'];
 export type CancelarApartadoRequest = components['schemas']['CancelarApartadoRequest'];
 export type Categoria = components['schemas']['Categoria'];
@@ -4550,6 +4617,7 @@ export type GuardarPresentacionRequest = components['schemas']['GuardarPresentac
 export type GuardarProductoVarianteRequest = components['schemas']['GuardarProductoVarianteRequest'];
 export type GuardarReglaPrecioRequest = components['schemas']['GuardarReglaPrecioRequest'];
 export type GuardarRolRequest = components['schemas']['GuardarRolRequest'];
+export type GuardarSucursalRequest = components['schemas']['GuardarSucursalRequest'];
 export type GuardarTerminalRequest = components['schemas']['GuardarTerminalRequest'];
 export type GuardarUnidadMedidaRequest = components['schemas']['GuardarUnidadMedidaRequest'];
 export type ImpresoAbonoResource = components['schemas']['ImpresoAbonoResource'];
@@ -4594,6 +4662,7 @@ export type ReglaPrecioResource = components['schemas']['ReglaPrecioResource'];
 export type RolResource = components['schemas']['RolResource'];
 export type SesionResource = components['schemas']['SesionResource'];
 export type Sucursal = components['schemas']['Sucursal'];
+export type SucursalResource = components['schemas']['SucursalResource'];
 export type SupervisorDisponibleResource = components['schemas']['SupervisorDisponibleResource'];
 export type TerminalResource = components['schemas']['TerminalResource'];
 export type TransformacionResource = components['schemas']['TransformacionResource'];
@@ -10412,6 +10481,178 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sucursalAdministracion.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarSucursalRequest"];
+            };
+        };
+        responses: {
+            /** @description `SucursalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SucursalResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sucursalAdministracion.adminIndex": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `SucursalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SucursalResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: {
+                                q: string;
+                            };
+                            permisos: {
+                                ver: boolean;
+                            };
+                            limite: {
+                                maximo: string | number;
+                                uso: number;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "sucursalAdministracion.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sucursal ID */
+                sucursal: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `SucursalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SucursalResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "sucursalAdministracion.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sucursal ID */
+                sucursal: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarSucursalRequest"];
+            };
+        };
+        responses: {
+            /** @description `SucursalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SucursalResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sucursalAdministracion.estado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The sucursal ID */
+                sucursal: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiarEstadoSucursalRequest"];
+            };
+        };
+        responses: {
+            /** @description `SucursalResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SucursalResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "terminal.index": {

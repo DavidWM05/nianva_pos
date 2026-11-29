@@ -94,8 +94,11 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `solicitud_invalida` | 400 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `stock_insuficiente` | 422 | `App\Modules\Inventario\Exceptions\StockInsuficienteException` | Inventario | variante_id, sucursal_id, solicitado, disponible |
 | `stock_insumos_insuficiente` | 422 | `App\Modules\Produccion\Exceptions\StockInsumosInsuficienteException` | Produccion | — |
+| `sucursal_con_caja_abierta` | 422 | `App\Modules\Nucleo\Exceptions\SucursalConCajaAbiertaException` | Nucleo | sucursal_id |
+| `sucursal_con_usuarios_activos` | 422 | `App\Modules\Nucleo\Exceptions\SucursalConUsuariosActivosException` | Nucleo | sucursal_id, usuarios |
 | `sucursal_no_permitida` | 422 | `App\Modules\Nucleo\Exceptions\SucursalNoPermitidaException` | Nucleo | sucursal_id |
 | `sucursal_requerida` | 422 | `App\Modules\Nucleo\Exceptions\SucursalRequeridaException` | Nucleo | — |
+| `sucursal_ultima_activa` | 422 | `App\Modules\Nucleo\Exceptions\SucursalUltimaActivaException` | Nucleo | sucursal_id |
 | `supervisor_intentos_agotados` | 429 | `App\Modules\Nucleo\Exceptions\SupervisorIntentosAgotadosException` | Nucleo | — |
 | `supervisor_invalido` | 403 | `App\Modules\Nucleo\Exceptions\SupervisorInvalidoException` | Nucleo | — |
 | `supervisor_requerido` | 403 | `App\Modules\Nucleo\Exceptions\SupervisorRequeridoException` | Nucleo | consolidado_id |

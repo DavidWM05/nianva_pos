@@ -1,0 +1,42 @@
+<ui-page-header clave="sucursales" subtitulo="Sucursales activas e inactivas de la empresa">
+  @if (motivoNoCrear() === null) {
+    <ui-btn-crear acciones objeto="sucursal" genero="f" [ruta]="['nuevo']" />
+  }
+</ui-page-header>
+
+@if (motivoNoCrear(); as motivo) {
+  <p role="status">{{ motivo }}</p>
+}
+
+<ui-page [estado]="fallo() ? 'error' : cargando() && filas().length === 0 ? 'cargando' : 'listo'" forma="listado" (reintentar)="cargar()">
+  <ui-filter-bar [meta]="meta()" [hayFiltros]="hayFiltros()" (limpiar)="limpiar()">
+    <ui-campo #campoBuscar etiqueta="Buscar">
+      <input
+        #buscador
+        [id]="campoBuscar.controlId()"
+        type="search"
+        placeholder="Buscar"
+        [value]="busqueda()"
+        (keyup.enter)="buscar(buscador.value)"
+      />
+    </ui-campo>
+    <ui-campo etiqueta="Estado">
+      <select [value]="filtroActivo()" (change)="filtroActivo.set($any($event.target).value); cambioPagina()">
+        <option value="">Todas</option>
+        <option value="1">Activas</option>
+        <option value="0">Inactivas</option>
+      </select>
+    </ui-campo>
+  </ui-filter-bar>
+
+  <ui-tabla
+    [columnas]="columnas"
+    [filas]="filas()"
+    [meta]="meta()"
+    [cargando]="cargando()"
+    [filaInactiva]="esInactiva"
+    mensajeVacio="No hay sucursales que coincidan con la búsqueda."
+    (cambio)="alCambiar($event)"
+    (accion)="ejecutar($event)"
+  />
+</ui-page>

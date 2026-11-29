@@ -9,10 +9,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * @property int $tenant_id
  * @property string $nombre
+ * @property string|null $direccion
+ * @property string|null $telefono
+ * @property bool $activo
  */
 #[Fillable(['tenant_id', 'nombre', 'direccion', 'telefono', 'activo'])]
 class Sucursal extends Model
@@ -29,6 +33,16 @@ class Sucursal extends Model
         return [
             'activo' => 'boolean',
         ];
+    }
+
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        $usuario = Auth::user();
+        if (! $usuario instanceof Usuario || $usuario->esSuperadmin()) {
+            return null;
+        }
+
+        return self::sinTenant()->where('tenant_id', $usuario->getAttribute('tenant_id'))->whereKey($value)->first();
     }
 
     public function tenant(): BelongsTo

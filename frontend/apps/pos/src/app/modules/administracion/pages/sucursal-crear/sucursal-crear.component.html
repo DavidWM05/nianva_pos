@@ -1,0 +1,16 @@
+<ui-page-header clave="sucursales" subtitulo="Nueva sucursal" />
+<ui-page estado="listo" forma="formulario">
+  <form (ngSubmit)="guardar()">
+    <ui-campo etiqueta="Nombre" [requerido]="true">
+      <input type="text" name="nombre" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
+    </ui-campo>
+    <ui-campo etiqueta="Dirección">
+      <input type="text" name="direccion" [ngModel]="direccion()" (ngModelChange)="direccion.set($event)" />
+    </ui-campo>
+    <ui-campo etiqueta="Teléfono">
+      <input type="text" name="telefono" [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" />
+    </ui-campo>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    <ui-btn-enviar etiqueta="Crear sucursal" [enviando]="enviando()" [deshabilitado]="nombre().trim() === ''" />
+  </form>
+</ui-page>

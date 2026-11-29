@@ -910,6 +910,21 @@ export const appRoutes: Route[] = [
         ],
       },
       {
+        path: 'sucursales',
+        data: { breadcrumb: 'Sucursales' },
+        loadComponent: () => import('./modules/administracion/pages/sucursales-listado/sucursales-listado.component').then((m) => m.SucursalesListadoComponent),
+      },
+      {
+        path: 'sucursales/nuevo',
+        data: { breadcrumb: 'Nueva sucursal' },
+        loadComponent: () => import('./modules/administracion/pages/sucursal-crear/sucursal-crear.component').then((m) => m.SucursalCrearComponent),
+      },
+      {
+        path: 'sucursales/:id',
+        data: { breadcrumb: 'Sucursal' },
+        loadComponent: () => import('./modules/administracion/pages/sucursal-detalle/sucursal-detalle.component').then((m) => m.SucursalDetalleComponent),
+      },
+      {
         path: 'configuracion',
         data: { breadcrumb: 'Configuración' },
         loadComponent: () =>

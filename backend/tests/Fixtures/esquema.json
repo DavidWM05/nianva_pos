@@ -9908,6 +9908,14 @@
                     "id"
                 ],
                 "unico": true
+            },
+            {
+                "nombre": "sucursales_tenant_id_nombre_unique",
+                "columnas": [
+                    "tenant_id",
+                    "nombre"
+                ],
+                "unico": true
             }
         ],
         "llaves_foraneas": [
