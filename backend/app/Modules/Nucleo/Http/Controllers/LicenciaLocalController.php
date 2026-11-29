@@ -26,7 +26,7 @@ class LicenciaLocalController extends Controller
     {
         $licenciaLocal = LicenciaLocal::actual();
 
-        if ($licenciaLocal === null) {
+        if ($licenciaLocal === null || (! $licenciaLocal->tieneCredencial() && $licenciaLocal->getAttribute('prueba_desde') !== null)) {
             abort(404, 'Este tenant no tiene una licencia local registrada.');
         }
 

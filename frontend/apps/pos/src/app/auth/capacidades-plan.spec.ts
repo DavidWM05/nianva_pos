@@ -49,7 +49,7 @@ describe('Capacidades por plan', () => {
     expect(sesion.limite('sucursales')).toEqual(fixture.limites.sucursales);
     sesion.establecer({
       ...fixture,
-      licencia: { estado: 'revocada', modo_operativo: 'solo_lectura', motivo: 'revocada', gracia_hasta: null, soporte_hasta: null },
+      licencia: { estado: 'revocada', modo_operativo: 'solo_lectura', motivo: 'revocada', gracia_hasta: null, soporte_hasta: null, prueba_hasta: null },
     });
     expect(sesion.soloLectura()).toBe(true);
   });

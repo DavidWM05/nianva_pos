@@ -18,6 +18,7 @@ use Illuminate\Contracts\Session\Session;
  * Caso de uso de lectura de GET /sesion (API-09): todo lo que el frontend necesita para
  * armar el menu, los guards y los formatos, en una sola respuesta. Cruza Nucleo con
  * Configuracion (ARQ-03). Solo lectura: no abre transaccion.
+ * F7-PRUEBA: un GET puede iniciar la prueba antes de construir la respuesta.
  *
  * - terminal: seleccionada para esta sesión y limitada a la sucursal del usuario (SEG-12).
  * - perfil_giro: resume el perfil elegido por el tenant. Queda en null hasta que elige uno.
@@ -37,7 +38,7 @@ class ObtenerSesion
         private readonly EstadoLicenciaPos $estadoLicencia,
     ) {}
 
-    public function ejecutar(Usuario $usuario, ?Session $sesion = null): SesionDto
+    public function ejecutar(Usuario $usuario, ?Session $sesion = null, bool $iniciarPrueba = false): SesionDto
     {
         $usuario->loadMissing(['roles', 'sucursal', 'tenant']);
         $configuracion = ConfiguracionTenant::actual();
@@ -45,6 +46,10 @@ class ObtenerSesion
         $terminal = $this->terminalDeSesion->actual($usuario, $sesion);
 
         $tenantId = $usuario->tenant?->id;
+        if ($tenantId !== null && $iniciarPrueba && ! config('licencias.permitir_concesion_local')) {
+            $this->estadoLicencia->iniciarPrueba($tenantId);
+        }
+
         $claveGiro = $configuracion?->perfil_giro;
         $perfil = $tenantId === null || $claveGiro === null ? null : PerfilesGiro::buscar($claveGiro);
 

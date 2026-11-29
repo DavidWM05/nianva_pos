@@ -21292,6 +21292,7 @@
                                     "instancia_distinta",
                                     "token_invalido",
                                     "gracia_agotada",
+                                    "prueba_vencida",
                                     null
                                 ]
                             },
@@ -21306,6 +21307,12 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "prueba_hasta": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         },
                         "required": [
@@ -21313,7 +21320,8 @@
                             "modo_operativo",
                             "motivo",
                             "gracia_hasta",
-                            "soporte_hasta"
+                            "soporte_hasta",
+                            "prueba_hasta"
                         ]
                     },
                     "perfil_giro": {

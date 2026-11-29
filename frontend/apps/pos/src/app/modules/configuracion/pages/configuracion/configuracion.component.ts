@@ -157,6 +157,8 @@ export class ConfiguracionComponent implements OnInit {
         return 'La licencia pertenece a otra instalación. Usa el código de esta instalación.';
       case 'token_invalido':
         return 'No se pudo verificar la licencia instalada. Revisa la activación.';
+      case 'prueba_vencida':
+        return 'El periodo de prueba terminó. Puedes consultar y exportar; activa la licencia para volver a guardar cambios.';
       case 'gracia_agotada':
         return 'La gracia terminó. Activa la licencia para volver a operar.';
       default:

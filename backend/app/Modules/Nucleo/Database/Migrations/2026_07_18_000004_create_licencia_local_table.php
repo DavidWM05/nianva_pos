@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('licencia_local', function (Blueprint $table) {
             $table->id();
             $table->foreignId('tenant_id')->constrained('tenants')->cascadeOnDelete();
-            $table->enum('tipo', ['saas', 'pago_unico', 'anual', 'demo']);
+            $table->enum('tipo', ['saas', 'pago_unico', 'anual', 'demo'])->nullable();
             $table->foreignId('plan_id')->nullable()
                 ->comment('NULL si no aplica (pago_unico)')
                 ->constrained('planes_suscripcion')->nullOnDelete();
@@ -20,6 +20,7 @@ return new class extends Migration
             $table->enum('estado', ['activa', 'vencida', 'revocada', 'prueba'])->default('activa');
             $table->text('token_firmado')->comment('JWT firmado por el servidor central');
             $table->dateTime('ultima_validacion')->nullable();
+            $table->dateTime('prueba_desde')->nullable();
             $table->dateTime('created_at')->useCurrent();
             $table->dateTime('updated_at')->useCurrent()->useCurrentOnUpdate();
         });

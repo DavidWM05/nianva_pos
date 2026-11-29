@@ -20,6 +20,7 @@ function sesion(permisos: string[], modulos: string[]): Sesion {
       motivo: null,
       gracia_hasta: null,
       soporte_hasta: null,
+      prueba_hasta: null,
     },
     perfil_giro: null,
   };

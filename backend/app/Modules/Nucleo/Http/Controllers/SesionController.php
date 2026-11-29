@@ -27,7 +27,11 @@ class SesionController extends Controller
         /** @var Usuario $usuario */
         $usuario = $request->user();
 
-        return new SesionResource($obtenerSesion->ejecutar($usuario, $request->hasSession() ? $request->session() : null));
+        return new SesionResource($obtenerSesion->ejecutar(
+            $usuario,
+            $request->hasSession() ? $request->session() : null,
+            iniciarPrueba: $request->isMethod('GET'),
+        ));
     }
 
     public function terminales(Request $request, TerminalDeSesion $terminales): AnonymousResourceCollection

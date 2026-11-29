@@ -175,7 +175,8 @@
             "modo_operativo": "operativa",
             "motivo": null,
             "gracia_hasta": null,
-            "soporte_hasta": null
+            "soporte_hasta": null,
+            "prueba_hasta": "2026-12-13T12:00:00Z"
         },
         "perfil_giro": null
     }

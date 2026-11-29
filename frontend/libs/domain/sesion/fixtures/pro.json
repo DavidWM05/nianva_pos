@@ -196,7 +196,8 @@
             "modo_operativo": "operativa",
             "motivo": null,
             "gracia_hasta": null,
-            "soporte_hasta": "2027-11-27"
+            "soporte_hasta": "2027-11-27",
+            "prueba_hasta": null
         },
         "perfil_giro": {
             "clave": "abarrotes",

@@ -19,6 +19,7 @@ return [
     'revalidacion_cron' => env('LICENCIAS_REVALIDACION_CRON', '0 3 * * *'),
     // Habilita la concesión local para desarrollo y e2e cuando falta una licencia.
     'permitir_concesion_local' => $concesionLocal,
+    'dias_prueba' => 15,
     // Archivo privado con el UUID persistente de esta instalación.
     'archivo_instancia' => env('LICENCIAS_ARCHIVO_INSTANCIA', storage_path('app/private/identidad-licencia')),
     // El responsable fija aquí el ID oficial de nianva-pos al darlo de alta en producción.

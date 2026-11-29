@@ -189,7 +189,8 @@
             "modo_operativo": "operativa",
             "motivo": null,
             "gracia_hasta": "2026-12-04T08:00:00Z",
-            "soporte_hasta": null
+            "soporte_hasta": null,
+            "prueba_hasta": null
         },
         "perfil_giro": {
             "clave": "ropa-calzado",
