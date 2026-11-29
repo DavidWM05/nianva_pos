@@ -20,13 +20,14 @@ import { breakpoints } from '@nianva/ui-tokens';
 
     <ui-section titulo="Colores semánticos">
       <ul>
-        <li>--nv-primario: #2563eb</li>
-        <li>--nv-texto: #0f172a</li>
-        <li>--nv-texto-suave: #475569</li>
-        <li>--nv-peligro: #dc2626</li>
-        <li>--nv-exito: #16a34a</li>
-        <li>--nv-advertencia: #d97706</li>
-        <li>--nv-info: #0891b2</li>
+        <li>--nv-primario (violeta de marca)</li>
+        <li>--nv-acento (naranja de marca)</li>
+        <li>--nv-texto</li>
+        <li>--nv-texto-suave</li>
+        <li>--nv-peligro</li>
+        <li>--nv-exito</li>
+        <li>--nv-advertencia (ámbar, no naranja)</li>
+        <li>--nv-info</li>
       </ul>
     </ui-section>
 

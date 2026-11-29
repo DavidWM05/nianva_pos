@@ -39,7 +39,10 @@ usuario permite elegir cualquiera de las tres opciones.
 ## Compatibilidad
 
 Los valores primitivos son los mismos de la lib anterior `design-tokens`; el tema claro no
-cambia. Los tokens semanticos (`fondo`, `texto`, `primario`, estados, etc.) son la base para
+cambia.
+
+Corrección UI-19/H1a: la paleta ya no usa el azul de Tailwind ni los neutros slate; el primario
+es violeta de marca, se agrega `accent` naranja y el oscuro usa índigo (`#14112a`/`#1e1640`). Los tokens semanticos (`fondo`, `texto`, `primario`, estados, etc.) son la base para
 las pantallas nuevas y para `ui-modal`.
 
 ## Tema de Angular Material

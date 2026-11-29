@@ -158,7 +158,7 @@ Incluye los ajustes anotados al cerrar la Fase 2 («Agua 1L ()», menú lateral 
 
 | Regla | Qué pide | Estado | Dónde se verifica | Encargo |
 |---|---|---|---|---|
-| UI-19 | Maquetación de página | Pendiente | — | — |
+| UI-19 | Maquetación de página | En curso (H1a) | Paleta de marca Nianva en `libs/ui/tokens` (violeta primario, naranja de acento, neutros índigo en oscuro); `tokens-contraste-marca.spec.ts` mide AA en ambos temas; `05_ui_sistema_diseno.md` documenta escalas y reglas. Capturas del catálogo pendientes de regenerar en Linux (entorno local Windows sin WSL/Docker). | UI19-H1a |
 
 ## Fase 7: planes y licencia
 
