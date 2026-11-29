@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'tenant_id', 'tipo', 'plan_id', 'fecha_inicio', 'fecha_expiracion',
+    'tenant_id', 'tipo', 'plan_id', 'fecha_inicio', 'fecha_expiracion', 'prueba_desde',
     'estado', 'token_firmado', 'ultima_validacion', 'codigo_activacion', 'ultimo_contacto', 'soporte_hasta', 'rechazo_remoto',
 ])]
 class LicenciaLocal extends Model
@@ -31,6 +31,7 @@ class LicenciaLocal extends Model
             'fecha_inicio' => 'date',
             'fecha_expiracion' => 'date',
             'ultima_validacion' => 'datetime',
+            'prueba_desde' => 'immutable_datetime',
             'ultimo_contacto' => 'datetime',
             'soporte_hasta' => 'date',
             'codigo_activacion' => 'encrypted',

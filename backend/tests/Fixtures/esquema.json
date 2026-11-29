@@ -6175,6 +6175,12 @@
                 "default": null
             },
             {
+                "nombre": "prueba_desde",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "rechazo_remoto",
                 "tipo": "varchar",
                 "nullable": true,
@@ -6195,7 +6201,7 @@
             {
                 "nombre": "tipo",
                 "tipo": "varchar",
-                "nullable": false,
+                "nullable": true,
                 "default": null
             },
             {

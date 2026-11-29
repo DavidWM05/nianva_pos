@@ -47,6 +47,13 @@
               </ui-alert>
             }
 
+            @if (licenciaSesion()?.prueba_hasta; as pruebaHasta) {
+              <dl uiDatos>
+                <dt>Fin del periodo de prueba</dt>
+                <dd>{{ pruebaHasta | fechaHora }}</dd>
+              </dl>
+            }
+
             @if (licencia(); as licenciaActual) {
               <dl uiDatos>
                 <dt>Estado</dt>

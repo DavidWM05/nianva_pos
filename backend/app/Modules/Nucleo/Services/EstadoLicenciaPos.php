@@ -6,6 +6,8 @@ namespace App\Modules\Nucleo\Services;
 
 use App\Modules\Nucleo\Models\LicenciaLocal;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Support\Facades\Cache;
 use Psr\Clock\ClockInterface;
 
 final class EstadoLicenciaPos
@@ -21,6 +23,47 @@ final class EstadoLicenciaPos
         return LicenciaLocal::sinTenant()->where('tenant_id', $tenantId)->first();
     }
 
+    public function iniciarPrueba(int $tenantId): void
+    {
+        $licencia = $this->licencia($tenantId);
+        if ($licencia?->tieneCredencial() || $licencia?->getAttribute('prueba_desde') !== null) {
+            return;
+        }
+
+        $this->conBloqueo($tenantId, function () use ($tenantId): void {
+            $instante = CarbonImmutable::instance($this->reloj->now())->utc();
+            $licencia = LicenciaLocal::sinTenant()->firstOrCreate(['tenant_id' => $tenantId], [
+                'tipo' => null,
+                'fecha_inicio' => $instante->toDateString(),
+                'prueba_desde' => $instante,
+            ]);
+
+            if (! $licencia->tieneCredencial() && $licencia->getAttribute('prueba_desde') === null) {
+                $licencia->update(['prueba_desde' => $instante]);
+            }
+        });
+    }
+
+    /** @param \Closure(): LicenciaLocal $operacion */
+    // F7-PRUEBA: el bloqueo también cubre el inicio de prueba, que no devuelve una licencia.
+    /**
+     * @template T
+     *
+     * @param  \Closure(): T  $operacion
+     * @return T
+     */
+    public function conBloqueo(int $tenantId, \Closure $operacion): mixed
+    {
+        $timeout = (int) config('licencias.timeout_segundos', 10);
+
+        $almacen = Cache::store('database')->getStore();
+        if (! $almacen instanceof LockProvider) {
+            throw new \LogicException('El almacenamiento de licencias requiere bloqueos compartidos.');
+        }
+
+        return $almacen->lock('licencia-pos:'.$tenantId, max(30, $timeout + 15))->block(5, $operacion);
+    }
+
     /** @return array{tipo: string, fecha_expiracion: ?string, soporte_hasta: ?string, concesion: array{plan_codigo: string, features: list<string>, cuotas: array{terminales: int, sucursales: int}}|null}|null */
     public function verificar(LicenciaLocal $licencia): ?array
     {
@@ -32,6 +75,8 @@ final class EstadoLicenciaPos
     }
 
     /** @return 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|null */
+    // F7-PRUEBA: también devuelve prueba_vencida cuando se agota la prueba sin credencial.
+    /** @return 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|null */
     public function motivo(?LicenciaLocal $licencia): ?string
     {
         if ($licencia === null) {
@@ -48,7 +93,16 @@ final class EstadoLicenciaPos
 
         $datos = $this->verificar($licencia);
         if ($datos === null) {
-            return $licencia->tieneCredencial() ? 'token_invalido' : null;
+            if ($licencia->tieneCredencial()) {
+                return 'token_invalido';
+            }
+
+            $hasta = $this->pruebaHasta($licencia);
+            $ahora = $this->reloj->now();
+
+            return $hasta !== null && ($ahora < $licencia->getAttribute('prueba_desde') || $ahora >= $hasta)
+                ? 'prueba_vencida'
+                : null;
         }
 
         if ($datos['tipo'] === 'pago_unico') {
@@ -59,6 +113,8 @@ final class EstadoLicenciaPos
     }
 
     /** @return array{estado: 'sin_licencia'|'activa'|'prueba'|'vencida'|'revocada', modo_operativo: 'operativa'|'solo_lectura', motivo: 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|null, gracia_hasta: string|null, soporte_hasta: string|null} */
+    // F7-PRUEBA: se suma la fecha de corte y el motivo de vencimiento de prueba.
+    /** @return array{estado: 'sin_licencia'|'activa'|'prueba'|'vencida'|'revocada', modo_operativo: 'operativa'|'solo_lectura', motivo: 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|null, gracia_hasta: string|null, soporte_hasta: string|null, prueba_hasta: string|null} */
     public function paraSesion(int $tenantId): array
     {
         $licencia = $this->licencia($tenantId);
@@ -77,7 +133,17 @@ final class EstadoLicenciaPos
             'motivo' => $motivo,
             'gracia_hasta' => $licencia === null ? null : $this->graciaHasta($licencia)?->utc()->format('Y-m-d\TH:i:s\Z'),
             'soporte_hasta' => $licencia === null ? null : ($this->verificar($licencia)['soporte_hasta'] ?? null),
+            'prueba_hasta' => $this->pruebaHasta($licencia)?->format('Y-m-d\TH:i:s\Z'),
         ];
+    }
+
+    private function pruebaHasta(?LicenciaLocal $licencia): ?CarbonImmutable
+    {
+        if ($licencia === null || $licencia->tieneCredencial() || config('licencias.permitir_concesion_local')) {
+            return null;
+        }
+
+        return $licencia->getAttribute('prueba_desde')?->utc()->addDays((int) config('licencias.dias_prueba'));
     }
 
     public function agotada(LicenciaLocal $licencia, ?string $fecha): bool

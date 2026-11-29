@@ -7,7 +7,6 @@ use App\Modules\Nucleo\Models\LicenciaLocal;
 use App\Modules\Nucleo\Models\Tenant;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Psr\Clock\ClockInterface;
 
@@ -42,11 +41,11 @@ class LicenciaClienteService
             throw new LicenciaActivacionFallidaException('Ingresa un código de activación válido.', 'codigo_invalido');
         }
 
-        return $this->conBloqueo($tenant->id, function () use ($tenant, $codigo): LicenciaLocal {
-            $licencia = $this->estado->licencia($tenant->id) ?? new LicenciaLocal(['tenant_id' => $tenant->id]);
+        return $this->estado->conBloqueo($tenant->id, function () use ($tenant, $codigo): LicenciaLocal {
+            $licencia = $this->estado->licencia($tenant->id);
             $instancia = $this->identidad->identificador();
             $momento = $this->reloj->now();
-            $token = $licencia->getAttribute('codigo_activacion') === $codigo && $this->estado->verificar($licencia) !== null
+            $token = $licencia !== null && $licencia->getAttribute('codigo_activacion') === $codigo && $this->estado->verificar($licencia) !== null
                 ? $licencia->getAttribute('token_firmado') : null;
             $respuesta = $this->contactar($codigo, $instancia, $token);
             if ($respuesta === null) {
@@ -73,6 +72,7 @@ class LicenciaClienteService
                 }, $motivo);
             }
 
+            $licencia ??= new LicenciaLocal(['tenant_id' => $tenant->id]);
             $licencia->setAttribute('codigo_activacion', $codigo);
             $licencia->setAttribute('ultimo_contacto', $momento);
             $this->confirmar($licencia, $firmado, $momento);
@@ -83,7 +83,7 @@ class LicenciaClienteService
 
     public function revalidar(LicenciaLocal $licencia): LicenciaLocal
     {
-        return $this->conBloqueo((int) $licencia->getAttribute('tenant_id'), function () use ($licencia): LicenciaLocal {
+        return $this->estado->conBloqueo((int) $licencia->getAttribute('tenant_id'), function () use ($licencia): LicenciaLocal {
             $actual = $this->estado->licencia((int) $licencia->getAttribute('tenant_id')) ?? $licencia;
             $codigo = $actual->getAttribute('codigo_activacion');
             if ($codigo === null) {
@@ -131,14 +131,6 @@ class LicenciaClienteService
 
             return $actual;
         });
-    }
-
-    /** @param \Closure(): LicenciaLocal $operacion */
-    private function conBloqueo(int $tenantId, \Closure $operacion): LicenciaLocal
-    {
-        $timeout = (int) config('licencias.timeout_segundos', 10);
-
-        return Cache::lock('licencia-pos:'.$tenantId, max(30, $timeout + 15))->block(5, $operacion);
     }
 
     private function contactar(string $codigo, string $instancia, ?string $token): ?Response

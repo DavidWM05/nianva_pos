@@ -59,6 +59,7 @@ final class SesionPorPlanTest extends TestCase
         $usuario = $this->usuario();
         LicenciaLocal::factory()->create(['tenant_id' => $usuario->tenant_id, 'estado' => 'activa']);
 
+        $this->travelTo(CarbonImmutable::parse('2026-11-28T12:00:00Z'));
         $this->getJson('/api/v1/sesion')->assertOk()
             ->assertJsonPath('data.plan.codigo', 'basico')
             ->assertJsonPath('data.licencia', [
@@ -67,6 +68,7 @@ final class SesionPorPlanTest extends TestCase
                 'motivo' => null,
                 'gracia_hasta' => null,
                 'soporte_hasta' => null,
+                'prueba_hasta' => '2026-12-13T12:00:00Z',
             ]);
     }
 

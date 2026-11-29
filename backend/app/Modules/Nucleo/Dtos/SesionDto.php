@@ -23,6 +23,18 @@ final readonly class SesionDto
      * @param  list<string>  $modulosActivos
      * @param  array{locale: string, moneda: string, zona_horaria: string}  $regional
      */
+    // F7-PRUEBA: el contrato incluye prueba_hasta y el motivo prueba_vencida.
+    /**
+     * @param  array{id: int, nombre: string}|null  $sucursal
+     * @param  array{id: int, nombre: string, sucursal_id: int}|null  $terminal
+     * @param  array{codigo: string, nombre: string, features: list<string>}|null  $plan
+     * @param  array{terminales: array{maximo: int, uso: int}, sucursales: array{maximo: int, uso: int}}|null  $limites
+     * @param  array{estado: 'sin_licencia'|'activa'|'prueba'|'vencida'|'revocada', modo_operativo: 'operativa'|'solo_lectura', motivo: 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|null, gracia_hasta: string|null, soporte_hasta: string|null, prueba_hasta: string|null}|null  $licencia
+     * @param  array{clave: string, nombre: string}|null  $perfilGiro
+     * @param  list<string>  $permisos
+     * @param  list<string>  $modulosActivos
+     * @param  array{locale: string, moneda: string, zona_horaria: string}  $regional
+     */
     public function __construct(
         public Usuario $usuario,
         public ?array $sucursal,
