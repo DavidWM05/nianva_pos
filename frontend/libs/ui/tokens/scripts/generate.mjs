@@ -15,6 +15,9 @@ const primitivos = [];
 for (const [nombre, valor] of Object.entries(datos.primitive.color.primary)) {
   primitivos.push([`--nv-color-primary-${nombre}`, valor]);
 }
+for (const [nombre, valor] of Object.entries(datos.primitive.color.accent)) {
+  primitivos.push([`--nv-color-accent-${nombre}`, valor]);
+}
 for (const [nombre, valor] of Object.entries(datos.primitive.color.surface)) {
   primitivos.push([`--nv-color-surface-${nombre}`, valor]);
 }
@@ -51,6 +54,9 @@ const alias = [];
 
 for (const nombre of Object.keys(datos.primitive.color.primary)) {
   alias.push([`--nucleo-color-primary-${nombre}`, `--nv-color-primary-${nombre}`]);
+}
+for (const nombre of Object.keys(datos.primitive.color.accent)) {
+  alias.push([`--nucleo-color-accent-${nombre}`, `--nv-color-accent-${nombre}`]);
 }
 for (const nombre of Object.keys(datos.primitive.color.surface)) {
   alias.push([`--nucleo-color-surface-${nombre}`, `--nv-color-surface-${nombre}`]);

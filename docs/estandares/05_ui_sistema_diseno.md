@@ -340,3 +340,66 @@ mueven a la lib nueva que corresponda.
 ## Excepciones
 
 Ninguna acordada.
+
+## Paleta de marca Nianva (UI-19 / H1a)
+
+La fuente sigue siendo `frontend/libs/ui/tokens/tokens.json`; `tokens.css` y `material.scss` se generan con
+`node libs/ui/tokens/scripts/generate.mjs`. No se editan a mano.
+
+### Escalas primitivas
+
+| Escala | Uso | Muestras |
+|---|---|---|
+| `primary` | violeta de marca: interacción, enlaces, foco y selección | 500 `#8b5cf6`, 600 `#7c3aed`, 700 `#6d28d9`, 900 `#4c1d95` |
+| `accent` | naranja de marca: CTA puntual, indicador activo y gráficas | 500 `#f97316`, 600 `#ea580c`, 700 `#c2410c`, 900 `#7c2d12` |
+| `surface` | neutros fríos con tinte violeta | 0 `#ffffff`, 50 `#f8f7fc`, 200 `#e4e1ef`, 700 `#423c52`, 900 `#1c1828`, 950 `#14112a` |
+| semánticos | estados | éxito `#15803d`, peligro `#b91c1c`, advertencia `#b45309` (ámbar), info `#0e7490` |
+
+El oscuro de marca usa `#14112a` de fondo y `#1e1640` para superficie/elevado. El primario oscuro es el
+violeta claro `#c4b5fd`; el acento oscuro es `#f97316` con texto `#14112a`.
+
+### Semánticos por tema
+
+| Token | Claro | Oscuro |
+|---|---|---|
+| `--nv-fondo` | `#f8f7fc` | `#14112a` |
+| `--nv-superficie` | `#ffffff` | `#1e1640` |
+| `--nv-texto` | `#1c1828` | `#f5f3ff` |
+| `--nv-texto-suave` | `#57506b` | `#c4b5fd` |
+| `--nv-primario` / `--nv-primario-texto` | `#7c3aed` / `#ffffff` | `#c4b5fd` / `#14112a` |
+| `--nv-acento` / `--nv-acento-texto` | `#c2410c` / `#ffffff` | `#f97316` / `#14112a` |
+| `--nv-acento-suave` | `#ffedd5` | `#431407` |
+| `--nv-foco` | `#7c3aed` | `#c4b5fd` |
+
+Los alias temporales de primitivos incluyen `--nucleo-color-accent-*` para acompañar a los `--nucleo-*`
+existentes. El indicador del ítem activo de la barra lateral usa `--nv-acento-suave` y `--nv-acento`.
+
+### Regla de uso
+
+- ~90 % neutros: fondos, superficies, bordes y texto.
+- Morado para interacción: enlaces, botones, foco y selección.
+- Naranja poco: CTA principal puntual (como COBRAR), indicador del menú activo y gráficas.
+- Botón con texto blanco sobre naranja: usar el 700 (`--nv-acento` en claro); el 500 no cumple AA con blanco.
+- Degradados naranja→morado solo en login, bloqueo y estados vacíos; nunca en tablas ni formularios.
+
+### Contraste (WCAG AA)
+
+| Par | Claro | Oscuro | Mínimo |
+|---|---:|---:|---:|
+| texto / fondo | 16.27:1 | 16.75:1 | 4.5 |
+| texto-suave / fondo | 7.13:1 | 9.95:1 | 4.5 |
+| texto / superficie | 17.35:1 | 15.39:1 | 4.5 |
+| primario-texto / primario | 5.70:1 | 9.95:1 | 4.5 |
+| acento-texto / acento | 5.18:1 | 6.55:1 | 4.5 |
+| acento / acento-suave | 4.52:1 | 5.58:1 | 4.5 |
+| peligro / superficie | 6.47:1 | 6.10:1 | 4.5 |
+| éxito / superficie | 5.02:1 | 9.69:1 | 4.5 |
+| advertencia / superficie | 5.02:1 | 10.11:1 | 4.5 |
+| info / superficie | 5.36:1 | 9.34:1 | 4.5 |
+| foco / fondo | 5.35:1 | 9.95:1 | 3.0 |
+
+El test `libs/ui/tokens/src/lib/tokens-contraste-marca.spec.ts` lee los pares de `tokens.json` y exige estos
+mínimos en los dos temas.
+
+Última corrección: `--nv-primario` ya no es azul Tailwind y `--nv-fondo` oscuro ya no es slate; la paleta
+de marca se aplica desde los tokens.
