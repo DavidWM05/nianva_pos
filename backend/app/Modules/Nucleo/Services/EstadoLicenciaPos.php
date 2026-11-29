@@ -77,6 +77,8 @@ final class EstadoLicenciaPos
     /** @return 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|null */
     // F7-PRUEBA: también devuelve prueba_vencida cuando se agota la prueba sin credencial.
     /** @return 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|null */
+    // F7-CIERRE: el motivo también puede indicar un reloj atrasado en anual o demo.
+    /** @return 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|'reloj_atrasado'|null */
     public function motivo(?LicenciaLocal $licencia): ?string
     {
         if ($licencia === null) {
@@ -109,12 +111,20 @@ final class EstadoLicenciaPos
             return null;
         }
 
+        $ultima = $licencia->getAttribute('ultima_validacion')?->toImmutable();
+        if (in_array($datos['tipo'], ['anual', 'demo'], true) && $ultima !== null
+            && $this->reloj->now() < $ultima->subMinutes((int) config('licencias.tolerancia_reloj_minutos'))) {
+            return 'reloj_atrasado';
+        }
+
         return $this->agotada($licencia, $datos['fecha_expiracion']) ? 'gracia_agotada' : null;
     }
 
     /** @return array{estado: 'sin_licencia'|'activa'|'prueba'|'vencida'|'revocada', modo_operativo: 'operativa'|'solo_lectura', motivo: 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|null, gracia_hasta: string|null, soporte_hasta: string|null} */
     // F7-PRUEBA: se suma la fecha de corte y el motivo de vencimiento de prueba.
     /** @return array{estado: 'sin_licencia'|'activa'|'prueba'|'vencida'|'revocada', modo_operativo: 'operativa'|'solo_lectura', motivo: 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|null, gracia_hasta: string|null, soporte_hasta: string|null, prueba_hasta: string|null} */
+    // F7-CIERRE: el motivo también puede indicar un reloj atrasado en anual o demo.
+    /** @return array{estado: 'sin_licencia'|'activa'|'prueba'|'vencida'|'revocada', modo_operativo: 'operativa'|'solo_lectura', motivo: 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|'reloj_atrasado'|null, gracia_hasta: string|null, soporte_hasta: string|null, prueba_hasta: string|null} */
     public function paraSesion(int $tenantId): array
     {
         $licencia = $this->licencia($tenantId);

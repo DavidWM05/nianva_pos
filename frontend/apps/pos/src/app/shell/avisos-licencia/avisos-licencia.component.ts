@@ -51,6 +51,8 @@ export class AvisosLicenciaComponent {
         return 'no se pudo verificar la licencia instalada';
       case 'prueba_vencida':
         return 'el periodo de prueba terminó';
+      case 'reloj_atrasado':
+        return 'el reloj del equipo está atrasado; corrige la fecha y hora del sistema';
       case 'gracia_agotada':
         return 'la gracia terminó';
       default:

@@ -12,6 +12,8 @@ Valores vigentes (2026-11-28): el emisor de producción es `https://licencias.ni
 
 En `GET /api/v1/sesion`, `licencia.estado` conserva `sin_licencia` durante y después de la prueba. `licencia.prueba_hasta` entrega el corte RFC3339 en UTC con `Z` o `null` con credencial o concesión local. El formulario de activación sigue disponible en solo lectura.
 
+Una licencia firmada `anual` o `demo` pasa a solo lectura con motivo `reloj_atrasado` si el reloj está más de 10 minutos por detrás de la última confirmación. La evaluación conserva los datos de licencia. Corregir la fecha y hora y revalidar con conexión recupera la operación si la licencia sigue vigente. La revalidación exitosa guarda la hora del momento de la confirmación. Las licencias de pago único no están sujetas a esta regla.
+
 ## Pantalla de licencia en P2
 
 Con el interruptor `LICENCIAS_PERMITIR_CONCESION_LOCAL` en `true`, el backend acepta `LICENCIAS_PRODUCTO_ID` y `LICENCIAS_LLAVES` para pruebas: el primero fija el entero de producto y el segundo una carpeta con los PEM de prueba. Con el interruptor en `false` ambos se ignoran y rigen el producto y los PEM de `resources/licencias` del código. El ajuste solo existe para permitir el e2e con un emisor falso; no es un bypass de producción.

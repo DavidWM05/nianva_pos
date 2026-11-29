@@ -91,15 +91,16 @@
 
 ### ARQ-06 · Features por plan, verificadas en el servidor
 - **Regla:**
-  - cada ruta de un módulo opcional lleva el middleware `modulo:<clave>` (`ModuloActivo`, que
-    se hereda de Pro), ampliado para leer las features del plan además de `modulos_activos`;
+  - las rutas restringidas por plan usan `feature:<clave>`. Las de un módulo opcional usan
+    `modulo:<clave>`, que primero exige la feature del plan y después comprueba
+    `modulos_activos`; una preferencia apagada devuelve 403 `modulo_no_activo`;
   - la licencia o el plan conceden la feature, y el tenant puede apagarla, pero nunca
     encenderla si su plan no la incluye;
-  - los límites (sucursales, terminales, usuarios) se validan en la Action que crea el recurso;
+  - los límites de sucursales y terminales se validan en la Action que crea el recurso. Los usuarios son ilimitados;
   - el frontend oculta lo que no está incluido, pero la autoridad es el backend.
 - **Por qué:** el tabulador vende el mismo código en planes con features distintas; si el
   límite solo existe en el menú, cualquier llamada directa a la API lo salta.
-- **Verifica:** un test por feature (plan sin la feature → 403 `modulo_no_activo`) y otro por
+- **Verifica:** un test por feature (plan sin la feature → 403 `feature_no_concedida`) y otro por
   límite (→ 422 `limite_plan_excedido`).
 - **Desde:** Fase 7. El middleware y la convención se fijan en la Fase 1.
 

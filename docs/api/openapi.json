@@ -21293,6 +21293,7 @@
                                     "token_invalido",
                                     "gracia_agotada",
                                     "prueba_vencida",
+                                    "reloj_atrasado",
                                     null
                                 ]
                             },
