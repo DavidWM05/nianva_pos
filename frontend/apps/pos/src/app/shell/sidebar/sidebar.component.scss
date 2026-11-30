@@ -6,7 +6,7 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  width: 260px;
+  width: 16.25rem;
   height: 100%;
   background: var(--nv-superficie);
   border-right: 1px solid var(--nv-borde);
@@ -15,7 +15,7 @@
 }
 
 .sidebar--collapsed {
-  width: 64px;
+  width: 4rem;
 }
 
 .sidebar__header {
@@ -53,13 +53,16 @@
   border-radius: var(--nv-radius-md);
   color: var(--nv-texto);
   text-decoration: none;
-  font-size: var(--nv-font-size-sm);
+  min-height: 2.75rem;
+  font-size: var(--nv-font-size-md);
   white-space: nowrap;
 
   &:hover {
     background: var(--nv-fondo);
   }
 }
+
+.sidebar__link .pi { font-size: calc(var(--nv-font-size-md) * 1.25); }
 
 .sidebar__link--active {
   background: var(--nv-acento-suave);
@@ -87,13 +90,10 @@
   background: none;
   border: none;
   cursor: pointer;
-  font-size: var(--nv-font-size-xs);
+  min-height: 2.75rem;
+  font-size: var(--nv-font-size-sm);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--nv-texto-suave);
-
-  &:hover {
-    color: var(--nv-texto);
-  }
+  color: var(--nv-texto);
 }

@@ -61,7 +61,8 @@ describe('MenuUsuarioComponent', () => {
   it('el tema se ofrece como tres opciones de radio y la elegida queda marcada', async () => {
     await abrir();
 
-    const radios = [...(panel()?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];
+    // H9: se acota al grupo Tema porque el menú también tiene Tamaño de texto.
+    const radios = [...(panel()?.querySelectorAll<HTMLElement>('[role="group"][aria-label="Tema"] [role="menuitemradio"]') ?? [])];
 
     expect(radios.map((r) => r.textContent?.trim())).toEqual(['Tema claro', 'Tema oscuro', 'Tema del sistema']);
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);

@@ -1,0 +1,12 @@
+/*
+ * Preferencia de tamano de texto (H9). Normal mantiene el tamano actual; las otras dos escalan
+ * el font-size raiz para que todos los tokens rem crezcan juntos. No se aplica a impresos:
+ * libs/ui/print fija sus propios px/em.
+ */
+html[data-nv-tamano-texto='grande'] {
+  font-size: 112.5%;
+}
+
+html[data-nv-tamano-texto='muy-grande'] {
+  font-size: 125%;
+}

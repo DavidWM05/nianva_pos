@@ -9,9 +9,15 @@ import { AuthService } from '../../auth/auth.service';
 import { AuthStateService } from '../../auth/auth-state.service';
 import { BloqueoSesionService } from '../../auth/bloqueo-sesion.service';
 import { TemaPreferido, TemaService } from '../../core/tema.service';
+import { TamanoTexto, TamanoTextoService } from '../../core/tamano-texto.service';
 
 interface OpcionTema {
   readonly valor: TemaPreferido;
+  readonly etiqueta: string;
+}
+
+interface OpcionTamanoTexto {
+  readonly valor: TamanoTexto;
   readonly etiqueta: string;
 }
 
@@ -37,6 +43,13 @@ export class MenuUsuarioComponent {
   private readonly bloqueo = inject(BloqueoSesionService);
   private readonly toast = inject(ToastService);
   protected readonly tema = inject(TemaService);
+  protected readonly tamanoTexto = inject(TamanoTextoService);
+
+  protected readonly opcionesTamanoTexto: readonly OpcionTamanoTexto[] = [
+    { valor: 'normal', etiqueta: 'Texto normal' },
+    { valor: 'grande', etiqueta: 'Texto grande' },
+    { valor: 'muy-grande', etiqueta: 'Texto muy grande' },
+  ];
 
   protected readonly opcionesTema: readonly OpcionTema[] = [
     { valor: 'claro', etiqueta: 'Tema claro' },
@@ -52,6 +65,10 @@ export class MenuUsuarioComponent {
 
   protected elegirTema(valor: TemaPreferido): void {
     this.tema.establecer(valor);
+  }
+
+  protected elegirTamanoTexto(valor: TamanoTexto): void {
+    this.tamanoTexto.establecer(valor);
   }
 
   /**
