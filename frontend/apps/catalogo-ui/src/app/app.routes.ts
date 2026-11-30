@@ -38,6 +38,10 @@ export const appRoutes: Routes = [
     loadComponent: () => import('./paginas/forms.page').then((m) => m.FormsPage),
   },
   {
+    path: 'registro',
+    loadComponent: () => import('./paginas/registro.page').then((m) => m.RegistroPage),
+  },
+  {
     path: 'overlays',
     loadComponent: () => import('./paginas/overlays.page').then((m) => m.OverlaysPage),
   },

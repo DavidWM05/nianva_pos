@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, input, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { SkeletonComponent } from '@nianva/ui-feedback';
 import { MatButton } from '@angular/material/button';
 
@@ -18,7 +19,7 @@ export type FormaPagina = 'listado' | 'detalle' | 'formulario';
 @Component({
   selector: 'ui-page',
   standalone: true,
-  imports: [MatButton, SkeletonComponent],
+  imports: [MatButton, NgTemplateOutlet, SkeletonComponent],
   templateUrl: './page.component.html',
   styleUrl: './page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +28,11 @@ export class PageComponent {
   readonly estado = input.required<EstadoPagina>();
   readonly forma = input<FormaPagina>('detalle');
   readonly mensajeError = input('No se pudo cargar la información.');
+  /**
+   * Skeleton propio de una forma compuesta (por ejemplo, un registro con cabecera, rejilla,
+   * líneas y totales). Si no se pasa, se usa el de `forma`.
+   */
+  readonly plantillaCarga = input<TemplateRef<unknown> | null>(null);
 
   readonly reintentar = output<void>();
 }

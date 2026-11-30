@@ -152,6 +152,8 @@ mueven a la lib nueva que corresponda.
   ```
 
   - el detalle se abre en `ui-drawer`, desde el botón Ver, nunca al hacer clic en la fila;
+  - el drawer queda como vista rápida desde el listado; el registro completo se abre en `/:id`
+    con la plantilla de registro (UI-20);
   - crear o editar algo corto se hace en `ui-modal`; algo largo, en una página propia;
   - toda entidad raíz tiene sus rutas `/modulo`, `/modulo/nuevo` y `/modulo/:id` (se hereda de
     `.claude/CLAUDE.md` §4).
@@ -303,6 +305,38 @@ mueven a la lib nueva que corresponda.
   - el catálogo visual (UI-14) muestra cada forma de `ui-page` a 768, 1280 y 1920 px;
   - la regresión visual de Playwright compara esas capturas.
 - **Desde:** la revisión visual y optimización de UX/UI al terminar la Fase 6.
+
+### UI-20 · Plantilla de registro
+- **Regla:**
+  - todo registro usa `ui-registro` y tiene una sola pantalla: `/:id` abre en modo lectura con
+    Editar y `/nuevo` usa la misma plantilla en modo edición. El detalle y el formulario no se
+    duplican; el drawer de UI-09 queda solo como vista rápida desde el listado;
+  - hay dos variantes:
+    - **maestro** (producto, cliente, proveedor, sucursal, usuario, terminal…): cabecera; campos
+      principales en `ui-section` dentro de la rejilla de dos columnas de UI-19; lo secundario
+      en pestañas (`nucleo-record-tabs`);
+    - **documento** (venta, cotización, apartado, devolución, pedido, producción…): cabecera con
+      tercero, fecha, sucursal, folio y estado; datos editables de cabecera en la rejilla de dos
+      columnas desde `lg`; líneas a todo el ancho; totales a la derecha desde `lg`; acciones al
+      pie;
+  - `/nuevo` usa `ui-registro` con `[nuevo]="true"`: oculta el hueco de pestañas y las acciones
+    extra, y la cabecera va sin folio, estado ni metadatos de un registro guardado. Las
+    pestañas aparecen solo en un registro guardado;
+  - la cabecera del registro reemplaza a `ui-page-header` y al `<h2>` suelto; usa
+    `ui-registro-cabecera`;
+  - las líneas de un documento usan `ui-lineas`; los totales, `ui-totales`; las acciones van
+    siempre en `ui-form-actions`: en lectura, Editar (solo si se puede editar); en edición,
+    Guardar con `ui-btn-enviar` y Cancelar;
+  - las piezas usan solo tokens, resuelven lo angosto con `PantallaService` (UI-04), son
+    accesibles (UI-17) y tienen estados de carga y error (UI-18);
+  - una pantalla de registro no arma su propio `ui-page-header` + `<h2>`, ni su tabla de líneas o
+    panel de totales.
+- **Por qué:** unas 48 pantallas combinaban `ui-page`, `ui-section`, `ui-campo` y
+  `ui-form-actions` de formas distintas, con cabeceras duplicadas, totales sueltos y líneas
+  anidadas; en Lite cada formulario era un diseño nuevo.
+- **Verifica:** el generador `ui-registro` y el test de arquitectura que impide maquetar un
+  registro por fuera de la plantilla (los implementa H7b).
+- **Desde:** revisión visual UI-19.
 
 ## De las 28 reglas de `estandar_ui.md` de Lite a componentes
 

@@ -1,0 +1,71 @@
+<ng-template #cargando>
+  <div class="ui-registro__carga">
+    <ui-skeleton forma="bloque" alto="5rem" />
+    @if (variante() === 'maestro') {
+      <div class="ui-registro__carga-rejilla">
+        @for (bloque of [1, 2, 3, 4]; track bloque) {
+          <div class="ui-registro__carga-bloque">
+            <ui-skeleton forma="texto" ancho="35%" />
+            <ui-skeleton forma="bloque" alto="2.5rem" />
+            <ui-skeleton forma="bloque" alto="2.5rem" />
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="ui-registro__carga-documento">
+        <ui-skeleton forma="texto" ancho="30%" />
+        @for (linea of [1, 2, 3]; track linea) {
+          <ui-skeleton forma="bloque" alto="2.5rem" />
+        }
+        <div class="ui-registro__carga-totales">
+          <ui-skeleton forma="texto" ancho="60%" />
+          <ui-skeleton forma="texto" ancho="40%" />
+          <ui-skeleton forma="bloque" alto="2rem" />
+        </div>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ui-page
+  [estado]="estado()"
+  [forma]="forma()"
+  [plantillaCarga]="cargando"
+  (reintentar)="reintentar.emit()"
+>
+  <div class="ui-registro__contenido">
+    <ng-content select="[cabecera]" />
+
+    <div class="ui-registro__cuerpo">
+      <ng-content select="[cuerpo]" />
+    </div>
+
+    <div class="ui-registro__lineas">
+      <ng-content select="[lineas]" />
+    </div>
+
+    <div class="ui-registro__totales">
+      <ng-content select="[totales]" />
+    </div>
+
+    @if (!nuevo()) {
+      <div class="ui-registro__pestanas">
+        <ng-content select="[pestanas]" />
+      </div>
+    }
+
+    <ui-form-actions>
+      @if (!nuevo()) {
+        <ng-content select="[acciones-extra]" />
+      }
+      @if (modo() === 'lectura') {
+        @if (puedeEditar()) {
+          <button matButton="outlined" type="button" (click)="editar.emit()">Editar</button>
+        }
+      } @else {
+        <button matButton="outlined" type="button" (click)="cancelar.emit()">Cancelar</button>
+        <ui-btn-enviar etiqueta="Guardar" [enviando]="enviando()" (click)="guardar.emit()" />
+      }
+    </ui-form-actions>
+  </div>
+</ui-page>

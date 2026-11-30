@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host(.ui-totales--derecha) .ui-totales {
+  margin-left: auto;
+  width: fit-content;
+}
+
+.ui-totales {
+  display: grid;
+  min-width: 0;
+  padding: var(--nv-spacing-4);
+  border: 1px solid var(--nv-borde);
+  border-radius: var(--nv-radius-lg);
+  background: var(--nv-superficie);
+}
+
+.ui-totales__filas,
+.ui-totales__carga {
+  display: grid;
+  gap: var(--nv-spacing-2);
+  min-width: 0;
+}
+
+.ui-totales__fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--nv-spacing-6);
+  min-width: 0;
+}
+
+.ui-totales__fila--editable {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+
+.ui-totales__etiqueta {
+  color: var(--nv-texto-suave);
+  font-size: var(--nv-font-size-sm);
+}
+
+.ui-totales__valor,
+.ui-totales__total {
+  color: var(--nv-texto);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-totales__fila--total {
+  padding-top: var(--nv-spacing-3);
+  border-top: 1px solid var(--nv-borde);
+}
+
+.ui-totales__fila--total .ui-totales__etiqueta {
+  color: var(--nv-texto);
+  font-size: var(--nv-font-size-base);
+  font-weight: var(--nv-font-weight-semibold);
+}
+
+.ui-totales__total {
+  font-size: var(--nv-font-size-xl);
+  font-weight: var(--nv-font-weight-semibold);
+}

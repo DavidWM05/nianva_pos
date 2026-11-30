@@ -1,3 +1,12 @@
+ui-campo {
+  display: block;
+}
+
+// H6/H11: dentro de un formulario, un campo no debe quedar pegado al input anterior.
+form > ui-campo + ui-campo {
+  margin-top: var(--nv-spacing-4);
+}
+
 .ui-campo {
   display: grid;
   gap: var(--nv-spacing-1);

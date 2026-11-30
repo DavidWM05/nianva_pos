@@ -15,6 +15,12 @@
       "path": "../../libs/ui/report"
     },
     {
+      "path": "../../libs/ui-shared"
+    },
+    {
+      "path": "../../libs/ui/registro"
+    },
+    {
       "path": "../../libs/ui/print"
     },
     {

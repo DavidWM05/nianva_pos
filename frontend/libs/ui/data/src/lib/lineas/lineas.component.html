@@ -1,0 +1,91 @@
+@if (cargando()) {
+  <div class="ui-lineas__carga" aria-busy="true">
+    @for (fila of [1, 2, 3]; track fila) {
+      <ui-skeleton forma="bloque" alto="2.75rem" />
+    }
+  </div>
+} @else {
+  @if (modo() === 'edicion') {
+    <div class="ui-lineas__agregar">
+      <ng-content select="[agregar]" />
+    </div>
+  }
+
+  @if (!filas().length) {
+    <ui-empty mensaje="No hay líneas." />
+  } @else if (pantalla.angosta()) {
+    <ul uiTarjetas class="ui-lineas__tarjetas" [attr.aria-label]="titulo()">
+      @for (fila of filas(); track $index; let i = $index) {
+        <li uiTarjeta>
+          <h3 class="ui-tarjeta__titulo">{{ etiqueta(fila, i) }}</h3>
+          <dl uiDatos>
+            @for (columna of columnas(); track columna.campo) {
+              <dt>{{ columna.encabezado }}</dt>
+              <dd>
+                <ng-container
+                  [ngTemplateOutlet]="plantilla(columna.campo)"
+                  [ngTemplateOutletContext]="contexto(fila, i)"
+                />
+              </dd>
+            }
+          </dl>
+          @if (modo() === 'edicion') {
+            <div class="ui-lineas__acciones">
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="'Quitar línea ' + (i + 1) + ': ' + etiqueta(fila, i)"
+                (click)="quitarLinea(fila, i)"
+              >
+                <i class="pi pi-trash" aria-hidden="true"></i>
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="ui-lineas__desplazable">
+      <table class="ui-lineas__tabla" [attr.aria-label]="titulo()">
+        <thead>
+          <tr>
+            @for (columna of columnas(); track columna.campo) {
+              <th scope="col" [class.ui-lineas__numero]="columna.alineacion === 'derecha'">
+                {{ columna.encabezado }}
+              </th>
+            }
+            @if (modo() === 'edicion') {
+              <th scope="col" aria-label="Acciones"></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of filas(); track $index; let i = $index) {
+            <tr>
+              @for (columna of columnas(); track columna.campo) {
+                <td [class.ui-lineas__numero]="columna.alineacion === 'derecha'">
+                  <ng-container
+                    [ngTemplateOutlet]="plantilla(columna.campo)"
+                    [ngTemplateOutletContext]="contexto(fila, i)"
+                  />
+                </td>
+              }
+              @if (modo() === 'edicion') {
+                <td class="ui-lineas__acciones">
+                  <button
+                    matIconButton
+                    type="button"
+                    [attr.aria-label]="'Quitar línea ' + (i + 1) + ': ' + etiqueta(fila, i)"
+                    (click)="quitarLinea(fila, i)"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

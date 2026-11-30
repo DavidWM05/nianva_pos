@@ -11,3 +11,5 @@ export * from './lib/marca/marca.component';
 export * from './lib/migas/migas.component';
 export * from './lib/tarjeta/tarjeta.component';
 export * from './lib/tactil/tactil.component';
+export * from './lib/registro-cabecera/registro-cabecera.component';
+export * from './lib/totales/totales.component';

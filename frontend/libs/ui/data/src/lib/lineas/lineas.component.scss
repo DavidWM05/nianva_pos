@@ -1,0 +1,120 @@
+ui-lineas {
+  display: block;
+  min-width: 0;
+}
+
+.ui-lineas__agregar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: var(--nv-spacing-4);
+  padding: var(--nv-spacing-3);
+  border: 1px dashed var(--nv-borde);
+  border-radius: var(--nv-radius-lg);
+  background: var(--nv-superficie);
+}
+
+.ui-lineas__agregar > [agregar] {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--nv-spacing-2) var(--nv-spacing-3);
+}
+
+.ui-lineas--angosta .ui-lineas__agregar > [agregar] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ui-lineas__agregar label {
+  color: var(--nv-texto-suave);
+  font-size: var(--nv-font-size-sm);
+}
+
+.ui-lineas__agregar input,
+.ui-lineas__tabla input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--nv-spacing-1) var(--nv-spacing-2);
+  border: 1px solid var(--nv-borde);
+  border-radius: var(--nv-radius-md);
+  background: var(--nv-superficie);
+  color: var(--nv-texto);
+  font-size: inherit;
+}
+
+.ui-lineas__agregar input:focus-visible,
+.ui-lineas__tabla input:focus-visible {
+  outline: 2px solid var(--nv-foco);
+  outline-offset: 2px;
+}
+
+.ui-lineas__desplazable {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.ui-lineas__tabla {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--nv-texto);
+}
+
+.ui-lineas__tabla th,
+.ui-lineas__tabla td {
+  padding: var(--nv-spacing-2) var(--nv-spacing-3);
+  border-bottom: 1px solid var(--nv-borde);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ui-lineas__tabla th {
+  color: var(--nv-texto-suave);
+  font-size: var(--nv-font-size-sm);
+  font-weight: var(--nv-font-weight-semibold);
+}
+
+.ui-lineas__tabla .ui-lineas__numero {
+  text-align: right;
+}
+
+// En tabla la columna ya tiene encabezado: la etiqueta del input queda solo para lectores.
+.ui-lineas__tabla .ui-campo > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ui-lineas__tabla .ui-lineas__numero .ui-campo label {
+  text-align: right;
+}
+
+.ui-lineas__numero {
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-lineas__acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ui-lineas__tarjetas {
+  min-width: 0;
+}
+
+.ui-lineas__tarjetas .ui-lineas__acciones {
+  display: flex;
+  justify-content: flex-end;
+  width: auto;
+  padding-top: var(--nv-spacing-2);
+  border-top: 1px solid var(--nv-borde);
+}
+
+.ui-lineas__carga {
+  display: grid;
+  gap: var(--nv-spacing-2);
+}
