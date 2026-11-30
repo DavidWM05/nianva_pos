@@ -1,4 +1,4 @@
-import { Route } from '@angular/router';
+import { Route, UrlSegment, UrlSegmentGroup, UrlTree } from '@angular/router';
 
 import { authGuard, capacidadGuard, requiereSesionGuard } from './auth/auth.guard';
 import { ITEM_FUNCION_NO_INCLUIDA } from './modules/modules.config';
@@ -815,31 +815,37 @@ export const appRoutes: Route[] = [
           },
           {
             // Ruta estatica ANTES de :id -- mismo motivo que productos/nuevo.
-            path: 'crear',
+            path: 'nuevo',
             title: 'Nueva cotización',
             data: { breadcrumb: 'Nueva cotización' },
             loadComponent: () =>
-              import('./modules/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(
-                (m) => m.CotizacionFormComponent,
+              import('./modules/cotizaciones/pages/cotizacion-registro/cotizacion-registro.component').then(
+                (m) => m.CotizacionRegistroComponent,
               ),
           },
           {
+            // Enlaces guardados de la pantalla anterior.
+            path: 'crear',
+            redirectTo: 'nuevo',
+            pathMatch: 'full',
+          },
+          {
             path: ':id',
-            title: 'Detalle de cotización',
+            title: 'Cotización',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
-              import('./modules/cotizaciones/pages/cotizacion-detalle/cotizacion-detalle.component').then(
-                (m) => m.CotizacionDetalleComponent,
+              import('./modules/cotizaciones/pages/cotizacion-registro/cotizacion-registro.component').then(
+                (m) => m.CotizacionRegistroComponent,
               ),
           },
           {
             path: ':id/editar',
-            title: 'Editar cotización',
-            data: { breadcrumb: 'Editar' },
-            loadComponent: () =>
-              import('./modules/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(
-                (m) => m.CotizacionFormComponent,
+            redirectTo: (url) =>
+              new UrlTree(
+                new UrlSegmentGroup([new UrlSegment('cotizaciones', {}), new UrlSegment(String(url.params['id']), {})], {}),
+                { editar: '1' },
               ),
+            pathMatch: 'full',
           },
         ],
       },
@@ -917,12 +923,12 @@ export const appRoutes: Route[] = [
       {
         path: 'sucursales/nuevo',
         data: { breadcrumb: 'Nueva sucursal' },
-        loadComponent: () => import('./modules/administracion/pages/sucursal-crear/sucursal-crear.component').then((m) => m.SucursalCrearComponent),
+        loadComponent: () => import('./modules/administracion/pages/sucursal-registro/sucursal-registro.component').then((m) => m.SucursalRegistroComponent),
       },
       {
         path: 'sucursales/:id',
         data: { breadcrumb: 'Sucursal' },
-        loadComponent: () => import('./modules/administracion/pages/sucursal-detalle/sucursal-detalle.component').then((m) => m.SucursalDetalleComponent),
+        loadComponent: () => import('./modules/administracion/pages/sucursal-registro/sucursal-registro.component').then((m) => m.SucursalRegistroComponent),
       },
       {
         path: 'configuracion',

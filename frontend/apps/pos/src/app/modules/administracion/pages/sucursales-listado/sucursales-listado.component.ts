@@ -16,6 +16,12 @@ import { CampoComponent } from '@nianva/ui-forms';
 import { SucursalAdminService } from '@nianva/domain-administracion';
 import { SucursalAdministracion as Sucursal } from '@nianva/domain-administracion';
 
+interface SucursalFila extends Sucursal {
+  direccionTexto: string;
+  telefonoTexto: string;
+  estadoTexto: string;
+}
+
 /**
  * Listado de sucursales (UI-09), creado con el generador ui-listado. El detalle se abre
  * desde la accion Ver, nunca al hacer clic en la fila.
@@ -32,15 +38,18 @@ export class SucursalesListadoComponent {
   private readonly router = inject(Router);
   private readonly ruta = inject(ActivatedRoute);
 
-  protected readonly columnas: ColumnaListado<Sucursal>[] = [
+  protected readonly columnas: ColumnaListado<SucursalFila>[] = [
     { tipo: 'principal', campo: 'nombre', encabezado: 'Nombre', ordenable: true },
+    { tipo: 'texto', campo: 'direccionTexto', encabezado: 'Dirección' },
+    { tipo: 'texto', campo: 'telefonoTexto', encabezado: 'Teléfono' },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'acciones',
       acciones: (fila) => [{ tipo: 'ver' }, { tipo: 'editar' }, { tipo: 'estado', activo: fila.activo }],
     },
   ];
 
-  protected readonly filas = signal<Sucursal[]>([]);
+  protected readonly filas = signal<SucursalFila[]>([]);
   protected readonly meta = signal<MetaListado | null>(null);
   protected readonly cargando = signal(false);
   protected readonly fallo = signal(false);
@@ -104,7 +113,14 @@ export class SucursalesListadoComponent {
 
     this.servicio.listar(parametrosListado(this.cambio, { q: this.busqueda(), filtro_activo: this.filtroActivo() || undefined })).subscribe({
       next: (respuesta) => {
-        this.filas.set(respuesta.data);
+        this.filas.set(
+          respuesta.data.map((sucursal) => ({
+            ...sucursal,
+            direccionTexto: sucursal.direccion ?? 'Sin dirección',
+            telefonoTexto: sucursal.telefono ?? 'Sin teléfono',
+            estadoTexto: sucursal.activo ? 'Activa' : 'Inactiva',
+          })),
+        );
         this.meta.set(respuesta.meta);
         this.cargando.set(false);
       },

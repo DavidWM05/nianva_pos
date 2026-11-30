@@ -335,7 +335,9 @@ mueven a la lib nueva que corresponda.
   `ui-form-actions` de formas distintas, con cabeceras duplicadas, totales sueltos y líneas
   anidadas; en Lite cada formulario era un diseño nuevo.
 - **Verifica:** el generador `ui-registro` y el test de arquitectura que impide maquetar un
-  registro por fuera de la plantilla (los implementa H7b).
+  registro por fuera de la plantilla (los implementa H7b). Test:
+  `frontend/apps/pos/src/app/modules/registro-arquitectura.spec.ts`; generador:
+  `frontend/tools/generadores/ui-registro`.
 - **Desde:** revisión visual UI-19.
 
 ## De las 28 reglas de `estandar_ui.md` de Lite a componentes

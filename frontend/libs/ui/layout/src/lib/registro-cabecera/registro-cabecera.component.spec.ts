@@ -18,6 +18,7 @@ import { MetadatoRegistro, RegistroCabeceraComponent } from './registro-cabecera
       estado="completado"
       entidadEstado="apartado"
       [metadatos]="metadatos"
+      [mostrarMigas]="true"
     />
   `,
 })
@@ -62,6 +63,15 @@ describe('RegistroCabeceraComponent', () => {
     expect(el.querySelector('dl')?.textContent).toContain('Centro');
   });
 
+
+  it('por defecto no repite las migas que pinta el shell', () => {
+    const fixture = TestBed.createComponent(RegistroCabeceraComponent);
+    fixture.componentRef.setInput('clave', 'catalogo-registro');
+    fixture.componentRef.setInput('titulo', 'Aceite de oliva 1 L');
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('ui-migas')).toBeNull();
+  });
   it('falla si la clave no está en el registro de navegación', () => {
     const fixture = TestBed.createComponent(RegistroCabeceraComponent);
     fixture.componentRef.setInput('clave', 'no-existe');

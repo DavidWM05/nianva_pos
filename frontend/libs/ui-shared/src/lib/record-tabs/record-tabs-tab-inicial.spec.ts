@@ -18,4 +18,18 @@ describe('RecordTabsComponent · tabInicial', () => {
 
     expect((fixture.componentInstance as unknown as { activa: () => number }).activa()).toBe(1);
   });
+
+  it('con una sola pestaña e iniciarCerrada no la muestra abierta', async () => {
+    await TestBed.configureTestingModule({
+      imports: [RecordTabsComponent],
+      providers: [provideAnimationsAsync()],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(RecordTabsComponent);
+    fixture.componentRef.setInput('tabs', [{ label: 'Auditoría' }]);
+    fixture.componentRef.setInput('iniciarCerrada', true);
+    fixture.detectChanges();
+
+    expect((fixture.componentInstance as unknown as { activa: () => number }).activa()).toBe(-1);
+  });
 });

@@ -48,6 +48,8 @@ export class RegistroCabeceraComponent {
   /** Necesario para que `ui-badge` sepa que tono e icono usar. */
   readonly entidadEstado = input<EntidadConEstado | null>(null);
   readonly metadatos = input<readonly MetadatoRegistro[]>([]);
+  /** Falso cuando el shell ya pinta las migas de la ruta. */
+  readonly mostrarMigas = input(false);
 
   protected readonly entrada = computed(() => {
     const entrada = buscarEntrada(this.registro, this.clave());

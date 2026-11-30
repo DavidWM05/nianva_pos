@@ -9,6 +9,11 @@
       "factory": "./ui-listado/index.cjs",
       "schema": "./ui-listado/schema.json",
       "description": "Pantalla de listado con ui-page-header, ui-filter-bar y ui-tabla (UI-09)"
+    },
+    "ui-registro": {
+      "factory": "./ui-registro/index.cjs",
+      "schema": "./ui-registro/schema.json",
+      "description": "Pantalla de registro con ui-registro, cabecera, líneas y totales (UI-20)"
     }
   }
 }

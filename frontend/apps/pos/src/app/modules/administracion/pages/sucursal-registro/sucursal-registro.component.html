@@ -1,0 +1,63 @@
+<ui-registro
+  variante="maestro"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="errorCarga() ? 'error' : cargando() ? 'cargando' : 'listo'"
+  [puedeEditar]="!nuevo"
+  [enviando]="guardando()"
+  (editar)="editar()"
+  (guardar)="guardar()"
+  (cancelar)="cancelar()"
+  (reintentar)="cargar()"
+>
+  <ui-registro-cabecera
+    cabecera
+    clave="sucursales"
+    [titulo]="titulo()"
+    [metadatos]="metadatos()"
+  />
+
+  <ng-container cuerpo>
+    <ui-section titulo="Datos generales">
+      @if (modo() === 'edicion') {
+        <form>
+          <ui-campo #nombreCampo etiqueta="Nombre" [requerido]="true">
+            <input [id]="nombreCampo.controlId()" type="text" name="nombre" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
+          </ui-campo>
+          <ui-campo #direccionCampo etiqueta="Dirección">
+            <input [id]="direccionCampo.controlId()" type="text" name="direccion" [ngModel]="direccion()" (ngModelChange)="direccion.set($event)" />
+          </ui-campo>
+          @if (errorMensaje(); as error) {
+            <p role="alert">{{ error }}</p>
+          }
+        </form>
+      } @else if (sucursal(); as actual) {
+        <dl uiDatos>
+          <dt>Dirección</dt>
+          <dd>{{ actual.direccion ?? 'Sin definir' }}</dd>
+        </dl>
+      }
+    </ui-section>
+
+    <ui-section titulo="Contacto">
+      @if (modo() === 'edicion') {
+        <form>
+          <ui-campo #telefonoCampo etiqueta="Teléfono">
+            <input [id]="telefonoCampo.controlId()" type="text" name="telefono" [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" />
+          </ui-campo>
+        </form>
+      } @else if (sucursal(); as actual) {
+        <dl uiDatos>
+          <dt>Teléfono</dt>
+          <dd>{{ actual.telefono ?? 'Sin definir' }}</dd>
+        </dl>
+      }
+    </ui-section>
+  </ng-container>
+
+  @if (!nuevo && sucursal(); as actual) {
+    <button acciones-extra matButton="outlined" type="button" (click)="cambiarEstado()">
+      {{ actual.activo ? 'Desactivar' : 'Reactivar' }}
+    </button>
+  }
+</ui-registro>

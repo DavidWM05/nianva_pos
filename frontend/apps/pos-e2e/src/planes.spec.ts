@@ -91,7 +91,7 @@ test('Pro puede dar de alta una sucursal nueva', async ({ page }) => {
   await abrirPantalla(page, '/sucursales');
   await page.getByText('Nueva sucursal', { exact: true }).click();
   await page.locator('input[name="nombre"]').fill(`Sucursal E2E ${Date.now()}`);
-  await page.getByRole('button', { name: 'Crear sucursal' }).click();
+  await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page).toHaveURL(/\/sucursales\/\d+$/);
   await expect(page.getByText(/Sucursal E2E/)).toBeVisible();
 });

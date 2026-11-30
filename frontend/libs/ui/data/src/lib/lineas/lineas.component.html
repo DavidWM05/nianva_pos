@@ -20,13 +20,15 @@
           <h3 class="ui-tarjeta__titulo">{{ etiqueta(fila, i) }}</h3>
           <dl uiDatos>
             @for (columna of columnas(); track columna.campo) {
-              <dt>{{ columna.encabezado }}</dt>
-              <dd>
-                <ng-container
-                  [ngTemplateOutlet]="plantilla(columna.campo)"
-                  [ngTemplateOutletContext]="contexto(fila, i)"
-                />
-              </dd>
+              @if (!columna.ocultarEnTarjeta) {
+                <dt>{{ columna.encabezado }}</dt>
+                <dd>
+                  <ng-container
+                    [ngTemplateOutlet]="plantilla(columna.campo)"
+                    [ngTemplateOutletContext]="contexto(fila, i)"
+                  />
+                </dd>
+              }
             }
           </dl>
           @if (modo() === 'edicion') {

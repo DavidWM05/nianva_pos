@@ -20,10 +20,10 @@
       "path": "../../libs/domain/precios"
     },
     {
-      "path": "../../libs/ui/report"
+      "path": "../../libs/domain/prestamos"
     },
     {
-      "path": "../../libs/domain/prestamos"
+      "path": "../../libs/ui/report"
     },
     {
       "path": "../../libs/domain/nucleo"
@@ -59,10 +59,7 @@
       "path": "../../libs/ui/actions"
     },
     {
-      "path": "../../libs/domain/tpv"
-    },
-    {
-      "path": "../../libs/domain/apartados"
+      "path": "../../libs/ui/registro"
     },
     {
       "path": "../../libs/ui/data"
@@ -77,6 +74,12 @@
       "path": "../../libs/ui/print"
     },
     {
+      "path": "../../libs/domain/tpv"
+    },
+    {
+      "path": "../../libs/domain/apartados"
+    },
+    {
       "path": "../../libs/domain/payroll"
     },
     {
@@ -89,9 +92,6 @@
       "path": "../../libs/domain/auditoria"
     },
     {
-      "path": "../../libs/ui/feedback"
-    },
-    {
       "path": "../../libs/ui/format"
     },
     {
@@ -102,6 +102,9 @@
     },
     {
       "path": "../../libs/domain/sesion"
+    },
+    {
+      "path": "../../libs/ui/feedback"
     },
     {
       "path": "../../libs/core/http"
