@@ -16,6 +16,7 @@ import { credentialsInterceptor } from './auth/credentials.interceptor';
 import { AuditoriaService } from './core/auditoria.service';
 import { erroresInterceptor } from './core/errores.interceptor';
 import { TemaService } from './core/tema.service';
+import { TamanoTextoService } from './core/tamano-texto.service';
 import { SesionEntrePestanasService } from './auth/sesion-entre-pestanas.service';
 import { CargaSesionService } from './auth/carga-sesion.service';
 import { provideFormatoRegionalDeSesion } from './auth/formato-regional-de-sesion';
@@ -95,6 +96,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(AuthStateService).initialize()),
     { provide: SOLO_LECTURA, useFactory: () => inject(SesionActualService).soloLectura },
     provideAppInitializer(() => inject(TemaService).inicializar()),
+    provideAppInitializer(() => inject(TamanoTextoService).inicializar()),
     provideAppInitializer(() => inject(SesionEntrePestanasService).inicializar()),
     // Tras el login o el 2FA (que solo traen el usuario) carga GET /sesion.
     provideAppInitializer(() => inject(CargaSesionService).iniciar()),

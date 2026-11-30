@@ -27,6 +27,24 @@
       </button>
     }
   </div>
+  <div role="group" aria-label="Tamaño de texto">
+    @for (opcion of opcionesTamanoTexto; track opcion.valor) {
+      <button
+        mat-menu-item
+        type="button"
+        role="menuitemradio"
+        [attr.aria-checked]="tamanoTexto.preferenciaActual() === opcion.valor"
+        (click)="elegirTamanoTexto(opcion.valor)"
+      >
+        <i
+          aria-hidden="true"
+          class="pi pi-check"
+          [style.visibility]="tamanoTexto.preferenciaActual() === opcion.valor ? 'visible' : 'hidden'"
+        ></i>
+        {{ opcion.etiqueta }}
+      </button>
+    }
+  </div>
   <mat-divider />
   <a mat-menu-item routerLink="/perfil/preferencias">Preferencias</a>
   <button mat-menu-item type="button" (click)="bloquearSesion()">Bloquear sesión</button>
