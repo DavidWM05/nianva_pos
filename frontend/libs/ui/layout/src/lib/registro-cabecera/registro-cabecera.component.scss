@@ -1,0 +1,60 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.ui-registro-cabecera {
+  display: grid;
+  gap: var(--nv-spacing-3);
+  margin-bottom: var(--nv-spacing-6);
+  min-width: 0;
+}
+
+.ui-registro-cabecera__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nv-spacing-3);
+  min-width: 0;
+}
+
+.ui-registro-cabecera__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--nv-spacing-3);
+  min-width: 0;
+
+  i {
+    font-size: var(--nv-font-size-xl);
+    color: var(--nv-primario);
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--nv-texto);
+    font-size: var(--nv-font-size-2xl);
+    font-weight: var(--nv-font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+}
+
+.ui-registro-cabecera__folio {
+  margin: var(--nv-spacing-1) 0 0;
+  color: var(--nv-texto-suave);
+  font-size: var(--nv-font-size-sm);
+}
+
+.ui-registro-cabecera__metadatos {
+  min-width: 0;
+}
+
+.ui-registro-cabecera--angosta {
+  .ui-registro-cabecera__fila {
+    align-items: flex-start;
+  }
+
+  .ui-registro-cabecera__titulo {
+    align-items: flex-start;
+  }
+}

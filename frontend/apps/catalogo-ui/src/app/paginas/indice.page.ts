@@ -18,6 +18,7 @@ import { PageHeaderComponent, SectionComponent } from '@nianva/ui-layout';
         <li><a routerLink="/layout">Layout</a></li>
         <li><a routerLink="/data">Datos</a></li>
         <li><a routerLink="/forms">Formularios</a></li>
+        <li><a routerLink="/registro">Plantilla de registro</a></li>
         <li><a routerLink="/overlays">Overlays</a></li>
         <li><a routerLink="/report">Reportes</a></li>
         <li><a routerLink="/report/serie">Gráfica y estados de reporte</a></li>

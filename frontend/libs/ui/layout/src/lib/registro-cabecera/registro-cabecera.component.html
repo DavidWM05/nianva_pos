@@ -1,0 +1,30 @@
+<header class="ui-registro-cabecera">
+  <ui-migas [migas]="migas()" />
+
+  <div class="ui-registro-cabecera__fila">
+    <div class="ui-registro-cabecera__titulo">
+      <i [class]="entrada().icono" aria-hidden="true"></i>
+      <div>
+        <h1>{{ titulo() }}</h1>
+        @if (folio(); as numero) {
+          <p class="ui-registro-cabecera__folio">Folio {{ numero }}</p>
+        }
+      </div>
+    </div>
+
+    @if (estado(); as textoEstado) {
+      @if (entidadEstado(); as entidad) {
+        <ui-badge [entidad]="entidad" [estado]="textoEstado" />
+      }
+    }
+  </div>
+
+  @if (metadatos().length > 0) {
+    <dl uiDatos class="ui-registro-cabecera__metadatos">
+      @for (dato of metadatos(); track dato.etiqueta) {
+        <dt>{{ dato.etiqueta }}</dt>
+        <dd>{{ dato.valor }}</dd>
+      }
+    </dl>
+  }
+</header>

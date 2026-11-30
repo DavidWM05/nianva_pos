@@ -1,0 +1,29 @@
+<section class="ui-totales" [attr.aria-label]="titulo()">
+  @if (cargando()) {
+    <div class="ui-totales__carga" aria-busy="true">
+      <ui-skeleton forma="texto" />
+      <ui-skeleton forma="texto" />
+      <ui-skeleton forma="texto" />
+    </div>
+  } @else {
+    <div class="ui-totales__filas">
+      @for (fila of filas(); track fila.etiqueta) {
+        <div class="ui-totales__fila">
+          <span class="ui-totales__etiqueta">{{ fila.etiqueta }}</span>
+          <span class="ui-totales__valor">{{ fila.valor | dinero }}</span>
+        </div>
+      }
+
+      @if (editable()) {
+        <div class="ui-totales__fila ui-totales__fila--editable">
+          <ng-content select="[editable]" />
+        </div>
+      }
+
+      <div class="ui-totales__fila ui-totales__fila--total">
+        <span class="ui-totales__etiqueta">{{ rotulo() }}</span>
+        <strong class="ui-totales__total">{{ total() | dinero }}</strong>
+      </div>
+    </div>
+  }
+</section>
