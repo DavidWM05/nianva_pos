@@ -23,6 +23,8 @@ export interface NucleoModuleNavItem {
   modulo?: string;
   /** Feature de la concesión que requiere esta entrada. */
   concesion?: string;
+  /** Se pinta fuera de su grupo, bajo Inicio; no se repite dentro del grupo. */
+  destacado?: boolean;
   admiteSesionCentral?: boolean;
 }
 
@@ -94,7 +96,7 @@ export const NUCLEO_NAV_GROUPS: NucleoNavGroup[] = [
     key: 'transacciones',
     label: 'Transacciones',
     items: [
-      { key: 'tpv-venta', concesion: 'tpv', label: 'Venta', path: 'tpv/venta', icon: 'pi pi-shopping-cart', permiso: 'ventas.crear' },
+      { key: 'tpv-venta', concesion: 'tpv', destacado: true, label: 'Venta', path: 'tpv/venta', icon: 'pi pi-shopping-cart', permiso: 'ventas.crear' },
       { key: 'tpv-caja', concesion: 'caja', label: 'Caja', path: 'tpv/caja', rutaExacta: true, icon: 'pi pi-wallet', permiso: 'caja.ver' },
       { key: 'tpv-caja-remota', concesion: 'multicaja', label: 'Cierre remoto de caja', path: 'tpv/caja/remotas', icon: 'pi pi-lock', permiso: 'caja.cerrar_remota' },
       { key: 'tpv-caja-consolidado', concesion: 'multicaja', label: 'Consolidado de caja', path: 'tpv/caja/consolidado', icon: 'pi pi-file', permiso: 'caja.cerrar_remota' },

@@ -938,6 +938,7 @@ export const appRoutes: Route[] = [
         loadComponent: () =>
           import('./perfil/pages/preferencias/preferencias.component').then((m) => m.PreferenciasComponent),
       },
+      // Solo para desarrollo y e2e; la demo se retira del menú en H10 y la ruta se elimina más adelante.
       {
         path: 'demo/vista-registro',
         title: 'Demo: vista de registro',

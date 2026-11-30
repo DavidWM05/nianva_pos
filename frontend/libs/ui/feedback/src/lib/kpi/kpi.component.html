@@ -13,7 +13,11 @@
           {{ valor() | dinero }}
         }
         @case ('cantidad') {
-          {{ valor() | cantidad: unidad() }}
+          @if (usaUnidadPlural()) {
+            {{ valor() | cantidad }} {{ unidadElegida() }}
+          } @else {
+            {{ valor() | cantidad: unidad() }}
+          }
         }
         @case ('porcentaje') {
           {{ valor() | porcentaje }}

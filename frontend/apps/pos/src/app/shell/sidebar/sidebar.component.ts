@@ -4,7 +4,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MarcaComponent, PantallaService } from '@nianva/ui-layout';
 
 import { SesionActualService } from '@nianva/domain-sesion';
-import { NUCLEO_ITEM_INICIO, NUCLEO_NAV_GROUPS } from '../../modules/modules.config';
+import { NUCLEO_ITEM_INICIO, NUCLEO_NAV_GROUPS, NucleoModuleNavItem } from '../../modules/modules.config';
 
 /**
  * Sidebar persistente (no overlay) y colapsable: al colapsar solo quedan
@@ -27,6 +27,20 @@ export class SidebarComponent {
 
   protected readonly itemInicio = NUCLEO_ITEM_INICIO;
   protected readonly groups = NUCLEO_NAV_GROUPS;
+  /** Filtro comun de visibilidad (permiso, modulo y concesion). */
+  private visible(item: NucleoModuleNavItem): boolean {
+    return this.sesionActual.visible(item.permiso, item.modulo, item.concesion, item.admiteSesionCentral);
+  }
+
+  /** Entradas que se pintan bajo Inicio, fuera de su grupo. */
+  protected readonly destacadosVisibles = computed(() =>
+    this.groups
+      .flatMap((grupo) => grupo.items)
+      .filter((item) => item.destacado === true && this.visible(item)),
+  );
+
+  protected readonly itemsPrincipales = computed(() => [this.itemInicio, ...this.destacadosVisibles()]);
+
   /**
    * El menu segun GET /sesion (API-09): sin las entradas que el usuario no tiene permiso de
    * ver o cuyo modulo esta apagado, y sin los grupos que se quedan vacios. Solo oculta; la
@@ -36,7 +50,7 @@ export class SidebarComponent {
     this.groups
       .map((grupo) => ({
         ...grupo,
-        items: grupo.items.filter((item) => this.sesionActual.visible(item.permiso, item.modulo, item.concesion, item.admiteSesionCentral)),
+        items: grupo.items.filter((item) => item.destacado !== true && this.visible(item)),
       }))
       .filter((grupo) => grupo.items.length > 0),
   );
@@ -55,7 +69,7 @@ export class SidebarComponent {
 
   private grupoInicialExpandido(): Set<string> {
     const url = this.router.url;
-    const grupoActivo = this.groups.find((grupo) => grupo.items.some((item) => url.includes(`/${item.path}`)));
+    const grupoActivo = this.groups.find((grupo) => grupo.items.some((item) => !item.destacado && url.includes(`/${item.path}`)));
 
     return new Set(grupoActivo ? [grupoActivo.key] : []);
   }

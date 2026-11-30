@@ -6,7 +6,7 @@
       <ul uiTarjetas disposicion="resumen" role="list">
         <li uiTarjeta><ui-kpi etiqueta="Ventas de hoy" [valor]="datos.ventas_hoy.total" formato="dinero" /></li>
         <li uiTarjeta>
-          <ui-kpi etiqueta="Tickets de hoy" [valor]="(datos.ventas_hoy.cantidad | cantidad) + (datos.ventas_hoy.cantidad === 1 ? ' venta' : ' ventas')" />
+          <ui-kpi etiqueta="Tickets de hoy" [valor]="datos.ventas_hoy.cantidad" formato="cantidad" unidad="ticket" unidadPlural="tickets" />
         </li>
         <li uiTarjeta><ui-kpi etiqueta="Gastos de hoy" [valor]="datos.gastos_hoy" formato="dinero" /></li>
         <li uiTarjeta><ui-kpi etiqueta="Ingresos del mes" [valor]="datos.ventas_netas_comerciales_mes" formato="dinero" /></li>

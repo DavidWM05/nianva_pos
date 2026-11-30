@@ -18,21 +18,25 @@
   </div>
 
   <!-- Inicio: fuera de cualquier grupo a proposito, primer item (ver el reporte). -->
+  <!-- H2: las entradas destacadas se pintan aqui, debajo de Inicio, sin encabezado. -->
   <nav class="sidebar__nav sidebar__nav--inicio">
-    <a
-      class="sidebar__link"
-      [routerLink]="'/' + itemInicio.path"
-      routerLinkActive="sidebar__link--active"
-      [title]="itemInicio.label"
-    >
-      <i [class]="itemInicio.icon"></i>
-      @if (!colapsado()) {
-        <span>{{ itemInicio.label }}</span>
-      }
-    </a>
+    @for (item of itemsPrincipales(); track item.key) {
+      <a
+        class="sidebar__link"
+        [routerLink]="'/' + item.path"
+        routerLinkActive="sidebar__link--active"
+        [routerLinkActiveOptions]="{ exact: item.rutaExacta ?? false }"
+        [title]="item.label"
+      >
+        <i [class]="item.icon"></i>
+        @if (!colapsado()) {
+          <span>{{ item.label }}</span>
+        }
+      </a>
+    }
   </nav>
 
-  <nav class="sidebar__nav">
+  <nav class="sidebar__nav sidebar__nav--grupos">
     @for (grupo of gruposVisibles(); track grupo.key) {
       <div class="sidebar__grupo">
         <button
@@ -73,17 +77,5 @@
   </nav>
 
   <!-- Temporal: demuestra RecordTabsComponent + @defer, se quita cuando un modulo real lo use. -->
-  <nav class="sidebar__nav sidebar__nav--demo">
-    <a
-      class="sidebar__link"
-      routerLink="/demo/vista-registro"
-      routerLinkActive="sidebar__link--active"
-      title="Demo: vista de registro"
-    >
-      <i class="pi pi-sparkles"></i>
-      @if (!colapsado()) {
-        <span>Demo: vista de registro</span>
-      }
-    </a>
-  </nav>
+  <!-- H10: la demo ya no esta en el menu; /demo/vista-registro queda solo para desarrollo y e2e. -->
 </aside>

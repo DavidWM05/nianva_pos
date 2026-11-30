@@ -58,7 +58,8 @@ describe('SidebarComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('.sidebar__link'),
     );
     // Items de negocio (3 grupos) + Inicio + Demo.
-    expect(anchors.length).toBe(totalItems + 2);
+    // H10: ya no hay Demo; el +1 restante es Inicio.
+    expect(anchors.length).toBe(totalItems + 1);
 
     for (const grupo of NUCLEO_NAV_GROUPS) {
       for (const item of grupo.items) {

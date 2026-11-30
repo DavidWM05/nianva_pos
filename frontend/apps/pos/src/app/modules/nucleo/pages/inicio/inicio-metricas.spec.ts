@@ -50,7 +50,7 @@ describe('Métricas de Inicio', () => {
     const vista = render(5);
     const tarjetas = vista.querySelectorAll('ui-kpi');
     expect(Array.from(tarjetas).slice(0, 6).map((tarjeta) => tarjeta.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-      'Ventas de hoy $1,250.50', 'Tickets de hoy 5 ventas', 'Gastos de hoy $32.10',
+      'Ventas de hoy $1,250.50', 'Tickets de hoy 5 tickets', 'Gastos de hoy $32.10',
       'Ingresos del mes $3,040.60', 'Catálogo activo 14', 'Stock bajo 3',
     ]);
     expect(vista.querySelectorAll('ui-grafica-serie time')).toHaveLength(7);
@@ -106,7 +106,7 @@ describe('Métricas de Inicio', () => {
     expect(vista.textContent).toContain('Vence hoy');
   });
 
-  it.each([[1, '1 venta'], [0, '0 ventas']])('muestra la unidad correcta con %i tickets', (cantidad, texto) => {
+  it.each([[1, '1 ticket'], [0, '0 tickets']])('muestra la unidad correcta con %i tickets', (cantidad, texto) => {
     const ticket = render(cantidad).querySelectorAll('ui-kpi')[1];
     expect(ticket.textContent?.replace(/\s+/g, ' ').trim()).toBe('Tickets de hoy ' + texto);
   });
