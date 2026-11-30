@@ -1,7 +1,9 @@
 <aside class="sidebar" [class.sidebar--collapsed]="colapsado()">
   <div class="sidebar__header">
     @if (!colapsado()) {
-      <span class="sidebar__brand">Núcleo</span>
+      <span class="sidebar__brand"><ui-marca tamano="sm" /></span>
+    } @else {
+      <ui-marca tamano="sm" [nombreVisible]="false" />
     }
     @if (!angosta()) {
       <button

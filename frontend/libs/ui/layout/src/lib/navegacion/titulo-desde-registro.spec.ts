@@ -19,7 +19,7 @@ describe('TituloDesdeRegistro', () => {
             path: 'inventario',
             children: [
               { path: 'productos', component: VaciaComponent },
-              { path: 'productos/:id', title: 'Núcleo · Detalle de producto', component: VaciaComponent },
+              { path: 'productos/:id', title: 'Nianva POS · Detalle de producto', component: VaciaComponent },
             ],
           },
           { path: 'sin-titulo', component: VaciaComponent },
@@ -40,14 +40,14 @@ describe('TituloDesdeRegistro', () => {
   }
 
   it('una pantalla del registro toma su nombre de ahi', async () => {
-    expect(await navegar('/inventario/productos')).toBe('Núcleo · Productos');
+    expect(await navegar('/inventario/productos')).toBe('Nianva POS · Productos');
   });
 
   it('una pantalla fuera del registro usa el title de su ruta', async () => {
-    expect(await navegar('/inventario/productos/7')).toBe('Núcleo · Detalle de producto');
+    expect(await navegar('/inventario/productos/7')).toBe('Nianva POS · Detalle de producto');
   });
 
   it('sin entrada ni title queda la marca', async () => {
-    expect(await navegar('/sin-titulo')).toBe('Núcleo');
+    expect(await navegar('/sin-titulo')).toBe('Nianva POS');
   });
 });

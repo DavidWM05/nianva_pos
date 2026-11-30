@@ -4,6 +4,7 @@ import { DineroPipe } from '@nianva/ui-format';
 import {
   DatosComponent,
   FormActionsComponent,
+  MarcaComponent,
   Miga,
   MigasComponent,
   PageComponent,
@@ -22,6 +23,7 @@ import {
     DatosComponent,
     DineroPipe,
     FormActionsComponent,
+    MarcaComponent,
     MatButton,
     MatIconButton,
     MigasComponent,
@@ -37,6 +39,13 @@ import {
 
     <ui-section titulo="PantallaService">
       <p>La señal <code>angosta</code> está {{ pantalla.angosta() ? 'activa' : 'inactiva' }}.</p>
+    </ui-section>
+
+    <ui-section titulo="Marca">
+      <p>Con nombre y en sus dos tamaños:</p>
+      <p><ui-marca tamano="sm" /> <ui-marca tamano="md" /></p>
+      <p>Sin nombre:</p>
+      <p><ui-marca [nombreVisible]="false" /></p>
     </ui-section>
 
     <ui-section titulo="Migas">

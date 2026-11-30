@@ -158,7 +158,7 @@ Incluye los ajustes anotados al cerrar la Fase 2 («Agua 1L ()», menú lateral 
 
 | Regla | Qué pide | Estado | Dónde se verifica | Encargo |
 |---|---|---|---|---|
-| UI-19 | Maquetación de página | En curso (H1a) | Paleta de marca Nianva en `libs/ui/tokens` (violeta primario, naranja de acento, neutros índigo en oscuro); `tokens-contraste-marca.spec.ts` mide AA en ambos temas; `05_ui_sistema_diseno.md` documenta escalas y reglas. Capturas del catálogo pendientes de regenerar en Linux (entorno local Windows sin WSL/Docker). | UI19-H1a |
+| UI-19 | Maquetación de página | En curso (H1a, H8) | Paleta de marca y nombre «Nianva POS»: `ui-marca` con `LOGO_MARCA` y `tamano`; `MARCA_PRODUCTO` alimenta `MARCA_TITULO`, login y sidebar; títulos de rutas sin prefijo duplicado; logo en login/sidebar; `LogSistema` usa `producto_origen` fijo. Tests nuevos de título, logo/marca y origen; regresión visual pendiente de referencias Linux. | UI19-H1a, UI19-H8 |
 
 ## Fase 7: planes y licencia
 

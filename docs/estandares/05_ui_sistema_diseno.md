@@ -403,3 +403,22 @@ mínimos en los dos temas.
 
 Última corrección: `--nv-primario` ya no es azul Tailwind y `--nv-fondo` oscuro ya no es slate; la paleta
 de marca se aplica desde los tokens.
+
+## Marca Nianva POS (UI-19 / H8)
+
+El nombre visible del producto es **Nianva POS**; «Núcleo» queda como nombre técnico del módulo backend,
+clases, selectores y prefijos `nucleo-*`.
+
+- **Pieza:** `ui-marca` (`libs/ui/layout`) muestra el logo y el nombre; `LOGO_MARCA` permite sustituir el logo y
+  `tamano` cubre `sm` (28 px, barra lateral) y `md` (56 px, login).
+- **Nombre:** una sola constante, `MARCA_PRODUCTO` (`libs/ui/layout`). La usan `MARCA_TITULO`, el login y la
+  barra lateral; no se repite el texto en las pantallas.
+- **Logo:** `libs/ui/layout/src/assets/marca/logo-n.webp` (WebP 112×112); `pos` y `catalogo-ui` lo sirven como
+  `/assets/marca/logo-n.webp` desde el bloque `assets` de su `project.json`. En login acompaña al `<h1>`; en la
+  barra lateral aparece junto al nombre y, colapsada, solo el logo. Con nombre el logo es decorativo (`alt=""`);
+  sin nombre usa `alt="Nianva POS"`.
+- **Título de pestaña:** `TituloDesdeRegistro` forma `Nianva POS · <pantalla>`. Las rutas declaran solo el
+  nombre de la pantalla (`Iniciar sesión`, `Detalle de producto`); sin `title` queda `Nianva POS`.
+- **APP_NAME:** el ejemplo de entorno usa `APP_NAME="Nianva POS"`. Cambiarlo modifica el nombre de la cookie de
+  sesión y el prefijo de caché; los usuarios deben volver a iniciar sesión una vez.
+- **Log técnico:** `producto_origen` de `logs_sistema` es fijo `nianva-pos`, independiente del nombre comercial.

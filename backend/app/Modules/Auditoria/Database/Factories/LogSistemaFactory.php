@@ -14,7 +14,7 @@ class LogSistemaFactory extends Factory
     {
         return [
             'tenant_id' => null,
-            'producto_origen' => 'nucleo',
+            'producto_origen' => 'nianva-pos',
             'modulo_origen' => 'test',
             'nivel' => fake()->randomElement(['info', 'warning', 'error', 'critical']),
             'mensaje' => fake()->sentence(),

@@ -78,7 +78,8 @@ class LogSistema extends Model
     ): self {
         return static::create([
             'tenant_id' => app(TenantContext::class)->id(),
-            'producto_origen' => config('app.name', 'nucleo'),
+            // H8: el origen es una etiqueta técnica estable, no el nombre comercial que puede cambiar.
+            'producto_origen' => 'nianva-pos',
             'modulo_origen' => $moduloOrigen,
             'nivel' => $nivel,
             'mensaje' => mb_substr($mensaje, 0, 500),

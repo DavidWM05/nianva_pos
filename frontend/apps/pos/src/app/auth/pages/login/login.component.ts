@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AlertComponent } from '@nianva/ui-feedback';
+import { MarcaComponent } from '@nianva/ui-layout';
 import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
 import { map } from 'rxjs';
 
@@ -13,7 +14,7 @@ import { AuthService } from '../../auth.service';
 @Component({
   selector: 'nucleo-login',
   standalone: true,
-  imports: [AlertComponent, DynamicFormComponent, RouterLink],
+  imports: [AlertComponent, DynamicFormComponent, MarcaComponent, RouterLink],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
