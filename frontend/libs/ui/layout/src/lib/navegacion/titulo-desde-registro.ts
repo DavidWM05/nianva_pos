@@ -5,7 +5,9 @@ import { ActivatedRouteSnapshot, RouterStateSnapshot, TitleStrategy } from '@ang
 import { REGISTRO_NAVEGACION } from './registro-navegacion';
 
 /** Lo que acompaña al nombre de la pantalla en la pestaña: `Núcleo · Clientes`. */
-export const MARCA_TITULO = new InjectionToken<string>('MARCA_TITULO', { factory: () => 'Núcleo' });
+// Corrección H8: la marca visible del producto es «Nianva POS»; «Núcleo» queda como nombre técnico del módulo.
+export const MARCA_PRODUCTO = 'Nianva POS';
+export const MARCA_TITULO = new InjectionToken<string>('MARCA_TITULO', { factory: () => MARCA_PRODUCTO });
 
 /**
  * Titulo del navegador (UI-08): una pantalla del registro de navegacion
@@ -26,7 +28,7 @@ export class TituloDesdeRegistro extends TitleStrategy {
     if (entrada) {
       this.title.setTitle(`${this.marca} · ${entrada.nombre}`);
     } else if (propio) {
-      this.title.setTitle(propio);
+      this.title.setTitle(propio.startsWith(`${this.marca} · `) ? propio : `${this.marca} · ${propio}`);
     } else {
       this.title.setTitle(this.marca);
     }

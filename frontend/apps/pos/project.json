@@ -19,6 +19,11 @@
           {
             "glob": "**/*",
             "input": "apps/pos/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "libs/ui/layout/src/assets",
+            "output": "assets"
           }
         ],
         "styles": ["apps/pos/src/styles.scss", "libs/ui/tokens/src/styles/material.scss", "libs/ui/tokens/src/styles/iconos.css", "libs/ui/tokens/src/styles/foco.css"],

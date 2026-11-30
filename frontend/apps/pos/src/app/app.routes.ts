@@ -19,18 +19,18 @@ import { atributosDeVarianteResolver } from './modules/inventario/atributos-de-v
 export const appRoutes: Route[] = [
   {
     path: 'login',
-    title: 'Núcleo · Iniciar sesión',
+    title: 'Iniciar sesión',
     loadComponent: () => import('./auth/pages/login/login.component').then((m) => m.LoginComponent),
   },
   {
     path: 'two-factor/verify',
-    title: 'Núcleo · Verificación en dos pasos',
+    title: 'Verificación en dos pasos',
     loadComponent: () =>
       import('./auth/pages/two-factor-verify/two-factor-verify.component').then((m) => m.TwoFactorVerifyComponent),
   },
   {
     path: 'two-factor/setup',
-    title: 'Núcleo · Configurar 2FA',
+    title: 'Configurar 2FA',
     // requiereSesionGuard (no authGuard): un admin sin 2FA SI tiene sesion,
     // authGuard lo mandaria de vuelta aqui mismo en un bucle infinito.
     canActivate: [requiereSesionGuard],
@@ -39,13 +39,13 @@ export const appRoutes: Route[] = [
   },
   {
     path: 'forgot-password',
-    title: 'Núcleo · Recuperar contraseña',
+    title: 'Recuperar contraseña',
     loadComponent: () =>
       import('./auth/pages/forgot-password/forgot-password.component').then((m) => m.ForgotPasswordComponent),
   },
   {
     path: 'reset-password',
-    title: 'Núcleo · Nueva contraseña',
+    title: 'Nueva contraseña',
     loadComponent: () =>
       import('./auth/pages/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
   },
@@ -78,7 +78,7 @@ export const appRoutes: Route[] = [
         // Ruta estatica ANTES de metodos-pago/:id -- si no, el router la
         // interpretaria como una busqueda de metodo de pago con id="nuevo".
         path: 'metodos-pago/nuevo',
-        title: 'Núcleo · Nuevo método de pago',
+        title: 'Nuevo método de pago',
         data: { breadcrumb: 'Nuevo método de pago' },
         loadComponent: () =>
           import('./modules/administracion/pages/metodo-pago-crear/metodo-pago-crear.component').then(
@@ -87,7 +87,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'metodos-pago/:id',
-        title: 'Núcleo · Detalle de método de pago',
+        title: 'Detalle de método de pago',
         data: { breadcrumb: 'Detalle' },
         loadComponent: () =>
           import('./modules/administracion/pages/metodo-pago-detalle/metodo-pago-detalle.component').then(
@@ -106,7 +106,7 @@ export const appRoutes: Route[] = [
         // Ruta estatica ANTES de usuarios/:id -- si no, el router la
         // interpretaria como una busqueda de usuario con id="nuevo".
         path: 'usuarios/nuevo',
-        title: 'Núcleo · Nuevo usuario',
+        title: 'Nuevo usuario',
         data: { breadcrumb: 'Nuevo usuario' },
         loadComponent: () =>
           import('./modules/administracion/pages/usuario-crear/usuario-crear.component').then(
@@ -115,7 +115,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'usuarios/:id',
-        title: 'Núcleo · Detalle de usuario',
+        title: 'Detalle de usuario',
         data: { breadcrumb: 'Detalle' },
         loadComponent: () =>
           import('./modules/administracion/pages/usuario-detalle/usuario-detalle.component').then(
@@ -131,14 +131,14 @@ export const appRoutes: Route[] = [
       {
         // Ruta estatica ANTES de roles/:id -- mismo motivo que usuarios/nuevo.
         path: 'roles/nuevo',
-        title: 'Núcleo · Nuevo rol',
+        title: 'Nuevo rol',
         data: { breadcrumb: 'Nuevo rol' },
         loadComponent: () =>
           import('./modules/administracion/pages/rol-crear/rol-crear.component').then((m) => m.RolCrearComponent),
       },
       {
         path: 'roles/:id',
-        title: 'Núcleo · Detalle de rol',
+        title: 'Detalle de rol',
         data: { breadcrumb: 'Detalle' },
         loadComponent: () =>
           import('./modules/administracion/pages/rol-detalle/rol-detalle.component').then((m) => m.RolDetalleComponent),
@@ -168,7 +168,7 @@ export const appRoutes: Route[] = [
             // Ruta estatica ANTES de productos/:id -- si no, el router la
             // interpretaria como una busqueda de producto con id="nuevo".
             path: 'productos/nuevo',
-            title: 'Núcleo · Nuevo producto',
+            title: 'Nuevo producto',
             data: { breadcrumb: 'Nuevo producto' },
             loadComponent: () =>
               import('./modules/inventario/pages/producto-crear/producto-crear.component').then(
@@ -177,7 +177,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'productos/:id',
-            title: 'Núcleo · Detalle de producto',
+            title: 'Detalle de producto',
             data: { breadcrumb: 'Detalle' },
             resolve: { atributos: atributosDeVarianteResolver },
             loadComponent: () =>
@@ -196,7 +196,7 @@ export const appRoutes: Route[] = [
           {
             // Ruta estatica ANTES de categorias/:id -- mismo motivo que productos/nuevo.
             path: 'categorias/nuevo',
-            title: 'Núcleo · Nueva categoría',
+            title: 'Nueva categoría',
             data: { breadcrumb: 'Nueva categoría' },
             loadComponent: () =>
               import('./modules/inventario/pages/categoria-crear/categoria-crear.component').then(
@@ -205,7 +205,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'categorias/:id',
-            title: 'Núcleo · Detalle de categoría',
+            title: 'Detalle de categoría',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/inventario/pages/categoria-detalle/categoria-detalle.component').then(
@@ -223,7 +223,7 @@ export const appRoutes: Route[] = [
           {
             // Ruta estatica ANTES de departamentos/:id -- mismo motivo que productos/nuevo.
             path: 'departamentos/nuevo',
-            title: 'Núcleo · Nuevo departamento',
+            title: 'Nuevo departamento',
             data: { breadcrumb: 'Nuevo departamento' },
             loadComponent: () =>
               import('./modules/inventario/pages/departamento-crear/departamento-crear.component').then(
@@ -241,7 +241,7 @@ export const appRoutes: Route[] = [
           {
             // Ruta estatica ANTES de atributos/:id -- mismo motivo que productos/nuevo.
             path: 'atributos/nuevo',
-            title: 'Núcleo · Nuevo atributo',
+            title: 'Nuevo atributo',
             data: { breadcrumb: 'Nuevo atributo' },
             loadComponent: () =>
               import('./modules/inventario/pages/atributo-registro/atributo-registro.component').then(
@@ -250,7 +250,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'atributos/:id',
-            title: 'Núcleo · Detalle de atributo',
+            title: 'Detalle de atributo',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/inventario/pages/atributo-registro/atributo-registro.component').then(
@@ -259,7 +259,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'departamentos/:id',
-            title: 'Núcleo · Detalle de departamento',
+            title: 'Detalle de departamento',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/inventario/pages/departamento-detalle/departamento-detalle.component').then(
@@ -274,7 +274,7 @@ export const appRoutes: Route[] = [
         children: [
           {
             path: 'listas/nuevo',
-            title: 'Núcleo · Nueva lista de precio',
+            title: 'Nueva lista de precio',
             loadComponent: () =>
               import('./modules/precios/pages/lista-precio-registro/lista-precio-registro.component').then(
                 (m) => m.ListaPrecioRegistroComponent,
@@ -282,7 +282,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'listas/:id',
-            title: 'Núcleo · Lista de precio',
+            title: 'Lista de precio',
             loadComponent: () =>
               import('./modules/precios/pages/lista-precio-registro/lista-precio-registro.component').then(
                 (m) => m.ListaPrecioRegistroComponent,
@@ -304,7 +304,7 @@ export const appRoutes: Route[] = [
             // Ruta estatica ANTES de reglas/:id -- si no, el router la
             // interpretaria como una busqueda de regla con id="nuevo".
             path: 'reglas/nuevo',
-            title: 'Núcleo · Nueva regla de precio',
+            title: 'Nueva regla de precio',
             data: { breadcrumb: 'Nueva regla de precio' },
             loadComponent: () =>
               import('./modules/precios/pages/regla-precio-crear/regla-precio-crear.component').then(
@@ -313,7 +313,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'reglas/:id',
-            title: 'Núcleo · Detalle de regla de precio',
+            title: 'Detalle de regla de precio',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/precios/pages/regla-precio-detalle/regla-precio-detalle.component').then(
@@ -323,14 +323,14 @@ export const appRoutes: Route[] = [
           {
             // Ruta estatica ANTES de cupones/:id -- mismo motivo que reglas/nuevo.
             path: 'cupones/nuevo',
-            title: 'Núcleo · Nuevo cupón',
+            title: 'Nuevo cupón',
             data: { breadcrumb: 'Nuevo cupón' },
             loadComponent: () =>
               import('./modules/precios/pages/cupon-crear/cupon-crear.component').then((m) => m.CuponCrearComponent),
           },
           {
             path: 'cupones/:id',
-            title: 'Núcleo · Detalle de cupón',
+            title: 'Detalle de cupón',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/precios/pages/cupon-detalle/cupon-detalle.component').then((m) => m.CuponDetalleComponent),
@@ -352,14 +352,14 @@ export const appRoutes: Route[] = [
             // Ruta estatica ANTES de clientes/:id -- si no, el router la
             // interpretaria como una busqueda de cliente con id="nuevo".
             path: 'clientes/nuevo',
-            title: 'Núcleo · Nuevo cliente',
+            title: 'Nuevo cliente',
             data: { breadcrumb: 'Nuevo cliente' },
             loadComponent: () =>
               import('./modules/crm/pages/cliente-crear/cliente-crear.component').then((m) => m.ClienteCrearComponent),
           },
           {
             path: 'clientes/:id',
-            title: 'Núcleo · Detalle de cliente',
+            title: 'Detalle de cliente',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/crm/pages/cliente-detalle/cliente-detalle.component').then(
@@ -401,7 +401,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'ventas/:id',
-            title: 'Núcleo · Detalle de venta',
+            title: 'Detalle de venta',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/tpv/pages/venta-detalle/venta-detalle.component').then((m) => m.VentaDetalleComponent),
@@ -422,7 +422,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'nuevo',
-            title: 'Núcleo · Nuevo apartado',
+            title: 'Nuevo apartado',
             data: { breadcrumb: 'Nuevo apartado' },
             loadComponent: () =>
               import('./modules/apartados/pages/apartado-form/apartado-form.component').then(
@@ -431,7 +431,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de apartado',
+            title: 'Detalle de apartado',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/apartados/pages/apartado-detalle/apartado-detalle.component').then(
@@ -454,7 +454,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'nueva',
-            title: 'Núcleo · Nueva devolución',
+            title: 'Nueva devolución',
             data: { breadcrumb: 'Nueva devolución' },
             loadComponent: () =>
               import('./modules/devoluciones/pages/devolucion-form/devolucion-form.component').then(
@@ -463,7 +463,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de devolución',
+            title: 'Detalle de devolución',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/devoluciones/pages/devolucion-detalle/devolucion-detalle.component').then(
@@ -499,7 +499,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de nota de crédito',
+            title: 'Detalle de nota de crédito',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/notas-credito/pages/nota-credito-detalle/nota-credito-detalle.component').then(
@@ -523,7 +523,7 @@ export const appRoutes: Route[] = [
           {
             // Ruta estatica ANTES de :id -- mismo motivo que productos/nuevo.
             path: 'emitir',
-            title: 'Núcleo · Emitir gift card',
+            title: 'Emitir gift card',
             data: { breadcrumb: 'Emitir gift card' },
             loadComponent: () =>
               import('./modules/gift-cards/pages/gift-card-form/gift-card-form.component').then(
@@ -532,7 +532,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de gift card',
+            title: 'Detalle de gift card',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/gift-cards/pages/gift-card-detalle/gift-card-detalle.component').then(
@@ -557,7 +557,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de cuenta por cobrar',
+            title: 'Detalle de cuenta por cobrar',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/cuentas-cobrar/pages/cuenta-cobrar-detalle/cuenta-cobrar-detalle.component').then(
@@ -582,7 +582,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de cuenta por pagar',
+            title: 'Detalle de cuenta por pagar',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/cuentas-pagar/pages/cuenta-pagar-detalle/cuenta-pagar-detalle.component').then(
@@ -605,7 +605,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'nuevo',
-            title: 'Núcleo · Nuevo préstamo',
+            title: 'Nuevo préstamo',
             data: { breadcrumb: 'Nuevo préstamo' },
             loadComponent: () =>
               import('./modules/prestamos/pages/prestamo-form/prestamo-form.component').then(
@@ -614,7 +614,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de préstamo',
+            title: 'Detalle de préstamo',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/prestamos/pages/prestamo-detalle/prestamo-detalle.component').then(
@@ -638,7 +638,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'empleados/:id',
-            title: 'Núcleo · Detalle de empleado',
+            title: 'Detalle de empleado',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/payroll/pages/empleado-detalle/empleado-detalle.component').then(
@@ -656,7 +656,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'nominas/:id',
-            title: 'Núcleo · Detalle de nómina',
+            title: 'Detalle de nómina',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/payroll/pages/nomina-detalle/nomina-detalle.component').then(
@@ -679,7 +679,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'nuevo',
-            title: 'Núcleo · Nuevo pedido',
+            title: 'Nuevo pedido',
             data: { breadcrumb: 'Nuevo pedido' },
             loadComponent: () =>
               import('./modules/delivery/pages/pedido-form/pedido-form.component').then(
@@ -688,7 +688,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de pedido',
+            title: 'Detalle de pedido',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/delivery/pages/pedido-detalle/pedido-detalle.component').then(
@@ -703,7 +703,7 @@ export const appRoutes: Route[] = [
         children: [
           { path: 'recetas/nueva', redirectTo: 'recetas/nuevo', pathMatch: 'full' },
           { path: 'transformaciones/nueva', redirectTo: 'transformaciones/nuevo', pathMatch: 'full' },
-          { path: 'insumos/nuevo', title: 'Núcleo · Nuevo registro', data: { breadcrumb: 'Nuevo' }, loadComponent: () => import('./modules/produccion/pages/insumo-form/insumo-form.component').then(m => m.InsumoFormComponent) },
+          { path: 'insumos/nuevo', title: 'Nuevo registro', data: { breadcrumb: 'Nuevo' }, loadComponent: () => import('./modules/produccion/pages/insumo-form/insumo-form.component').then(m => m.InsumoFormComponent) },
           {
             path: 'insumos',
             pathMatch: 'full',
@@ -724,14 +724,14 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'recetas/nuevo',
-            title: 'Núcleo · Nueva receta',
+            title: 'Nueva receta',
             data: { breadcrumb: 'Nueva receta' },
             loadComponent: () =>
               import('./modules/produccion/pages/receta-form/receta-form.component').then(
                 (m) => m.RecetaFormComponent,
               ),
           },
-          { path: 'ordenes/nuevo', title: 'Núcleo · Nuevo registro', data: { breadcrumb: 'Nuevo' }, loadComponent: () => import('./modules/produccion/pages/orden-form/orden-form.component').then(m => m.OrdenFormComponent) },
+          { path: 'ordenes/nuevo', title: 'Nuevo registro', data: { breadcrumb: 'Nuevo' }, loadComponent: () => import('./modules/produccion/pages/orden-form/orden-form.component').then(m => m.OrdenFormComponent) },
           {
             path: 'ordenes',
             pathMatch: 'full',
@@ -752,7 +752,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'transformaciones/nuevo',
-            title: 'Núcleo · Nueva transformación',
+            title: 'Nueva transformación',
             data: { breadcrumb: 'Nueva transformación' },
             loadComponent: () =>
               import('./modules/produccion/pages/transformacion-form/transformacion-form.component').then(
@@ -776,7 +776,7 @@ export const appRoutes: Route[] = [
           {
             // Ruta estatica ANTES de :id -- mismo motivo que productos/nuevo.
             path: 'nuevo',
-            title: 'Núcleo · Nuevo plan de pago',
+            title: 'Nuevo plan de pago',
             data: { breadcrumb: 'Nuevo plan de pago' },
             loadComponent: () =>
               import('./modules/ventas-plazos/pages/plan-pago-form/plan-pago-form.component').then(
@@ -785,7 +785,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de plan de pago',
+            title: 'Detalle de plan de pago',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/ventas-plazos/pages/plan-pago-detalle/plan-pago-detalle.component').then(
@@ -816,7 +816,7 @@ export const appRoutes: Route[] = [
           {
             // Ruta estatica ANTES de :id -- mismo motivo que productos/nuevo.
             path: 'crear',
-            title: 'Núcleo · Nueva cotización',
+            title: 'Nueva cotización',
             data: { breadcrumb: 'Nueva cotización' },
             loadComponent: () =>
               import('./modules/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(
@@ -825,7 +825,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
-            title: 'Núcleo · Detalle de cotización',
+            title: 'Detalle de cotización',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
               import('./modules/cotizaciones/pages/cotizacion-detalle/cotizacion-detalle.component').then(
@@ -834,7 +834,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id/editar',
-            title: 'Núcleo · Editar cotización',
+            title: 'Editar cotización',
             data: { breadcrumb: 'Editar' },
             loadComponent: () =>
               import('./modules/cotizaciones/pages/cotizacion-form/cotizacion-form.component').then(
@@ -940,7 +940,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'demo/vista-registro',
-        title: 'Núcleo · Demo: vista de registro',
+        title: 'Demo: vista de registro',
         data: { breadcrumb: 'Demo: vista de registro' },
         loadComponent: () => import('./demo/registro-ejemplo.component').then((m) => m.RegistroEjemploComponent),
       },

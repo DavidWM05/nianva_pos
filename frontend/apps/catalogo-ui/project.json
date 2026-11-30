@@ -19,6 +19,11 @@
           {
             "glob": "**/*",
             "input": "apps/catalogo-ui/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "libs/ui/layout/src/assets",
+            "output": "assets"
           }
         ],
         "styles": ["libs/ui/tokens/src/styles/tokens.css", "libs/ui/tokens/src/styles/material.scss", "node_modules/primeicons/primeicons.css", "libs/ui/tokens/src/styles/catalogo.css", "libs/ui/tokens/src/styles/iconos.css", "libs/ui/tokens/src/styles/foco.css"],
