@@ -37,13 +37,13 @@
   flex-direction: column;
   padding: var(--nv-spacing-2);
   gap: var(--nv-spacing-1);
-  overflow-y: auto;
 }
 
-.sidebar__nav--demo {
-  margin-top: auto;
-  border-top: 1px dashed var(--nv-borde);
+.sidebar__nav--inicio {
+  flex-shrink: 0;
 }
+
+.sidebar__nav--grupos { overflow-y: auto; }
 
 .sidebar__link {
   display: flex;

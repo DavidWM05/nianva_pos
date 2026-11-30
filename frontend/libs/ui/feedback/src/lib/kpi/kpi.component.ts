@@ -19,8 +19,16 @@ export class KpiComponent {
   readonly valor = input<number | string | null>(null);
   readonly formato = input<FormatoKpi>('texto');
   readonly unidad = input('');
+  readonly unidadPlural = input('');
   readonly variacion = input<number | null>(null);
   readonly cargando = input(false);
+
+  protected readonly usaUnidadPlural = computed(() => {
+    const valor = this.valor();
+    return this.unidadPlural().trim() !== '' && valor !== null && valor !== '' && Number.isFinite(Number(valor));
+  });
+
+  protected readonly unidadElegida = computed(() => (Number(this.valor()) === 1 ? this.unidad() : this.unidadPlural()));
 
   protected readonly tonoVariacion = computed<TonoVariacion>(() => {
     const variacion = this.variacion();
