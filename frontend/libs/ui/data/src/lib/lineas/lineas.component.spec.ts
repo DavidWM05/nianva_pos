@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PantallaService } from '@nianva/ui-layout';
+import { CampoComponent } from '@nianva/ui-forms';
 
 import { ColumnaLinea, LineaCeldaDirectiva, LineasComponent, ModoLineas } from './lineas.component';
 
@@ -12,7 +13,7 @@ interface Linea {
 
 @Component({
   standalone: true,
-  imports: [LineaCeldaDirectiva, LineasComponent],
+  imports: [CampoComponent, LineaCeldaDirectiva, LineasComponent],
   template: `
     <ui-lineas
       [columnas]="columnas"
@@ -25,7 +26,9 @@ interface Linea {
     >
       <ng-template uiLineaCelda="producto" let-linea>{{ linea.producto }}</ng-template>
       <ng-template uiLineaCelda="cantidad" let-linea>
-        <input [attr.aria-label]="'Cantidad de ' + linea.producto" [value]="linea.cantidad" />
+        <ui-campo etiqueta="Cantidad">
+          <input [attr.aria-label]="'Cantidad de ' + linea.producto" [value]="linea.cantidad" />
+        </ui-campo>
       </ng-template>
       <div agregar>
         <label for="buscar-linea">Buscar producto</label>
@@ -37,7 +40,7 @@ interface Linea {
 })
 class AnfitrionComponent {
   readonly columnas: ColumnaLinea[] = [
-    { campo: 'producto', encabezado: 'Producto' },
+    { campo: 'producto', encabezado: 'Producto', ocultarEnTarjeta: true },
     { campo: 'cantidad', encabezado: 'Cantidad', alineacion: 'derecha' },
   ];
   readonly filas = signal<Linea[]>([
@@ -101,6 +104,42 @@ describe('LineasComponent', () => {
     expect(el.textContent).toContain('Agua 1 L');
   });
 
+
+  it('en tabla la etiqueta del input queda solo para lectores', () => {
+    const { fixture, el } = crear();
+    fixture.componentInstance.modo.set('edicion');
+    fixture.detectChanges();
+
+    const label = el.querySelector('ui-campo label') as HTMLElement;
+    expect(label).not.toBeNull();
+    expect(getComputedStyle(label).position).toBe('absolute');
+  });
+
+  it('en tarjeta la etiqueta del input queda solo para lectores', () => {
+    TestBed.overrideProvider(PantallaService, {
+      useValue: { angosta: signal(true), desdeLg: signal(false) },
+    });
+    const fixture = TestBed.createComponent(AnfitrionComponent);
+    fixture.componentInstance.modo.set('edicion');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const label = el.querySelector('.ui-tarjeta ui-campo label') as HTMLElement;
+
+    expect(label).not.toBeNull();
+    expect(getComputedStyle(label).position).toBe('absolute');
+  });
+
+  it('en tarjeta el producto sale solo en el título, no como columna', () => {
+    TestBed.overrideProvider(PantallaService, {
+      useValue: { angosta: signal(true), desdeLg: signal(false) },
+    });
+    const fixture = TestBed.createComponent(AnfitrionComponent);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.ui-tarjeta__titulo')?.textContent).toContain('Agua 1 L');
+    expect([...el.querySelectorAll('.ui-tarjeta dt')].map((dt) => dt.textContent?.trim())).not.toContain('Producto');
+  });
   it('sin líneas muestra el estado vacío', () => {
     const { fixture, el } = crear();
     fixture.componentInstance.filas.set([]);

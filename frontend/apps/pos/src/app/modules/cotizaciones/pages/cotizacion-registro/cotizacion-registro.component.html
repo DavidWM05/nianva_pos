@@ -1,0 +1,217 @@
+<ui-registro
+  variante="documento"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="errorCarga() ? 'error' : cargando() ? 'cargando' : 'listo'"
+  [puedeEditar]="puedeEditar()"
+  [enviando]="guardando()"
+  (editar)="editar()"
+  (guardar)="guardar()"
+  (cancelar)="cancelar()"
+  (reintentar)="cargar(id ?? '')"
+>
+  <ui-registro-cabecera
+    cabecera
+    clave="cotizaciones"
+    [titulo]="cotizacion()?.numero_cotizacion ?? 'Nueva cotización'"
+    [folio]="null"
+    [estado]="cotizacion()?.estado ?? null"
+    entidadEstado="cotizacion"
+    [metadatos]="metadatos()"
+  />
+
+  <ng-container cuerpo>
+    <ui-section titulo="Datos del documento">
+      @if (modo() === 'edicion') {
+        <nucleo-entidad-selector
+          [buscador]="buscadorCliente"
+          label="Cliente (opcional)"
+          placeholder="Buscar cliente por nombre..."
+          [valorInicial]="clienteId()"
+          (seleccionado)="clienteId.set($event)"
+        />
+        <ui-campo #validezCampo etiqueta="Días de validez">
+          <input
+            type="number"
+            [id]="validezCampo.controlId()"
+            [min]="limites.validez_dias.minimum"
+            [max]="limites.validez_dias.maximum"
+            [ngModel]="validezDias()"
+            (ngModelChange)="validezDias.set($event)"
+          />
+        </ui-campo>
+      } @else if (cotizacion(); as actual) {
+        <dl uiDatos>
+          <dt>Vendedor</dt>
+          <dd>{{ actual.usuario?.nombre ?? 'Sin definir' }}</dd>
+        </dl>
+      }
+    </ui-section>
+
+    <ui-section titulo="Configuración">
+      @if (modo() === 'edicion') {
+        <ui-campo #usoCfdiCampo etiqueta="Uso CFDI (opcional)">
+          <input
+            type="text"
+            [id]="usoCfdiCampo.controlId()"
+            [maxlength]="limites.uso_cfdi.maxLength"
+            [ngModel]="usoCfdi()"
+            (ngModelChange)="usoCfdi.set($event)"
+          />
+        </ui-campo>
+        <ui-campo #observacionesCampo etiqueta="Observaciones">
+          <textarea
+            rows="3"
+            [id]="observacionesCampo.controlId()"
+            [maxlength]="limites.observaciones.maxLength"
+            [ngModel]="observaciones()"
+            (ngModelChange)="observaciones.set($event)"
+          ></textarea>
+        </ui-campo>
+      } @else if (cotizacion(); as actual) {
+        <dl uiDatos>
+          <dt>Uso CFDI</dt>
+          <dd>{{ actual.uso_cfdi ?? 'Sin definir' }}</dd>
+          <dt>Observaciones</dt>
+          <dd>{{ actual.observaciones ?? 'Sin observaciones' }}</dd>
+          @if (actual.venta_id) {
+            <dt>Venta vinculada</dt>
+            <dd><a [routerLink]="['/tpv/ventas', actual.venta_id]">Ver venta</a></dd>
+          }
+        </dl>
+      }
+    </ui-section>
+  </ng-container>
+
+  <ui-lineas
+    lineas
+    [columnas]="columnas"
+    [filas]="lineas()"
+    [modo]="modo()"
+    [etiquetaLinea]="etiquetaLinea"
+    (quitar)="quitarLinea($event)"
+  >
+    <ng-template uiLineaCelda="descripcion" let-linea>
+      {{ linea.etiqueta }}
+    </ng-template>
+    <ng-template uiLineaCelda="cantidad" let-linea let-i="indice">
+      @if (modo() === 'edicion') {
+        <ui-campo etiqueta="Cantidad">
+          <ui-input-cantidad
+            [ngModel]="linea.cantidad"
+            (ngModelChange)="cambiarCantidad(i, $event)"
+            [decimales]="0"
+          />
+        </ui-campo>
+      } @else {
+        {{ linea.cantidad | cantidad: 'unidad(es)' }}
+      }
+    </ng-template>
+    <ng-template uiLineaCelda="precio" let-linea let-i="indice">
+      @if (modo() === 'edicion') {
+        <ui-campo etiqueta="Precio unitario">
+          <ui-input-dinero
+            [ngModel]="linea.precio_unitario"
+            (ngModelChange)="cambiarPrecio(i, $event)"
+            [min]="0"
+            [attr.disabled]="!precioManual() ? '' : null"
+          />
+        </ui-campo>
+      } @else {
+        {{ linea.precio_unitario | dinero }}
+      }
+    </ng-template>
+    <ng-template uiLineaCelda="descuento" let-linea let-i="indice">
+      @if (modo() === 'edicion') {
+        <ui-campo etiqueta="Descuento">
+          <ui-input-dinero
+            [ngModel]="linea.descuento"
+            (ngModelChange)="cambiarDescuentoLinea(i, $event)"
+            [min]="0"
+            [attr.disabled]="!precioManual() ? '' : null"
+          />
+        </ui-campo>
+      } @else {
+        {{ linea.descuento | dinero }}
+      }
+    </ng-template>
+    <ng-template uiLineaCelda="subtotal" let-linea>
+      {{ subtotalLinea(linea) | dinero }}
+    </ng-template>
+
+    <div agregar>
+        <nucleo-entidad-selector
+          [buscador]="buscadorProducto"
+          [buscadorHijos]="buscadorVariante"
+          label="Producto"
+          labelHijos="Variante"
+          placeholder="Buscar producto por nombre..."
+          [valorInicial]="productoSeleccionadoId()"
+          (seleccionado)="onProductoSeleccionado($event)"
+          (hijoSeleccionado)="onVarianteSeleccionada($event)"
+        />
+        <ui-campo etiqueta="Cantidad">
+          <ui-input-cantidad
+            [ngModel]="cantidadNueva()"
+            (ngModelChange)="cantidadNueva.set($event ?? 1)"
+            [decimales]="0"
+          />
+        </ui-campo>
+        <button matButton="outlined" type="button" [disabled]="varianteSeleccionadaId() === null || sugiriendoPrecio()" (click)="agregarLinea()">
+          Agregar línea
+        </button>
+    </div>
+  </ui-lineas>
+
+  <ui-totales
+    totales
+    [filas]="filasTotales()"
+    [total]="total()"
+    [editable]="modo() === 'edicion'"
+  >
+    <ui-campo editable etiqueta="Descuento global">
+      <ui-input-dinero
+        [ngModel]="descuentoGlobal()"
+        (ngModelChange)="descuentoGlobal.set($event ?? 0)"
+        [min]="limites.descuento.minimum"
+      />
+    </ui-campo>
+  </ui-totales>
+
+  <div pestanas>
+    <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+      <ng-template>
+        @if (cotizacion(); as actual) {
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="cotizaciones" [registroId]="actual.id" />
+          } @placeholder {
+            <ui-skeleton forma="bloque" />
+          }
+        }
+      </ng-template>
+    </nucleo-record-tabs>
+  </div>
+
+  <ng-container acciones-extra>
+    @if (!nuevo && modo() === 'lectura') {
+      @if (puedeConvertir()) {
+        <button matButton="filled" type="button" (click)="abrirConvertir()">Convertir a venta</button>
+      }
+      @if (puedeAnular()) {
+        <button matButton="outlined" type="button" (click)="anular()">Anular cotización</button>
+      }
+    }
+  </ng-container>
+</ui-registro>
+
+<ui-modal titulo="Convertir a venta" [visible]="mostrarConvertir()" (visibleChange)="cerrarConvertir()">
+  @if (cotizacion(); as actual) {
+    <p>Se va a crear una venta por el total de la cotización: <strong>{{ actual.total | dinero }}</strong>.</p>
+  }
+  <ui-campo etiqueta="Método de pago">
+    <ui-select-filtro [todas]="false" [opciones]="opcionesPago()" [ngModel]="metodoPagoElegido()" (ngModelChange)="metodoPagoElegido.set($event)" />
+  </ui-campo>
+  <ui-form-actions acciones>
+    <ui-btn-enviar [deshabilitado]="metodoPagoElegido() === null" etiqueta="Confirmar venta" [enviando]="enviandoConversion()" (click)="confirmarConvertir()" />
+  </ui-form-actions>
+</ui-modal>

@@ -67,6 +67,7 @@ const COLUMNAS_DOCUMENTO: ColumnaLinea[] = [
         [titulo]="nuevo() ? 'Nuevo producto' : 'Aceite de oliva 1 L'"
         [folio]="nuevo() ? null : 'P-001'"
         [metadatos]="nuevo() ? [] : metadatos"
+        [mostrarMigas]="true"
       />
 
       <ng-container cuerpo>
@@ -235,6 +236,7 @@ export class RegistroMaestroPage {
         [estado]="nuevo() ? null : 'anulada'"
         [entidadEstado]="nuevo() ? null : 'venta'"
         [metadatos]="metadatosCabecera()"
+        [mostrarMigas]="true"
       />
 
       <ng-container cuerpo>

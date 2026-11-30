@@ -1,5 +1,7 @@
 <header class="ui-registro-cabecera">
-  <ui-migas [migas]="migas()" />
+  @if (mostrarMigas()) {
+    <ui-migas [migas]="migas()" />
+  }
 
   <div class="ui-registro-cabecera__fila">
     <div class="ui-registro-cabecera__titulo">

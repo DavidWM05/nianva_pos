@@ -25,6 +25,8 @@ export interface ColumnaLinea {
   encabezado: string;
   /** Dinero y cantidad van con 'derecha'; texto y descriptivos, a la izquierda. */
   alineacion?: 'izquierda' | 'derecha';
+  /** La tarjeta usa la etiqueta de la línea como título y omite esta columna. */
+  ocultarEnTarjeta?: boolean;
 }
 
 export interface ContextoLinea<T> {

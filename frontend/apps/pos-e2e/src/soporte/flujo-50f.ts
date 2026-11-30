@@ -52,13 +52,18 @@ export async function pagarMixto50f(
 }
 
 export async function revisarAuditoria50f(page: Page): Promise<void> {
-  await expect(page.locator('nucleo-audit-log-viewer')).toHaveCount(0);
   const modulo = new URL(page.url()).pathname.split('/')[1];
+  const soloAuditoria = (await page.getByRole('tab').count()) === 1;
+
+  await expect(page.locator('nucleo-audit-log-viewer')).toHaveCount(0);
   await capturarPantalla50f(page, modulo + '-detalle-general');
   await page.getByRole('tab', { name: /Auditor.a/ }).click();
   await expect(page.locator('nucleo-audit-log-viewer')).toBeVisible();
   await expect(page.locator('nucleo-audit-log-viewer ui-skeleton')).toHaveCount(0);
   await capturarPantalla50f(page, modulo + '-detalle-auditoria');
-  await page.getByRole('tab').first().click();
-  await expect(page.locator('nucleo-audit-log-viewer')).toBeHidden();
+
+  if (! soloAuditoria) {
+    await page.getByRole('tab').first().click();
+    await expect(page.locator('nucleo-audit-log-viewer')).toBeHidden();
+  }
 }

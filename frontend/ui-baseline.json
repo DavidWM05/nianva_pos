@@ -24,8 +24,6 @@
     "apps/pos/src/app/modules/configuracion/configuracion-seguridad-form/configuracion-seguridad-form.component.scss": 0,
     "apps/pos/src/app/modules/configuracion/pages/configuracion/configuracion.component.scss": 0,
     "apps/pos/src/app/modules/cotizaciones/lineas-cotizacion/lineas-cotizacion.component.scss": 4,
-    "apps/pos/src/app/modules/cotizaciones/pages/cotizacion-detalle/cotizacion-detalle.component.scss": 0,
-    "apps/pos/src/app/modules/cotizaciones/pages/cotizacion-form/cotizacion-form.component.scss": 0,
     "apps/pos/src/app/modules/cotizaciones/pages/cotizaciones-list/cotizaciones-list.component.scss": 0,
     "apps/pos/src/app/modules/crm/cliente-form/cliente-form.component.scss": 0,
     "apps/pos/src/app/modules/crm/pages/campana-form/campana-form.component.scss": 0,

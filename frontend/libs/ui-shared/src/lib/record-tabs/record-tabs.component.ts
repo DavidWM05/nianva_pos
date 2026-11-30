@@ -37,9 +37,22 @@ export interface RecordTabConfig {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecordTabsComponent {
-  @Input({ required: true }) tabs: RecordTabConfig[] = [];
+  private _tabs: RecordTabConfig[] = [];
+
+  @Input({ required: true })
+  set tabs(valor: RecordTabConfig[]) {
+    this._tabs = valor;
+    this.actualizarInicial();
+  }
+
+  get tabs(): RecordTabConfig[] {
+    return this._tabs;
+  }
+
   /** Pestana inicial (por ejemplo, ?tab=licencia). Aditivo: por defecto 0. */
   readonly tabInicial = input(0);
+  /** Una sola pestana se muestra colapsada hasta que el usuario la abre. */
+  readonly iniciarCerrada = input(false);
 
   @ContentChildren(TemplateRef) templates!: QueryList<TemplateRef<unknown>>;
 
@@ -48,7 +61,15 @@ export class RecordTabsComponent {
   protected readonly activa = signal(0);
 
   constructor() {
-    effect(() => this.activa.set(this.tabInicial()));
+    effect(() => {
+      this.iniciarCerrada();
+      this.tabInicial();
+      this.actualizarInicial();
+    });
+  }
+
+  private actualizarInicial(): void {
+    this.activa.set(this.iniciarCerrada() && this._tabs.length === 1 ? -1 : this.tabInicial());
   }
 
   /**

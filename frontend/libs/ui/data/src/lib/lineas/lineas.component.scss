@@ -77,7 +77,8 @@ ui-lineas {
 }
 
 // En tabla la columna ya tiene encabezado: la etiqueta del input queda solo para lectores.
-.ui-lineas__tabla .ui-campo > label {
+.ui-lineas__tabla .ui-campo > label,
+.ui-lineas__tarjetas .ui-campo > label {
   position: absolute;
   width: 1px;
   height: 1px;

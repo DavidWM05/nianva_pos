@@ -1,9 +1,3 @@
-import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
-import { CotizacionFormComponent } from './pages/cotizacion-form/cotizacion-form.component';
-import { CotizacionService } from '@nianva/domain-cotizaciones';
-import { AuthStateService } from '../../auth/auth-state.service';
-import { BUSCADOR_CLIENTE } from '../../core/buscadores-entidad.tokens';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormGroup } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -137,28 +131,4 @@ it('sin precio_manual el payload conserva precio y descuento de los controles de
     { variante_id: 5, cantidad: 3, precio_unitario: 20, descuento: 3 },
     { variante_id: 6, cantidad: 3, precio_unitario: 25, descuento: 2 },
   ], subtotal: 130 });
-});
-
-it('guardar sin precio_manual envía los importes de las líneas aunque estén deshabilitados', async () => {
-  const crear = vi.fn().mockReturnValue(of({ id: 99 }));
-  await TestBed.configureTestingModule({ imports: [CotizacionFormComponent], providers: [
-    ...proveedoresDePantalla(),
-    { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
-    { provide: AuthStateService, useValue: { usuario: () => ({ sucursal_id: 7 }) } },
-    { provide: CotizacionService, useValue: { permisos: () => of({ precio_manual: false }), crear } },
-    { provide: VentaService, useValue: { cotizar: vi.fn() } },
-    { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
-    { provide: BUSCADOR_PRODUCTO, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
-    { provide: BUSCADOR_VARIANTE_DE_PRODUCTO, useValue: { hijosDe: vi.fn().mockReturnValue(of([])) } },
-  ] }).compileComponents();
-  vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-  const fixture = TestBed.createComponent(CotizacionFormComponent); fixture.detectChanges();
-  const editor = fixture.debugElement.query(By.directive(LineasCotizacionComponent)).componentInstance as LineasCotizacionComponent;
-  editor.valorInicial = detalles; editor.ngOnChanges(); fixture.detectChanges();
-  expect(editor.formularioLineas.controls.items.at(0).controls.precio_unitario.disabled).toBe(true);
-  fixture.componentInstance.guardar();
-  expect(crear).toHaveBeenCalledWith(expect.objectContaining({ sucursal_id: 7, items: [
-    { variante_id: 5, cantidad: 2, precio_unitario: 20, descuento: 3 },
-    { variante_id: 6, cantidad: 3, precio_unitario: 25, descuento: 2 },
-  ] }));
 });
