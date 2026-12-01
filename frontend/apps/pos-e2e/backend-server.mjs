@@ -52,7 +52,8 @@ const env = {
 const llavesDir = mkdtempSync(join(tmpdir(), 'pos-e2e-licencias-'));
 const par = generateKeyPairSync('rsa', { modulusLength: 2048 });
 writeFileSync(join(llavesDir, 'prueba.pem'), par.publicKey.export({ type: 'spki', format: 'pem' }));
-const licenciasPort = 8110;
+// Configurable para correr dos suites e2e a la vez en la misma máquina; CI usa el valor por defecto.
+const licenciasPort = Number(process.env.POS_E2E_LICENCIAS_PORT ?? '8110');
 const licenciasFake = createServer((req, res) => {
   if (req.url !== '/api/validar-licencia' || req.method !== 'POST') {
     res.writeHead(404); res.end(); return;
