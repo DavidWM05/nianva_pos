@@ -28,12 +28,14 @@ test('roles: crear un rol con permisos de dos modulos usando el filtro y comprob
   await expect(page.getByText(/Seleccionados: 2 de/)).toBeVisible();
   await sinViolacionesSerias(page);
 
-  await page.getByRole('button', { name: 'Crear rol' }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.getByText('Rol creado.')).toBeVisible();
   await expect(page.getByRole('heading', { name: nombre })).toBeVisible();
 
   // Lo guardado, leido de nuevo del backend: tambien el permiso que quedo oculto.
   await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: nombre, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.locator('#nombre')).toHaveValue(nombre);
   await expect(permiso(page, 'Clientes', 'Ver')).toBeChecked();
   await expect(permiso(page, 'Usuarios', 'Crear')).toBeChecked();
@@ -43,6 +45,7 @@ test('roles: crear un rol con permisos de dos modulos usando el filtro y comprob
   sinErrores(errores, '/roles');
 });
 
+// Corrección UI-20 (H7d): los permisos asignados se muestran como texto, sin casillas.
 test('roles: un rol de sistema se ve en solo lectura, con los permisos deshabilitados', async ({ page }) => {
   await iniciarSesion(page, 'vendedor@abarrotes.test');
   const errores = vigilarErrores(page);
@@ -51,8 +54,10 @@ test('roles: un rol de sistema se ve en solo lectura, con los permisos deshabili
   await page.getByRole('row', { name: /vendedor/ }).getByRole('button', { name: 'Editar' }).click();
   await expect(page.getByText('Este es un rol de sistema')).toBeVisible();
   await expect(page.getByLabel('Filtrar permisos')).toHaveCount(0);
-  await expect(permiso(page, 'Ventas', 'Ver')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Guardar cambios' })).toHaveCount(0);
+  const permisos = page.locator('ui-section[titulo="Permisos"]');
+  await expect(permisos.getByText('Ventas', { exact: true }).locator('xpath=following-sibling::dd[1]')).toContainText(/\bVer\b/);
+  await expect(permisos.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toHaveCount(0);
   await sinViolacionesSerias(page);
 
   sinErrores(errores, '/roles');

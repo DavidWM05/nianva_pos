@@ -158,7 +158,7 @@ Incluye los ajustes anotados al cerrar la Fase 2 («Agua 1L ()», menú lateral 
 
 | Regla | Qué pide | Estado | Dónde se verifica | Encargo |
 |---|---|---|---|---|
-| UI-19 | Maquetación de página | En curso (H1a, H8, H7a, H7b, H7c) | Paleta de marca y nombre «Nianva POS»: `ui-marca` con `LOGO_MARCA` y `tamano`; `MARCA_PRODUCTO` alimenta `MARCA_TITULO`, login y sidebar; títulos de rutas sin prefijo duplicado; logo en login/sidebar; `LogSistema` usa `producto_origen` fijo. Tests nuevos de título, logo/marca y origen; regresión visual pendiente de referencias Linux. H7a: UI-20, `ui-registro`, cabecera, líneas, totales y catálogo `/registro`. H7b: generador `ui-registro`, test de arquitectura y pilotos Sucursales/Cotizaciones. H7c: maestros de métodos de pago, categorías, departamentos, terminales y atributos, con 13 pantallas pendientes de migración. | UI19-H1a, UI19-H8, UI19-H7a, UI19-H7b, UI19-H7c |
+| UI-19 | Maquetación de página | En curso (H1a, H8, H7a, H7b, H7c, H7d) | Paleta de marca y nombre «Nianva POS»: `ui-marca` con `LOGO_MARCA` y `tamano`; `MARCA_PRODUCTO` alimenta `MARCA_TITULO`, login y sidebar; títulos de rutas sin prefijo duplicado; logo en login/sidebar; `LogSistema` usa `producto_origen` fijo. Tests nuevos de título, logo/marca y origen; regresión visual pendiente de referencias Linux. H7a: UI-20, `ui-registro`, cabecera, líneas, totales y catálogo `/registro`. H7b: generador `ui-registro`, test de arquitectura y pilotos Sucursales/Cotizaciones. H7c: maestros de métodos de pago, categorías, departamentos, terminales y atributos. H7d: Usuarios, Roles y Clientes; quedan 10 pantallas pendientes de migración. | UI19-H1a, UI19-H8, UI19-H7a, UI19-H7b, UI19-H7c, UI19-H7d |
 
 ## Fase 7: planes y licencia
 

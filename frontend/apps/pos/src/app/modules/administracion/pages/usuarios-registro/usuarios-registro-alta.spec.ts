@@ -1,3 +1,4 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { ToastService } from '@nianva/ui-shared';
@@ -6,16 +7,17 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { RolService, SucursalService, UsuarioAdminService } from '@nianva/domain-administracion';
-import { UsuarioCrearComponent } from './usuario-crear.component';
+import { UsuariosRegistroComponent } from './usuarios-registro.component';
 
 // API-08b: la pagina de alta solo llama al servicio con un cuerpo de alta (esAltaUsuario).
-describe('UsuarioCrearComponent cuerpo de alta', () => {
+describe('UsuariosRegistroComponent cuerpo de alta', () => {
   async function crear() {
     const usuarioService = { crear: vi.fn().mockReturnValue(of({ id: 6, nombre: 'Ana' })) };
 
     await TestBed.configureTestingModule({
-      imports: [UsuarioCrearComponent],
+      imports: [UsuariosRegistroComponent],
       providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
         ...proveedoresDePantalla(),
         { provide: UsuarioAdminService, useValue: usuarioService },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
@@ -24,7 +26,7 @@ describe('UsuarioCrearComponent cuerpo de alta', () => {
       ],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(UsuarioCrearComponent);
+    const fixture = TestBed.createComponent(UsuariosRegistroComponent);
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
 

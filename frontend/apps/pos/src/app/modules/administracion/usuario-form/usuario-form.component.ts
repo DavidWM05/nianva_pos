@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,6 +22,7 @@ const LIMITES = limitesDe('/usuarios', 'post');
  * opcional y un select multiple no encajan en el modelo de "un tipo de
  * campo por fila". Se proyectan dentro de su <form>, antes del boton
  * (50g); su `readonly` lo aplica este formulario.
+ * UI19-H7d: el registro lo monta en el cuerpo para el alta y la edición.
  */
 @Component({
   selector: 'nucleo-usuario-form',
@@ -38,6 +39,8 @@ export class UsuarioFormComponent implements OnInit, OnChanges {
   @Input() valorInicial: UsuarioAdmin | null = null;
   @Input() submitLabel = 'Guardar';
   @Input() readonly = false;
+  @Input() formulario: string | null = null;
+  @Input() enviando = false;
 
   @Output() guardar = new EventEmitter<UsuarioFormPayload>();
 
@@ -64,7 +67,8 @@ export class UsuarioFormComponent implements OnInit, OnChanges {
     this.rolService.listarTodos().subscribe((roles) => this.roles.set(roles));
   }
 
-  ngOnChanges(): void {
+  ngOnChanges(cambios?: SimpleChanges): void {
+    if (cambios && Object.keys(cambios).every((campo) => campo === 'enviando' || campo === 'formulario')) return;
     this.sucursalId.set(this.valorInicial?.sucursal?.id ?? null);
     this.rolesControl.reset(this.valorInicial?.roles?.map((rol) => rol.id) ?? []);
     if (this.readonly) {

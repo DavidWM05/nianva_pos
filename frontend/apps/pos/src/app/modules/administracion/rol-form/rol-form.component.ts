@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { limitesDe } from '@nianva/api-contrato';
 import { ChecklistAgrupadoComponent, GrupoChecklist, IdOpcionChecklist } from '@nianva/ui-forms';
@@ -16,6 +16,14 @@ function legible(texto: string): string {
   return conEspacios.charAt(0).toUpperCase() + conEspacios.slice(1);
 }
 
+export function gruposParaChecklist(grupos: GrupoPermisos[]): GrupoChecklist[] {
+  return grupos.map((grupo) => ({
+      id: grupo.modulo,
+      etiqueta: legible(grupo.modulo),
+      opciones: grupo.permisos.map((permiso) => ({ id: permiso.id, etiqueta: permiso.descripcion ?? legible(permiso.accion) })),
+    }));
+}
+
 /**
  * Reutilizado por la vista de creacion (sin valorInicial, ver
  * RolCrearComponent) y por la pestana General de la vista de registro.
@@ -23,6 +31,7 @@ function legible(texto: string): string {
  * proyecta dentro de su <form>, antes del boton (50g), agrupado por
  * modulo (ui-checklist-agrupado). Su `readonly` lo aplica este
  * formulario, no DynamicFormComponent.
+ * UI19-H7d: el registro lo monta en el cuerpo para el alta y la edición.
  */
 @Component({
   selector: 'nucleo-rol-form',
@@ -37,6 +46,8 @@ export class RolFormComponent implements OnInit, OnChanges {
   @Input() valorInicial: Rol | null = null;
   @Input() submitLabel = 'Guardar';
   @Input() readonly = false;
+  @Input() formulario: string | null = null;
+  @Input() enviando = false;
 
   @Output() guardar = new EventEmitter<RolFormPayload>();
 
@@ -47,18 +58,15 @@ export class RolFormComponent implements OnInit, OnChanges {
   protected readonly grupos = signal<GrupoPermisos[]>([]);
   /** Los permisos como grupos del checklist: un grupo por modulo. */
   protected readonly gruposChecklist = computed<GrupoChecklist[]>(() =>
-    this.grupos().map((grupo) => ({
-      id: grupo.modulo,
-      etiqueta: legible(grupo.modulo),
-      opciones: grupo.permisos.map((permiso) => ({ id: permiso.id, etiqueta: permiso.descripcion ?? legible(permiso.accion) })),
-    })),
+    gruposParaChecklist(this.grupos()),
   );
 
   ngOnInit(): void {
     this.permisoService.agrupadosPorModulo().subscribe((grupos) => this.grupos.set(grupos));
   }
 
-  ngOnChanges(): void {
+  ngOnChanges(cambios?: SimpleChanges): void {
+    if (cambios && Object.keys(cambios).every((campo) => campo === 'enviando' || campo === 'formulario')) return;
     this.permisosIds.set(this.valorInicial?.permisos ?? []);
 
     this.fields = [

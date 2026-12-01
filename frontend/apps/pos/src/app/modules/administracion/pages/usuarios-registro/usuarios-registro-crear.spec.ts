@@ -1,3 +1,4 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { Router, provideRouter } from '@angular/router';
@@ -7,10 +8,10 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RolService, SucursalService, UsuarioAdminService } from '@nianva/domain-administracion';
-import { UsuarioCrearComponent } from './usuario-crear.component';
+import { UsuariosRegistroComponent } from './usuarios-registro.component';
 
-describe('UsuarioCrearComponent', () => {
-  let fixture: ComponentFixture<UsuarioCrearComponent>;
+describe('UsuariosRegistroComponent', () => {
+  let fixture: ComponentFixture<UsuariosRegistroComponent>;
   let usuarioService: { crear: ReturnType<typeof vi.fn> };
   let toastService: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
   let router: Router;
@@ -20,8 +21,9 @@ describe('UsuarioCrearComponent', () => {
     toastService = { success: vi.fn(), error: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [UsuarioCrearComponent],
+      imports: [UsuariosRegistroComponent],
       providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
         provideAnimationsAsync(),
         ...proveedoresDePantalla(),
         provideRouter([]),
@@ -32,7 +34,7 @@ describe('UsuarioCrearComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(UsuarioCrearComponent);
+    fixture = TestBed.createComponent(UsuariosRegistroComponent);
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture.detectChanges();

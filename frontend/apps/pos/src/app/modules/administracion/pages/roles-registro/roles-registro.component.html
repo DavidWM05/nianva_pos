@@ -1,0 +1,70 @@
+<ui-registro
+  variante="maestro"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="estado()"
+  [puedeEditar]="puedeEditar()"
+  [enviando]="guardando()"
+  formulario="form-rol"
+  (editar)="editar()"
+  (cancelar)="cancelar()"
+  (reintentar)="cargar()"
+>
+  <ui-registro-cabecera cabecera clave="roles" [titulo]="titulo()" />
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-rol-form
+        [valorInicial]="rol()"
+        [enviando]="guardando()"
+        formulario="form-rol"
+        (guardar)="onGuardar($event)"
+      />
+    } @else if (rol(); as actual) {
+      @if (actual.es_sistema) {
+        <ui-alert tono="info">Este es un rol de sistema y solo un superadmin puede modificarlo -- solo visualizar.</ui-alert>
+      } @else if (!puedeEditar()) {
+        <ui-alert tono="info">No tienes permiso para editar roles -- solo visualizar.</ui-alert>
+      }
+      <dl uiDatos>
+        <dt>Descripción</dt>
+        <dd>{{ actual.descripcion || 'Sin definir' }}</dd>
+      </dl>
+    }
+  </ui-section>
+
+  @if (modo() === 'lectura' && rol()) {
+    <ui-section cuerpo titulo="Permisos">
+      @if (permisosResumen(); as resumen) {
+        <p>{{ resumen.asignados | cantidad }} de {{ resumen.total | cantidad }} permisos</p>
+        @if (resumen.asignados === 0) {
+          <p>Sin permisos asignados</p>
+        } @else {
+          <dl uiDatos>
+            @for (grupo of resumen.porModulo; track grupo.id) {
+              <dt>{{ grupo.etiqueta }}</dt>
+              <dd>{{ grupo.acciones.join(', ') }}</dd>
+            }
+          </dl>
+        }
+      } @else {
+        <ui-skeleton forma="texto" etiqueta="Cargando permisos" />
+      }
+    </ui-section>
+  }
+
+  <div pestanas>
+    @if (rol(); as rolActual) {
+      <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+        <ng-template>
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer [tabla]="'roles'" [registroId]="rolActual.id" />
+          } @placeholder {
+            <p>Auditoría (se carga al hacer scroll hasta aquí)...</p>
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="texto" etiqueta="Cargando auditoría" />
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+</ui-registro>

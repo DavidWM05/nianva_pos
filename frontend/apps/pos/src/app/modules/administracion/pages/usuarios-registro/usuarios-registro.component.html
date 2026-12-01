@@ -1,0 +1,80 @@
+<ui-registro
+  variante="maestro"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="estado()"
+  [puedeEditar]="puedeEditar()"
+  [enviando]="guardando()"
+  formulario="form-usuario"
+  (editar)="editar()"
+  (cancelar)="cancelar()"
+  (reintentar)="cargar()"
+>
+  <ui-registro-cabecera cabecera clave="usuarios" [titulo]="titulo()" />
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-usuario-form
+        [valorInicial]="usuario()"
+        [enviando]="guardando()"
+        formulario="form-usuario"
+        (guardar)="onGuardar($event)"
+      />
+    } @else if (usuario(); as actual) {
+      @if (!puedeEditar()) {
+        <ui-alert tono="info">No tienes permiso para editar usuarios -- solo visualizar.</ui-alert>
+      }
+      <dl uiDatos>
+        <dt>Correo</dt>
+        <dd>{{ actual.correo }}</dd>
+        <dt>Alias</dt>
+        <dd>{{ actual.alias || 'Sin definir' }}</dd>
+        <dt>Teléfono</dt>
+        <dd>{{ actual.telefono || 'Sin definir' }}</dd>
+        <dt>Sucursal</dt>
+        <dd>{{ actual.sucursal?.nombre || 'Sin definir' }}</dd>
+        <dt>Roles</dt>
+        <dd>{{ actual.roles?.length ? rolesTexto(actual) : 'Sin definir' }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ actual.activo ? 'Activo' : 'Inactivo' }}</dd>
+      </dl>
+    }
+  </ui-section>
+
+  @if (modo() === 'edicion' && puedeEditar() && usuario()?.dos_factor_confirmado) {
+    <ui-section cuerpo titulo="Verificación en dos pasos">
+      @if (!confirmandoDesactivar2fa()) {
+        <p class="usuario-detalle__descripcion">Este usuario tiene la verificación en dos pasos activada.</p>
+        <button matButton="outlined" type="button" class="usuario-detalle__accion usuario-detalle__peligro" (click)="iniciarDesactivar2fa()">
+          Desactivar 2FA de este usuario
+        </button>
+      } @else {
+        <p class="usuario-detalle__descripcion">
+          Para desactivar la verificación en dos pasos de este usuario, confirma TU código de verificación actual.
+        </p>
+        <nucleo-two-factor-code-input
+          [enviando]="enviandoDesactivar2fa()"
+          [error]="errorCodigo2fa()"
+          submitLabel="Confirmar desactivación"
+          (codeSubmit)="onCodigoDesactivar2fa($event)"
+        />
+        <button matButton type="button" class="usuario-detalle__accion" (click)="cancelarDesactivar2fa()">Cancelar</button>
+      }
+    </ui-section>
+  }
+
+  <div pestanas>
+    @if (usuario(); as usuarioActual) {
+      <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+        <ng-template>
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer [tabla]="'usuarios'" [registroId]="usuarioActual.id" />
+          } @placeholder {
+            <p>Auditoría (se carga al hacer scroll hasta aquí)...</p>
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="texto" etiqueta="Cargando auditoría" />
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+</ui-registro>

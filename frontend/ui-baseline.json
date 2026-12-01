@@ -12,7 +12,7 @@
     "apps/pos/src/app/demo/registro-ejemplo.component.scss": 5,
     "apps/pos/src/app/modules/administracion/metodo-pago-form/metodo-pago-form.component.scss": 0,
     "apps/pos/src/app/modules/administracion/pages/metodos-pago-list/metodos-pago-list.component.scss": 0,
-    "apps/pos/src/app/modules/administracion/pages/usuario-detalle/usuario-detalle.component.scss": 14,
+    "apps/pos/src/app/modules/administracion/pages/usuarios-registro/usuarios-registro.component.scss": 14,
     "apps/pos/src/app/modules/administracion/usuario-form/usuario-form.component.scss": 3,
     "apps/pos/src/app/modules/apartados/pages/apartado-detalle/apartado-detalle.component.scss": 0,
     "apps/pos/src/app/modules/apartados/pages/apartado-form/apartado-form.component.scss": 0,
