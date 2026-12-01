@@ -34,7 +34,7 @@ test('apartados: crear, buscar y registrar un abono con pago mixto', async ({
   await agregarAgua50f(page);
   const notas = 'Apartado E2E ' + Date.now();
   await page.getByLabel('Notas (opcional)', { exact: true }).fill(notas);
-  await page.getByRole('button', { name: /Crear apartado$/ }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.getByText(notas, { exact: true })).toBeVisible({ timeout: 20000 });
   const ruta = new URL(page.url()).pathname;
   await revisarAuditoria50f(page);

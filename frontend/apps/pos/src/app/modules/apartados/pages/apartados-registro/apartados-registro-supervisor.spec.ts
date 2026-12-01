@@ -10,8 +10,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
+import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
 import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
-import { ApartadoDetalleComponent } from './apartado-detalle.component';
+import { ApartadosRegistroComponent } from './apartados-registro.component';
 
 // Fase 4, B2: cancelar un apartado pide supervisor (SEG-05, F4-7) y lleva su Idempotency-Key
 // (API-07). El abono y la liquidacion tambien llevan llave, y una nueva tras confirmar.
@@ -26,7 +27,7 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 /* eslint-enable @typescript-eslint/no-empty-function */
 
-describe('ApartadoDetalleComponent (supervisor e idempotencia)', () => {
+describe('ApartadosRegistroComponent (supervisor e idempotencia)', () => {
   const apartado = {
     id: ulidDePrueba(7),
     numero: 7,
@@ -47,9 +48,10 @@ describe('ApartadoDetalleComponent (supervisor e idempotencia)', () => {
 
   function montar(servicio: Partial<Record<'cancelar' | 'liquidar', ReturnType<typeof vi.fn>>>) {
     TestBed.configureTestingModule({
-      imports: [ApartadoDetalleComponent],
+      imports: [ApartadosRegistroComponent],
       providers: [
         ...proveedoresDePantalla(),
+        { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
         provideAnimationsAsync(),
         { provide: ApartadoService, useValue: { obtener: vi.fn().mockReturnValue(of({ apartado, permisos: { abonar: true, cancelar: true } })), ...servicio } },
         { provide: MetodoPagoService, useValue: { listar: vi.fn().mockReturnValue(of([])) } },
@@ -58,7 +60,7 @@ describe('ApartadoDetalleComponent (supervisor e idempotencia)', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: String(apartado.id) }) } } },
       ],
     });
-    const fixture = TestBed.createComponent(ApartadoDetalleComponent);
+    const fixture = TestBed.createComponent(ApartadosRegistroComponent);
     fixture.detectChanges();
 
     return fixture;

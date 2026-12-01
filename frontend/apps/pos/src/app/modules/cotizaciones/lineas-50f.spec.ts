@@ -6,7 +6,7 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { LineasCotizacionComponent } from './lineas-cotizacion/lineas-cotizacion.component';
-import { DevolucionFormComponent } from '../devoluciones/pages/devolucion-form/devolucion-form.component';
+import { DevolucionesRegistroComponent } from '../devoluciones/pages/devoluciones-registro/devoluciones-registro.component';
 import { MetodoPagoService, VentaService } from '@nianva/domain-tpv';
 import { DevolucionService } from '@nianva/domain-devoluciones';
 import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../core/buscadores-entidad.tokens';
@@ -29,17 +29,17 @@ async function montarCotizacion(manual = true): Promise<ComponentFixture<LineasC
   fixture.componentRef.setInput('precioManual', manual);
   fixture.detectChanges(); return fixture;
 }
-async function montarDevolucion(): Promise<ComponentFixture<DevolucionFormComponent>> {
-  await TestBed.configureTestingModule({ imports: [DevolucionFormComponent], providers: [
+async function montarDevolucion(): Promise<ComponentFixture<DevolucionesRegistroComponent>> {
+  await TestBed.configureTestingModule({ imports: [DevolucionesRegistroComponent], providers: [
     ...proveedoresDePantalla(),
-    { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ venta_id: '55' }) } } },
+    { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}), queryParamMap: convertToParamMap({ venta_id: '55' }) } } },
     { provide: VentaService, useValue: { obtener: vi.fn().mockReturnValue(of({ id: 55, total: '110.00', detalles, es_venta_sombra: false })), cotizar: vi.fn() } },
     { provide: DevolucionService, useValue: { registrar: vi.fn() } },
     { provide: MetodoPagoService, useValue: { listar: vi.fn().mockReturnValue(of([])) } },
     { provide: BUSCADOR_PRODUCTO, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
     { provide: BUSCADOR_VARIANTE_DE_PRODUCTO, useValue: { hijosDe: vi.fn().mockReturnValue(of([])) } },
   ] }).compileComponents();
-  const fixture = TestBed.createComponent(DevolucionFormComponent); fixture.detectChanges(); return fixture;
+  const fixture = TestBed.createComponent(DevolucionesRegistroComponent); fixture.detectChanges(); return fixture;
 }
 for (const area of ['cotizacion', 'devolucion'] as const) {
   describe('50f líneas ' + area, () => {

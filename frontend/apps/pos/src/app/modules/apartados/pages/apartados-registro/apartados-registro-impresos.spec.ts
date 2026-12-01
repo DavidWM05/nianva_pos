@@ -10,8 +10,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
+import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
 import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
-import { ApartadoDetalleComponent } from './apartado-detalle.component';
+import { ApartadosRegistroComponent } from './apartados-registro.component';
 
 // Fase 4, B3 (UI-12, F4-4): el apartado muestra su folio y cada abono se imprime como comprobante
 // (un abono se identifica con el folio de su documento y su fecha; no hay serie de recibos).
@@ -26,7 +27,7 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 /* eslint-enable @typescript-eslint/no-empty-function */
 
-describe('ApartadoDetalleComponent (folio y comprobante de abono)', () => {
+describe('ApartadosRegistroComponent (folio y comprobante de abono)', () => {
   const apartado = {
     id: ulidDePrueba(7),
     numero: 7,
@@ -44,9 +45,10 @@ describe('ApartadoDetalleComponent (folio y comprobante de abono)', () => {
   async function montar(disponible: boolean) {
     const impresion = { disponible, imprimiendo: signal(false), imprimir: vi.fn(() => of(undefined)) };
     await TestBed.configureTestingModule({
-      imports: [ApartadoDetalleComponent],
+      imports: [ApartadosRegistroComponent],
       providers: [
         ...proveedoresDePantalla(),
+        { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
         provideAnimationsAsync(),
         { provide: ImprimirDocumentoService, useValue: impresion },
         { provide: ApartadoService, useValue: { obtener: vi.fn().mockReturnValue(of({ apartado, permisos: { abonar: true, cancelar: true } })) } },
@@ -56,7 +58,7 @@ describe('ApartadoDetalleComponent (folio y comprobante de abono)', () => {
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: String(apartado.id) }) } } },
       ],
     }).compileComponents();
-    const fixture = TestBed.createComponent(ApartadoDetalleComponent);
+    const fixture = TestBed.createComponent(ApartadosRegistroComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -67,7 +69,8 @@ describe('ApartadoDetalleComponent (folio y comprobante de abono)', () => {
   it('el encabezado muestra el folio del apartado', async () => {
     const { raiz } = await montar(true);
 
-    expect(raiz.querySelector('h2')?.textContent).toContain('Apartado A-1-7');
+    // Correccion UI-20: el folio vive en el h1 del registro, no en un h2.
+    expect(raiz.querySelector('h1')?.textContent).toContain('Apartado A-1-7');
   });
 
   it('cada abono ofrece imprimir su comprobante con el ancho de ticket de la terminal', async () => {

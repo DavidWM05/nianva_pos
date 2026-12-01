@@ -34,7 +34,7 @@ test('devoluciones: buscar venta y registrar un reembolso con pago mixto', async
     .fill(venta.data.folio);
   await capturarPantalla50f(page, 'devoluciones-nueva-buscar');
   await page.getByRole('button', { name: /Buscar$/ }).click();
-  const tabla = page.locator('nucleo-devolucion-form .campos-linea');
+  const tabla = page.locator('nucleo-devoluciones-registro .campos-linea');
   await expect(tabla.getByRole('textbox')).toHaveCount(2);
   await tabla.getByRole('textbox').nth(0).fill('1');
   await tabla.getByRole('textbox').nth(1).fill('1');
@@ -49,14 +49,14 @@ test('devoluciones: buscar venta y registrar un reembolso con pago mixto', async
   await page.getByRole('radio', { name: /Devoluci.n/, exact: true }).check();
   await pagarMixto50f(page, '20');
   const motivo = 'Devolución E2E ' + Date.now();
-  await page.locator('nucleo-devolucion-form textarea').fill(motivo);
+  await page.locator('nucleo-devoluciones-registro textarea').fill(motivo);
   const respuesta = page.waitForResponse(
     (r) =>
       r.request().method() === 'POST' &&
       new URL(r.url()).pathname === '/api/v1/devoluciones' &&
       r.request().headers()['x-autorizacion-supervisor'] !== undefined,
   );
-  await page.getByRole('button', { name: /Registrar$/ }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   // SEG-05 (F4-7): toda devolución con reembolso en dinero pide supervisor.
   expect(await autorizarComoSupervisora(page)).toBe(201);
   expect((await respuesta).status()).toBe(201);

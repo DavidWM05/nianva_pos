@@ -513,8 +513,8 @@ export const appRoutes: Route[] = [
             title: 'Nuevo apartado',
             data: { breadcrumb: 'Nuevo apartado' },
             loadComponent: () =>
-              import('./modules/apartados/pages/apartado-form/apartado-form.component').then(
-                (m) => m.ApartadoFormComponent,
+              import('./modules/apartados/pages/apartados-registro/apartados-registro.component').then(
+                (m) => m.ApartadosRegistroComponent,
               ),
           },
           {
@@ -522,8 +522,8 @@ export const appRoutes: Route[] = [
             title: 'Detalle de apartado',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
-              import('./modules/apartados/pages/apartado-detalle/apartado-detalle.component').then(
-                (m) => m.ApartadoDetalleComponent,
+              import('./modules/apartados/pages/apartados-registro/apartados-registro.component').then(
+                (m) => m.ApartadosRegistroComponent,
               ),
           },
         ],
@@ -541,12 +541,18 @@ export const appRoutes: Route[] = [
               ),
           },
           {
+            // Ruta anterior conservada para enlaces guardados; la forma de texto conserva query params.
             path: 'nueva',
+            redirectTo: 'nuevo',
+            pathMatch: 'full',
+          },
+          {
+            path: 'nuevo',
             title: 'Nueva devolución',
             data: { breadcrumb: 'Nueva devolución' },
             loadComponent: () =>
-              import('./modules/devoluciones/pages/devolucion-form/devolucion-form.component').then(
-                (m) => m.DevolucionFormComponent,
+              import('./modules/devoluciones/pages/devoluciones-registro/devoluciones-registro.component').then(
+                (m) => m.DevolucionesRegistroComponent,
               ),
           },
           {
@@ -554,8 +560,8 @@ export const appRoutes: Route[] = [
             title: 'Detalle de devolución',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
-              import('./modules/devoluciones/pages/devolucion-detalle/devolucion-detalle.component').then(
-                (m) => m.DevolucionDetalleComponent,
+              import('./modules/devoluciones/pages/devoluciones-registro/devoluciones-registro.component').then(
+                (m) => m.DevolucionesRegistroComponent,
               ),
           },
         ],

@@ -1,26 +1,27 @@
-import { multiplicarCantidades } from '@nianva/ui-format';
-import { cantidadANumero, sumarCantidades, aCentavos, sumarDinero, restarDinero, multiplicarDinero, proporcionarDinero, DineroPipe, CantidadPipe } from '@nianva/ui-format';
-import { MatButton } from '@angular/material/button';
-import { limitesDe } from '@nianva/api-contrato';
-import { BtnEnviarComponent, CampoComponent, InputCantidadComponent, aplicarErroresServidor } from '@nianva/ui-forms';
-import { AlertComponent, conUmbral } from '@nianva/ui-feedback';
-import { FormActionsComponent, PageComponent, PageHeaderComponent, SectionComponent, PantallaService } from '@nianva/ui-layout';
-import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ToastService, erroresValidacion } from '@nianva/ui-shared';
+import { limitesDe } from '@nianva/api-contrato';
+import { CambioListado, ColumnaListado, MetaListado, TablaComponent } from '@nianva/ui-data';
+import { AlertComponent, SkeletonComponent, ToastService, conUmbral } from '@nianva/ui-feedback';
+import { CampoComponent, InputCantidadComponent, aplicarErroresServidor } from '@nianva/ui-forms';
+import { aCentavos, cantidadANumero, compararDinero, DineroPipe, CantidadPipe, FechaHoraPipe, multiplicarCantidades, multiplicarDinero, proporcionarDinero, restarDinero, sumarCantidades, sumarDinero } from '@nianva/ui-format';
+import { DatosComponent, PantallaService, RegistroCabeceraComponent, SectionComponent } from '@nianva/ui-layout';
+import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
+import { AuditLogViewerComponent, RecordTabConfig, RecordTabsComponent, erroresValidacion } from '@nianva/ui-shared';
+import { Venta, VentaItemPayload, VentaPagoPayload, VentaService } from '@nianva/domain-tpv';
+import { Devolucion, DevolucionFormPayload, DevolucionService, TipoDevolucion, TipoReembolso } from '@nianva/domain-devoluciones';
+import { finalize } from 'rxjs';
+
+import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
+import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 import { LineasPagoCambio, LineasPagoComponent } from '../../../tpv/lineas-pago/lineas-pago.component';
 import { LineasProductoCambio, LineasProductoComponent } from '../../../tpv/lineas-producto/lineas-producto.component';
 import { ErrorNegocioTpv } from '../../../tpv/tpv-error.types';
-import { Venta, VentaItemPayload, VentaPagoPayload, VentaService } from '@nianva/domain-tpv';
-import { DevolucionFormPayload, DevolucionService, TipoDevolucion, TipoReembolso } from '@nianva/domain-devoluciones';
-import { finalize } from 'rxjs';
-import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
-import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
-
 
 interface LineaDevuelta {
   /** DAT-08: ulid de la línea de la venta origen. */
@@ -44,11 +45,8 @@ const LINEA_DEVUELTA = limitesDe('/devoluciones', 'post').items_devueltos.elemen
  */
 function cantidadDevuelta(control: AbstractControl<number>): ValidationErrors | null {
   const minimo = LINEA_DEVUELTA.cantidad.minimum;
-
   return control.value === 0 || control.value >= minimo ? null : { min: { min: minimo, actual: control.value } };
 }
-
-
 
 /**
  * Creacion de devolucion/cambio. Dos formas de entrar (ver el reporte,
@@ -63,19 +61,54 @@ function cantidadDevuelta(control: AbstractControl<number>): ValidationErrors | 
  * LineasPagoComponent (pago de la diferencia) de TPV tal cual -- mismos
  * componentes que ya usan Venta/Apartados, sin adaptar nada.
  */
+/**
+ * Vista de registro de una devolucion/cambio -- General (venta origen,
+ * items, diferencia, pagos, link a la venta sombra si es un cambio) y
+ * Auditoria (@defer, patron de siempre). Sin acciones de escritura aqui
+ * (a diferencia de Venta/Apartado): el catalogo de permisos sembrado
+ * solo tiene devoluciones.ver/crear, no hay "anular"/"cancelar" una
+ * devolucion ya registrada.
+ *
+ * Correccion UI-20: /nuevo y /:id comparten este registro. El alta conserva
+ * busqueda, lineas, cambio, pagos y supervisor; la lectura deja los datos en
+ * el cuerpo y solo Auditoria como pestaña.
+ */
 @Component({
-  selector: 'nucleo-devolucion-form',
+  selector: 'nucleo-devoluciones-registro',
   standalone: true,
-  imports: [ReactiveFormsModule,MatCheckbox,CampoComponent,InputCantidadComponent,SectionComponent,CantidadPipe,FormsModule,RouterLink,LineasProductoComponent,LineasPagoComponent,MatButton,BtnEnviarComponent,DineroPipe,AlertComponent,FormActionsComponent,PageComponent,PageHeaderComponent,MatProgressSpinner],
-  templateUrl: './devolucion-form.component.html',
-  styleUrl: './devolucion-form.component.scss',
+  imports: [
+    AlertComponent,
+    AuditLogViewerComponent,
+    CampoComponent,
+    CantidadPipe,
+    DatosComponent,
+    DineroPipe,
+    FechaHoraPipe,
+    FormsModule,
+    InputCantidadComponent,
+    LineasPagoComponent,
+    LineasProductoComponent,
+    MatButton,
+    MatCheckbox,
+    MatProgressSpinner,
+    ReactiveFormsModule,
+    RecordTabsComponent,
+    RegistroCabeceraComponent,
+    RegistroComponent,
+    RouterLink,
+    SectionComponent,
+    SkeletonComponent,
+    TablaComponent,
+  ],
+  templateUrl: './devoluciones-registro.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DevolucionFormComponent implements OnInit {
+export class DevolucionesRegistroComponent implements OnInit {
+  protected readonly compararDinero = compararDinero;
   protected readonly pantalla = inject(PantallaService);
   readonly formularioLineas = new FormGroup({ items_devueltos: new FormArray<FormGroup<{ cantidad: FormControl<number>; va_a_merma: FormControl<boolean> }>>([]) });
   protected readonly gruposLineas = this.formularioLineas.controls.items_devueltos;
-  private readonly route = inject(ActivatedRoute);
+  private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly ventaService = inject(VentaService);
   private readonly devolucionService = inject(DevolucionService);
@@ -84,6 +117,12 @@ export class DevolucionFormComponent implements OnInit {
   /** API-07 y SEG-05: la llave y, si se reembolsa dinero, el token de la devolucion en curso. */
   private readonly intentoDevolucion = new IntentoOperacion();
 
+  protected readonly id = this.ruta.snapshot.paramMap.get('id');
+  protected readonly nuevo = this.id === null;
+  protected readonly modo = signal<ModoRegistro>(this.nuevo ? 'edicion' : 'lectura');
+  protected readonly estado = signal<'listo' | 'cargando' | 'error'>(this.nuevo ? 'listo' : 'cargando');
+  protected readonly guardando = signal(false);
+
   /** DAT-07: el campo de búsqueda es el folio de la venta (por ejemplo, V-1-23). */
   protected readonly folioBusqueda = signal('');
   protected readonly ventaOrigen = signal<Venta | null>(null);
@@ -91,19 +130,16 @@ export class DevolucionFormComponent implements OnInit {
 
   protected readonly tipo = signal<TipoDevolucion>('devolucion');
   protected readonly lineasDevueltas = signal<LineaDevuelta[]>([]);
-
   protected readonly itemsNuevosActuales = signal<VentaItemPayload[]>([]);
   protected readonly montoCambio = signal(0);
-
   protected readonly motivo = signal('');
-
   protected readonly pagosActuales = signal<VentaPagoPayload[]>([]);
   protected readonly pagoCuadra = signal(false);
-
   protected readonly registrando = signal(false);
+  protected readonly tipoReembolso = signal<TipoReembolso>('efectivo');
 
   protected readonly montoDevolucionEstimado = computed(() =>
-    aCentavos(sumarDinero(...this.lineasDevueltas().filter(l => l.cantidad > 0).map(l => l.importeEfectivo !== undefined ? proporcionarDinero(l.importeEfectivo, l.cantidad, l.cantidadMaxima) : multiplicarDinero(l.precioUnitario, l.cantidad)))) / 100,
+    aCentavos(sumarDinero(...this.lineasDevueltas().filter((linea) => linea.cantidad > 0).map((linea) => linea.importeEfectivo !== undefined ? proporcionarDinero(linea.importeEfectivo, linea.cantidad, linea.cantidadMaxima) : multiplicarDinero(linea.precioUnitario, linea.cantidad)))) / 100,
   );
 
   /** Estimacion solo para feedback en vivo -- la diferencia real la calcula el backend al registrar. */
@@ -113,32 +149,54 @@ export class DevolucionFormComponent implements OnInit {
 
   /** Una linea va_a_merma=true NUNCA cuenta aqui -- ver DevolucionService, que ni siquiera la toca en InventarioService. */
   protected readonly unidadesRegresanAStock = computed(() =>
-    cantidadANumero(sumarCantidades(...this.lineasDevueltas().filter(l => l.cantidad > 0 && !l.vaAMerma).map(l => multiplicarCantidades(l.cantidad,l.factor)))),
+    cantidadANumero(sumarCantidades(...this.lineasDevueltas().filter((linea) => linea.cantidad > 0 && !linea.vaAMerma).map((linea) => multiplicarCantidades(linea.cantidad, linea.factor)))),
   );
-
   protected readonly unidadesMerma = computed(() =>
-    cantidadANumero(sumarCantidades(...this.lineasDevueltas().filter(l => l.cantidad > 0 && l.vaAMerma).map(l => multiplicarCantidades(l.cantidad,l.factor)))),
+    cantidadANumero(sumarCantidades(...this.lineasDevueltas().filter((linea) => linea.cantidad > 0 && linea.vaAMerma).map((linea) => multiplicarCantidades(linea.cantidad, linea.factor)))),
   );
-
   protected readonly pagoNecesario = computed(() => aCentavos(this.diferenciaEstimada()) !== 0);
   protected readonly montoAPagar = computed(() => Math.abs(this.diferenciaEstimada()));
-
   // Solo importa cuando la tienda le debe dinero al cliente (diferencia<0)
   // -- DevolucionController::store() ignora tipo_reembolso en cualquier
   // otro caso. Si se elige 'nota_credito', crea una Nota de Credito por
   // monto_devolucion (ver el docblock de DevolucionNotaCreditoInfo).
   protected readonly requiereEleccionReembolso = computed(() => this.diferenciaEstimada() < 0);
-  protected readonly tipoReembolso = signal<TipoReembolso>('efectivo');
-
   protected readonly ventaEsSombra = computed(() => this.ventaOrigen()?.es_venta_sombra === true);
   protected readonly rechazoPorVentaSombra = computed(() => this.ventaEsSombra() && this.tipo() === 'devolucion');
+  protected readonly indicadorcargandoVenta = conUmbral(this.cargandoVenta);
+
+  protected readonly devolucion = signal<Devolucion | null>(null);
+  protected readonly tabs: RecordTabConfig[] = [{ label: 'Auditoría', icon: 'pi pi-history' }];
+  protected readonly titulo = computed(() => {
+    const actual = this.devolucion();
+    if (actual === null) return 'Nueva devolución / cambio';
+    return `${actual.tipo === 'cambio' ? 'Cambio' : 'Devolución'} ${actual.folio ?? 'sin folio'} — Venta ${actual.venta?.folio ?? 'sin folio'}`;
+  });
 
   ngOnInit(): void {
-    const ventaIdParam = this.route.snapshot.queryParamMap.get('venta_id');
+    if (this.id !== null) {
+      this.cargar();
+      return;
+    }
+
+    const ventaIdParam = this.ruta.snapshot.queryParamMap.get('venta_id');
     if (ventaIdParam) {
       // DAT-08: el botón "Devolver" del detalle de la venta manda su ulid.
       this.cargarVenta(ventaIdParam);
     }
+  }
+
+  protected cargar(): void {
+    // DAT-08: el parámetro de la ruta es el ulid; nunca Number().
+    const id = this.id ?? '';
+    this.estado.set('cargando');
+    this.devolucionService.obtener(id).subscribe({
+      next: (devolucion) => {
+        this.devolucion.set(devolucion);
+        this.estado.set('listo');
+      },
+      error: () => this.estado.set('error'),
+    });
   }
 
   buscarVenta(): void {
@@ -175,9 +233,9 @@ export class DevolucionFormComponent implements OnInit {
         this.lineasDevueltas.set(
           (venta.detalles ?? []).map((detalle) => ({
             variante_id: detalle.variante_id,
-            ...((venta.detalles ?? []).some(d => d.presentacion_nombre !== undefined) ? { venta_detalle_id: detalle.id } : {}),
+            ...((venta.detalles ?? []).some((d) => d.presentacion_nombre !== undefined) ? { venta_detalle_id: detalle.id } : {}),
             factor: detalle.factor ?? '1.000',
-            etiqueta: `${detalle.variante?.producto_nombre ?? ''} (${detalle.variante?.nombre ?? ''})${detalle.presentacion_nombre ? ' — '+detalle.presentacion_nombre : ''}`,
+            etiqueta: `${detalle.variante?.producto_nombre ?? ''} (${detalle.variante?.nombre ?? ''})${detalle.presentacion_nombre ? ' — ' + detalle.presentacion_nombre : ''}`,
             cantidadMaxima: cantidadANumero(detalle.cantidad),
             cantidad: 0,
             vaAMerma: false,
@@ -192,10 +250,10 @@ export class DevolucionFormComponent implements OnInit {
             va_a_merma: new FormControl(linea.vaAMerma, { nonNullable: true }),
           });
           this.gruposLineas.push(grupo, { emitEvent: false });
-          grupo.controls.cantidad.valueChanges.subscribe(valor => {
+          grupo.controls.cantidad.valueChanges.subscribe((valor) => {
             if (grupo.controls.cantidad.valid) this.actualizarCantidadDevuelta(this.gruposLineas.controls.indexOf(grupo), valor);
           });
-          grupo.controls.va_a_merma.valueChanges.subscribe(valor => this.actualizarMerma(this.gruposLineas.controls.indexOf(grupo), valor));
+          grupo.controls.va_a_merma.valueChanges.subscribe((valor) => this.actualizarMerma(this.gruposLineas.controls.indexOf(grupo), valor));
         }
         this.cargandoVenta.set(false);
       },
@@ -224,9 +282,7 @@ export class DevolucionFormComponent implements OnInit {
     this.lineasDevueltas.update((actuales) =>
       actuales.map((linea, i) => {
         if (i !== indice) return linea;
-
         const cantidadValida = Math.max(0, Math.min(cantidad, linea.cantidadMaxima));
-
         return { ...linea, cantidad: cantidadValida };
       }),
     );
@@ -250,10 +306,9 @@ export class DevolucionFormComponent implements OnInit {
 
   protected puedeRegistrar(): boolean {
     if (!this.ventaOrigen() || this.rechazoPorVentaSombra() || this.formularioLineas.invalid) return false;
-    if (this.lineasDevueltas().every((l) => l.cantidad <= 0)) return false;
+    if (this.lineasDevueltas().every((linea) => linea.cantidad <= 0)) return false;
     if (this.tipo() === 'cambio' && this.itemsNuevosActuales().length === 0) return false;
     if (this.pagoNecesario() && !this.pagoCuadra()) return false;
-
     return true;
   }
 
@@ -262,20 +317,19 @@ export class DevolucionFormComponent implements OnInit {
     if (!venta || !this.puedeRegistrar()) return;
 
     this.registrando.set(true);
-
     const payload: DevolucionFormPayload = {
       venta_id: venta.id,
       tipo: this.tipo(),
       items_devueltos: this.lineasDevueltas()
-        .filter((l) => l.cantidad > 0)
-        .map((l) => ({ variante_id: l.variante_id, ...(l.venta_detalle_id === undefined ? {} : { venta_detalle_id: l.venta_detalle_id }), cantidad: l.cantidad, va_a_merma: l.vaAMerma })),
+        .filter((linea) => linea.cantidad > 0)
+        .map((linea) => ({ variante_id: linea.variante_id, ...(linea.venta_detalle_id === undefined ? {} : { venta_detalle_id: linea.venta_detalle_id }), cantidad: linea.cantidad, va_a_merma: linea.vaAMerma })),
       items_nuevos: this.tipo() === 'cambio' ? this.itemsNuevosActuales() : undefined,
       pagos: this.pagoNecesario() ? this.pagosActuales() : [],
       motivo: this.motivo().trim() || null,
       tipo_reembolso: this.requiereEleccionReembolso() ? this.tipoReembolso() : null,
     };
 
-    const indicesEnviados = this.lineasDevueltas().flatMap((linea, indice) => linea.cantidad > 0 ? [indice] : []);
+    const indicesEnviados = this.lineasDevueltas().flatMap((linea, indice) => (linea.cantidad > 0 ? [indice] : []));
     // SEG-05 (F4-7): toda devolucion con reembolso en dinero pide supervisor; lo decide el servidor.
     this.supervisor
       .ejecutar(
@@ -288,18 +342,17 @@ export class DevolucionFormComponent implements OnInit {
       .subscribe({
         next: ({ devolucion, notaCredito }) => {
           this.registrando.set(false);
-          this.toast.success(
-            notaCredito
-              ? `Devolución registrada. Nota de crédito #${notaCredito.id} generada por $${notaCredito.monto_original}.`
-              : 'Devolución registrada.',
-          );
-          this.router.navigate(['/devoluciones', devolucion.id]);
+          this.toast.success(notaCredito ? `Devolución registrada. Nota de crédito #${notaCredito.id} generada por $${notaCredito.monto_original}.` : 'Devolución registrada.');
+          void this.router.navigate(['/devoluciones', devolucion.id]);
         },
         error: (error: HttpErrorResponse) => {
           this.registrando.set(false);
-          const errores = Object.fromEntries(Object.entries(erroresValidacion(error)).map(([clave, mensajes]) => [
-            clave.replace(/^items_devueltos\.(\d+)\./, (_, indice: string) => 'items_devueltos.' + indicesEnviados[Number(indice)] + '.'), mensajes,
-          ]));
+          const errores = Object.fromEntries(
+            Object.entries(erroresValidacion(error)).map(([clave, mensajes]) => [
+              clave.replace(/^items_devueltos\.(\d+)\./, (_, indice: string) => 'items_devueltos.' + indicesEnviados[Number(indice)] + '.'),
+              mensajes,
+            ]),
+          );
           aplicarErroresServidor(this.formularioLineas, { error: { errors: errores } });
           const cuerpo = error.error as ErrorNegocioTpv | undefined;
           this.toast.error(cuerpo?.message ?? 'No se pudo registrar la devolución.');
@@ -318,6 +371,46 @@ export class DevolucionFormComponent implements OnInit {
     this.tipoReembolso.set('efectivo');
     this.motivo.set('');
   }
-  protected readonly indicadorcargandoVenta = conUmbral(this.cargandoVenta);
 
+  protected cancelar(): void {
+    void this.router.navigate(['/devoluciones']);
+  }
+
+  protected etiquetaMetodosPago(pagos: { nombre: string | null }[] | undefined): string {
+    if (!pagos || pagos.length === 0) return '—';
+    return pagos.map((pago) => pago.nombre ?? 'Método eliminado').join(' + ');
+  }
+
+  /** Quita el signo por texto (no aritmetica) para no perder el formato "120.00". */
+  protected montoAbsoluto(diferencia: string): string {
+    return diferencia.startsWith('-') ? diferencia.slice(1) : diferencia;
+  }
+
+  protected readonly paginaLineas = signal<CambioListado>({ page: 1, rows: 25, sortField: null, sortOrder: null });
+  protected readonly todasLineas = computed(() =>
+    (this.devolucion()?.items ?? []).map((item) => ({
+      ...item,
+      productoTexto: (item.variante?.producto_nombre ?? '') + (item.variante?.nombre ? ' (' + item.variante.nombre + ')' : ''),
+      tipoTexto: item.tipo === 'nuevo' ? 'Nuevo' : 'Devuelto',
+      mermaTexto: item.va_a_merma ? 'Merma' : '',
+    })),
+  );
+  protected readonly filasLineas = computed(() =>
+    this.todasLineas().slice((this.paginaLineas().page - 1) * this.paginaLineas().rows, this.paginaLineas().page * this.paginaLineas().rows),
+  );
+  protected readonly metaLineas = computed<MetaListado>(() => ({
+    total: this.todasLineas().length,
+    page: this.paginaLineas().page,
+    rows: this.paginaLineas().rows,
+    filtros_aplicados: {},
+    permisos: {},
+  }));
+  protected readonly columnasLineas: ColumnaListado<ReturnType<typeof this.todasLineas>[number]>[] = [
+    { tipo: 'principal', campo: 'productoTexto', encabezado: 'Producto' },
+    { tipo: 'cantidad', campo: 'cantidad', encabezado: 'Cantidad', unidad: 'unidad', unidadPlural: 'unidades' },
+    { tipo: 'dinero', campo: 'precio_unitario', encabezado: 'Precio' },
+    { tipo: 'dinero', campo: 'subtotal', encabezado: 'Subtotal' },
+    { tipo: 'texto', campo: 'tipoTexto', encabezado: 'Tipo' },
+    { tipo: 'texto', campo: 'mermaTexto', encabezado: 'Destino' },
+  ];
 }

@@ -38,7 +38,7 @@
 
           @if (ventaActual.estado === 'completada') {
             <div>
-              <a matButton="outlined" [routerLink]="['/devoluciones/nueva']" [queryParams]="{ venta_id: ventaActual.id }">
+              <a matButton="outlined" [routerLink]="['/devoluciones/nuevo']" [queryParams]="{ venta_id: ventaActual.id }">
                 <i class="pi pi-replay" aria-hidden="true"></i> Devolver
               </a>
             </div>

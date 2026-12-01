@@ -1,4 +1,4 @@
-import { aCentavos, DineroPipe, FechaPipe } from '@nianva/ui-format';
+import { aCentavos, DineroPipe, FechaPipe, restarDinero } from '@nianva/ui-format';
 import { BotonCrearComponent } from '@nianva/ui-actions';
 import { CambioListado, ColumnaListado, FilterBarComponent, MetaListado, TablaComponent } from '@nianva/ui-data';
 import { CampoComponent } from '@nianva/ui-forms';
@@ -11,7 +11,7 @@ import { Subject, debounceTime } from 'rxjs';
 
 import { Apartado, ApartadoService, ApartadosListaPermisos } from '@nianva/domain-apartados';
 
-type FilaListado = Apartado & { clienteTexto: string; avanceTexto: string; avancePorcentaje: number; vencimientoTexto: string };
+type FilaListado = Apartado & { folioTexto: string; clienteTexto: string; saldo: number; avanceTexto: string; avancePorcentaje: number; vencimientoTexto: string };
 
 const PERMISOS_VACIOS: ApartadosListaPermisos = { crear: false };
 
@@ -111,8 +111,8 @@ export class ApartadosListComponent {
   protected readonly error = signal(false);
   protected readonly estado = computed(() => this.primeraCarga() && this.loading() ? 'cargando' : this.error() ? 'error' : 'listo');
   protected readonly meta = computed<MetaListado>(() => ({ total: this.total(), page: Math.floor(this.ultimoEvento().first / (this.ultimoEvento().rows || 25)) + 1, rows: this.ultimoEvento().rows || 25, filtros_aplicados: {}, permisos: { ...this.permisos() } }));
-  protected readonly filas = computed<FilaListado[]>(() => this.apartados().map(fila => ({ ...fila, clienteTexto: fila.cliente?.nombre ?? '—', avanceTexto: this.dinero.transform(fila.total_abonado) + ' / ' + this.dinero.transform(fila.total), avancePorcentaje: this.porcentajeAbonado(fila), vencimientoTexto: fila.fecha_vencimiento ? this.fecha.transform(fila.fecha_vencimiento) + (this.estadoVencimiento(fila) === 'vencido' ? ' (vencido)' : this.estadoVencimiento(fila) === 'proximo' ? ' (por vencer)' : '') : '—' })));
-  protected readonly columnas: ColumnaListado<FilaListado>[] = [{ tipo: 'principal', campo: 'clienteTexto', encabezado: 'Cliente' }, { tipo: 'texto', campo: 'avanceTexto', encabezado: 'Abonado' }, { tipo: 'porcentaje', campo: 'avancePorcentaje', encabezado: 'Avance' }, { tipo: 'estado', campo: 'estado', encabezado: 'Estado', entidad: 'apartado' }, { tipo: 'texto', campo: 'vencimientoTexto', encabezado: 'Vencimiento' }, { tipo: 'acciones', acciones: () => [{ tipo: 'ver' }] }];
+  protected readonly filas = computed<FilaListado[]>(() => this.apartados().map(fila => ({ ...fila, folioTexto: fila.folio ?? 'Sin definir', clienteTexto: fila.cliente?.nombre ?? 'Sin definir', saldo: Math.max(0, aCentavos(restarDinero(fila.total, fila.total_abonado ?? '0.00'))) / 100, avanceTexto: this.dinero.transform(fila.total_abonado) + ' / ' + this.dinero.transform(fila.total), avancePorcentaje: this.porcentajeAbonado(fila), vencimientoTexto: fila.fecha_vencimiento ? this.fecha.transform(fila.fecha_vencimiento) + (this.estadoVencimiento(fila) === 'vencido' ? ' (vencido)' : this.estadoVencimiento(fila) === 'proximo' ? ' (por vencer)' : '') : 'Sin definir' })));
+  protected readonly columnas: ColumnaListado<FilaListado>[] = [{ tipo: 'principal', campo: 'clienteTexto', encabezado: 'Cliente' }, { tipo: 'texto', campo: 'folioTexto', encabezado: 'Folio' }, { tipo: 'dinero', campo: 'total', encabezado: 'Total' }, { tipo: 'dinero', campo: 'saldo', encabezado: 'Saldo' }, { tipo: 'estado', campo: 'estado', encabezado: 'Estado', entidad: 'apartado' }, { tipo: 'texto', campo: 'avanceTexto', encabezado: 'Abonado' }, { tipo: 'porcentaje', campo: 'avancePorcentaje', encabezado: 'Avance' }, { tipo: 'texto', campo: 'vencimientoTexto', encabezado: 'Vencimiento' }, { tipo: 'acciones', acciones: () => [{ tipo: 'ver' }] }];
   reintentar(): void { this.cargar(this.ultimoEvento()); }
   onCambio(evento: CambioListado): void { this.onLazyLoad({ first: (evento.page - 1) * evento.rows, rows: evento.rows, sortField: evento.sortField, sortOrder: evento.sortOrder === 'asc' ? 1 : evento.sortOrder === 'desc' ? -1 : null, filters: {} }); }
   verFila(fila: Apartado): void { this.router.navigate(['/apartados', fila.id]); }
