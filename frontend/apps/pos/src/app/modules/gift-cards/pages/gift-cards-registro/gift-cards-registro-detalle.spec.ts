@@ -1,12 +1,17 @@
-import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { GiftCard, GiftCardService } from '@nianva/domain-gift-cards';
+import { REGISTRO_NAVEGACION } from '@nianva/ui-layout';
 import { AuditLogSource, ConfirmDialogService, ToastService } from '@nianva/ui-shared';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+
+import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
+import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
+import { GiftCardsRegistroComponent } from './gift-cards-registro.component';
 
 // jsdom no implementa ResizeObserver -- lo usa PrimeNG's TabList (detras de
 // RecordTabsComponent) en ngAfterViewInit. Mismo stub que
@@ -21,11 +26,8 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 /* eslint-enable @typescript-eslint/no-empty-function */
 
-import { GiftCard, GiftCardService } from '@nianva/domain-gift-cards';
-import { GiftCardDetalleComponent } from './gift-card-detalle.component';
-
-describe('GiftCardDetalleComponent', () => {
-  let fixture: ComponentFixture<GiftCardDetalleComponent>;
+describe('GiftCardsRegistroComponent (detalle)', () => {
+  let fixture: ComponentFixture<GiftCardsRegistroComponent>;
   let giftCardService: { obtener: ReturnType<typeof vi.fn>; recargar: ReturnType<typeof vi.fn>; cancelar: ReturnType<typeof vi.fn> };
   let confirmDialog: { confirm: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
@@ -55,13 +57,15 @@ describe('GiftCardDetalleComponent', () => {
     toast = { success: vi.fn(), error: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [GiftCardDetalleComponent],
+      imports: [GiftCardsRegistroComponent],
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         provideAnimationsAsync(),
         ...proveedoresDePantalla(),
         provideRouter([]),
+        { provide: REGISTRO_NAVEGACION, useValue: [{ clave: 'gift-cards', ruta: 'gift-cards', nombre: 'Gift cards', icono: 'pi pi-credit-card' }] },
         { provide: GiftCardService, useValue: giftCardService },
+        { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
         { provide: AuditLogSource, useValue: { listar: vi.fn().mockReturnValue(of([])) } },
         { provide: ConfirmDialogService, useValue: confirmDialog },
         { provide: ToastService, useValue: toast },
@@ -69,7 +73,7 @@ describe('GiftCardDetalleComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(GiftCardDetalleComponent);
+    fixture = TestBed.createComponent(GiftCardsRegistroComponent);
     fixture.detectChanges();
   }
 

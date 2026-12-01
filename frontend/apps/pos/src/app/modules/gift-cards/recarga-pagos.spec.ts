@@ -6,16 +6,17 @@ import { MetodoPagoService } from '@nianva/domain-tpv';
 import { AuditLogSource, ConfirmDialogService, ToastService } from '@nianva/ui-shared';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { BUSCADOR_CLIENTE } from '../../core/buscadores-entidad.tokens';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
-import { GiftCardDetalleComponent } from './pages/gift-card-detalle/gift-card-detalle.component';
+import { GiftCardsRegistroComponent } from './pages/gift-cards-registro/gift-cards-registro.component';
 
 describe('Pagos explícitos de recarga', () => {
   async function crear(falla = false) {
     const gift = { id: 5, codigo: 'GC-PRUEBA', saldo_inicial: '100.00', saldo_actual: '100.00', cliente: null, fecha_expiracion: '2030-01-01', estado: 'activa', recargas: [], created_at: '2026-11-20T12:00:00Z' };
     const recargar = vi.fn(() => falla ? throwError(() => new HttpErrorResponse({ status: 422, error: { error_code: 'caja_no_abierta', message: 'Mensaje que puede cambiar.' } })) : of(gift));
     const toast = { success: vi.fn(), error: vi.fn() };
-    await TestBed.configureTestingModule({ imports: [GiftCardDetalleComponent], deferBlockBehavior: DeferBlockBehavior.Manual, providers: [...proveedoresDePantalla(), provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } } }, { provide: GiftCardService, useValue: { obtener: () => of(gift), recargar } }, { provide: MetodoPagoService, useValue: { listar: () => of([{ id: 1, nombre: 'Efectivo', tipo: 'efectivo' }]) } }, { provide: AuditLogSource, useValue: { listar: () => of([]) } }, { provide: ConfirmDialogService, useValue: { confirm: vi.fn() } }, { provide: ToastService, useValue: toast }] }).compileComponents();
-    const fixture = TestBed.createComponent(GiftCardDetalleComponent);
+    await TestBed.configureTestingModule({ imports: [GiftCardsRegistroComponent], deferBlockBehavior: DeferBlockBehavior.Manual, providers: [...proveedoresDePantalla(), provideRouter([]), { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } } }, { provide: GiftCardService, useValue: { obtener: () => of(gift), recargar } }, { provide: MetodoPagoService, useValue: { listar: () => of([{ id: 1, nombre: 'Efectivo', tipo: 'efectivo' }]) } }, { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } }, { provide: AuditLogSource, useValue: { listar: () => of([]) } }, { provide: ConfirmDialogService, useValue: { confirm: vi.fn() } }, { provide: ToastService, useValue: toast }] }).compileComponents();
+    const fixture = TestBed.createComponent(GiftCardsRegistroComponent);
     fixture.detectChanges();
     fixture.componentInstance.abrirRecargar();
     fixture.componentInstance['montoRecarga'].set(200);

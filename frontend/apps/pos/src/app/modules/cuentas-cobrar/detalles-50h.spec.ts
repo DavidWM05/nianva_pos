@@ -8,6 +8,7 @@ import {
 } from '@nianva/ui-shared';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+import { BUSCADOR_CLIENTE, BUSCADOR_VENTA } from '../../core/buscadores-entidad.tokens';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { ulidDePrueba } from '../../testing/ulid-de-prueba';
 import { MetodoPagoService } from '@nianva/domain-tpv';
@@ -15,14 +16,21 @@ import { CuentaCobrarDetalleComponent } from '../cuentas-cobrar/pages/cuenta-cob
 import { CuentaCobrarService } from '@nianva/domain-cuentas-cobrar';
 import { CuentaPagarDetalleComponent } from '../cuentas-pagar/pages/cuenta-pagar-detalle/cuenta-pagar-detalle.component';
 import { CuentaPagarService } from '@nianva/domain-cuentas-pagar';
-import { GiftCardDetalleComponent } from '../gift-cards/pages/gift-card-detalle/gift-card-detalle.component';
+import { GiftCardsRegistroComponent } from '../gift-cards/pages/gift-cards-registro/gift-cards-registro.component';
 import { GiftCardService } from '@nianva/domain-gift-cards';
 import { NotaCreditoDetalleComponent } from '../notas-credito/pages/nota-credito-detalle/nota-credito-detalle.component';
 import { NotaCreditoService } from '@nianva/domain-notas-credito';
-import { PlanPagoDetalleComponent } from '../ventas-plazos/pages/plan-pago-detalle/plan-pago-detalle.component';
+import { VentasPlazosRegistroComponent } from '../ventas-plazos/pages/ventas-plazos-registro/ventas-plazos-registro.component';
 import { PlanPagoService } from '@nianva/domain-ventas-plazos';
 
-const pantallas = [
+interface PantallaDetallePrueba {
+  nombre: string;
+  componente: Type<object>;
+  servicio: Type<unknown>;
+  registro?: boolean;
+}
+
+const pantallas: PantallaDetallePrueba[] = [
   {
     nombre: 'cuentas-cobrar',
     componente: CuentaCobrarDetalleComponent,
@@ -35,8 +43,9 @@ const pantallas = [
   },
   {
     nombre: 'gift-cards',
-    componente: GiftCardDetalleComponent,
+    componente: GiftCardsRegistroComponent,
     servicio: GiftCardService,
+    registro: true,
   },
   {
     nombre: 'notas-credito',
@@ -45,8 +54,9 @@ const pantallas = [
   },
   {
     nombre: 'ventas-plazos',
-    componente: PlanPagoDetalleComponent,
+    componente: VentasPlazosRegistroComponent,
     servicio: PlanPagoService,
+    registro: true,
   },
 ];
 // DAT-08: gift cards y notas de crédito (etapa 2) y cuentas por cobrar y pagar y planes de pago
@@ -94,6 +104,8 @@ for (const pantalla of pantallas) {
             },
           },
           { provide: MetodoPagoService, useValue: { listar: () => of([]) } },
+          ...(pantalla.nombre === 'gift-cards' ? [{ provide: BUSCADOR_CLIENTE, useValue: { buscar: () => of([]), obtener: vi.fn() } }] : []),
+          ...(pantalla.nombre === 'ventas-plazos' ? [{ provide: BUSCADOR_VENTA, useValue: { buscar: () => of([]), obtener: vi.fn() } }] : []),
           { provide: AuditLogSource, useValue: { listar: () => of([]) } },
           { provide: ConfirmDialogService, useValue: { confirm: vi.fn() } },
           {
@@ -108,12 +120,15 @@ for (const pantalla of pantallas) {
       fixture.detectChanges();
       return { fixture, obtener };
     }
+    // Corrección UI-20 (H7f2): en los registros migrados el encabezado vive en
+    // ui-registro-cabecera y solo queda la pestaña Auditoría.
     it('tiene un encabezado compartido y conserva los dos tabs', async () => {
       const { fixture } = await crear();
       const host = fixture.nativeElement as HTMLElement;
-      expect(host.querySelectorAll('ui-page-header h1')).toHaveLength(1);
+      const selectorCabecera = pantalla.registro ? 'ui-registro-cabecera h1' : 'ui-page-header h1';
+      expect(host.querySelectorAll(selectorCabecera)).toHaveLength(1);
       expect(host.querySelectorAll('h1')).toHaveLength(1);
-      expect(host.querySelectorAll('[role="tab"]')).toHaveLength(2);
+      expect(host.querySelectorAll('[role="tab"]')).toHaveLength(pantalla.registro ? 1 : 2);
     });
     if (pantalla.nombre !== 'notas-credito') {
       it('el envío del modal respeta los datos requeridos y el estado enviando', async () => {
