@@ -21,10 +21,10 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 /* eslint-enable @typescript-eslint/no-empty-function */
 
 import { Devolucion, DevolucionService } from '@nianva/domain-devoluciones';
-import { DevolucionDetalleComponent } from './devolucion-detalle.component';
+import { DevolucionesRegistroComponent } from './devoluciones-registro.component';
 
-describe('DevolucionDetalleComponent', () => {
-  let fixture: ComponentFixture<DevolucionDetalleComponent>;
+describe('DevolucionesRegistroComponent', () => {
+  let fixture: ComponentFixture<DevolucionesRegistroComponent>;
 
   const devolucionCambio: Devolucion = {
     id: ulidDePrueba(3),
@@ -67,7 +67,7 @@ describe('DevolucionDetalleComponent', () => {
 
   async function crearComponente(devolucion: Devolucion): Promise<void> {
     await TestBed.configureTestingModule({
-      imports: [DevolucionDetalleComponent],
+      imports: [DevolucionesRegistroComponent],
       providers: [
         ...proveedoresDePantalla(),
         provideAnimationsAsync(),
@@ -77,7 +77,7 @@ describe('DevolucionDetalleComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DevolucionDetalleComponent);
+    fixture = TestBed.createComponent(DevolucionesRegistroComponent);
     fixture.detectChanges();
   }
 

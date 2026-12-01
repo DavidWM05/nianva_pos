@@ -1,4 +1,0 @@
-.campos-linea { display: flex; gap: var(--espacio-3); align-items: start; }
-.campos-linea > ui-campo { flex: 1; min-width: 0; }
-.campos-linea--angosta { flex-direction: column; }
-.campos-linea--angosta > ui-campo { width: 100%; }

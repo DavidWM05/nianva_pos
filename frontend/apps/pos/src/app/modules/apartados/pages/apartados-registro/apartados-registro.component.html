@@ -1,0 +1,178 @@
+<ui-registro
+  variante="documento"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="estado()"
+  [puedeEditar]="false"
+  [enviando]="guardando()"
+  [guardarDeshabilitado]="nuevo && (clienteId() === null || itemsActuales().length === 0)"
+  (guardar)="crearApartado()"
+  (cancelar)="cancelar()"
+  (reintentar)="cargar(id ?? '')"
+>
+  <ui-registro-cabecera
+    cabecera
+    clave="apartados"
+    [titulo]="titulo()"
+    [estado]="apartado()?.estado ?? null"
+    entidadEstado="apartado"
+  />
+
+  <ng-container cuerpo>
+    @if (nuevo) {
+      <ui-section titulo="Cliente">
+        <nucleo-entidad-selector
+          [buscador]="buscadorCliente"
+          label="Cliente"
+          placeholder="Buscar cliente por nombre..."
+          [valorInicial]="clienteId()"
+          (seleccionado)="clienteId.set($event)"
+        />
+      </ui-section>
+
+      <ui-section titulo="Líneas del apartado">
+        <nucleo-lineas-producto [clienteId]="clienteId()" (cambio)="onLineasCambio($event)" />
+      </ui-section>
+
+      <ui-section titulo="Resumen">
+        <dl uiDatos>
+          <dt>Total</dt>
+          <dd>{{ subtotal() | dinero }}</dd>
+        </dl>
+      </ui-section>
+
+      <ui-section titulo="Detalles">
+        <ui-campo #campoFecha etiqueta="Fecha de vencimiento (opcional)"
+          ><input
+            matInput
+            [matDatepicker]="vencimiento"
+            [id]="campoFecha.controlId() ?? 'apartado-fecha-vencimiento'"
+            [ngModel]="fechaVencimiento()"
+            (ngModelChange)="fechaVencimiento.set($event)"
+          /><mat-datepicker-toggle [for]="vencimiento" /><mat-datepicker #vencimiento
+        /></ui-campo>
+        <ui-campo #campoNotas etiqueta="Notas (opcional)">
+          <textarea [id]="campoNotas.controlId()" rows="2" [ngModel]="notas()" (ngModelChange)="notas.set($event)"></textarea>
+        </ui-campo>
+      </ui-section>
+    } @else if (apartado(); as actual) {
+      <ui-section titulo="Datos del apartado">
+        <dl uiDatos>
+          <dt>Total</dt>
+          <dd>{{ actual.total | dinero }}</dd>
+          <dt>Abonado</dt>
+          <dd>{{ actual.total_abonado | dinero }}</dd>
+          <dt>Saldo pendiente</dt>
+          <dd>{{ saldoPendiente() | dinero }}</dd>
+          <dt>Vencimiento</dt>
+          <dd>{{ actual.fecha_vencimiento ? (actual.fecha_vencimiento | fecha) : 'Sin definir' }}</dd>
+          @if (actual.fecha_completado) {
+            <dt>Fecha de liquidación</dt>
+            <dd>{{ actual.fecha_completado | fecha }}</dd>
+          }
+          @if (actual.estado === 'cancelado') {
+            <dt>Motivo de cancelación</dt>
+            <dd>{{ actual.motivo_cancelacion }}</dd>
+          }
+          @if (actual.notas) {
+            <dt>Notas</dt>
+            <dd>{{ actual.notas }}</dd>
+          }
+        </dl>
+      </ui-section>
+
+      <ui-section titulo="Líneas">
+        <ui-tabla
+          [columnas]="columnasLineas"
+          [filas]="filasLineas()"
+          [meta]="metaLineas()"
+          (cambio)="paginaLineas.set($event)"
+        />
+      </ui-section>
+    }
+  </ng-container>
+
+  <div pestanas>
+    @if (!nuevo && apartado(); as actual) {
+      <nucleo-record-tabs [tabs]="tabs">
+        <ng-template><ng-container [ngTemplateOutlet]="abonosApartado" /></ng-template>
+        <ng-template><ng-container [ngTemplateOutlet]="auditoriaApartado" /></ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+
+  <ng-container acciones-extra>
+    @if (!nuevo && apartado(); as actual) {
+      @if (actual.estado === 'activo' && (permisos().abonar || permisos().cancelar)) {
+        @if (permisos().abonar) {
+          <button matButton="filled" type="button" [disabled]="!puedeLiquidar() || liquidando()" [attr.aria-busy]="liquidando()" (click)="liquidar()">
+            @if (indicadorliquidando()) {
+              <mat-spinner diameter="18" />
+            }
+            Liquidar
+          </button>
+        }
+        @if (permisos().cancelar) {
+          <button matButton="text" type="button" (click)="abrirCancelacion()">Cancelar apartado</button>
+        }
+      }
+    }
+  </ng-container>
+</ui-registro>
+
+<ng-template #abonosApartado>
+  @if (apartado(); as actual) {
+    <ui-section titulo="Historial de abonos">
+      @if (!actual.abonos || actual.abonos.length === 0) {
+        <p>Todavía no hay abonos registrados.</p>
+      } @else {
+        <ui-tabla [columnas]="columnasAbonos" [filas]="filasAbonos()" [meta]="metaAbonos()" (cambio)="paginaAbonos.set($event)" (accion)="imprimirAbono($event.fila)" />
+      }
+
+      @if (actual.estado === 'activo' && permisos().abonar) {
+        <h4>Registrar abono</h4>
+        <ui-campo #campoMonto etiqueta="Monto a abonar"><ui-input-dinero [min]="0.01" [ngModel]="montoAbono()" (ngModelChange)="montoAbono.set($event)" /></ui-campo>
+
+        <nucleo-lineas-pago [montoObjetivo]="montoAbono() ?? 0" (cambio)="onPagosAbonoCambio($event)" />
+
+        <ui-form-actions><ui-btn-enviar [deshabilitado]="montoAbono() === null || montoAbono()! <= 0 || !pagoAbonoCuadra()" etiqueta="Registrar abono" [enviando]="registrandoAbono()" (click)="registrarAbono()" /></ui-form-actions>
+      }
+    </ui-section>
+  }
+</ng-template>
+
+<ng-template #auditoriaApartado>
+  @if (apartado(); as actual) {
+    @defer (on viewport) {
+      <nucleo-audit-log-viewer [tabla]="'apartados'" [registroId]="actual.id" />
+    } @placeholder {
+      <ui-skeleton forma="bloque" />
+    } @loading (minimum 200ms) {
+      <ui-skeleton forma="bloque" />
+    }
+  }
+</ng-template>
+
+<ui-modal titulo="Cancelar apartado" [visible]="mostrarCancelacion()" (visibleChange)="cerrarCancelacion()">
+  <p>¿Cancelar este apartado? Esta acción no se puede deshacer. Los abonos ya registrados no se reembolsan automáticamente.</p>
+  <ui-campo #motivoCampo etiqueta="Motivo"><textarea
+    [id]="motivoCampo.controlId()"
+    rows="3"
+    [ngModel]="motivoCancelacion()"
+    (ngModelChange)="motivoCancelacion.set($event)"
+  ></textarea></ui-campo>
+  <ui-form-actions acciones><ui-btn-enviar [deshabilitado]="!motivoCancelacion().trim()" etiqueta="Confirmar cancelación" [enviando]="cancelando()" (click)="confirmarCancelacion()" /></ui-form-actions>
+</ui-modal>
+
+<ui-modal titulo="Apartado cancelado" [visible]="resultadoCancelacion() !== null" (visibleChange)="cerrarResultadoCancelacion()">
+  @if (resultadoCancelacion(); as resultado) {
+    <p>El apartado {{ resultado.apartado.folio ?? 'sin folio' }} fue cancelado.</p>
+    @if (resultado.tieneAbonosPendientes) {
+      <p>
+        Este apartado tenía {{ resultado.montoAbonadoPendiente | dinero }} ya abonados. Ese monto no se reembolsó
+        automáticamente -- coordina con el cliente cómo resolverlo.
+      </p>
+    }
+    <button matButton="filled" type="button" (click)="cerrarResultadoCancelacion()">Entendido</button>
+  }
+</ui-modal>

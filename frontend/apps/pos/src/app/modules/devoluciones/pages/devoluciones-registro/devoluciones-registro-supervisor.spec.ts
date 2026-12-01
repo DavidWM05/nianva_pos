@@ -13,13 +13,13 @@ import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../../co
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
-import { DevolucionFormComponent } from './devolucion-form.component';
+import { DevolucionesRegistroComponent } from './devoluciones-registro.component';
 
 // Fase 4, B2 (SEG-05, F4-7): toda devolucion con reembolso en dinero pide supervisor. El
 // supervisor autoriza la venta de origen y el cuerpo exacto; con el token se reintenta con la
 // misma Idempotency-Key (API-07).
 
-describe('DevolucionFormComponent (reembolso con supervisor)', () => {
+describe('DevolucionesRegistroComponent (reembolso con supervisor)', () => {
   const ventaOrigen = {
     id: ulidDePrueba(55),
     numero: 55,
@@ -46,7 +46,7 @@ describe('DevolucionFormComponent (reembolso con supervisor)', () => {
       .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 403, error: { error_code: 'supervisor_requerido', message: 'x' } })))
       .mockReturnValue(of({ devolucion: { id: ulidDePrueba(99) }, notaCredito: null }));
     TestBed.configureTestingModule({
-      imports: [DevolucionFormComponent],
+      imports: [DevolucionesRegistroComponent],
       providers: [
         ...proveedoresDePantalla(),
         provideAnimationsAsync(),
@@ -57,10 +57,10 @@ describe('DevolucionFormComponent (reembolso con supervisor)', () => {
         { provide: MetodoPagoService, useValue: { listar: vi.fn().mockReturnValue(of([{ id: 1, nombre: 'Efectivo', tipo: 'efectivo' }])) } },
         { provide: BUSCADOR_PRODUCTO, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
         { provide: BUSCADOR_VARIANTE_DE_PRODUCTO, useValue: { hijosDe: vi.fn().mockReturnValue(of([])) } },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ venta_id: ventaOrigen.id }) } } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}), queryParamMap: convertToParamMap({ venta_id: ventaOrigen.id }) } } },
       ],
     });
-    const fixture = TestBed.createComponent(DevolucionFormComponent);
+    const fixture = TestBed.createComponent(DevolucionesRegistroComponent);
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
     fixture.componentInstance.actualizarCantidadDevuelta(0, 1);

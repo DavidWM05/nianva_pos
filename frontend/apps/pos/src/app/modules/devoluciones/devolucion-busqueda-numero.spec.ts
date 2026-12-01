@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../core/buscadores-entidad.tokens';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { ulidDePrueba } from '../../testing/ulid-de-prueba';
-import { DevolucionFormComponent } from './pages/devolucion-form/devolucion-form.component';
+import { DevolucionesRegistroComponent } from './pages/devoluciones-registro/devoluciones-registro.component';
 
 /**
  * DAT-08 / DAT-07: la devolución busca la venta por su folio. El backend responde el ulid y la
@@ -21,7 +21,7 @@ describe('Devolución: búsqueda de la venta por folio (DAT-07)', () => {
   async function crear(ventaService: Partial<Record<'buscarPorFolio' | 'obtener', unknown>>) {
     const toast = { success: vi.fn(), error: vi.fn() };
     await TestBed.configureTestingModule({
-      imports: [DevolucionFormComponent],
+      imports: [DevolucionesRegistroComponent],
       providers: [
         ...proveedoresDePantalla(),
         { provide: VentaService, useValue: ventaService },
@@ -33,7 +33,7 @@ describe('Devolución: búsqueda de la venta por folio (DAT-07)', () => {
       ],
     }).compileComponents();
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const fixture = TestBed.createComponent(DevolucionFormComponent);
+    const fixture = TestBed.createComponent(DevolucionesRegistroComponent);
     fixture.detectChanges();
     return { fixture, toast };
   }

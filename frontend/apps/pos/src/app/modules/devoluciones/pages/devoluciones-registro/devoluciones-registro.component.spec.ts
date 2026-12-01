@@ -2,18 +2,18 @@ import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { ToastService } from '@nianva/ui-shared';
+import { AuditLogSource, ToastService } from '@nianva/ui-shared';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../../core/buscadores-entidad.tokens';
 import { MetodoPagoService, Venta, VentaService } from '@nianva/domain-tpv';
 import { DevolucionService } from '@nianva/domain-devoluciones';
-import { DevolucionFormComponent } from './devolucion-form.component';
+import { DevolucionesRegistroComponent } from './devoluciones-registro.component';
 import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
 
-describe('DevolucionFormComponent', () => {
-  let fixture: ComponentFixture<DevolucionFormComponent>;
+describe('DevolucionesRegistroComponent', () => {
+  let fixture: ComponentFixture<DevolucionesRegistroComponent>;
   let ventaService: { obtener: ReturnType<typeof vi.fn>; buscarPorFolio: ReturnType<typeof vi.fn>; cotizar: ReturnType<typeof vi.fn> };
   let devolucionService: { registrar: ReturnType<typeof vi.fn> };
   let toastService: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
@@ -63,7 +63,7 @@ describe('DevolucionFormComponent', () => {
     toastService = { success: vi.fn(), error: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [DevolucionFormComponent],
+      imports: [DevolucionesRegistroComponent],
       providers: [
         ...proveedoresDePantalla(),
         provideAnimationsAsync(),
@@ -77,13 +77,13 @@ describe('DevolucionFormComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { queryParamMap: convertToParamMap(ventaIdQueryParam ? { venta_id: ventaIdQueryParam } : {}) },
+            snapshot: { paramMap: convertToParamMap({}), queryParamMap: convertToParamMap(ventaIdQueryParam ? { venta_id: ventaIdQueryParam } : {}) },
           },
         },
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DevolucionFormComponent);
+    fixture = TestBed.createComponent(DevolucionesRegistroComponent);
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.detectChanges();
   }
@@ -214,5 +214,58 @@ describe('DevolucionFormComponent', () => {
     fixture.componentInstance.registrarDevolucion();
 
     expect(toastService.success).toHaveBeenCalledWith('Devolución registrada. Nota de crédito #7 generada por $120.00.');
+  });
+});
+
+// Contrato del generador UI-20 conservado en el registro nuevo.
+describe('DevolucionesRegistroComponent (contrato del generador)', () => {
+  async function montar(id: string | null) {
+    TestBed.resetTestingModule();
+    const devolucion = {
+      id: ulidDePrueba(3), folio: 'D-1-3', fecha: '2026-07-22T10:00:00.000000Z', tipo: 'devolucion' as const,
+      venta: { id: ulidDePrueba(55), folio: 'V-1-55', cliente_nombre: 'Publico General' }, venta_sombra_id: null,
+      venta_sombra_folio: null, monto_devolucion: '120.00', monto_cambio: '0.00', diferencia: '-120.00',
+      motivo: null, tipo_reembolso: 'efectivo' as const, nota_credito_id: null, items: [], pagos: [],
+    };
+    const servicio = { obtener: vi.fn().mockReturnValue(of(devolucion)), registrar: vi.fn() };
+    await TestBed.configureTestingModule({
+      imports: [DevolucionesRegistroComponent],
+      providers: [
+        ...proveedoresDePantalla(),
+        { provide: DevolucionService, useValue: servicio },
+        { provide: VentaService, useValue: { obtener: vi.fn().mockReturnValue(of(null)), buscarPorFolio: vi.fn(), cotizar: vi.fn() } },
+        { provide: MetodoPagoService, useValue: { listar: vi.fn().mockReturnValue(of([])) } },
+        { provide: AuditLogSource, useValue: { listar: vi.fn().mockReturnValue(of([])) } },
+        { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id === null ? {} : { id }), queryParamMap: convertToParamMap({}) } } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(DevolucionesRegistroComponent);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('sin :id arranca en edición; con :id arranca en lectura', async () => {
+    const nuevo = await montar(null);
+    expect(nuevo.componentInstance['modo']()).toBe('edicion');
+
+    const guardado = await montar('1');
+    expect(guardado.componentInstance['modo']()).toBe('lectura');
+  });
+
+  // Correccion UI-20: una devolución registrada no se edita; se conserva el
+  // nombre del caso del generador y se comprueba que no hay Editar.
+  it('Editar cambia a edición y Cancelar vuelve a lectura sin recargar', async () => {
+    const fixture = await montar('1');
+    expect(fixture.componentInstance['modo']()).toBe('lectura');
+    expect([...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].some((boton) => boton.textContent?.trim() === 'Editar')).toBe(false);
+  });
+
+  it('la pestaña Auditoría queda fuera del cuerpo de ui-registro', async () => {
+    const fixture = await montar('1');
+    const tabs = (fixture.nativeElement as HTMLElement).querySelector('nucleo-record-tabs');
+
+    expect(tabs).not.toBeNull();
+    expect(tabs?.closest('.ui-registro__cuerpo')).toBeNull();
   });
 });

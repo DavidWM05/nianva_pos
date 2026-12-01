@@ -1,4 +1,5 @@
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
+import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
@@ -24,10 +25,10 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 import { LineasPagoComponent } from '../../../tpv/lineas-pago/lineas-pago.component';
 import { MetodoPagoService } from '@nianva/domain-tpv';
 import { Apartado, ApartadoDetallePermisos, ApartadoService } from '@nianva/domain-apartados';
-import { ApartadoDetalleComponent } from './apartado-detalle.component';
+import { ApartadosRegistroComponent } from './apartados-registro.component';
 
-describe('ApartadoDetalleComponent', () => {
-  let fixture: ComponentFixture<ApartadoDetalleComponent>;
+describe('ApartadosRegistroComponent', () => {
+  let fixture: ComponentFixture<ApartadosRegistroComponent>;
   let apartadoService: {
     obtener: ReturnType<typeof vi.fn>;
     registrarAbono: ReturnType<typeof vi.fn>;
@@ -68,9 +69,10 @@ describe('ApartadoDetalleComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ApartadoDetalleComponent],
+      imports: [ApartadosRegistroComponent],
       providers: [
         ...proveedoresDePantalla(),
+        { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
         provideAnimationsAsync(),
         { provide: ApartadoService, useValue: apartadoService },
         { provide: MetodoPagoService, useValue: { listar: vi.fn().mockReturnValue(of([{ id: 1, nombre: 'Efectivo', tipo: 'efectivo' }])) } },
@@ -80,7 +82,7 @@ describe('ApartadoDetalleComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ApartadoDetalleComponent);
+    fixture = TestBed.createComponent(ApartadosRegistroComponent);
     fixture.detectChanges();
   }
 
