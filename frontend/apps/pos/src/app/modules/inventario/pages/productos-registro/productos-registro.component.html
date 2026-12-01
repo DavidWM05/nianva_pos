@@ -1,0 +1,163 @@
+<ui-registro
+  variante="maestro"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="!nuevo && cargando() ? 'cargando' : error() ? 'error' : 'listo'"
+  [puedeEditar]="puedeEditar()"
+  [enviando]="guardando()"
+  formulario="form-producto"
+  (editar)="editar()"
+  (cancelar)="cancelar()"
+  (reintentar)="reintentar()"
+>
+  <ui-registro-cabecera cabecera clave="inventario" [titulo]="producto()?.nombre ?? 'Nuevo producto'" />
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-producto-form
+        [valorInicial]="producto()"
+        [enviando]="guardando()"
+        formulario="form-producto"
+        (guardar)="onGuardar($event)"
+      />
+    } @else if (producto(); as actual) {
+      @if (!puedeEditar()) {
+        <ui-alert tono="info">No tienes permiso para editar productos -- solo visualizar.</ui-alert>
+      }
+      <dl uiDatos>
+        <dt>Descripción</dt>
+        <dd>{{ actual.descripcion || 'Sin definir' }}</dd>
+        <dt>Categoría</dt>
+        <dd>{{ actual.categoria?.nombre || 'Sin definir' }}</dd>
+        <dt>Departamento</dt>
+        <dd>{{ actual.departamento?.nombre || 'Sin definir' }}</dd>
+        <dt>Precio de compra</dt>
+        <dd>{{ actual.precio_compra | dinero }}</dd>
+        <dt>Precio de venta</dt>
+        <dd>{{ actual.precio_venta | dinero }}</dd>
+        <dt>Tasa de IVA</dt>
+        <dd>{{ actual.tasa_iva ? (actual.tasa_iva | porcentaje) : 'Usar la del tenant' }}</dd>
+        <dt>Exento de IVA</dt>
+        <dd>{{ actual.exento_iva ? 'Sí' : 'No' }}</dd>
+        <dt>No resurtible</dt>
+        <dd>{{ actual.no_resurtible ? 'Sí' : 'No' }}</dd>
+        <dt>Sin descuento</dt>
+        <dd>{{ actual.sin_descuento ? 'Sí' : 'No' }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ actual.activo ? 'Activo' : 'Inactivo' }}</dd>
+      </dl>
+    }
+  </ui-section>
+  <div cuerpo>
+    @if (producto(); as actual) {
+      <ui-section titulo="Variantes">
+        @if (puedeEditar()) {
+          <ui-btn-crear objeto="variante" genero="f" (crear)="abrirNuevaVariante()" />
+        }
+        <nucleo-variantes-list
+          [variantes]="actual.variantes ?? []"
+          [puedeEditar]="puedeEditar()"
+          [puedeDesactivar]="puedeEliminar()"
+          [puedeRegistrarCompra]="puedeRegistrarCompra()"
+          (editar)="abrirEdicionVariante($event)"
+          (desactivar)="onDesactivarVariante($event)"
+          (presentaciones)="variantePresentaciones.set($event)"
+          (verKardex)="seleccionarVariante($event.id)"
+          (registrarCompra)="abrirModalCompra($event)"
+        />
+      </ui-section>
+    }
+  </div>
+
+  <div pestanas>
+    @if (producto(); as actual) {
+      <nucleo-record-tabs [tabs]="tabs">
+        <ng-template>
+          @if ((actual.variantes ?? []).length > 1) {
+            <ui-campo etiqueta="Variante">
+              <ui-select-filtro
+                [opciones]="opcionesVariantes()"
+                [todas]="false"
+                ariaLabel="Variante"
+                [ngModel]="varianteSeleccionadaId()"
+                (ngModelChange)="seleccionarVariante($event)"
+              />
+            </ui-campo>
+          }
+          <nucleo-kardex-list
+            [movimientos]="kardex()"
+            [cargando]="cargandoKardex()"
+            [error]="errorKardex()"
+            (reintentar)="seleccionarVariante(varianteSeleccionadaId()!)"
+          />
+        </ng-template>
+        <ng-template>
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="productos" [registroId]="actual.id" />
+          } @placeholder {
+            <ui-skeleton forma="bloque" />
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="bloque" />
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+</ui-registro>
+
+<ui-modal
+  [titulo]="varianteEnEdicion() ? 'Editar variante' : 'Nueva variante'"
+  [visible]="mostrarFormularioVariante()"
+  (visibleChange)="mostrarFormularioVariante.set($event)"
+>
+  @if (mostrarFormularioVariante()) {
+    <nucleo-variante-form
+      [valorInicial]="varianteEnEdicion()"
+      [codigoBarrasAutomatico]="codigoBarrasAutomatico()"
+      [atributos]="atributosVariante"
+      [enviando]="guardandoVariante()"
+      [submitLabel]="varianteEnEdicion() ? 'Guardar cambios' : 'Crear variante'"
+      (guardar)="onGuardarVariante($event)"
+    />
+  }
+</ui-modal>
+<ui-modal
+  [titulo]="
+    'Registrar compra' +
+    (varianteEnCompra()
+      ? ' -- ' +
+        (varianteEnCompra()!.nombre ?? 'Variante #' + varianteEnCompra()!.id)
+      : '')
+  "
+  [visible]="mostrarFormularioCompra()"
+  (visibleChange)="cerrarModalCompra()"
+>
+  @if (mostrarFormularioCompra()) {
+    @if (proveedores().length === 0) {
+      <ui-alert tono="info">Todavía no hay proveedores registrados.</ui-alert>
+    }
+    <ui-btn-crear
+      objeto="proveedor"
+      (crear)="abrirModalProveedor()"
+    /><nucleo-compra-form
+      [proveedores]="proveedores()"
+      [enviando]="registrandoCompra()"
+      (guardar)="onGuardarCompra($event)"
+    />
+  }
+</ui-modal>
+<ui-modal
+  titulo="Nuevo proveedor"
+  [visible]="mostrarFormularioProveedor()"
+  (visibleChange)="cerrarModalProveedor()"
+>
+  @if (mostrarFormularioProveedor()) {
+    <nucleo-proveedor-form
+      [enviando]="guardandoProveedor()"
+      (guardar)="onGuardarProveedor($event)"
+    />
+  }
+</ui-modal>
+
+<ui-modal titulo="Presentaciones de variante" [visible]="variantePresentaciones() !== null" (visibleChange)="!$event && variantePresentaciones.set(null)">
+@if (variantePresentaciones(); as variante) { <nucleo-presentaciones [varianteId]="variante.id" [soloLectura]="!puedeEditar()" /> }
+</ui-modal>

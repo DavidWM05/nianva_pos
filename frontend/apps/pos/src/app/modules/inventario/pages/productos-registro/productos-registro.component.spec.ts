@@ -1,14 +1,13 @@
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { AuditLogSource, DynamicFormComponent, ToastService } from '@nianva/ui-shared';
+import { AuditLogSource, ToastService } from '@nianva/ui-shared';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CompraService, Producto, ProductoService } from '@nianva/domain-inventario';
 import { ConfiguracionService } from '@nianva/domain-configuracion';
-import { ProductoDetalleComponent } from './producto-detalle.component';
+import { ProductosRegistroComponent } from './productos-registro.component';
 
 // jsdom no implementa ResizeObserver -- lo usa PrimeNG's TabList detras de
 // RecordTabsComponent (ver el mismo stub en cliente-detalle.component.spec.ts).
@@ -22,8 +21,8 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 /* eslint-enable @typescript-eslint/no-empty-function */
 
-describe('ProductoDetalleComponent', () => {
-  let fixture: ComponentFixture<ProductoDetalleComponent>;
+describe('ProductosRegistroComponent', () => {
+  let fixture: ComponentFixture<ProductosRegistroComponent>;
   let productoService: {
     obtener: ReturnType<typeof vi.fn>;
     categorias: ReturnType<typeof vi.fn>;
@@ -93,7 +92,7 @@ describe('ProductoDetalleComponent', () => {
 
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [ProductoDetalleComponent],
+      imports: [ProductosRegistroComponent],
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         ...proveedoresDePantalla(),
@@ -106,21 +105,27 @@ describe('ProductoDetalleComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProductoDetalleComponent);
+    fixture = TestBed.createComponent(ProductosRegistroComponent);
     fixture.detectChanges();
   }
 
   beforeEach(() => crearComponente(true));
 
+  // Corrección UI-20: Kardex y Auditoría son las únicas pestañas.
   it('renderiza las 3 pestañas y el nombre del producto', () => {
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
 
     expect(texto).toContain('Chamarra Impermeable');
-    expect(texto).toContain('General');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Chamarra Impermeable');
+    expect(texto.split('Chamarra Impermeable')).toHaveLength(2);
+    expect(el.querySelector('ui-section[cuerpo]')?.textContent).toContain('Descripción');
+    expect([...el.querySelectorAll('[role="tab"]')].map(tab => tab.textContent?.trim())).toEqual(['Kardex', 'Auditoría']);
     expect(texto).toContain('Kardex');
     expect(texto).toContain('Auditoría');
   });
 
+  // Corrección UI-20: Variantes y stock ahora se muestran en el cuerpo.
   it('renderiza la variante con su stock por sucursal en la pestaña General', () => {
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
 
@@ -137,6 +142,9 @@ describe('ProductoDetalleComponent', () => {
   });
 
   it('el tab de Auditoría no renderiza nucleo-audit-log-viewer hasta que el bloque @defer se activa', async () => {
+    expect(fixture.nativeElement.querySelector('nucleo-audit-log-viewer')).toBeNull();
+    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')[1]?.click();
+    fixture.detectChanges();
     const bloques = await fixture.getDeferBlocks();
     expect(bloques).toHaveLength(1);
 
@@ -177,6 +185,7 @@ describe('ProductoDetalleComponent', () => {
     expect(toastService.success).toHaveBeenCalledWith('Compra registrada.');
   });
 
+  // Corrección UI-20: los datos se muestran en lectura sin formulario editable.
   it('sin permiso de editar, muestra el mismo formulario deshabilitado (visualizar), no lo oculta', async () => {
     TestBed.resetTestingModule();
     const soloLecturaProductoService = {
@@ -188,7 +197,7 @@ describe('ProductoDetalleComponent', () => {
       kardex: vi.fn().mockReturnValue(of(kardexInicial)),
     };
     await TestBed.configureTestingModule({
-      imports: [ProductoDetalleComponent],
+      imports: [ProductosRegistroComponent],
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         ...proveedoresDePantalla(),
@@ -201,21 +210,25 @@ describe('ProductoDetalleComponent', () => {
       ],
     }).compileComponents();
 
-    const otroFixture = TestBed.createComponent(ProductoDetalleComponent);
+    const otroFixture = TestBed.createComponent(ProductosRegistroComponent);
     otroFixture.detectChanges();
 
     const texto = (otroFixture.nativeElement as HTMLElement).textContent ?? '';
     expect(texto).toContain('No tienes permiso para editar productos');
 
-    const formulario = otroFixture.debugElement.query(By.directive(DynamicFormComponent));
-    expect(formulario).not.toBeNull();
-    expect(formulario.componentInstance.form.disabled).toBe(true);
+    const el = otroFixture.nativeElement as HTMLElement;
+    const datos = el.querySelector('ui-section[cuerpo]');
+    expect(datos?.textContent).toContain('Descripción');
+    expect(datos?.querySelector('input:enabled, select:enabled, textarea:enabled')).toBeNull();
+    expect([...el.querySelectorAll('ui-form-actions button')].some(b => b.textContent?.trim() === 'Editar')).toBe(false);
+    otroFixture.componentInstance['editar']();
+    expect(otroFixture.componentInstance['modo']()).toBe('lectura');
   });
 
   it('lee codigo_barras_automatico via ConfiguracionService.publica() al iniciar', async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [ProductoDetalleComponent],
+      imports: [ProductosRegistroComponent],
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         ...proveedoresDePantalla(),
@@ -228,7 +241,7 @@ describe('ProductoDetalleComponent', () => {
       ],
     }).compileComponents();
 
-    const otroFixture = TestBed.createComponent(ProductoDetalleComponent);
+    const otroFixture = TestBed.createComponent(ProductosRegistroComponent);
     otroFixture.detectChanges();
 
     expect(otroFixture.componentInstance['codigoBarrasAutomatico']()).toBe(true);
@@ -250,5 +263,13 @@ describe('ProductoDetalleComponent', () => {
     expect(() =>
       fixture.componentInstance.onGuardarCompra({ proveedor_id: 1, cantidad: -1, precio_compra: 80 }),
     ).not.toThrow();
+  });
+
+  it('Editar cambia a edición y Cancelar vuelve a lectura sin recargar', () => {
+    fixture.componentInstance['editar']();
+    expect(fixture.componentInstance['modo']()).toBe('edicion');
+    fixture.componentInstance['cancelar']();
+    expect(fixture.componentInstance['modo']()).toBe('lectura');
+    expect(productoService.obtener).toHaveBeenCalledTimes(1);
   });
 });

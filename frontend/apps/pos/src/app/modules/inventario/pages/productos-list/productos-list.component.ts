@@ -32,6 +32,7 @@ import { Producto, ProductoService, ProductosPermisos } from '@nianva/domain-inv
 
 interface FilaProducto extends Producto {
   categoriaTexto: string;
+  estadoTexto: string;
   departamentoTexto: string;
 }
 
@@ -108,6 +109,7 @@ export class ProductosListComponent {
   protected readonly filas = computed<FilaProducto[]>(() =>
     this.productos().map((p) => ({
       ...p,
+      estadoTexto: p.activo ? 'Activo' : 'Inactivo',
       categoriaTexto: p.categoria?.nombre ?? '—',
       departamentoTexto: p.departamento?.nombre ?? '—',
     })),
@@ -121,6 +123,7 @@ export class ProductosListComponent {
     },
     { tipo: 'texto', campo: 'categoriaTexto', encabezado: 'Categoría' },
     { tipo: 'texto', campo: 'departamentoTexto', encabezado: 'Departamento' },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'dinero',
       campo: 'precio_venta',

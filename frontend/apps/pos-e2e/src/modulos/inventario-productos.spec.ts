@@ -25,7 +25,7 @@ test('inventario productos: crear variante, registrar compra y consultar su kard
     .fill('10');
   await capturarPantalla50m(page, 'producto-formulario');
   await page
-    .getByRole('button', { name: 'Crear producto', exact: true })
+    .getByRole('button', { name: 'Guardar', exact: true })
     .click();
   await expect(page).toHaveURL(/\/inventario\/productos\/\d+$/);
   const detalle = page.url();
@@ -56,7 +56,7 @@ test('inventario productos: crear variante, registrar compra y consultar su kard
   await capturarPantalla50m(page, 'variante-desactivar');
   await page.locator('ui-confirm-dialog [data-cancelar]').click();
   await expect(page.locator('ui-confirm-dialog')).toBeHidden();
-  await page.getByRole('button', { name: 'Editar', exact: true }).click();
+  await page.locator('nucleo-variantes-list').getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(
     page
       .locator('nucleo-variante-form')
@@ -96,9 +96,11 @@ test('inventario productos: crear variante, registrar compra y consultar su kard
   prepararStockBajo50m(Number(new URL(detalle).pathname.split('/').pop()));
   await page.reload();
   await expect(page).toHaveURL(detalle);
+  await page.locator('ui-registro ui-form-actions').getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.getByRole('textbox', { name: /^Nombre/ })).toHaveValue(
     nombre,
   );
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
   await capturarPantalla50m(page, 'producto-general-stock');
   await expect(page.locator('ui-alert.ui-alert--peligro')).toHaveCount(1);
   await expect(page.locator('ui-alert.ui-alert--peligro')).toContainText(
@@ -134,6 +136,8 @@ test('inventario productos: crear variante, registrar compra y consultar su kard
   await expect(page.locator('nucleo-kardex-list ui-empty')).toBeVisible();
   await capturarPantalla50m(page, 'producto-kardex-vacio');
   await page.getByRole('tab', { name: /Auditoría/ }).click();
+  // Con UI-20 el panel queda bajo el área visible y el visor se carga con @defer (on viewport).
+  await page.getByRole('tabpanel', { name: 'Auditoría' }).scrollIntoViewIfNeeded();
   await expect(page.locator('nucleo-audit-log-viewer')).toBeVisible();
   await capturarPantalla50m(page, 'producto-auditoria');
   await abrirPantalla(page, '/inventario');
