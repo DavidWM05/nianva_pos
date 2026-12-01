@@ -1,3 +1,4 @@
+import { etiquetaMetodoPago } from '../../etiqueta-metodo-pago';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -13,13 +14,6 @@ import { MetodoPagoAdmin, MetodoPagoAdminService, MetodosPagoPermisos } from '@n
 
 const PERMISOS_VACIOS: MetodosPagoPermisos = { crear: false, editar: false, eliminar: false };
 
-const ETIQUETAS_TIPO: Record<string, string> = {
-  efectivo: 'Efectivo',
-  tarjeta: 'Tarjeta',
-  transferencia: 'Transferencia',
-  digital: 'Digital',
-  otro: 'Otro',
-};
 
 interface FilaMetodoPago extends MetodoPagoAdmin {
   tipoTexto: string;
@@ -84,7 +78,7 @@ export class MetodosPagoListComponent {
   protected readonly filas = computed<FilaMetodoPago[]>(() =>
     this.metodosPago().map((metodoPago) => ({
       ...metodoPago,
-      tipoTexto: ETIQUETAS_TIPO[metodoPago.tipo] ?? metodoPago.tipo,
+      tipoTexto: etiquetaMetodoPago(metodoPago.tipo),
       financieroTexto: metodoPago.incluir_en_financiero ? 'Sí' : 'No',
       estadoTexto: metodoPago.activo ? 'Activo' : 'Inactivo',
       origenTexto: metodoPago.es_global ? 'Global' : 'Propio',
@@ -130,7 +124,7 @@ export class MetodosPagoListComponent {
   }
 
   protected onAccion(metodoPago: FilaMetodoPago, accion: { tipo: string }): void {
-    if (accion.tipo === 'editar') this.router.navigate(['/metodos-pago', metodoPago.id]);
+    if (accion.tipo === 'editar') this.router.navigate(['/metodos-pago', metodoPago.id], { queryParams: { editar: '1' } });
     if (accion.tipo === 'estado') void this.onDesactivar(metodoPago);
   }
 

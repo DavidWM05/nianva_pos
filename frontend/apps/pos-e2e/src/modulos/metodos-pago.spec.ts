@@ -17,7 +17,7 @@ test('metodos de pago: crear y ver el detalle', async ({ page }) => {
 
   await page.getByText('Nuevo método de pago', { exact: true }).click();
   await page.locator('#nombre').fill(nombre);
-  await page.getByRole('button', { name: 'Crear método de pago' }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: nombre })).toBeVisible();
   await expect(page.getByText('Método de pago creado.')).toBeVisible();

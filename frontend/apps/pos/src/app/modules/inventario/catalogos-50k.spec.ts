@@ -15,10 +15,8 @@ import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { CategoriaService, DepartamentoService } from '@nianva/domain-inventario';
 import { CategoriasListComponent } from './pages/categorias-list/categorias-list.component';
 import { DepartamentosListComponent } from './pages/departamentos-list/departamentos-list.component';
-import { CategoriaCrearComponent } from './pages/categoria-crear/categoria-crear.component';
-import { DepartamentoCrearComponent } from './pages/departamento-crear/departamento-crear.component';
-import { CategoriaDetalleComponent } from './pages/categoria-detalle/categoria-detalle.component';
-import { DepartamentoDetalleComponent } from './pages/departamento-detalle/departamento-detalle.component';
+import { CategoriasRegistroComponent } from './pages/categorias-registro/categorias-registro.component';
+import { DepartamentosRegistroComponent } from './pages/departamentos-registro/departamentos-registro.component';
 
 function ejecutar(
   componente: object,
@@ -34,16 +32,16 @@ for (const pantalla of [
     registro: 'categoria',
     servicio: CategoriaService,
     listado: CategoriasListComponent,
-    crear: CategoriaCrearComponent,
-    detalle: CategoriaDetalleComponent,
+    crear: CategoriasRegistroComponent,
+    detalle: CategoriasRegistroComponent,
   },
   {
     nombre: 'departamento',
     registro: 'departamento',
     servicio: DepartamentoService,
     listado: DepartamentosListComponent,
-    crear: DepartamentoCrearComponent,
-    detalle: DepartamentoDetalleComponent,
+    crear: DepartamentosRegistroComponent,
+    detalle: DepartamentosRegistroComponent,
   },
 ]) {
   describe('50k ' + pantalla.nombre, () => {
@@ -55,7 +53,7 @@ for (const pantalla of [
     };
     const permisos = { crear: true, editar: true, eliminar: true };
 
-    async function crear(componente: Type<object>, acceso = permisos) {
+    async function crear(componente: Type<object>, acceso = permisos, modo: 'crear' | 'detalle' = 'detalle') {
       const servicio = {
         listar: vi
           .fn()
@@ -80,7 +78,7 @@ for (const pantalla of [
           {
             provide: ActivatedRoute,
             useValue: {
-              snapshot: { paramMap: convertToParamMap({ id: '7' }) },
+              snapshot: { paramMap: convertToParamMap(modo === 'crear' ? {} : { id: '7' }) },
             },
           },
           { provide: AuditLogSource, useValue: { listar: () => of([]) } },
@@ -177,8 +175,9 @@ for (const pantalla of [
     it('el detalle tiene un h1 compartido y conserva el nombre del registro', async () => {
       const { host } = await crear(pantalla.detalle);
       expect(host.querySelectorAll('h1')).toHaveLength(1);
-      expect(host.querySelector('ui-page-header h1')).not.toBeNull();
-      expect(host.querySelector('h2')?.textContent).toContain(registro.nombre);
+      expect(host.querySelector('h1')?.textContent?.trim()).toBe(registro.nombre);
+      expect(host.textContent?.split(registro.nombre)).toHaveLength(2);
+      expect([...host.querySelectorAll('h2')].some((h2) => h2.textContent?.includes(registro.nombre))).toBe(false);
     });
 
     it('permite reintentar una carga fallida del detalle', async () => {
@@ -201,7 +200,11 @@ for (const pantalla of [
           modo +
           ' bloquea el envío en curso y conserva el campo tras un 422',
         async () => {
-          const { fixture, servicio, host } = await crear(pantalla[modo]);
+          const { fixture, servicio, host } = await crear(pantalla[modo], permisos, modo);
+          if (modo === 'detalle') {
+            [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Editar')?.click();
+            fixture.detectChanges();
+          }
           const respuesta = new Subject<never>();
           servicio[modo === 'crear' ? 'crear' : 'actualizar'].mockReturnValue(
             respuesta,
@@ -220,7 +223,7 @@ for (const pantalla of [
           );
           fixture.detectChanges();
           const boton = host.querySelector<HTMLButtonElement>(
-            'nucleo-dynamic-form button[type="submit"]',
+            'ui-registro ui-btn-enviar button[type="submit"]',
           );
           expect(boton?.disabled).toBe(true);
           expect(boton?.getAttribute('aria-busy')).toBe('true');

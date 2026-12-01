@@ -64,7 +64,9 @@
         }
       } @else {
         <button matButton="outlined" type="button" (click)="cancelar.emit()">Cancelar</button>
-        <ui-btn-enviar etiqueta="Guardar" [enviando]="enviando()" (click)="guardar.emit()" />
+        <ui-btn-enviar etiqueta="Guardar" [enviando]="enviando()"
+          [formulario]="formulario()" [deshabilitado]="guardarDeshabilitado()"
+          (click)="formulario() === null ? guardar.emit() : undefined" />
       }
     </ui-form-actions>
   </div>

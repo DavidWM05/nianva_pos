@@ -52,7 +52,7 @@
       @for (grupo of gruposLineas.controls; track grupo; let indice = $index) {
         @let linea = lineasDevueltas()[indice];
         <ui-section [titulo]="'Línea ' + (indice + 1) + ': ' + linea.etiqueta">
-          <p>Vendido: {{ linea.cantidadMaxima | cantidad: 'unidad(es)' }}</p>
+          <p>Vendido: {{ linea.cantidadMaxima | cantidad: 'unidad' : 'unidades' }}</p>
           <div class="campos-linea" [class.campos-linea--angosta]="pantalla.angosta()">
             <ui-campo [etiqueta]="'Cantidad, línea ' + (indice + 1) + ': ' + linea.etiqueta"><ui-input-cantidad [formControl]="grupo.controls.cantidad" [decimales]="0" /></ui-campo>
             <ui-campo [etiqueta]="'Va a merma, línea ' + (indice + 1) + ': ' + linea.etiqueta"><mat-checkbox [formControl]="grupo.controls.va_a_merma" [aria-label]="'Va a merma, línea ' + (indice + 1) + ': ' + linea.etiqueta">Va a merma</mat-checkbox></ui-campo>
@@ -60,7 +60,7 @@
         </ui-section>
       }
       <p>
-        Regresan a stock: {{ unidadesRegresanAStock() | cantidad: 'unidad(es)' }} · Merma: {{ unidadesMerma() | cantidad: 'unidad(es)' }}
+        Regresan a stock: {{ unidadesRegresanAStock() | cantidad: 'unidad' : 'unidades' }} · Merma: {{ unidadesMerma() | cantidad: 'unidad' : 'unidades' }}
       </p>
     </ui-section>
 

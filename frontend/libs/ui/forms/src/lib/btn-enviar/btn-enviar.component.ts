@@ -10,6 +10,7 @@ import { SOLO_LECTURA, conUmbral } from '@nianva/ui-feedback';
     <button
       matButton="filled"
       type="submit"
+      [attr.form]="formulario()"
       class="ui-btn-enviar"
       [disabled]="enviando() || deshabilitado() || bloqueado()"
       [attr.aria-busy]="enviando()"
@@ -25,6 +26,7 @@ import { SOLO_LECTURA, conUmbral } from '@nianva/ui-feedback';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BtnEnviarComponent {
+  readonly formulario = input<string | null>(null);
   readonly etiqueta = input('Guardar');
   readonly enviando = input(false);
   // Deshabilitado por una condicion del formulario (por ejemplo, un abono sin monto), sin estar

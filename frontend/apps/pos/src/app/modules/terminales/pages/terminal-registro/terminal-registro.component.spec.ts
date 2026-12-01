@@ -82,6 +82,8 @@ describe('TerminalRegistroComponent', () => {
     expect(el.textContent).toContain('Sucursal: Sucursal 3');
     expect(el.querySelector('nucleo-entidad-selector')).toBeNull();
 
+    [...el.querySelectorAll('button')].find((boton) => boton.textContent?.trim() === 'Editar')?.click();
+    fixture.detectChanges();
     const guardado = new Subject<typeof terminal>();
     actualizar.mockReturnValue(guardado);
     componente['nombre'].setValue('Caja editada');

@@ -21,6 +21,7 @@ const LIMITES = limitesDe('/departamentos', 'post');
  * DepartamentoCrearComponent) y por la pestana General de la vista de
  * registro (con valorInicial, y con `readonly` cuando falta el permiso
  * de editar) -- mismo patron que CategoriaFormComponent.
+ * UI19-H7c: alta y edición ahora comparten un registro.
  */
 @Component({
   selector: 'nucleo-departamento-form',
@@ -33,6 +34,7 @@ const LIMITES = limitesDe('/departamentos', 'post');
 export class DepartamentoFormComponent implements OnChanges {
   @Input() valorInicial: Departamento | null = null;
   @Input() submitLabel = 'Guardar';
+  @Input() formulario: string | null = null;
   @Input() readonly = false;
   @Input() enviando = false;
 

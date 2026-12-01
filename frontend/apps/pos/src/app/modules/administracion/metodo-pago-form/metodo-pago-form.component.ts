@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, SimpleChanges, Output, ViewChild } from '@angular/core';
 import { limitesDe } from '@nianva/api-contrato';
 import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
 
@@ -21,6 +21,7 @@ const OPCIONES_TIPO: { label: string; value: string }[] = [
  * registro. `readonly` se activa tanto por falta de permiso como por ser
  * una fila del catalogo global (es_global) -- ver
  * MetodoPagoDetalleComponent, que decide cual de las dos razones mostrar.
+ * UI19-H7c: alta y edición ahora comparten un registro.
  */
 @Component({
   selector: 'nucleo-metodo-pago-form',
@@ -33,7 +34,9 @@ const OPCIONES_TIPO: { label: string; value: string }[] = [
 export class MetodoPagoFormComponent implements OnChanges {
   @Input() valorInicial: MetodoPagoAdmin | null = null;
   @Input() submitLabel = 'Guardar';
+  @Input() formulario: string | null = null;
   @Input() readonly = false;
+  @Input() enviando = false;
 
   @Output() guardar = new EventEmitter<MetodoPagoFormPayload>();
 
@@ -41,7 +44,8 @@ export class MetodoPagoFormComponent implements OnChanges {
 
   protected fields: DynamicFormField[] = [];
 
-  ngOnChanges(): void {
+  ngOnChanges(cambios?: SimpleChanges): void {
+    if (cambios && this.fields.length > 0 && !cambios['valorInicial']) return;
     this.fields = [
       {
         name: 'nombre',

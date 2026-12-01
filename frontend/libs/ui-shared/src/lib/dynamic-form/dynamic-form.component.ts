@@ -68,6 +68,7 @@ import { DynamicFormField } from './dynamic-form.types';
 export class DynamicFormComponent implements OnChanges {
   @Input({ required: true }) fields: DynamicFormField[] = [];
   @Input() submitLabel = 'Guardar';
+  @Input() formulario: string | null = null;
   /**
    * Modo "visualizar": todo el formulario queda deshabilitado (ningun
    * control editable) y el boton de submit no se renderiza -- para cuando

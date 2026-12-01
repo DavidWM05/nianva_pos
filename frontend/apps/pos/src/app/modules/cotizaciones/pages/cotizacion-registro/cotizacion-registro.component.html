@@ -104,7 +104,7 @@
           />
         </ui-campo>
       } @else {
-        {{ linea.cantidad | cantidad: 'unidad(es)' }}
+        {{ linea.cantidad | cantidad: 'unidad' : 'unidades' }}
       }
     </ng-template>
     <ng-template uiLineaCelda="precio" let-linea let-i="indice">

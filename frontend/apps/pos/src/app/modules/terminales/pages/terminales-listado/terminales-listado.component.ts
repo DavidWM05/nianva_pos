@@ -12,7 +12,10 @@ import {
 import { PageComponent, PageHeaderComponent } from '@nianva/ui-layout';
 import { CampoComponent } from '@nianva/ui-forms';
 
+import { SesionActualService } from '@nianva/domain-sesion';
 import { TerminalListadoService, type Terminal } from '@nianva/domain-nucleo';
+
+type FilaTerminal = Terminal & { sucursalTexto: string; estadoTexto: string };
 
 /**
  * Listado de terminales (UI-09), creado con el generador ui-listado. El detalle se abre
@@ -26,19 +29,22 @@ import { TerminalListadoService, type Terminal } from '@nianva/domain-nucleo';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TerminalesListadoComponent {
+  private readonly sesion = inject(SesionActualService);
   private readonly servicio = inject(TerminalListadoService);
   private readonly router = inject(Router);
   private readonly ruta = inject(ActivatedRoute);
 
-  protected readonly columnas: ColumnaListado<Terminal>[] = [
+  protected readonly columnas: ColumnaListado<FilaTerminal>[] = [
     { tipo: 'principal', campo: 'nombre', encabezado: 'Nombre', ordenable: true },
+    { tipo: 'texto', campo: 'sucursalTexto', encabezado: 'Sucursal' },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'acciones',
       acciones: () => [{ tipo: 'ver' }, { tipo: 'editar' }],
     },
   ];
 
-  protected readonly filas = signal<Terminal[]>([]);
+  protected readonly filas = signal<FilaTerminal[]>([]);
   protected readonly meta = signal<MetaListado | null>(null);
   protected readonly cargando = signal(false);
   protected readonly fallo = signal(false);
@@ -82,7 +88,12 @@ export class TerminalesListadoComponent {
 
     this.servicio.listar(parametrosListado(this.cambio, { q: this.busqueda() })).subscribe({
       next: (respuesta) => {
-        this.filas.set(respuesta.data);
+        const sucursal = this.sesion.sesion()?.sucursal;
+        this.filas.set(respuesta.data.map((terminal) => ({
+          ...terminal,
+          sucursalTexto: sucursal?.id === terminal.sucursal_id ? sucursal.nombre : '#' + terminal.sucursal_id,
+          estadoTexto: terminal.activo === undefined ? 'Sin indicar' : terminal.activo ? 'Activa' : 'Inactiva',
+        })));
         this.meta.set(respuesta.meta);
         this.cargando.set(false);
       },
@@ -95,7 +106,7 @@ export class TerminalesListadoComponent {
 
   protected ejecutar(evento: { fila: Terminal; accion: AccionEmitida }): void {
     if (evento.accion.tipo === 'ver' || evento.accion.tipo === 'editar') {
-      void this.router.navigate([evento.fila.id], { relativeTo: this.ruta });
+      void this.router.navigate([evento.fila.id], { relativeTo: this.ruta, queryParams: evento.accion.tipo === 'editar' ? { editar: '1' } : undefined });
     }
   }
 }

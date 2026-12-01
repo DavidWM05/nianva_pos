@@ -42,7 +42,7 @@ test('devoluciones: buscar venta y registrar un reembolso con pago mixto', async
   await expect(page.getByText(/^Monto a devolver: \$22(?:\.00)?$/)).toBeVisible({ timeout: 20000 });
   await tabla.getByRole('textbox').nth(0).fill('1');
   await tabla.getByRole('checkbox').nth(1).check();
-  await expect(page.getByText(/Regresan a stock: 1 unidad\(es\) · Merma: 1 unidad\(es\)/)).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText(/Regresan a stock: 1 unidad · Merma: 1 unidad/)).toBeVisible({ timeout: 20000 });
   await capturarPantalla50f(page, 'devoluciones-nueva-reembolso');
   await page.getByRole('radio', { name: 'Cambio', exact: true }).check();
   await capturarPantalla50f(page, 'devoluciones-nueva-cambio');

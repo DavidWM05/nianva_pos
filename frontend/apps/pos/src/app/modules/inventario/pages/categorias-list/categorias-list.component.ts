@@ -36,10 +36,13 @@ const PERMISOS_VACIOS: CategoriasPermisos = {
   eliminar: false,
 };
 
+type FilaCategoria = Categoria & { estadoTexto: string };
+
 /**
  * "Nueva categoría"/"Editar" navegan a /inventario/categorias/nuevo /
  * /inventario/categorias/:id (vistas dedicadas, ver CategoriaCrearComponent
  * / CategoriaDetalleComponent) -- mismo criterio de Fase B, nunca un modal.
+ * UI19-H7c: las dos rutas comparten el componente de registro.
  */
 @Component({
   selector: 'nucleo-categorias-list',
@@ -62,7 +65,7 @@ export class CategoriasListComponent {
   private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
-  protected readonly categorias = signal<Categoria[]>([]);
+  protected readonly categorias = signal<FilaCategoria[]>([]);
   protected readonly total = signal(0);
   protected readonly loading = signal(false);
   protected readonly permisos = signal<CategoriasPermisos>(PERMISOS_VACIOS);
@@ -95,7 +98,7 @@ export class CategoriasListComponent {
     permisos: { ...this.permisos() },
   }));
   protected readonly filaInactiva = (fila: Categoria) => !fila.activo;
-  protected readonly columnas: ColumnaListado<Categoria>[] = [
+  protected readonly columnas: ColumnaListado<FilaCategoria>[] = [
     {
       tipo: 'principal',
       campo: 'nombre',
@@ -103,6 +106,7 @@ export class CategoriasListComponent {
       ordenable: true,
     },
     { tipo: 'texto', campo: 'descripcion', encabezado: 'Descripción' },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'acciones',
       acciones: () => {
@@ -162,7 +166,10 @@ export class CategoriasListComponent {
     this.error.set(false);
     this.categoriaService.listar(evento, this.busqueda()).subscribe({
       next: (respuesta) => {
-        this.categorias.set(respuesta.data);
+        this.categorias.set(respuesta.data.map((fila) => ({
+          ...fila,
+          estadoTexto: fila.activo ? 'Activa' : 'Inactiva',
+        })));
         this.total.set(respuesta.total);
         this.permisos.set(respuesta.permisos);
         this.loading.set(false);
@@ -176,12 +183,8 @@ export class CategoriasListComponent {
     });
   }
 
-  irADetalle(categoria: Categoria): void {
-    this.router.navigate(['/inventario/categorias', categoria.id]);
-  }
-
   onAccion(fila: Categoria, accion: AccionEmitida): void {
-    if (accion.tipo === 'editar') this.irADetalle(fila);
+    if (accion.tipo === 'editar') void this.router.navigate(['/inventario/categorias', fila.id], { queryParams: { editar: '1' } });
     if (accion.tipo === 'estado') void this.onDesactivar(fila);
   }
 

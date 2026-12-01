@@ -35,8 +35,8 @@ function archivos(o) {
     "import { FormsModule } from '@angular/forms';",
     "import { ActivatedRoute, Router } from '@angular/router';",
     "import { CampoComponent } from '@nianva/ui-forms';",
-    "import { RegistroCabeceraComponent, RegistroComponent, SectionComponent } from '@nianva/ui-layout';",
-    "import { ModoRegistro } from '@nianva/ui-registro';",
+    "import { RegistroCabeceraComponent, SectionComponent } from '@nianva/ui-layout';",
+    "import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';",
   ];
   const extra = [];
   if (documento) {
@@ -55,7 +55,7 @@ function archivos(o) {
     : '';
   const camposDocumento = documento
     ? `  protected readonly metadatos = [{ etiqueta: 'Estado', valor: 'Pendiente' }];\n  protected readonly columnas: ColumnaLinea[] = [\n    { campo: 'descripcion', encabezado: 'Descripción' },\n    { campo: 'cantidad', encabezado: 'Cantidad', alineacion: 'derecha' },\n    { campo: 'precio', encabezado: 'Precio', alineacion: 'derecha' },\n    { campo: 'importe', encabezado: 'Importe', alineacion: 'derecha' },\n  ];\n  protected readonly lineas = signal<Linea${Entidad}[]>([]);\n  protected readonly descuento = signal(0);\n  protected readonly etiquetaLinea = (linea: Linea${Entidad}) => linea.descripcion;\n  protected readonly subtotal = computed(() => this.lineas().reduce((suma, linea) => suma + linea.importe, 0));\n  protected readonly total = computed(() => Math.max(0, this.subtotal() - this.descuento()));\n  protected readonly filasTotales = computed(() => [{ etiqueta: 'Subtotal', valor: this.subtotal() }]);\n`
-    : `  protected readonly tabs: RecordTabConfig[] = [{ label: 'General', icon: 'pi pi-file' }];\n`;
+    : `  protected readonly tabs: RecordTabConfig[] = [{ label: 'Auditoría', icon: 'pi pi-history' }];\n`;
   const importLista = imports.concat(extra).join('\n');
   const importaciones = documento
     ? '    CampoComponent,\n    CantidadPipe,\n    DatosComponent,\n    DineroPipe,\n    FormsModule,\n    InputDineroComponent,\n    LineaCeldaDirectiva,\n    LineasComponent,\n    RegistroCabeceraComponent,\n    RegistroComponent,\n    SectionComponent,\n    TotalesComponent,'
@@ -122,26 +122,27 @@ ${documento ? `  protected quitarLinea(evento: { indice: number }): void {
         cabecera
         clave="${o.clave}"
         [titulo]="titulo()"
-        [folio]="id === null ? null : 'PENDIENTE'"${documento ? '\n        [metadatos]="id === null ? [] : metadatos"' : ''}
+${documento ? '\n        [metadatos]="id === null ? [] : metadatos"' : ''}
       />`;
+  const formularioMaestro = 'form-' + o.entidad;
   const cuerpoMaestro = `      <ui-section cuerpo titulo="Datos generales">
-        <form>
-          <ui-campo etiqueta="Nombre" [requerido]="true">
-            <input [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
-          </ui-campo>
-          <ui-campo etiqueta="Descripción">
-            <input [ngModel]="descripcion()" (ngModelChange)="descripcion.set($event)" />
-          </ui-campo>
-        </form>
-      </ui-section>
-
-      <ui-section cuerpo titulo="Información adicional">
-        <p>Completa los datos adicionales del registro.</p>
+        @if (modo() === 'edicion') {
+          <form id="${formularioMaestro}" (ngSubmit)="guardar()">
+            <ui-campo #campoNombre etiqueta="Nombre" [requerido]="true">
+              <input [id]="campoNombre.controlId()" name="nombre" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
+            </ui-campo>
+            <ui-campo #campoDescripcion etiqueta="Descripción">
+              <input [id]="campoDescripcion.controlId()" name="descripcion" [ngModel]="descripcion()" (ngModelChange)="descripcion.set($event)" />
+            </ui-campo>
+          </form>
+        } @else {
+          <p>{{ descripcion() }}</p>
+        }
       </ui-section>
 
       <div pestanas>
-        <nucleo-record-tabs [tabs]="tabs">
-          <ng-template><p>Datos generales del registro.</p></ng-template>
+        <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+          <ng-template><p>Sin movimientos de auditoría.</p></ng-template>
         </nucleo-record-tabs>
       </div>`;
   const cuerpoDocumento = `      <ng-container cuerpo>
@@ -205,7 +206,7 @@ ${documento ? `  protected quitarLinea(evento: { indice: number }): void {
   [puedeEditar]="id !== null"
   [enviando]="enviando()"
   (editar)="editar()"
-  (guardar)="guardar()"
+  ${documento ? '(guardar)="guardar()"' : 'formulario="' + formularioMaestro + '"'}
   (cancelar)="cancelar()"
   (reintentar)="estado.set('listo')"
 >

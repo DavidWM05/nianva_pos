@@ -67,7 +67,7 @@ export interface ColumnaBase<T> {
 export type ColumnaTexto<T> = ColumnaBase<T> & { tipo: 'texto' };
 export type ColumnaPrincipal<T> = ColumnaBase<T> & { tipo: 'principal'; apoyo?: keyof T };
 export type ColumnaDinero<T> = ColumnaBase<T> & { tipo: 'dinero' };
-export type ColumnaCantidad<T> = ColumnaBase<T> & { tipo: 'cantidad'; unidad?: keyof T | string };
+export type ColumnaCantidad<T> = ColumnaBase<T> & { tipo: 'cantidad'; unidad?: keyof T | string; unidadPlural?: string };
 export type ColumnaPorcentaje<T> = ColumnaBase<T> & { tipo: 'porcentaje' };
 export type ColumnaFecha<T> = ColumnaBase<T> & { tipo: 'fecha' };
 export type ColumnaFechaHora<T> = ColumnaBase<T> & { tipo: 'fechaHora' };

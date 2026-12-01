@@ -24,18 +24,19 @@ const LIMITES = limitesDe('/atributos', 'post');
   standalone: true,
   imports: [DynamicFormComponent],
   template:
-    '<nucleo-dynamic-form [fields]="fields" [submitLabel]="submitLabel" [readonly]="readonly" [enviando]="enviando" (formSubmit)="enviar($event)" />',
+    '<nucleo-dynamic-form [fields]="fields" [formulario]="formulario" [submitLabel]="submitLabel" [readonly]="readonly" [enviando]="enviando" (formSubmit)="enviar($event)" />',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AtributoFormComponent implements OnChanges {
   @Input() valorInicial: Atributo | null = null;
   @Input() submitLabel = 'Guardar';
+  @Input() formulario: string | null = null;
   @Input() readonly = false;
   @Input() enviando = false;
 
   @Output() guardar = new EventEmitter<AtributoPayload>();
 
-  @ViewChild(DynamicFormComponent) private formulario?: DynamicFormComponent;
+  @ViewChild(DynamicFormComponent) private formularioDinamico?: DynamicFormComponent;
 
   protected fields: DynamicFormField[] = [];
 
@@ -68,6 +69,6 @@ export class AtributoFormComponent implements OnChanges {
   }
 
   setServerErrors(errores: Record<string, string | string[]>): void {
-    this.formulario?.setServerErrors(errores);
+    this.formularioDinamico?.setServerErrors(errores);
   }
 }

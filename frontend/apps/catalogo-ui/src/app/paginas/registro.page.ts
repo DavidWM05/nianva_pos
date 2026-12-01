@@ -31,7 +31,7 @@ const LINEAS_DEMO: LineaDemo[] = [
 ];
 
 const COLUMNAS_DOCUMENTO: ColumnaLinea[] = [
-  { campo: 'producto', encabezado: 'Producto' },
+  { campo: 'producto', encabezado: 'Producto', ocultarEnTarjeta: true },
   { campo: 'cantidad', encabezado: 'Cantidad', alineacion: 'derecha' },
   { campo: 'precio', encabezado: 'Precio', alineacion: 'derecha' },
   { campo: 'importe', encabezado: 'Importe', alineacion: 'derecha' },

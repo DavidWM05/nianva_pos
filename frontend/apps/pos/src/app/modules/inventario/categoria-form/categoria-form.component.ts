@@ -21,6 +21,7 @@ const LIMITES = limitesDe('/categorias', 'post');
  * CategoriaCrearComponent) y por la pestana General de la vista de
  * registro (con valorInicial, y con `readonly` cuando falta el permiso de
  * editar) -- mismo patron que ClienteFormComponent en Crm.
+ * UI19-H7c: alta y edición ahora comparten un registro.
  */
 @Component({
   selector: 'nucleo-categoria-form',
@@ -33,6 +34,7 @@ const LIMITES = limitesDe('/categorias', 'post');
 export class CategoriaFormComponent implements OnChanges {
   @Input() valorInicial: Categoria | null = null;
   @Input() submitLabel = 'Guardar';
+  @Input() formulario: string | null = null;
   @Input() readonly = false;
   @Input() enviando = false;
 

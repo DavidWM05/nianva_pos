@@ -1,0 +1,38 @@
+<ui-registro variante="maestro" [modo]="modo()" [nuevo]="nuevo" [estado]="estado()"
+  [puedeEditar]="puedeEditar()" [enviando]="guardando()" formulario="form-categoria"
+  (editar)="editar()" (cancelar)="cancelar()" (reintentar)="reintentar()">
+  <ui-registro-cabecera cabecera clave="categorias" [titulo]="titulo()" />
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-categoria-form
+        [valorInicial]="registro()"
+        [enviando]="guardando()"
+        formulario="form-categoria"
+        (guardar)="onGuardar($event)"
+      />
+    } @else if (registro(); as actual) {
+      @if (!puedeEditar()) {
+        <ui-alert tono="info">No tienes permiso para editar categorías -- solo visualizar.</ui-alert>
+      }
+      <dl uiDatos>
+        <dt>Descripción</dt>
+        <dd>{{ actual.descripcion || 'Sin definir' }}</dd>
+      </dl>
+    }
+  </ui-section>
+  <div pestanas>
+    <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+      <ng-template>
+        @if (registro(); as actual) {
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="categorias" [registroId]="actual.id" />
+          } @placeholder {
+            <ui-skeleton forma="bloque" />
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="bloque" />
+          }
+        }
+      </ng-template>
+    </nucleo-record-tabs>
+  </div>
+</ui-registro>

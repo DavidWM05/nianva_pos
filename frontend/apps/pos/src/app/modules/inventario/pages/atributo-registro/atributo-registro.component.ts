@@ -23,7 +23,7 @@ import {
   ToastService,
 } from '@nianva/ui-feedback';
 import { BtnEnviarComponent, CampoComponent } from '@nianva/ui-forms';
-import { PageComponent, PageHeaderComponent } from '@nianva/ui-layout';
+import { DatosComponent, RegistroCabeceraComponent, SectionComponent } from '@nianva/ui-layout';
 import {
   AuditLogViewerComponent,
   RecordTabsComponent,
@@ -31,6 +31,7 @@ import {
   leerErrorNegocio,
   mensajeError,
 } from '@nianva/ui-shared';
+import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
 import { MatButton } from '@angular/material/button';
 import { Observable, finalize } from 'rxjs';
 
@@ -44,14 +45,17 @@ const LIMITES_VALOR = limitesDe('/atributos/{atributo}/valores', 'post');
  * Registro de un atributo de variante (ARQ-07): `/inventario/atributos/nuevo` y
  * `/inventario/atributos/:id`. Los valores son un sub-recurso sin lista propia: se editan en su
  * pestaña y cada escritura responde con el atributo completo, que repinta la vista.
+ * UI19-H7c: los datos del atributo se editan tras pulsar Editar, y Valores conserva su flujo.
  */
 @Component({
   selector: 'nucleo-atributo-registro',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    PageComponent,
-    PageHeaderComponent,
+    DatosComponent,
+    RegistroCabeceraComponent,
+    RegistroComponent,
+    SectionComponent,
     TablaComponent,
     BtnEnviarComponent,
     CampoComponent,
@@ -82,13 +86,13 @@ export class AtributoRegistroComponent implements OnInit {
   protected readonly enviandoValor = signal(false);
   protected readonly permisos = signal({ crear: false, editar: false, eliminar: false });
   protected readonly nuevo = this.route.snapshot.paramMap.get('id') === null;
+  protected readonly modo = signal<ModoRegistro>(this.nuevo ? 'edicion' : 'lectura');
   protected readonly puedeGuardar = computed(() =>
     this.nuevo
       ? (this.sesion.sesion()?.permisos.includes('inventario.crear') ?? false)
       : this.permisos().editar,
   );
   protected readonly tabs = [
-    { label: 'General', icon: 'pi pi-tag' },
     { label: 'Valores', icon: 'pi pi-list' },
     { label: 'Auditoría', icon: 'pi pi-history' },
   ];
@@ -126,12 +130,23 @@ export class AtributoRegistroComponent implements OnInit {
         this.atributo.set(r.data);
         this.permisos.set(r.meta.permisos);
         this.estado.set('listo');
+        if (inicial && this.route.snapshot.queryParamMap?.get('editar') === '1') this.editar();
       },
       error: () => this.estado.set('error'),
     });
   }
 
+  protected editar(): void {
+    if (!this.nuevo && this.puedeGuardar()) this.modo.set('edicion');
+  }
+
+  protected cancelar(): void {
+    if (this.nuevo) void this.router.navigate(['/inventario/atributos']);
+    else this.modo.set('lectura');
+  }
+
   guardar(datos: AtributoPayload): void {
+    if (this.modo() !== 'edicion') return;
     if (!this.puedeGuardar() || this.guardando()) return;
     this.guardando.set(true);
     const actual = this.atributo();
@@ -140,7 +155,10 @@ export class AtributoRegistroComponent implements OnInit {
       next: (guardado) => {
         this.toast.success(this.nuevo ? 'Atributo creado.' : 'Cambios guardados.');
         if (this.nuevo) void this.router.navigate(['/inventario/atributos', guardado.id]);
-        else this.atributo.set({ ...guardado, valores: actual?.valores });
+        else {
+          this.atributo.set({ ...guardado, valores: actual?.valores });
+          this.modo.set('lectura');
+        }
       },
       error: (e) => {
         if (e.status === 422 && e.error?.errors) this.formulario?.setServerErrors(e.error.errors);
