@@ -1,3 +1,4 @@
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { Router, provideRouter } from '@angular/router';
@@ -7,10 +8,10 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { PermisoService, RolService } from '@nianva/domain-administracion';
-import { RolCrearComponent } from './rol-crear.component';
+import { RolesRegistroComponent } from './roles-registro.component';
 
-describe('RolCrearComponent', () => {
-  let fixture: ComponentFixture<RolCrearComponent>;
+describe('RolesRegistroComponent', () => {
+  let fixture: ComponentFixture<RolesRegistroComponent>;
   let rolService: { crear: ReturnType<typeof vi.fn> };
   let toastService: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
   let router: Router;
@@ -20,8 +21,9 @@ describe('RolCrearComponent', () => {
     toastService = { success: vi.fn(), error: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [RolCrearComponent],
+      imports: [RolesRegistroComponent],
       providers: [
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
         provideAnimationsAsync(),
         ...proveedoresDePantalla(),
         provideRouter([]),
@@ -31,7 +33,7 @@ describe('RolCrearComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(RolCrearComponent);
+    fixture = TestBed.createComponent(RolesRegistroComponent);
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture.detectChanges();

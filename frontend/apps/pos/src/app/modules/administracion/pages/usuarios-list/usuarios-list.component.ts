@@ -27,6 +27,7 @@ interface FilaUsuario extends UsuarioAdmin {
  * "Nuevo usuario"/"Editar" navegan a /usuarios/nuevo / /usuarios/:id
  * (vistas dedicadas, ver UsuarioCrearComponent/UsuarioDetalleComponent)
  * -- mismo criterio de Fase B/C, nunca un modal.
+ * UI19-H7d: alta y detalle comparten usuarios-registro.
  */
 @Component({
   selector: 'nucleo-usuarios-list',

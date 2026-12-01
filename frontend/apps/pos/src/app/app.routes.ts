@@ -103,51 +103,63 @@ export const appRoutes: Route[] = [
       {
         path: 'usuarios',
         data: { breadcrumb: 'Usuarios' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/usuarios-list/usuarios-list.component').then(
-            (m) => m.UsuariosListComponent,
-          ),
-      },
-      {
-        // Ruta estatica ANTES de usuarios/:id -- si no, el router la
-        // interpretaria como una busqueda de usuario con id="nuevo".
-        path: 'usuarios/nuevo',
-        title: 'Nuevo usuario',
-        data: { breadcrumb: 'Nuevo usuario' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/usuario-crear/usuario-crear.component').then(
-            (m) => m.UsuarioCrearComponent,
-          ),
-      },
-      {
-        path: 'usuarios/:id',
-        title: 'Detalle de usuario',
-        data: { breadcrumb: 'Detalle' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/usuario-detalle/usuario-detalle.component').then(
-            (m) => m.UsuarioDetalleComponent,
-          ),
+        children: [
+          {
+            path: '',
+            data: { breadcrumb: null },
+            loadComponent: () =>
+              import('./modules/administracion/pages/usuarios-list/usuarios-list.component').then(
+                (m) => m.UsuariosListComponent,
+              ),
+          },
+          {
+            // Ruta estatica ANTES de usuarios/:id -- si no, el router la
+            // interpretaria como una busqueda de usuario con id="nuevo".
+            path: 'nuevo',
+            title: 'Nuevo usuario',
+            data: { breadcrumb: 'Nuevo usuario' },
+            loadComponent: () =>
+              import('./modules/administracion/pages/usuarios-registro/usuarios-registro.component').then(
+                (m) => m.UsuariosRegistroComponent,
+              ),
+          },
+          {
+            path: ':id',
+            title: 'Detalle de usuario',
+            data: { breadcrumb: 'Detalle' },
+            loadComponent: () =>
+              import('./modules/administracion/pages/usuarios-registro/usuarios-registro.component').then(
+                (m) => m.UsuariosRegistroComponent,
+              ),
+          },
+        ],
       },
       {
         path: 'roles',
         data: { breadcrumb: 'Roles' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/roles-list/roles-list.component').then((m) => m.RolesListComponent),
-      },
-      {
-        // Ruta estatica ANTES de roles/:id -- mismo motivo que usuarios/nuevo.
-        path: 'roles/nuevo',
-        title: 'Nuevo rol',
-        data: { breadcrumb: 'Nuevo rol' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/rol-crear/rol-crear.component').then((m) => m.RolCrearComponent),
-      },
-      {
-        path: 'roles/:id',
-        title: 'Detalle de rol',
-        data: { breadcrumb: 'Detalle' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/rol-detalle/rol-detalle.component').then((m) => m.RolDetalleComponent),
+        children: [
+          {
+            path: '',
+            data: { breadcrumb: null },
+            loadComponent: () =>
+              import('./modules/administracion/pages/roles-list/roles-list.component').then((m) => m.RolesListComponent),
+          },
+          {
+            // Ruta estatica ANTES de roles/:id -- mismo motivo que usuarios/nuevo.
+            path: 'nuevo',
+            title: 'Nuevo rol',
+            data: { breadcrumb: 'Nuevo rol' },
+            loadComponent: () =>
+              import('./modules/administracion/pages/roles-registro/roles-registro.component').then((m) => m.RolesRegistroComponent),
+          },
+          {
+            path: ':id',
+            title: 'Detalle de rol',
+            data: { breadcrumb: 'Detalle' },
+            loadComponent: () =>
+              import('./modules/administracion/pages/roles-registro/roles-registro.component').then((m) => m.RolesRegistroComponent),
+          },
+        ],
       },
       {
         path: 'auditoria',

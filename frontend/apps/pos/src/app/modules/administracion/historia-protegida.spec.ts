@@ -11,7 +11,7 @@ import { AuthStateService } from '../../auth/auth-state.service';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { RolService, SucursalService, UsuarioAdmin, UsuarioAdminService } from '@nianva/domain-administracion';
 import { RolesListComponent } from './pages/roles-list/roles-list.component';
-import { UsuarioDetalleComponent } from './pages/usuario-detalle/usuario-detalle.component';
+import { UsuariosRegistroComponent } from './pages/usuarios-registro/usuarios-registro.component';
 import { UsuariosListComponent } from './pages/usuarios-list/usuarios-list.component';
 
 // DAT-10: las pantallas de administracion reaccionan por error_code (tiene_movimientos,
@@ -137,12 +137,12 @@ describe('Historia protegida en administracion (DAT-10)', () => {
     });
   });
 
-  describe('UsuarioDetalleComponent', () => {
+  describe('UsuariosRegistroComponent', () => {
     async function crear(error: HttpErrorResponse) {
       const toast = { success: vi.fn(), error: vi.fn() };
 
       await TestBed.configureTestingModule({
-        imports: [UsuarioDetalleComponent],
+        imports: [UsuariosRegistroComponent],
         deferBlockBehavior: DeferBlockBehavior.Manual,
         providers: [
           provideAnimationsAsync(),
@@ -163,9 +163,12 @@ describe('Historia protegida en administracion (DAT-10)', () => {
         ],
       }).compileComponents();
 
-      const fixture = TestBed.createComponent(UsuarioDetalleComponent);
+      const fixture = TestBed.createComponent(UsuariosRegistroComponent);
       fixture.detectChanges();
 
+      [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
+        .find((boton) => boton.textContent?.trim() === 'Editar')?.click();
+      fixture.detectChanges();
       return { componente: fixture.componentInstance, toast };
     }
 

@@ -27,6 +27,7 @@ interface FilaRol extends Rol {
  * aqui es un DELETE fisico real (Rol no tiene columna `activo`) -- ver
  * el reporte: guardado en el backend por es_sistema y por "no tener
  * usuarios asignados", asi que el dialogo de confirmacion lo deja claro.
+ * UI19-H7d: alta y detalle comparten roles-registro.
  */
 @Component({
   selector: 'nucleo-roles-list',

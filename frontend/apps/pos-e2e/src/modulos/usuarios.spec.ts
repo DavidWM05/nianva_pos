@@ -28,12 +28,14 @@ test('usuarios: crear un usuario con un rol y comprobar lo guardado', async ({ p
   await page.keyboard.press('Escape');
   await sinViolacionesSerias(page);
 
-  await page.getByRole('button', { name: 'Crear usuario' }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.getByText('Usuario creado.')).toBeVisible();
   await expect(page.getByRole('heading', { name: nombre })).toBeVisible();
 
   // Lo guardado, leido de nuevo del backend.
   await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: nombre, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.locator('#nombre')).toHaveValue(nombre);
   await expect(page.locator('#correo')).toHaveValue(correo);
   await expect(page.locator('nucleo-usuario-form')).toContainText('vendedor');

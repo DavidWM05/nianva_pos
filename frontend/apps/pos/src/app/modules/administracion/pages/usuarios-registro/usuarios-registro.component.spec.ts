@@ -1,8 +1,7 @@
 import { ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { AuditLogSource, DynamicFormComponent, ToastService } from '@nianva/ui-shared';
+import { AuditLogSource, ToastService } from '@nianva/ui-shared';
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,10 +21,10 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 import { AuthStateService } from '../../../../auth/auth-state.service';
 import { Usuario } from '@nianva/domain-sesion';
 import { RolService, SucursalService, UsuarioAdmin, UsuarioAdminService } from '@nianva/domain-administracion';
-import { UsuarioDetalleComponent } from './usuario-detalle.component';
+import { UsuariosRegistroComponent } from './usuarios-registro.component';
 
-describe('UsuarioDetalleComponent', () => {
-  let fixture: ComponentFixture<UsuarioDetalleComponent>;
+describe('UsuariosRegistroComponent', () => {
+  let fixture: ComponentFixture<UsuariosRegistroComponent>;
   let usuarioService: {
     obtener: ReturnType<typeof vi.fn>;
     actualizar: ReturnType<typeof vi.fn>;
@@ -64,6 +63,7 @@ describe('UsuarioDetalleComponent', () => {
     permisos: { editar: boolean; eliminar: boolean },
     usuarioObjetivo: UsuarioAdmin,
     adminActual: Usuario,
+    id: string | null = '6',
   ) {
     usuarioService = {
       obtener: vi.fn().mockReturnValue(of({ usuario: usuarioObjetivo, permisos })),
@@ -81,7 +81,7 @@ describe('UsuarioDetalleComponent', () => {
       { provide: SucursalService, useValue: { listar: vi.fn().mockReturnValue(of([])) } },
       { provide: RolService, useValue: { listarTodos: vi.fn().mockReturnValue(of([])) } },
       { provide: AuthStateService, useValue: { usuario: vi.fn().mockReturnValue(adminActual) } },
-      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '6' }) } } },
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(id === null ? {} : { id }) } } },
     ];
   }
 
@@ -89,15 +89,16 @@ describe('UsuarioDetalleComponent', () => {
     usuarioObjetivo: UsuarioAdmin = usuario,
     permisos: { editar: boolean; eliminar: boolean } = { editar: true, eliminar: true },
     adminActual: Usuario = admin,
+    id: string | null = '6',
   ): Promise<void> {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [UsuarioDetalleComponent],
+      imports: [UsuariosRegistroComponent],
       deferBlockBehavior: DeferBlockBehavior.Manual,
-      providers: providers(permisos, usuarioObjetivo, adminActual),
+      providers: providers(permisos, usuarioObjetivo, adminActual, id),
     }).compileComponents();
 
-    fixture = TestBed.createComponent(UsuarioDetalleComponent);
+    fixture = TestBed.createComponent(UsuariosRegistroComponent);
     fixture.detectChanges();
   }
 
@@ -105,15 +106,24 @@ describe('UsuarioDetalleComponent', () => {
     await crearComponente();
   });
 
+  // Corrección UI-20 (H7d): Datos generales va en el cuerpo; Auditoría es la única pestaña.
   it('renderiza las 2 pestañas y el nombre del usuario', () => {
-    const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
-
-    expect(texto).toContain('Carlos');
-    expect(texto).toContain('General');
-    expect(texto).toContain('Auditoría');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Carlos Ruiz');
+    expect(el.textContent?.split('Carlos Ruiz')).toHaveLength(2);
+    const datos = el.querySelector('ui-section[cuerpo]');
+    expect(datos?.textContent).toContain('carlos@test.com');
+    expect(datos?.closest('[role="tabpanel"]')).toBeNull();
+    const tabs = [...el.querySelectorAll('[role="tab"]')];
+    expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['Auditoría']);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('false');
   });
 
   it('el tab de Auditoría no renderiza nucleo-audit-log-viewer hasta que el bloque @defer se activa', async () => {
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('nucleo-audit-log-viewer')).toBeNull();
+    el.querySelector<HTMLElement>('[role="tab"]')?.click();
+    fixture.detectChanges();
     const bloques = await fixture.getDeferBlocks();
     expect(bloques).toHaveLength(1);
 
@@ -125,15 +135,21 @@ describe('UsuarioDetalleComponent', () => {
     expect(fixture.nativeElement.querySelector('nucleo-audit-log-viewer')).not.toBeNull();
   });
 
+  // Corrección UI-20 (H7d): datos visibles en lectura, sin formulario editable.
   it('sin permiso de editar, muestra el mismo formulario deshabilitado (visualizar), no lo oculta', async () => {
     await crearComponente(usuario, { editar: false, eliminar: false });
 
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(texto).toContain('No tienes permiso para editar usuarios');
 
-    const formulario = fixture.debugElement.query(By.directive(DynamicFormComponent));
-    expect(formulario).not.toBeNull();
-    expect(formulario.componentInstance.form.disabled).toBe(true);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('ui-section[cuerpo]')?.textContent).toContain('carlos@test.com');
+    expect([...el.querySelectorAll('button')].some(boton => boton.textContent?.trim() === 'Editar')).toBe(false);
+    expect(el.querySelector('input:enabled, textarea:enabled, select:enabled')).toBeNull();
+    fixture.componentInstance['editar']();
+    fixture.detectChanges();
+    expect(fixture.componentInstance['modo']()).toBe('lectura');
+    expect(el.querySelector('input:enabled, textarea:enabled, select:enabled')).toBeNull();
   });
 
   it('sin 2FA activo en el usuario objetivo, no ofrece desactivarlo', async () => {
@@ -151,6 +167,9 @@ describe('UsuarioDetalleComponent', () => {
   it('con 2FA activo y el admin sin 2FA propio, desactiva directo sin pedir codigo', async () => {
     await crearComponente({ ...usuario, dos_factor_confirmado: true }, { editar: true, eliminar: true }, { ...admin, dos_factor_confirmado: false });
 
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
+      .find((boton) => boton.textContent?.trim() === 'Editar')?.click();
+    fixture.detectChanges();
     fixture.componentInstance.iniciarDesactivar2fa();
 
     expect(usuarioService.desactivarDosFactor).toHaveBeenCalledWith(usuario.id, undefined);
@@ -161,6 +180,9 @@ describe('UsuarioDetalleComponent', () => {
     await crearComponente({ ...usuario, dos_factor_confirmado: true }, { editar: true, eliminar: true }, { ...admin, dos_factor_confirmado: true });
     fixture.detectChanges();
 
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
+      .find((boton) => boton.textContent?.trim() === 'Editar')?.click();
+    fixture.detectChanges();
     fixture.componentInstance.iniciarDesactivar2fa();
     fixture.detectChanges();
 
@@ -177,6 +199,9 @@ describe('UsuarioDetalleComponent', () => {
     await crearComponente({ ...usuario, dos_factor_confirmado: true }, { editar: true, eliminar: true }, { ...admin, dos_factor_confirmado: true });
     usuarioService.desactivarDosFactor.mockReturnValue(throwError(() => ({ status: 422 })));
 
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
+      .find((boton) => boton.textContent?.trim() === 'Editar')?.click();
+    fixture.detectChanges();
     fixture.componentInstance.iniciarDesactivar2fa();
     fixture.componentInstance.onCodigoDesactivar2fa('000000');
     fixture.detectChanges();
@@ -189,8 +214,31 @@ describe('UsuarioDetalleComponent', () => {
     await crearComponente({ ...usuario, dos_factor_confirmado: true }, { editar: true, eliminar: true }, { ...admin, dos_factor_confirmado: false });
     usuarioService.desactivarDosFactor.mockReturnValue(throwError(() => ({ status: 403 })));
 
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
+      .find((boton) => boton.textContent?.trim() === 'Editar')?.click();
+    fixture.detectChanges();
     fixture.componentInstance.iniciarDesactivar2fa();
 
     expect(toastService.error).toHaveBeenCalledWith('La verificación en dos pasos es obligatoria para el rol de este usuario.');
+  });
+
+  it('sin :id arranca en edición; con :id arranca en lectura', async () => {
+    expect(fixture.componentInstance['modo']()).toBe('lectura');
+    await crearComponente(usuario, { editar: true, eliminar: true }, admin, null);
+    expect(fixture.componentInstance['modo']()).toBe('edicion');
+  });
+
+  it('Editar cambia a edición y Cancelar vuelve a lectura sin recargar', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const boton = (texto: string) => [...el.querySelectorAll<HTMLButtonElement>('ui-form-actions button')]
+      .find((elemento) => elemento.textContent?.trim() === texto);
+    expect(fixture.componentInstance['modo']()).toBe('lectura');
+    boton('Editar')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance['modo']()).toBe('edicion');
+    boton('Cancelar')?.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance['modo']()).toBe('lectura');
+    expect(TestBed.inject(UsuarioAdminService).obtener).toHaveBeenCalledTimes(1);
   });
 });

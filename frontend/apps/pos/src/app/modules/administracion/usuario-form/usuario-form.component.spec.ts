@@ -2,10 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { DynamicFormComponent } from '@nianva/ui-shared';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RolService, SucursalService, UsuarioAdmin, UsuarioFormPayload } from '@nianva/domain-administracion';
+import { Rol, RolService, SucursalService, UsuarioAdmin, UsuarioFormPayload } from '@nianva/domain-administracion';
 import { UsuarioFormComponent } from './usuario-form.component';
 
 const USUARIO: UsuarioAdmin = {
@@ -154,5 +154,45 @@ describe('UsuarioFormComponent', () => {
 
       expect(textos, id).toContain(etiqueta);
     }
+  });
+
+  it('conserva lo capturado si solo cambia enviando o formulario', async () => {
+    await crear(USUARIO);
+    formulario().form.get('nombre')?.setValue('Borrador');
+
+    fixture.componentRef.setInput('enviando', true);
+    fixture.detectChanges();
+    expect(formulario().form.get('nombre')?.value).toBe('Borrador');
+
+    fixture.componentRef.setInput('formulario', 'externo');
+    fixture.detectChanges();
+    expect(formulario().form.get('nombre')?.value).toBe('Borrador');
+  });
+
+  it('recarga los campos cuando cambia valorInicial', async () => {
+    await crear(USUARIO);
+    formulario().form.get('nombre')?.setValue('Borrador');
+    fixture.componentRef.setInput('valorInicial', { ...USUARIO, nombre: 'Ana' });
+    fixture.detectChanges();
+    expect(formulario().form.get('nombre')?.value).toBe('Ana');
+  });
+
+  it('muestra el rol asignado al llegar tarde el catálogo y lo conserva al guardar', async () => {
+    const catalogo = new Subject<Rol[]>();
+    vi.mocked(TestBed.inject(RolService).listarTodos).mockReturnValue(catalogo);
+    await crear(USUARIO);
+    const selector = () => raiz().querySelector('#usuario-roles .mat-mdc-select-value-text')?.textContent?.trim();
+
+    expect(selector()).toBeUndefined();
+    catalogo.next([{ id: 1, nombre: 'vendedor', descripcion: null, es_sistema: true }]);
+    catalogo.complete();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(selector()).toBe('vendedor');
+
+    formulario().form.get('nombre')?.setValue('Carlos actualizado');
+    formulario().onSubmit();
+    expect(emitidos).toEqual([expect.objectContaining({ nombre: 'Carlos actualizado', roles: [1] })]);
   });
 });

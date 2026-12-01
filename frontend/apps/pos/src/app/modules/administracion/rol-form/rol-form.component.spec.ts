@@ -97,4 +97,25 @@ describe('RolFormComponent', () => {
     expect(raiz().querySelector('.ui-checklist__filtro')).toBeNull();
     expect(raiz().textContent).not.toContain('Seleccionar todos');
   });
+
+  it('conserva lo capturado si solo cambia enviando o formulario', async () => {
+    await crear(ROL);
+    formulario().form.get('nombre')?.setValue('Borrador');
+
+    fixture.componentRef.setInput('enviando', true);
+    fixture.detectChanges();
+    expect(formulario().form.get('nombre')?.value).toBe('Borrador');
+
+    fixture.componentRef.setInput('formulario', 'externo');
+    fixture.detectChanges();
+    expect(formulario().form.get('nombre')?.value).toBe('Borrador');
+  });
+
+  it('recarga los campos cuando cambia valorInicial', async () => {
+    await crear(ROL);
+    formulario().form.get('nombre')?.setValue('Borrador');
+    fixture.componentRef.setInput('valorInicial', { ...ROL, nombre: 'Supervisor' });
+    fixture.detectChanges();
+    expect(formulario().form.get('nombre')?.value).toBe('Supervisor');
+  });
 });
