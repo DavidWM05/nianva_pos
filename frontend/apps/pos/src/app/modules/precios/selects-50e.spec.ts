@@ -14,7 +14,7 @@ import {
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { CampanaService, ClienteService, CrmAvanzadoService } from '@nianva/domain-crm';
 import { CampanaFormComponent } from '../crm/pages/campana-form/campana-form.component';
-import { ClienteDetalleComponent } from '../crm/pages/cliente-detalle/cliente-detalle.component';
+import { ClientesRegistroComponent } from '../crm/pages/clientes-registro/clientes-registro.component';
 import { ReglaPrecioFormComponent } from './regla-precio-form/regla-precio-form.component';
 
 vi.stubGlobal(
@@ -30,7 +30,7 @@ const casos: { nombre: string; componente: Type<object>; abrir?: string }[] = [
   { nombre: 'Segmento de clientes', componente: CampanaFormComponent },
   {
     nombre: 'Tipo de interacción',
-    componente: ClienteDetalleComponent,
+    componente: ClientesRegistroComponent,
     abrir: 'abrirNuevaInteraccion',
   },
 ];

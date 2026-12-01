@@ -21,10 +21,11 @@ test('crm: buscar, abrir, crear y editar un cliente', async ({ page }) => {
   const nombre = 'Cliente E2E ' + Date.now();
   await page.locator('#nombre').fill(nombre);
   await page.locator('#telefono').fill('5551234567');
-  await page.getByRole('button', { name: /Crear cliente$/ }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: nombre, exact: true }),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await page.locator('#telefono').fill('5559876543');
   const guardado = page.waitForResponse(
     (r) =>
@@ -32,12 +33,14 @@ test('crm: buscar, abrir, crear y editar un cliente', async ({ page }) => {
       new URL(r.url()).pathname.startsWith('/api/v1/clientes'),
     { timeout: 30000 },
   );
-  await page.getByRole('button', { name: /Guardar cambios$/ }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   expect((await guardado).status()).toBe(200);
   await expect(
     page.getByText('Cambios guardados.', { exact: true }),
   ).toBeVisible();
   await page.reload();
+  await expect(page.getByRole('heading', { name: nombre, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.locator('#telefono')).toHaveValue('5559876543');
   await abrirPantalla(page, '/crm');
   await page.getByPlaceholder('Buscar por nombre...').fill(nombre);
@@ -49,9 +52,13 @@ test('crm: buscar, abrir, crear y editar un cliente', async ({ page }) => {
     .filter({ has: page.getByRole('cell', { name: nombre, exact: true }) })
     .locator('[aria-label="Editar"]')
     .click();
+  await expect(page.getByRole('heading', { name: nombre, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.locator('#telefono')).toHaveValue('5559876543');
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await expect(page.getByText('Datos generales', { exact: true })).toBeVisible();
+  await expect(page.getByText('5559876543', { exact: true })).toBeVisible();
   for (const tab of [
-    { nombre: /General/, clave: 'general' },
     { nombre: /Historial de ventas/, clave: 'ventas' },
     { nombre: /Interacciones/, clave: 'interacciones' },
     { nombre: /Loyalty/, clave: 'puntos' },

@@ -1,0 +1,255 @@
+<ui-registro
+  variante="maestro"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="estado()"
+  [puedeEditar]="puedeEditar()"
+  [enviando]="guardando()"
+  formulario="form-cliente"
+  (editar)="editar()"
+  (cancelar)="cancelar()"
+  (reintentar)="cargar()"
+>
+  <ui-registro-cabecera cabecera clave="crm" [titulo]="titulo()" />
+
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-cliente-form
+        [valorInicial]="cliente()"
+        formulario="form-cliente"
+        [enviando]="guardando()"
+        (guardar)="onGuardar($event)"
+      />
+    } @else if (cliente(); as actual) {
+      @if (actual.es_sistema) {
+        <ui-alert tono="info"
+          >Este es un cliente de sistema ("Público General") y no se puede
+          editar -- solo visualizar.</ui-alert
+        >
+      } @else if (!puedeEditar()) {
+        <ui-alert tono="info"
+          >No tienes permiso para editar clientes -- solo
+          visualizar.</ui-alert
+        >
+      }
+      <dl uiDatos>
+        <dt>Documento fiscal</dt>
+        <dd>{{ actual.documento_fiscal ?? 'Sin definir' }}</dd>
+        <dt>Teléfono</dt>
+        <dd>{{ actual.telefono ?? 'Sin definir' }}</dd>
+        <dt>Correo</dt>
+        <dd>{{ actual.correo ?? 'Sin definir' }}</dd>
+        <dt>Dirección</dt>
+        <dd>{{ actual.direccion ?? 'Sin definir' }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ actual.activo ? 'Activo' : 'Inactivo' }}</dd>
+      </dl>
+    }
+  </ui-section>
+
+  <div pestanas>
+    <nucleo-record-tabs [tabs]="tabs">
+      <ng-template><ng-container [ngTemplateOutlet]="ventasCliente" /></ng-template>
+      <ng-template><ng-container [ngTemplateOutlet]="interaccionesCliente" /></ng-template>
+      <ng-template><ng-container [ngTemplateOutlet]="puntosCliente" /></ng-template>
+      <ng-template><ng-container [ngTemplateOutlet]="auditoriaCliente" /></ng-template>
+    </nucleo-record-tabs>
+  </div>
+  <ng-template #ventasCliente>
+    @if (cliente(); as actual) {
+      <ui-page
+        [estado]="cargandoVentas() ? 'cargando' : errorVentas() ? 'error' : 'listo'"
+        forma="listado"
+        (reintentar)="cargarVentas(actual.id)"
+      >
+        <ui-tabla
+          [columnas]="columnasVentas"
+          [filas]="filasVentas()"
+          [meta]="metaVentas()"
+          mensajeVacio="Este cliente todavía no tiene ventas registradas."
+          (cambio)="paginaVentas.set($event)"
+        />
+      </ui-page>
+    }
+  </ng-template>
+  <ng-template #interaccionesCliente>
+    @if (cliente(); as actual) {
+      <ui-section titulo="Interacciones">
+        <ui-btn-crear
+          objeto="interacción"
+          genero="f"
+          (crear)="abrirNuevaInteraccion()"
+        />
+        <ui-page
+          [estado]="
+            cargandoInteracciones()
+              ? 'cargando'
+              : errorInteracciones()
+                ? 'error'
+                : 'listo'
+          "
+          forma="listado"
+          (reintentar)="cargarInteracciones(actual.id)"
+        >
+          @if (interacciones().length === 0) {
+            <p>Todavía no hay interacciones registradas para este cliente.</p>
+          } @else {
+            @for (interaccion of interacciones(); track interaccion.id) {
+              <ui-section [titulo]="iconoPorTipo[interaccion.tipo]">
+                <p>{{ interaccion.observacion }}</p>
+                <p>
+                  {{ interaccion.fecha | fechaHora }}
+                  @if (interaccion.usuario) {
+                    · {{ interaccion.usuario.nombre }}
+                  }
+                </p>
+              </ui-section>
+            }
+          }
+        </ui-page>
+      </ui-section>
+    }
+  </ng-template>
+  <ng-template #puntosCliente>
+    @if (cliente(); as actual) {
+      <ui-page
+        [estado]="cargandoLoyalty() ? 'cargando' : errorLoyalty() ? 'error' : 'listo'"
+        forma="detalle"
+        (reintentar)="cargarLoyalty(actual.id)"
+      >
+        @if (loyalty(); as puntos) {
+          <dl uiDatos>
+            <dt>Puntos actuales</dt>
+            <dd>{{ puntos.puntos_loyalty | cantidad: 'puntos' }}</dd>
+            <dt>Acumulados históricos</dt>
+            <dd>{{ puntos.puntos_acumulados | cantidad: 'puntos' }}</dd>
+          </dl>
+          <button
+            matButton="outlined"
+            type="button"
+            (click)="abrirAjustePuntos()"
+          >
+            Ajustar puntos
+          </button>
+          <ui-section titulo="Historial de movimientos">
+            <ui-tabla
+              [columnas]="columnasPuntos"
+              [filas]="filasPuntos()"
+              [meta]="metaPuntos()"
+              mensajeVacio="Todavía no hay movimientos de puntos."
+              (cambio)="paginaPuntos.set($event)"
+            />
+          </ui-section>
+        }
+      </ui-page>
+    }
+  </ng-template>
+  <ng-template #auditoriaCliente>
+    @if (cliente(); as actual) {
+      @defer (on viewport) {
+        <nucleo-audit-log-viewer
+          [tabla]="'clientes'"
+          [registroId]="actual.id"
+        />
+      } @placeholder {
+        <p>Auditoría (se carga al hacer scroll hasta aquí)...</p>
+      } @loading (minimum 200ms) {
+        <ui-skeleton forma="texto" />
+      }
+    }
+  </ng-template>
+</ui-registro>
+
+<ui-modal
+  titulo="Nueva interacción"
+  [visible]="mostrarNuevaInteraccion()"
+  (visibleChange)="mostrarNuevaInteraccion.set($event)"
+  (cerrado)="cerrarNuevaInteraccion()"
+>
+  <ui-campo etiqueta="Tipo" [requerido]="true">
+    <ui-select-filtro
+      [todas]="false"
+      [opciones]="tiposInteraccion"
+      [ngModel]="tipoNuevaInteraccion()"
+      (ngModelChange)="tipoNuevaInteraccion.set($event)"
+    />
+  </ui-campo>
+  <ui-campo #campoObservacion etiqueta="Observación">
+    <textarea
+      rows="3"
+      [maxlength]="limitesInteraccion.observacion.maxLength"
+      [id]="campoObservacion.controlId()"
+      [attr.aria-invalid]="campoObservacion.invalido()"
+      [attr.aria-describedby]="
+        campoObservacion.mensaje() ? campoObservacion.errorId() : null
+      "
+      [ngModel]="observacionNuevaInteraccion()"
+      (ngModelChange)="observacionNuevaInteraccion.set($event)"
+    ></textarea>
+  </ui-campo>
+  <button
+    acciones
+    matButton="filled"
+    type="button"
+    [attr.aria-busy]="guardandoInteraccion()"
+    [disabled]="guardandoInteraccion() || !observacionNuevaInteraccion().trim()"
+    (click)="guardarInteraccion()"
+  >
+    @if (indicadorInteraccion()) {
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+    }
+    Guardar interacción
+  </button>
+</ui-modal>
+
+<ui-modal
+  titulo="Ajustar puntos"
+  [visible]="mostrarAjustePuntos()"
+  (visibleChange)="mostrarAjustePuntos.set($event)"
+  (cerrado)="cerrarAjustePuntos()"
+>
+  <ui-campo #campoPuntos etiqueta="Puntos (negativo para canjear)">
+    <input
+      type="number"
+      step="1"
+      [id]="campoPuntos.controlId()"
+      [attr.aria-invalid]="campoPuntos.invalido()"
+      [attr.aria-describedby]="
+        campoPuntos.mensaje() ? campoPuntos.errorId() : null
+      "
+      [ngModel]="puntosAjuste()"
+      (ngModelChange)="puntosAjuste.set($event)"
+    />
+  </ui-campo>
+  <ui-campo #campoMotivo etiqueta="Motivo">
+    <textarea
+      rows="3"
+      [maxlength]="limitesAjuste.motivo.maxLength"
+      [id]="campoMotivo.controlId()"
+      [attr.aria-invalid]="campoMotivo.invalido()"
+      [attr.aria-describedby]="
+        campoMotivo.mensaje() ? campoMotivo.errorId() : null
+      "
+      [ngModel]="motivoAjuste()"
+      (ngModelChange)="motivoAjuste.set($event)"
+    ></textarea>
+  </ui-campo>
+  <button
+    acciones
+    matButton="filled"
+    type="button"
+    [attr.aria-busy]="ajustandoPuntos()"
+    [disabled]="
+      ajustandoPuntos() ||
+      puntosAjuste() === null ||
+      puntosAjuste() === 0 ||
+      !motivoAjuste().trim()
+    "
+    (click)="confirmarAjustePuntos()"
+  >
+    @if (indicadorPuntos()) {
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+    }
+    Confirmar ajuste
+  </button>
+</ui-modal>

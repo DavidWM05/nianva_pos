@@ -28,7 +28,7 @@ import { Subject, debounceTime } from 'rxjs';
 
 import { Cliente, ClienteService, ClientesPermisos } from '@nianva/domain-crm';
 
-type Fila = Cliente;
+type Fila = Cliente & { estadoTexto: string };
 
 const PERMISOS_VACIOS: ClientesPermisos = {
   crear: false,
@@ -51,6 +51,9 @@ const PERMISOS_VACIOS: ClientesPermisos = {
  *
  * "Nuevo cliente" navega a /crm/clientes/nuevo (vista dedicada, ver
  * ClienteCrearComponent) -- ya no es un modal (ver el reporte del punto 1).
+ *
+ * Correccion UI-20: esa vista dedicada ahora es ClientesRegistroComponent;
+ * la tarjeta de 390 muestra telefono, correo y estado con el genero del cliente.
  */
 @Component({
   selector: 'nucleo-clientes-list',
@@ -88,6 +91,7 @@ export class ClientesListComponent {
     },
     { tipo: 'texto', campo: 'telefono', encabezado: 'Teléfono' },
     { tipo: 'texto', campo: 'correo', encabezado: 'Correo' },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'acciones',
       acciones: (fila) => [
@@ -117,7 +121,10 @@ export class ClientesListComponent {
   protected readonly error = signal(false);
   protected readonly primeraCarga = signal(true);
   protected readonly filas = computed<Fila[]>(() =>
-    this.clientes().map((fila) => ({ ...fila })),
+    this.clientes().map((fila) => ({
+      ...fila,
+      estadoTexto: fila.activo ? 'Activo' : 'Inactivo',
+    })),
   );
   protected readonly esInactiva = (fila: Fila): boolean => !fila.activo;
   protected readonly meta = computed<MetaListado>(() => ({

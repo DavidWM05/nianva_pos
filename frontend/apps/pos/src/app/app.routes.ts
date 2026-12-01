@@ -369,26 +369,35 @@ export const appRoutes: Route[] = [
           {
             path: 'clientes',
             data: { breadcrumb: 'Clientes' },
-            loadComponent: () =>
-              import('./modules/crm/pages/clientes-list/clientes-list.component').then((m) => m.ClientesListComponent),
-          },
-          {
-            // Ruta estatica ANTES de clientes/:id -- si no, el router la
-            // interpretaria como una busqueda de cliente con id="nuevo".
-            path: 'clientes/nuevo',
-            title: 'Nuevo cliente',
-            data: { breadcrumb: 'Nuevo cliente' },
-            loadComponent: () =>
-              import('./modules/crm/pages/cliente-crear/cliente-crear.component').then((m) => m.ClienteCrearComponent),
-          },
-          {
-            path: 'clientes/:id',
-            title: 'Detalle de cliente',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/crm/pages/cliente-detalle/cliente-detalle.component').then(
-                (m) => m.ClienteDetalleComponent,
-              ),
+            children: [
+              {
+                path: '',
+                data: { breadcrumb: null },
+                loadComponent: () =>
+                  import('./modules/crm/pages/clientes-list/clientes-list.component').then((m) => m.ClientesListComponent),
+              },
+              {
+                // Ruta estatica ANTES de clientes/:id -- si no, el router la
+                // interpretaria como una busqueda de cliente con id="nuevo".
+                // Correccion UI-20: con las rutas anidadas, el path ahora es 'nuevo'.
+                path: 'nuevo',
+                title: 'Nuevo cliente',
+                data: { breadcrumb: 'Nuevo cliente' },
+                loadComponent: () =>
+                  import('./modules/crm/pages/clientes-registro/clientes-registro.component').then(
+                    (m) => m.ClientesRegistroComponent,
+                  ),
+              },
+              {
+                path: ':id',
+                title: 'Detalle de cliente',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () =>
+                  import('./modules/crm/pages/clientes-registro/clientes-registro.component').then(
+                    (m) => m.ClientesRegistroComponent,
+                  ),
+              },
+            ],
           },
         ],
       },

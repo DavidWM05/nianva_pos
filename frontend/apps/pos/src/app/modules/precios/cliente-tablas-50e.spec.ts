@@ -7,7 +7,7 @@ import { expect, it, vi } from 'vitest';
 
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { ClienteService, CrmAvanzadoService } from '@nianva/domain-crm';
-import { ClienteDetalleComponent } from '../crm/pages/cliente-detalle/cliente-detalle.component';
+import { ClientesRegistroComponent } from '../crm/pages/clientes-registro/clientes-registro.component';
 
 vi.stubGlobal(
   'ResizeObserver',
@@ -38,7 +38,7 @@ for (const area of ['Ventas', 'Puntos'] as const) {
         referencia_tabla: null,
       }));
       await TestBed.configureTestingModule({
-        imports: [ClienteDetalleComponent],
+        imports: [ClientesRegistroComponent],
         deferBlockBehavior: DeferBlockBehavior.Manual,
         providers: [
           ...proveedoresDePantalla(),
@@ -77,7 +77,7 @@ for (const area of ['Ventas', 'Puntos'] as const) {
           },
         ],
       }).compileComponents();
-      const fixture = TestBed.createComponent(ClienteDetalleComponent);
+      const fixture = TestBed.createComponent(ClientesRegistroComponent);
       fixture.detectChanges();
       const instancia = fixture.componentInstance;
       const meta = Reflect.get(instancia, 'meta' + area);
@@ -99,9 +99,10 @@ for (const area of ['Ventas', 'Puntos'] as const) {
   );
 }
 
+// Correccion UI-20: General paso al cuerpo; quedan cuatro plantillas.
 it('conserva exactamente las cinco plantillas de tabs del cliente', async () => {
   await TestBed.configureTestingModule({
-    imports: [ClienteDetalleComponent],
+    imports: [ClientesRegistroComponent],
     deferBlockBehavior: DeferBlockBehavior.Manual,
     providers: [
       ...proveedoresDePantalla(),
@@ -140,10 +141,10 @@ it('conserva exactamente las cinco plantillas de tabs del cliente', async () => 
       },
     ],
   }).compileComponents();
-  const fixture = TestBed.createComponent(ClienteDetalleComponent);
+  const fixture = TestBed.createComponent(ClientesRegistroComponent);
   fixture.detectChanges();
   const tabs: RecordTabsComponent = fixture.debugElement.query(
     By.directive(RecordTabsComponent),
   ).componentInstance;
-  expect(tabs.templates.length).toBe(5);
+  expect(tabs.templates.length).toBe(4);
 });

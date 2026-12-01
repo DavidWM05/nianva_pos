@@ -1,5 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
+import { ActivatedRoute, Router } from '@angular/router';
 import { limitesDe } from '@nianva/api-contrato';
 import { BotonCrearComponent } from '@nianva/ui-actions';
 import {
@@ -19,38 +31,37 @@ import { CantidadPipe, FechaHoraPipe } from '@nianva/ui-format';
 import {
   DatosComponent,
   PageComponent,
-  PageHeaderComponent,
+  RegistroCabeceraComponent,
   SectionComponent,
 } from '@nianva/ui-layout';
 import { ModalComponent } from '@nianva/ui-overlays';
-import { HttpErrorResponse } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  OnInit,
-  ViewChild,
-  inject,
-  signal,
-} from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
 import {
   AuditLogViewerComponent,
   RecordTabConfig,
   RecordTabsComponent,
   mensajeError,
 } from '@nianva/ui-shared';
+import {
+  Cliente,
+  ClienteFormPayload,
+  ClienteService,
+  CrmAvanzadoService,
+  CrmInteraccion,
+  LoyaltyResumen,
+  LoyaltyTransaccion,
+  TipoInteraccion,
+  VentaResumen,
+} from '@nianva/domain-crm';
 
 import { ClienteFormComponent } from '../../cliente-form/cliente-form.component';
-import { Cliente, ClienteFormPayload, ClienteService, CrmAvanzadoService, CrmInteraccion, LoyaltyResumen, LoyaltyTransaccion, TipoInteraccion, VentaResumen } from '@nianva/domain-crm';
 
 const ICONO_POR_TIPO: Record<TipoInteraccion, string> = {
-  llamada: '📞',
-  email: '📧',
-  whatsapp: '💬',
-  nota: '📝',
-  visita: '🚶',
+  llamada: 'Llamada',
+  email: 'Email',
+  whatsapp: 'WhatsApp',
+  nota: 'Nota',
+  visita: 'Visita',
 };
 
 const TIPOS_INTERACCION: { label: string; value: TipoInteraccion }[] = [
@@ -61,6 +72,14 @@ const TIPOS_INTERACCION: { label: string; value: TipoInteraccion }[] = [
   { label: 'Visita', value: 'visita' },
 ];
 
+/**
+ * Vista dedicada, no modal (ver el reporte del punto 1): cliente es una
+ * entidad raiz. Al guardar, navega al detalle recien creado (mismo patron
+ * que ProductoCrearComponent/ApartadoFormComponent).
+ *
+ * Correccion UI-20: crear y editar comparten ClientesRegistroComponent; /nuevo
+ * arranca en edicion y /:id en lectura, con Editar y Cancelar en la barra.
+ */
 /**
  * Vista de registro del modulo CRM -- General (formulario editable),
  * Historial de ventas (lectura), Interacciones y Loyalty/Puntos (extension
@@ -78,48 +97,64 @@ const TIPOS_INTERACCION: { label: string; value: TipoInteraccion }[] = [
  * usuario no tiene el permiso, el backend responde 403 y se muestra como
  * toast -- ver mensajeError(). No se oculta el boton con una lista de
  * roles hardcodeada (ver regla de permisos del reporte).
+ *
+ * Correccion UI-20: los datos generales salen de la pestana General y viven en
+ * el cuerpo, fuera de cualquier tabpanel; quedan Historial de ventas,
+ * Interacciones, Loyalty / Puntos y Auditoria, en ese orden. El nombre solo
+ * aparece en el h1 de la cabecera.
  */
 @Component({
-  selector: 'nucleo-cliente-detalle',
+  selector: 'nucleo-clientes-registro',
   standalone: true,
   imports: [
-    NgTemplateOutlet,
-    FormsModule,
-    RecordTabsComponent,
-    ClienteFormComponent,
-    AuditLogViewerComponent,
-    MatButton,
-    BotonCrearComponent,
-    TablaComponent,
     AlertComponent,
-    SkeletonComponent,
+    AuditLogViewerComponent,
+    BotonCrearComponent,
     CampoComponent,
-    SelectFiltroComponent,
     CantidadPipe,
-    FechaHoraPipe,
+    ClienteFormComponent,
     DatosComponent,
-    PageComponent,
-    PageHeaderComponent,
-    SectionComponent,
+    FechaHoraPipe,
+    FormsModule,
+    MatButton,
     ModalComponent,
+    NgTemplateOutlet,
+    PageComponent,
+    RecordTabsComponent,
+    RegistroCabeceraComponent,
+    RegistroComponent,
+    SectionComponent,
+    SelectFiltroComponent,
+    SkeletonComponent,
+    TablaComponent,
   ],
-  templateUrl: './cliente-detalle.component.html',
-  styleUrl: './cliente-detalle.component.scss',
+  templateUrl: './clientes-registro.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ClienteDetalleComponent implements OnInit {
+export class ClientesRegistroComponent implements OnInit {
   /** Límites de los cuerpos de interacción y ajuste de puntos, leídos del contrato (UI-11b). */
   protected readonly limitesInteraccion = limitesDe('/clientes/{cliente}/interacciones', 'post');
   protected readonly limitesAjuste = limitesDe('/clientes/{cliente}/loyalty/ajustar', 'post');
-  private readonly route = inject(ActivatedRoute);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly clienteService = inject(ClienteService);
   private readonly crmAvanzadoService = inject(CrmAvanzadoService);
   private readonly toast = inject(ToastService);
 
   @ViewChild(ClienteFormComponent) private formulario?: ClienteFormComponent;
 
+  protected readonly id = this.ruta.snapshot.paramMap.get('id');
+  protected readonly nuevo = this.id === null;
+  protected readonly modo = signal<ModoRegistro>(this.nuevo ? 'edicion' : 'lectura');
+  protected readonly estado = signal<'listo' | 'cargando' | 'error'>(this.nuevo ? 'listo' : 'cargando');
+  protected readonly cliente = signal<Cliente | null>(null);
+  private readonly permisoEditar = signal(false);
+  protected readonly puedeEditar = computed(
+    () => !this.nuevo && this.permisoEditar() && this.cliente()?.es_sistema !== true,
+  );
+  protected readonly guardando = signal(false);
+  protected readonly titulo = computed(() => this.cliente()?.nombre ?? 'Nuevo cliente');
   protected readonly tabs: RecordTabConfig[] = [
-    { label: 'General', icon: 'pi pi-user' },
     { label: 'Historial de ventas', icon: 'pi pi-shopping-cart' },
     { label: 'Interacciones', icon: 'pi pi-comments' },
     { label: 'Loyalty / Puntos', icon: 'pi pi-star' },
@@ -128,12 +163,6 @@ export class ClienteDetalleComponent implements OnInit {
 
   protected readonly tiposInteraccion = TIPOS_INTERACCION;
   protected readonly iconoPorTipo = ICONO_POR_TIPO;
-
-  protected readonly cliente = signal<Cliente | null>(null);
-  protected readonly puedeEditar = signal(false);
-  protected readonly cargando = signal(true);
-
-  protected readonly guardando = signal(false);
 
   protected readonly ventas = signal<VentaResumen[]>([]);
   protected readonly cargandoVentas = signal(true);
@@ -154,13 +183,10 @@ export class ClienteDetalleComponent implements OnInit {
   protected readonly motivoAjuste = signal('');
   protected readonly ajustandoPuntos = signal(false);
 
-  protected readonly error = signal(false);
   protected readonly errorVentas = signal(false);
   protected readonly errorInteracciones = signal(false);
   protected readonly errorLoyalty = signal(false);
-  protected readonly indicadorInteraccion = conUmbral(
-    this.guardandoInteraccion,
-  );
+  protected readonly indicadorInteraccion = conUmbral(this.guardandoInteraccion);
   protected readonly indicadorPuntos = conUmbral(this.ajustandoPuntos);
   protected readonly paginaVentas = signal<CambioListado>({
     page: 1,
@@ -182,12 +208,7 @@ export class ClienteDetalleComponent implements OnInit {
   protected readonly columnasPuntos: ColumnaListado<LoyaltyTransaccion>[] = [
     { tipo: 'fechaHora', campo: 'created_at', encabezado: 'Fecha' },
     { tipo: 'texto', campo: 'tipo', encabezado: 'Tipo' },
-    {
-      tipo: 'cantidad',
-      campo: 'puntos',
-      encabezado: 'Puntos',
-      unidad: 'puntos',
-    },
+    { tipo: 'cantidad', campo: 'puntos', encabezado: 'Puntos', unidad: 'puntos' },
     { tipo: 'texto', campo: 'referencia_tabla', encabezado: 'Referencia' },
   ];
   protected readonly metaVentas = computed<MetaListado>(() => ({
@@ -218,50 +239,80 @@ export class ClienteDetalleComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.cargar();
+    if (!this.nuevo) this.cargar();
   }
 
   protected cargar(): void {
-    this.cargando.set(true);
-    this.error.set(false);
+    this.estado.set('cargando');
     // DAT-08: el parámetro de la ruta es el ulid; nunca Number().
-    const id = this.route.snapshot.paramMap.get('id') ?? '';
+    const id = this.id ?? '';
 
     this.clienteService.obtener(id).subscribe({
       next: ({ cliente, permisos }) => {
         this.cliente.set(cliente);
-        this.puedeEditar.set(permisos.editar);
-        this.cargando.set(false);
+        this.permisoEditar.set(permisos.editar);
+        this.estado.set('listo');
       },
-      error: () => {
-        this.cargando.set(false);
-        this.error.set(true);
-      },
+      error: () => this.estado.set('error'),
     });
 
     this.cargarVentas(id);
-
     this.cargarInteracciones(id);
     this.cargarLoyalty(id);
   }
 
-  onGuardar(payload: ClienteFormPayload): void {
-    const cliente = this.cliente();
-    if (!cliente) {
+  protected editar(): void {
+    if (this.puedeEditar()) this.modo.set('edicion');
+  }
+
+  protected cancelar(): void {
+    if (this.nuevo) {
+      void this.router.navigate(['/crm/clientes']);
       return;
     }
 
+    this.modo.set('lectura');
+  }
+
+  onGuardar(payload: ClienteFormPayload): void {
+    if (this.guardando() || this.modo() !== 'edicion' || (!this.nuevo && !this.puedeEditar())) return;
+
     this.guardando.set(true);
 
-    this.clienteService.actualizar(cliente.id, payload).subscribe({
+    if (this.nuevo) {
+      this.clienteService.crear(payload).subscribe({
+        next: (cliente) => {
+          this.guardando.set(false);
+          this.toast.success('Cliente creado.');
+          void this.router.navigate(['/crm/clientes', cliente.id]);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.guardando.set(false);
+          if (error.status === 422 && error.error?.errors) {
+            this.formulario?.setServerErrors(error.error.errors);
+          } else {
+            this.toast.error('No se pudo crear el cliente.');
+          }
+        },
+      });
+      return;
+    }
+
+    const actual = this.cliente();
+    if (actual === null) {
+      this.guardando.set(false);
+      return;
+    }
+
+    this.clienteService.actualizar(actual.id, payload).subscribe({
       next: (actualizado) => {
         this.cliente.set(actualizado);
         this.guardando.set(false);
+        this.modo.set('lectura');
         this.toast.success('Cambios guardados.');
       },
       error: (error: HttpErrorResponse) => {
         this.guardando.set(false);
-
         if (error.status === 422 && error.error?.errors) {
           this.formulario?.setServerErrors(error.error.errors);
         } else {
@@ -289,10 +340,7 @@ export class ClienteDetalleComponent implements OnInit {
     this.guardandoInteraccion.set(true);
 
     this.crmAvanzadoService
-      .crearInteraccion(cliente.id, {
-        tipo: this.tipoNuevaInteraccion(),
-        observacion,
-      })
+      .crearInteraccion(cliente.id, { tipo: this.tipoNuevaInteraccion(), observacion })
       .subscribe({
         next: (interaccion) => {
           this.interacciones.update((actuales) => [interaccion, ...actuales]);
@@ -302,9 +350,7 @@ export class ClienteDetalleComponent implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           this.guardandoInteraccion.set(false);
-          this.toast.error(
-            mensajeError(error, 'No se pudo registrar la interacción.'),
-          );
+          this.toast.error(mensajeError(error, 'No se pudo registrar la interacción.'));
         },
       });
   }
@@ -327,27 +373,23 @@ export class ClienteDetalleComponent implements OnInit {
 
     this.ajustandoPuntos.set(true);
 
-    this.crmAvanzadoService
-      .ajustarPuntos(cliente.id, { puntos, motivo })
-      .subscribe({
-        next: () => {
-          this.ajustandoPuntos.set(false);
-          this.mostrarAjustePuntos.set(false);
-          this.toast.success('Puntos ajustados.');
-          // Vuelve a pedir el resumen completo (saldo + historial) en vez de
-          // aplicar el delta localmente -- puntos_acumulados solo sube en
-          // ajustes positivos (ver CrmAvanzadoService::ajustarPuntos() en el
-          // backend), replicar esa regla aqui duplicaria logica de negocio
-          // que ya vive del lado correcto.
-          this.cargarLoyalty(cliente.id);
-        },
-        error: (error: HttpErrorResponse) => {
-          this.ajustandoPuntos.set(false);
-          this.toast.error(
-            mensajeError(error, 'No se pudo ajustar los puntos.'),
-          );
-        },
-      });
+    this.crmAvanzadoService.ajustarPuntos(cliente.id, { puntos, motivo }).subscribe({
+      next: () => {
+        this.ajustandoPuntos.set(false);
+        this.mostrarAjustePuntos.set(false);
+        this.toast.success('Puntos ajustados.');
+        // Vuelve a pedir el resumen completo (saldo + historial) en vez de
+        // aplicar el delta localmente -- puntos_acumulados solo sube en
+        // ajustes positivos (ver CrmAvanzadoService::ajustarPuntos() en el
+        // backend), replicar esa regla aqui duplicaria logica de negocio
+        // que ya vive del lado correcto.
+        this.cargarLoyalty(cliente.id);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.ajustandoPuntos.set(false);
+        this.toast.error(mensajeError(error, 'No se pudo ajustar los puntos.'));
+      },
+    });
   }
 
   protected cargarVentas(id: string): void {
