@@ -20,13 +20,14 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 /* eslint-enable @typescript-eslint/no-empty-function */
 
-import { BUSCADOR_USUARIO } from '../../../../core/buscadores-entidad.tokens';
+import { AuthStateService } from '../../../../auth/auth-state.service';
+import { BUSCADOR_CLIENTE, BUSCADOR_USUARIO } from '../../../../core/buscadores-entidad.tokens';
 import { Pedido, PedidoService } from '@nianva/domain-delivery';
-import { PedidoDetalleComponent } from './pedido-detalle.component';
+import { PedidosRegistroComponent } from './pedidos-registro.component';
 import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
 
-describe('PedidoDetalleComponent', () => {
-  let fixture: ComponentFixture<PedidoDetalleComponent>;
+describe('PedidosRegistroComponent · lectura', () => {
+  let fixture: ComponentFixture<PedidosRegistroComponent>;
   let pedidoService: { obtener: ReturnType<typeof vi.fn>; cambiarEstado: ReturnType<typeof vi.fn>; asignarRepartidor: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
 
@@ -57,7 +58,7 @@ describe('PedidoDetalleComponent', () => {
     toast = { success: vi.fn(), error: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [PedidoDetalleComponent],
+      imports: [PedidosRegistroComponent],
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         provideAnimationsAsync(),
@@ -65,13 +66,15 @@ describe('PedidoDetalleComponent', () => {
         provideRouter([]),
         { provide: PedidoService, useValue: pedidoService },
         { provide: AuditLogSource, useValue: { listar: vi.fn().mockReturnValue(of([])) } },
+        { provide: AuthStateService, useValue: { usuario: () => ({ sucursal_id: 7 }) } },
+        { provide: BUSCADOR_CLIENTE, useValue: { buscar: () => of([]), obtener: vi.fn() } },
         { provide: BUSCADOR_USUARIO, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
         { provide: ToastService, useValue: toast },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } } },
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PedidoDetalleComponent);
+    fixture = TestBed.createComponent(PedidosRegistroComponent);
     fixture.detectChanges();
   }
 

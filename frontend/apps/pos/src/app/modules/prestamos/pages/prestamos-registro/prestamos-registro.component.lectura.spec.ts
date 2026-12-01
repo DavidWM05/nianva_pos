@@ -21,10 +21,10 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 /* eslint-enable @typescript-eslint/no-empty-function */
 
 import { Prestamo, PrestamoService } from '@nianva/domain-prestamos';
-import { PrestamoDetalleComponent } from './prestamo-detalle.component';
+import { PrestamosRegistroComponent } from './prestamos-registro.component';
 
-describe('PrestamoDetalleComponent', () => {
-  let fixture: ComponentFixture<PrestamoDetalleComponent>;
+describe('PrestamosRegistroComponent · lectura', () => {
+  let fixture: ComponentFixture<PrestamosRegistroComponent>;
   let prestamoService: { obtener: ReturnType<typeof vi.fn>; registrarPago: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
 
@@ -51,7 +51,7 @@ describe('PrestamoDetalleComponent', () => {
     toast = { success: vi.fn(), error: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [PrestamoDetalleComponent],
+      imports: [PrestamosRegistroComponent],
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         provideAnimationsAsync(),
@@ -64,17 +64,18 @@ describe('PrestamoDetalleComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PrestamoDetalleComponent);
+    fixture = TestBed.createComponent(PrestamosRegistroComponent);
     fixture.detectChanges();
   }
 
+  // Corrección UI-20 (H7f3): el monto se muestra con el pipe dinero.
   it('carga el prestamo por id de la ruta y muestra sus datos', async () => {
     await crearComponente(prestamoCon({}));
 
     expect(prestamoService.obtener).toHaveBeenCalledWith(5);
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(texto).toContain('Juan Pérez');
-    expect(texto).toContain('1050.00');
+    expect(texto).toContain('$1,050.00');
   });
 
   it('activo: puedePagar() es verdadero; pagado: es falso', async () => {

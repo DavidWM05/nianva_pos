@@ -1,0 +1,161 @@
+<ui-registro
+  variante="documento"
+  [modo]="modo"
+  [nuevo]="nuevo"
+  [puedeEditar]="false"
+  [estado]="!nuevo && cargando() ? 'cargando' : 'listo'"
+  [enviando]="guardando()"
+  [guardarDeshabilitado]="clienteId() === null"
+  (guardar)="crear()"
+  (cancelar)="cancelar()"
+>
+  <ui-registro-cabecera
+    cabecera
+    clave="pedidos"
+    [titulo]="pedido()?.numero_pedido ?? (nuevo ? 'Nuevo pedido' : 'Detalle de pedido')"
+    [estado]="pedido()?.estado ?? null"
+    entidadEstado="pedido"
+  />
+  <ng-container cuerpo>
+    @if (nuevo) {
+      <ui-section titulo="Cliente">
+        <nucleo-entidad-selector
+          [buscador]="buscadorCliente"
+          label="Cliente"
+          placeholder="Buscar cliente por nombre..."
+          [valorInicial]="clienteId()"
+          (seleccionado)="clienteId.set($event)"
+        />
+      </ui-section>
+    
+      <ui-section titulo="Entrega">
+        <ui-campo #campo50l1 etiqueta="Dirección de entrega (opcional)">
+          <textarea
+            matInput
+            [id]="campo50l1.controlId() ?? 'pedido-form-campo50l1'"
+            rows="2"
+            [ngModel]="direccionEntrega()"
+            (ngModelChange)="direccionEntrega.set($event)"
+          ></textarea>
+        </ui-campo>
+        <ui-campo #campo50l2 etiqueta="Referencia de la dirección (opcional)">
+          <input
+            matInput
+            type="text"
+            [id]="campo50l2.controlId() ?? 'pedido-form-campo50l2'"
+            maxlength="255"
+            [ngModel]="referencia()"
+            (ngModelChange)="referencia.set($event)"
+          />
+        </ui-campo>
+        <ui-campo #campo50l3 etiqueta="Costo de envío (opcional)">
+          <ui-input-dinero
+            [min]="0"
+            [ngModel]="costoDelivery()"
+            (ngModelChange)="costoDelivery.set($event)"
+          />
+        </ui-campo>
+        <ui-campo #campo50l4 etiqueta="Tiempo estimado en minutos (opcional)">
+          <input
+            matInput
+            type="number"
+            [id]="campo50l4.controlId() ?? 'pedido-form-campo50l4'"
+            min="1"
+            [ngModel]="tiempoEstimado()"
+            (ngModelChange)="tiempoEstimado.set($event)"
+          />
+        </ui-campo>
+        <ui-campo #campo50l5 etiqueta="Notas (opcional)">
+          <textarea
+            matInput
+            [id]="campo50l5.controlId() ?? 'pedido-form-campo50l5'"
+            rows="2"
+            [ngModel]="notas()"
+            (ngModelChange)="notas.set($event)"
+          ></textarea>
+        </ui-campo>
+      </ui-section>
+    } @else if (pedido(); as p) {
+      <ui-section titulo="Datos generales">
+        <dl uiDatos>
+          <dt>Cliente</dt>
+          <dd>{{ p.cliente?.nombre ?? 'Sin definir' }}</dd>
+          <dt>Repartidor</dt>
+          <dd>{{ p.repartidor?.nombre ?? 'Sin definir' }}</dd>
+          <dt>Creado</dt>
+          <dd>{{ p.created_at | fechaHora }}</dd>
+          <dt>Dirección de entrega</dt>
+          <dd>{{ p.direccion_entrega || 'Sin definir' }}</dd>
+          <dt>Costo de envío</dt>
+          <dd>{{ p.costo_delivery | dinero }}</dd>
+          <dt>Tiempo estimado</dt>
+          <dd>
+            @if (p.tiempo_estimado !== null && p.tiempo_estimado !== undefined) {
+              {{ p.tiempo_estimado | cantidad }} min
+            } @else { Sin definir }
+          </dd>
+          <dt>Entregado</dt>
+          <dd>@if (p.fecha_entrega; as entrega) { {{ entrega | fechaHora }} } @else { Sin definir }</dd>
+          <dt>Notas</dt>
+          <dd>{{ p.notas || 'Sin definir' }}</dd>
+        </dl>
+      </ui-section>
+      @if (transicionesDisponibles().length > 0) {
+        <ui-section titulo="Cambiar estado">
+          @for (estado of transicionesDisponibles(); track estado) {
+            <ui-btn-enviar
+              [etiqueta]="'Marcar ' + etiquetasEstado[estado]"
+              [enviando]="cambiandoEstado()"
+              (click)="cambiarEstado(estado)"
+            />
+          }
+        </ui-section>
+      }
+      @if (puedeAsignarRepartidor()) {
+        <ui-section titulo="Repartidor">
+          <nucleo-entidad-selector
+            [buscador]="buscadorRepartidor"
+            label="Asignar repartidor"
+            placeholder="Buscar por nombre..."
+            [valorInicial]="p.repartidor?.id ?? null"
+            [disabled]="asignandoRepartidor()"
+            (seleccionado)="asignarRepartidor($event)"
+          />
+        </ui-section>
+      }
+    }
+  </ng-container>
+
+  <ng-container lineas>
+    @if (nuevo) {
+      <ui-section titulo="Items (opcional)">
+        <nucleo-lineas-cotizacion [valorInicial]="null" (cambio)="onLineasCambio($event)" />
+      </ui-section>
+    } @else if (pedido()?.items; as itemsActuales) {
+      @if (itemsActuales.length > 0) {
+        <ui-lineas titulo="Items" [columnas]="columnas" [filas]="itemsActuales">
+          <ng-template uiLineaCelda="variante" let-item>Variante #{{ item.variante_id }}</ng-template>
+          <ng-template uiLineaCelda="cantidad" let-item>{{ item.cantidad | cantidad }}</ng-template>
+          <ng-template uiLineaCelda="precio" let-item>{{ item.precio_unitario | dinero }}</ng-template>
+          <ng-template uiLineaCelda="subtotal" let-item>{{ item.subtotal | dinero }}</ng-template>
+        </ui-lineas>
+      }
+    }
+  </ng-container>
+
+  <div pestanas>
+    @if (pedido(); as p) {
+      <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+        <ng-template>
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="pedidos" [registroId]="p.id" />
+          } @placeholder {
+            <ui-skeleton forma="bloque" />
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="bloque" />
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+</ui-registro>

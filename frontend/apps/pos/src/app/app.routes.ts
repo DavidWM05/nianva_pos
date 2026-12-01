@@ -708,8 +708,8 @@ export const appRoutes: Route[] = [
             title: 'Nuevo préstamo',
             data: { breadcrumb: 'Nuevo préstamo' },
             loadComponent: () =>
-              import('./modules/prestamos/pages/prestamo-form/prestamo-form.component').then(
-                (m) => m.PrestamoFormComponent,
+              import('./modules/prestamos/pages/prestamos-registro/prestamos-registro.component').then(
+                (m) => m.PrestamosRegistroComponent,
               ),
           },
           {
@@ -717,8 +717,8 @@ export const appRoutes: Route[] = [
             title: 'Detalle de préstamo',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
-              import('./modules/prestamos/pages/prestamo-detalle/prestamo-detalle.component').then(
-                (m) => m.PrestamoDetalleComponent,
+              import('./modules/prestamos/pages/prestamos-registro/prestamos-registro.component').then(
+                (m) => m.PrestamosRegistroComponent,
               ),
           },
         ],
@@ -782,8 +782,8 @@ export const appRoutes: Route[] = [
             title: 'Nuevo pedido',
             data: { breadcrumb: 'Nuevo pedido' },
             loadComponent: () =>
-              import('./modules/delivery/pages/pedido-form/pedido-form.component').then(
-                (m) => m.PedidoFormComponent,
+              import('./modules/delivery/pages/pedidos-registro/pedidos-registro.component').then(
+                (m) => m.PedidosRegistroComponent,
               ),
           },
           {
@@ -791,8 +791,8 @@ export const appRoutes: Route[] = [
             title: 'Detalle de pedido',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
-              import('./modules/delivery/pages/pedido-detalle/pedido-detalle.component').then(
-                (m) => m.PedidoDetalleComponent,
+              import('./modules/delivery/pages/pedidos-registro/pedidos-registro.component').then(
+                (m) => m.PedidosRegistroComponent,
               ),
           },
         ],

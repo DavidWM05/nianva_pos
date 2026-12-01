@@ -222,7 +222,7 @@ test('50l delivery: crear pedido y ver su detalle', async ({ page }) => {
   await capturarPantalla50l(page, 'pedidos-captura');
   await confirmarOperacion(
     page,
-    page.getByRole('button', { name: /Crear pedido$/ }),
+    page.getByRole('button', { name: 'Guardar', exact: true }),
     'POST',
     /^\/api\/v1\/pedidos$/,
   );
@@ -343,7 +343,7 @@ test('50l préstamos: crear préstamo y ver su detalle', async ({ page }) => {
   await capturarPantalla50l(page, 'prestamos-captura');
   const prestamoCreado = await confirmarOperacion(
     page,
-    page.getByRole('button', { name: /Registrar préstamo$/ }),
+    page.getByRole('button', { name: 'Guardar', exact: true }),
     'POST',
     /^\/api\/v1\/prestamos$/,
   );

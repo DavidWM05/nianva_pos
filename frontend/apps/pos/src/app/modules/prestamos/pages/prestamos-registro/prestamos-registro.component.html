@@ -1,0 +1,165 @@
+<ui-registro
+  variante="documento"
+  [modo]="modo"
+  [nuevo]="nuevo"
+  [puedeEditar]="false"
+  [estado]="!nuevo && cargando() ? 'cargando' : 'listo'"
+  [enviando]="guardando()"
+  [guardarDeshabilitado]="!monto() || monto()! <= 0 || !fechaPrestamo()"
+  (guardar)="crear()"
+  (cancelar)="cancelar()"
+>
+  <ui-registro-cabecera
+    cabecera
+    clave="prestamos"
+    [titulo]="prestamo()?.referencia ?? (nuevo ? 'Nuevo préstamo' : 'Préstamo #' + id)"
+    [estado]="prestamo()?.estado ?? null"
+    entidadEstado="prestamo"
+  />
+  <ng-container cuerpo>
+    @if (nuevo) {
+      <ui-section titulo="Datos generales">
+        <ui-campo
+          #campo50l3
+          etiqueta="Referencia (nombre de la persona o entidad, opcional)"
+        >
+          <input
+            matInput
+            type="text"
+            [id]="campo50l3.controlId() ?? 'prestamo-form-campo50l3'"
+            [ngModel]="referencia()"
+            (ngModelChange)="referencia.set($event)"
+          />
+        </ui-campo>
+        <ui-campo #campo50l4 etiqueta="Monto">
+          <ui-input-dinero
+            [min]="0.01"
+            [ngModel]="monto()"
+            (ngModelChange)="monto.set($event)"
+          />
+        </ui-campo>
+        <ui-campo #campo50l5 etiqueta="Interés % (opcional)">
+          <input
+            matInput
+            type="number"
+            min="0"
+            max="100"
+            step="0.01"
+            [id]="campo50l5.controlId() ?? 'prestamo-form-campo50l5'"
+            [ngModel]="interes()"
+            (ngModelChange)="interes.set($event)"
+          />
+        </ui-campo>
+        <ui-campo #campo50l6 etiqueta="Fecha del préstamo">
+          <input
+            [id]="campo50l6.controlId() ?? 'prestamo-form-campo50l6'"
+            matInput
+            [matDatepicker]="fecha50l1"
+            [ngModel]="fechaPrestamo()"
+            (ngModelChange)="fechaPrestamo.set($event)"
+          /><mat-datepicker-toggle [for]="fecha50l1" /><mat-datepicker #fecha50l1 />
+        </ui-campo>
+        <ui-campo #campo50l7 etiqueta="Fecha de vencimiento (opcional)">
+          <input
+            [id]="campo50l7.controlId() ?? 'prestamo-form-campo50l7'"
+            matInput
+            [matDatepicker]="fecha50l2"
+            [ngModel]="fechaVencimiento()"
+            (ngModelChange)="fechaVencimiento.set($event)"
+          /><mat-datepicker-toggle [for]="fecha50l2" /><mat-datepicker #fecha50l2 />
+        </ui-campo>
+        <ui-campo #campo50l8 etiqueta="Notas (opcional)">
+          <textarea
+            matInput
+            [id]="campo50l8.controlId() ?? 'prestamo-form-campo50l8'"
+            rows="2"
+            [ngModel]="notas()"
+            (ngModelChange)="notas.set($event)"
+          ></textarea>
+        </ui-campo>
+      </ui-section>
+    } @else if (prestamo(); as p) {
+      <ui-section titulo="Datos generales">
+        <dl uiDatos>
+          <dt>Fecha del préstamo</dt>
+          <dd>{{ p.fecha_prestamo | fecha }}</dd>
+          <dt>Vence</dt>
+          <dd>@if (p.fecha_vencimiento; as vence) { {{ vence | fecha }} } @else { Sin definir }</dd>
+          <dt>Interés</dt>
+          <dd>{{ p.interes | porcentaje }}</dd>
+          <dt>Notas</dt>
+          <dd>{{ p.notas || 'Sin definir' }}</dd>
+        </dl>
+      </ui-section>
+    }
+  </ng-container>
+
+  <ng-container lineas>
+    @if (prestamo(); as p) {
+      @if (p.pagos?.length) {
+        <ui-lineas titulo="Pagos" [columnas]="columnas" [filas]="p.pagos">
+          <ng-template uiLineaCelda="fecha" let-pago>{{ pago.fecha | fechaHora }}</ng-template>
+          <ng-template uiLineaCelda="monto" let-pago>{{ pago.monto | dinero }}</ng-template>
+          <ng-template uiLineaCelda="notas" let-pago>{{ pago.notas || 'Sin definir' }}</ng-template>
+        </ui-lineas>
+      } @else {
+        <ui-section titulo="Pagos">
+          <p>Este préstamo no tiene pagos registrados todavía.</p>
+        </ui-section>
+      }
+    }
+  </ng-container>
+  <ng-container totales>
+    @if (prestamo(); as p) {
+      <ui-totales
+        [filas]="[
+          { etiqueta: 'Monto prestado', valor: +p.monto },
+          { etiqueta: 'Monto a pagar (con interés)', valor: +p.monto_a_pagar },
+        ]"
+        [total]="+p.saldo_pendiente"
+        rotulo="Saldo pendiente"
+      />
+    }
+  </ng-container>
+
+  <div pestanas>
+    @if (prestamo(); as p) {
+      <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+        <ng-template>
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="prestamos" [registroId]="p.id" />
+          } @placeholder {
+            <ui-skeleton forma="bloque" />
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="bloque" />
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+  <ng-container acciones-extra>
+    @if (puedePagar()) {
+      <button matButton="text" type="button" (click)="abrirRegistrarPago()">Registrar pago</button>
+    }
+  </ng-container>
+</ui-registro>
+
+<ui-modal
+  titulo="Registrar pago"
+  [visible]="mostrarRegistrarPago()"
+  (visibleChange)="cerrarRegistrarPago()"
+>
+  <ui-campo #campo50l1 etiqueta="Monto a pagar">
+    <ui-input-dinero
+      [min]="0.01"
+      [ngModel]="montoPago()"
+      (ngModelChange)="montoPago.set($event)"
+    />
+  </ui-campo>
+  <ui-btn-enviar
+    etiqueta="Confirmar pago"
+    [enviando]="pagando()"
+    [deshabilitado]="!montoPago() || montoPago()! <= 0"
+    (click)="confirmarRegistrarPago()"
+  />
+</ui-modal>
