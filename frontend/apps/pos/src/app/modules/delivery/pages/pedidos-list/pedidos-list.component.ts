@@ -73,6 +73,7 @@ export class PedidosListComponent {
   >[] = [
     { tipo: 'principal', campo: 'numero_pedido', encabezado: 'Número' },
     { tipo: 'texto', campo: 'clienteTexto', encabezado: 'Cliente' },
+    { tipo: 'dinero', campo: 'costo_delivery', encabezado: 'Costo de envío' },
     { tipo: 'texto', campo: 'repartidorTexto', encabezado: 'Repartidor' },
     {
       tipo: 'estado',
@@ -181,8 +182,8 @@ export class PedidosListComponent {
   protected readonly filas = computed(() =>
     this.pedidos().map((f) => ({
       ...f,
-      clienteTexto: f.cliente?.nombre ?? 'Sin cliente',
-      repartidorTexto: f.repartidor?.nombre ?? 'Sin asignar',
+      clienteTexto: f.cliente?.nombre ?? 'Sin definir',
+      repartidorTexto: f.repartidor?.nombre ?? 'Sin definir',
     })),
   );
   protected get meta(): MetaListado {

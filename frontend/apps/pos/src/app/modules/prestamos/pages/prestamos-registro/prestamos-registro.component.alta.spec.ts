@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { ToastService } from '@nianva/ui-shared';
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Prestamo, PrestamoService } from '@nianva/domain-prestamos';
-import { PrestamoFormComponent } from './prestamo-form.component';
+import { PrestamosRegistroComponent } from './prestamos-registro.component';
 
-describe('PrestamoFormComponent', () => {
-  let fixture: ComponentFixture<PrestamoFormComponent>;
+describe('PrestamosRegistroComponent · alta', () => {
+  let fixture: ComponentFixture<PrestamosRegistroComponent>;
   let prestamoService: { crear: ReturnType<typeof vi.fn> };
   let router: Router;
 
@@ -32,17 +32,18 @@ describe('PrestamoFormComponent', () => {
     prestamoService = { crear: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [PrestamoFormComponent],
+      imports: [PrestamosRegistroComponent],
       providers: [
         provideAnimationsAsync(),
         ...proveedoresDePantalla(),
         provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
         { provide: PrestamoService, useValue: prestamoService },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), warn: vi.fn() } },
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PrestamoFormComponent);
+    fixture = TestBed.createComponent(PrestamosRegistroComponent);
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     fixture.detectChanges();

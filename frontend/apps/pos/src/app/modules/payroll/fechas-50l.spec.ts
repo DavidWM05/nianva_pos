@@ -1,7 +1,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DateAdapter } from '@angular/material/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { ToastService } from '@nianva/ui-shared';
 import { of } from 'rxjs';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
@@ -11,7 +11,7 @@ import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { EmpleadosListComponent } from './pages/empleados-list/empleados-list.component';
 import { NominasListComponent } from './pages/nominas-list/nominas-list.component';
 import { EmpleadoService, NominaService } from '@nianva/domain-payroll';
-import { PrestamoFormComponent } from '../prestamos/pages/prestamo-form/prestamo-form.component';
+import { PrestamosRegistroComponent } from '../prestamos/pages/prestamos-registro/prestamos-registro.component';
 import { PrestamoService } from '@nianva/domain-prestamos';
 
 interface CasoFecha {
@@ -64,7 +64,7 @@ const casos: CasoFecha[] = [
     api: 'generar',
   },
   {
-    pantalla: PrestamoFormComponent,
+    pantalla: PrestamosRegistroComponent,
     servicio: PrestamoService,
     campo: 'fechaPrestamo',
     payload: 'fecha_prestamo',
@@ -72,7 +72,7 @@ const casos: CasoFecha[] = [
     api: 'crear',
   },
   {
-    pantalla: PrestamoFormComponent,
+    pantalla: PrestamosRegistroComponent,
     servicio: PrestamoService,
     campo: 'fechaVencimiento',
     payload: 'fecha_vencimiento',
@@ -95,6 +95,9 @@ async function preparar(caso: CasoFecha) {
     imports: [caso.pantalla],
     providers: [
       ...proveedoresDePantalla(),
+      ...(caso.servicio === PrestamoService
+        ? [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } }]
+        : []),
       { provide: caso.servicio, useValue: servicio },
       {
         provide: AuthStateService,
