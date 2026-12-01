@@ -3,7 +3,7 @@ import {
   Component,
   EventEmitter,
   Input,
-  OnChanges,
+  OnChanges, SimpleChanges,
   Output,
   ViewChild,
   inject,
@@ -79,6 +79,8 @@ export class ReglaPrecioFormComponent implements OnChanges {
   protected readonly buscadorCategoria = inject(BUSCADOR_CATEGORIA);
 
   @Input() valorInicial: ReglaPrecio | null = null;
+  @Input() formulario: string | null = null;
+  @Input() enviando = false;
   @Input() submitLabel = 'Guardar';
   /** Modo visualizar (ver el reporte del punto 1): mismo formulario, deshabilitado, sin boton de guardar. */
   @Input() readonly = false;
@@ -95,7 +97,9 @@ export class ReglaPrecioFormComponent implements OnChanges {
   protected readonly productoId = signal<number | null>(null);
   protected readonly varianteId = signal<number | null>(null);
 
-  ngOnChanges(): void {
+  ngOnChanges(cambios?: SimpleChanges): void {
+    if (cambios && Object.keys(cambios).every((campo) => campo === 'formulario' || campo === 'enviando')) return;
+
     this.aplicaA.set(this.valorInicial?.aplica_a ?? 'todo');
     this.categoriaId.set(this.valorInicial?.categoria?.id ?? null);
     this.productoId.set(this.valorInicial?.producto?.id ?? null);

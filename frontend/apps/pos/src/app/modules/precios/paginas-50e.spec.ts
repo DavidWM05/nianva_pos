@@ -10,17 +10,23 @@ import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { ClienteService, CrmAvanzadoService } from '@nianva/domain-crm';
 import { ClientesRegistroComponent } from '../crm/pages/clientes-registro/clientes-registro.component';
 import { CuponService, ReglaPrecioService } from '@nianva/domain-precios';
-import { CuponCrearComponent } from './pages/cupon-crear/cupon-crear.component';
-import { CuponDetalleComponent } from './pages/cupon-detalle/cupon-detalle.component';
 import { PreciosComponent } from './pages/precios/precios.component';
-import { ReglaPrecioCrearComponent } from './pages/regla-precio-crear/regla-precio-crear.component';
-import { ReglaPrecioDetalleComponent } from './pages/regla-precio-detalle/regla-precio-detalle.component';
+
+import { CuponesRegistroComponent } from './pages/cupones-registro/cupones-registro.component';
+import { ReglasPrecioRegistroComponent } from './pages/reglas-precio-registro/reglas-precio-registro.component';
 
 vi.stubGlobal('ResizeObserver', class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); });
 
-const paginas: Type<object>[] = [ClientesRegistroComponent, CuponCrearComponent, CuponDetalleComponent, PreciosComponent, ReglaPrecioCrearComponent, ReglaPrecioDetalleComponent];
-for (const componente of paginas) {
-  describe(componente.name, () => {
+const paginas: { componente: Type<object>; nombre?: string; nuevo?: boolean }[] = [
+  { componente: ClientesRegistroComponent },
+  { componente: CuponesRegistroComponent, nombre: 'CuponCrearComponent', nuevo: true },
+  { componente: CuponesRegistroComponent, nombre: 'CuponDetalleComponent' },
+  { componente: PreciosComponent },
+  { componente: ReglasPrecioRegistroComponent, nombre: 'ReglaPrecioCrearComponent', nuevo: true },
+  { componente: ReglasPrecioRegistroComponent, nombre: 'ReglaPrecioDetalleComponent' },
+];
+for (const { componente, nombre, nuevo } of paginas) {
+  describe(nombre ?? componente.name, () => {
     it('usa el encabezado del registro y conserva un solo h1', async () => {
       const buscador = { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() };
       await TestBed.configureTestingModule({
@@ -30,7 +36,7 @@ for (const componente of paginas) {
           ...proveedoresDePantalla(),
           { provide: ClienteService, useValue: { obtener: vi.fn().mockReturnValue(of({ cliente: { id: 1, nombre: 'Cliente', es_sistema: false }, permisos: { editar: false } })), ventas: vi.fn().mockReturnValue(of([])) } },
           { provide: CrmAvanzadoService, useValue: { interacciones: vi.fn().mockReturnValue(of([])), loyalty: vi.fn().mockReturnValue(of({ puntos_loyalty: 0, puntos_acumulados: 0, historial: [] })) } },
-          { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '1' }) } } },
+          { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(nuevo ? {} : { id: '1' }) } } },
           { provide: BUSCADOR_CATEGORIA, useValue: buscador },
           { provide: BUSCADOR_PRODUCTO, useValue: buscador },
           { provide: BUSCADOR_VARIANTE_DE_PRODUCTO, useValue: { hijosDe: vi.fn().mockReturnValue(of([])) } },

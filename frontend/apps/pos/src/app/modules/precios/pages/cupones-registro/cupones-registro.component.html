@@ -1,0 +1,63 @@
+<ui-registro
+  variante="maestro"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="estado()"
+  [puedeEditar]="puedeEditar()"
+  [enviando]="guardando()"
+  formulario="form-cupon"
+  (editar)="editar()"
+  (cancelar)="cancelar()"
+  (reintentar)="cargar()"
+>
+  <ui-registro-cabecera cabecera clave="precios" [titulo]="cupon()?.codigo ?? 'Nuevo cupón'" />
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-cupon-form
+        [valorInicial]="cupon()"
+        [enviando]="guardando()"
+        formulario="form-cupon"
+        (guardar)="onGuardar($event)"
+      />
+    } @else if (cupon(); as actual) {
+      @if (!puedeEditar()) {
+        <ui-alert tono="info">No tienes permiso para editar cupones -- solo visualizar.</ui-alert>
+      }
+      <dl uiDatos>
+        <dt>Nombre</dt>
+        <dd>{{ actual.nombre || 'Sin definir' }}</dd>
+        <dt>Tipo</dt>
+        <dd>{{ actual.tipo === 'porcentaje' ? 'Porcentaje' : 'Monto fijo' }}</dd>
+        <dt>Porcentaje</dt>
+        <dd>@if (actual.porcentaje !== null && actual.porcentaje !== undefined) { {{ actual.porcentaje | porcentaje }} } @else { Sin definir }</dd>
+        <dt>Monto</dt>
+        <dd>@if (actual.monto !== null && actual.monto !== undefined) { {{ actual.monto | dinero }} } @else { Sin definir }</dd>
+        <dt>Límite de usos</dt>
+        <dd>@if (actual.uso_maximo !== null && actual.uso_maximo !== undefined) { {{ actual.uso_maximo | cantidad }} } @else { Sin definir }</dd>
+        <dt>Límite de usos por cliente</dt>
+        <dd>@if (actual.uso_maximo_por_cliente !== null && actual.uso_maximo_por_cliente !== undefined) { {{ actual.uso_maximo_por_cliente | cantidad }} } @else { Sin definir }</dd>
+        <dt>Inicio de vigencia</dt>
+        <dd>{{ actual.fecha_inicio ? (actual.fecha_inicio | fecha) : 'Sin definir' }}</dd>
+        <dt>Fin de vigencia</dt>
+        <dd>{{ actual.fecha_fin ? (actual.fecha_fin | fecha) : 'Sin definir' }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ actual.activo ? 'Activo' : 'Inactivo' }}</dd>
+      </dl>
+    }
+  </ui-section>
+  <div pestanas>
+    @if (cupon(); as actual) {
+      <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+        <ng-template>
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="cupones" [registroId]="actual.id" />
+          } @placeholder {
+            <p>Auditoría (se carga al hacer scroll hasta aquí)...</p>
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="texto" />
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+</ui-registro>

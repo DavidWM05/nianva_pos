@@ -1,0 +1,69 @@
+<ui-registro
+  variante="maestro"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="estado()"
+  [puedeEditar]="puedeEditar()"
+  [enviando]="guardando()"
+  formulario="form-regla-precio"
+  (editar)="editar()"
+  (cancelar)="cancelar()"
+  (reintentar)="cargar()"
+>
+  <ui-registro-cabecera cabecera clave="precios" [titulo]="regla()?.nombre ?? 'Nueva regla de precio'" />
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-regla-precio-form
+        [valorInicial]="regla()"
+        [enviando]="guardando()"
+        formulario="form-regla-precio"
+        (guardar)="onGuardar($event)"
+      />
+    } @else if (regla(); as actual) {
+      @if (!puedeEditar()) {
+        <ui-alert tono="info">No tienes permiso para editar reglas de precio -- solo visualizar.</ui-alert>
+      }
+      <dl uiDatos>
+        <dt>Tipo</dt>
+        <dd>{{ tipos[actual.tipo] }}</dd>
+        <dt>Porcentaje</dt>
+        <dd>@if (actual.porcentaje !== null && actual.porcentaje !== undefined) { {{ actual.porcentaje | porcentaje }} } @else { Sin definir }</dd>
+        <dt>Monto</dt>
+        <dd>@if (actual.monto !== null && actual.monto !== undefined) { {{ actual.monto | dinero }} } @else { Sin definir }</dd>
+        <dt>Aplica a</dt>
+        <dd>{{ actual.aplica_a === 'todo' ? 'Todo el catálogo' : (actual.categoria?.nombre || actual.producto?.nombre || actual.variante?.nombre || actual.variante?.producto_nombre || 'Sin definir') }}</dd>
+        <dt>Prioridad</dt>
+        <dd>@if (actual.prioridad !== null && actual.prioridad !== undefined) { {{ actual.prioridad | cantidad }} } @else { Sin definir }</dd>
+        <dt>Combinable</dt>
+        <dd>@if (actual.combinable !== null && actual.combinable !== undefined) { {{ actual.combinable ? 'Sí' : 'No' }} } @else { Sin definir }</dd>
+        <dt>Cantidad de compra</dt>
+        <dd>@if (actual.cantidad_compra !== null && actual.cantidad_compra !== undefined) { {{ actual.cantidad_compra | cantidad }} } @else { Sin definir }</dd>
+        <dt>Cantidad a pagar</dt>
+        <dd>@if (actual.cantidad_paga !== null && actual.cantidad_paga !== undefined) { {{ actual.cantidad_paga | cantidad }} } @else { Sin definir }</dd>
+        <dt>Precio del paquete</dt>
+        <dd>@if (actual.precio_bundle !== null && actual.precio_bundle !== undefined) { {{ actual.precio_bundle | dinero }} } @else { Sin definir }</dd>
+        <dt>Inicio de vigencia</dt>
+        <dd>{{ actual.fecha_inicio ? (actual.fecha_inicio | fecha) : 'Sin definir' }}</dd>
+        <dt>Fin de vigencia</dt>
+        <dd>{{ actual.fecha_fin ? (actual.fecha_fin | fecha) : 'Sin definir' }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ actual.activo ? 'Activa' : 'Inactiva' }}</dd>
+      </dl>
+    }
+  </ui-section>
+  <div pestanas>
+    @if (regla(); as actual) {
+      <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+        <ng-template>
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="reglas_precio" [registroId]="actual.id" />
+          } @placeholder {
+            <p>Auditoría (se carga al hacer scroll hasta aquí)...</p>
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="texto" />
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+</ui-registro>

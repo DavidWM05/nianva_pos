@@ -112,6 +112,7 @@ describe('Listas de precio: vistas', () => {
     expect(acciones?.acciones(fila).map((a) => a.tipo)).toEqual(['ver']);
   });
 
+  // Corrección UI-20 (H7e): Datos generales está en el cuerpo antes de las tres pestañas.
   it('el registro ofrece General, Precios, Clientes y Auditoría y respeta solo lectura', async () => {
     const buscador = {
       buscar: () => of([]),
@@ -155,13 +156,14 @@ describe('Listas de precio: vistas', () => {
     }).compileComponents();
     const fixture = TestBed.createComponent(ListaPrecioRegistroComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelectorAll('[role="tab"]')).toHaveLength(
-      4,
-    );
-    expect(fixture.nativeElement.textContent).toContain('Mayoreo');
-    const form = fixture.debugElement.query(
-      By.directive(DynamicFormComponent),
-    ).componentInstance;
-    expect(form.form.get('nombre')?.disabled).toBe(true);
+    const registro = fixture.nativeElement as HTMLElement;
+    expect(Array.from(registro.querySelectorAll('[role="tab"]'), (tab) => tab.textContent?.trim())).toEqual(['Precios', 'Clientes', 'Auditoría']);
+    expect(registro.querySelector('h1')?.textContent?.trim()).toBe('Mayoreo');
+    expect(registro.querySelector('ui-section[cuerpo] dl')?.textContent).toContain('Activa');
+    expect(registro.querySelector('ui-section[cuerpo] dl')?.closest('[role="tabpanel"]')).toBeNull();
+    expect(registro.querySelector('ui-form-actions')?.textContent ?? '').not.toContain('Editar');
+    expect(registro.querySelector('ui-section[cuerpo] :is(input, select, textarea):enabled')).toBeNull();
+    fixture.componentInstance['editar']();
+    expect(fixture.componentInstance['modo']()).toBe('lectura');
   });
 });

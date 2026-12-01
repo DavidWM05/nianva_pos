@@ -31,6 +31,7 @@ import { ReglaPrecio, ReglaPrecioService, ReglasPrecioPermisos } from '@nianva/d
 
 interface Fila extends ReglaPrecio {
   tipoTexto: string;
+  estadoTexto: string;
   aplicaTexto: string;
   vigenciaTexto: string;
 }
@@ -83,6 +84,7 @@ export class ReglasPrecioListComponent {
     { tipo: 'texto', campo: 'tipoTexto', encabezado: 'Tipo' },
     { tipo: 'texto', campo: 'aplicaTexto', encabezado: 'Aplica a' },
     { tipo: 'texto', campo: 'vigenciaTexto', encabezado: 'Vigencia' },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'acciones',
       acciones: () => [
@@ -115,6 +117,7 @@ export class ReglasPrecioListComponent {
   protected readonly filas = computed<Fila[]>(() =>
     this.reglas().map((fila) => ({
       ...fila,
+      estadoTexto: fila.activo ? 'Activa' : 'Inactiva',
       tipoTexto: {
         porcentaje: 'Porcentaje',
         monto_fijo: 'Monto fijo',

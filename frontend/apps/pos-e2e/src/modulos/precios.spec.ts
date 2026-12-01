@@ -53,14 +53,14 @@ test('precios: buscar, crear y editar una regla', async ({ page }) => {
   const nombre = 'Regla E2E ' + Date.now();
   await page.locator('#nombre').fill(nombre);
   await page.locator('#porcentaje').fill('12');
-  await page.getByRole('button', { name: /Crear regla$/ }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: nombre, exact: true }),
   ).toBeVisible();
   await capturarPantalla50e(page, 'precios-regla-detalle-general');
   await page.getByRole('tab', { name: /Auditoría/ }).click();
   await capturarPantalla50e(page, 'precios-regla-detalle-auditoria');
-  await page.getByRole('tab', { name: /General/ }).click();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await page.locator('#nombre').fill(nombre + ' editada');
   const guardado = page.waitForResponse(
     (r) =>
@@ -68,12 +68,13 @@ test('precios: buscar, crear y editar una regla', async ({ page }) => {
       new URL(r.url()).pathname.startsWith('/api/v1/'),
     { timeout: 30000 },
   );
-  await page.getByRole('button', { name: /Guardar cambios$/ }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   expect((await guardado).status()).toBe(200);
   await expect(
     page.getByText('Cambios guardados.', { exact: true }),
   ).toBeVisible();
   await page.reload();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.locator('#nombre')).toHaveValue(nombre + ' editada');
   await page.goto('/precios/reglas/999999');
   await expect(
@@ -107,14 +108,14 @@ test('precios: buscar, crear y editar un cupón', async ({ page }) => {
   await page.locator('#codigo').fill(codigo);
   await page.locator('#nombre').fill('Cupón de prueba');
   await page.locator('#porcentaje').fill('15');
-  await page.getByRole('button', { name: /Crear cupón$/ }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: codigo, exact: true }),
   ).toBeVisible();
   await capturarPantalla50e(page, 'precios-cupon-detalle-general');
   await page.getByRole('tab', { name: /Auditoría/ }).click();
   await capturarPantalla50e(page, 'precios-cupon-detalle-auditoria');
-  await page.getByRole('tab', { name: /General/ }).click();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await page.locator('#nombre').fill('Cupón editado');
   const guardado = page.waitForResponse(
     (r) =>
@@ -122,12 +123,13 @@ test('precios: buscar, crear y editar un cupón', async ({ page }) => {
       new URL(r.url()).pathname.startsWith('/api/v1/'),
     { timeout: 30000 },
   );
-  await page.getByRole('button', { name: /Guardar cambios$/ }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   expect((await guardado).status()).toBe(200);
   await expect(
     page.getByText('Cambios guardados.', { exact: true }),
   ).toBeVisible();
   await page.reload();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.locator('#nombre')).toHaveValue('Cupón editado');
   await page.goto('/precios/cupones/999999');
   await expect(

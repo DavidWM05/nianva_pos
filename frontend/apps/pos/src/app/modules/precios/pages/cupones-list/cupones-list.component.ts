@@ -31,6 +31,7 @@ import { Cupon, CuponesPermisos, CuponService } from '@nianva/domain-precios';
 
 interface Fila extends Cupon {
   tipoTexto: string;
+  estadoTexto: string;
   valorTexto: string;
   vigenciaTexto: string;
 }
@@ -81,6 +82,7 @@ export class CuponesListComponent {
     { tipo: 'texto', campo: 'tipoTexto', encabezado: 'Tipo' },
     { tipo: 'texto', campo: 'valorTexto', encabezado: 'Valor' },
     { tipo: 'texto', campo: 'vigenciaTexto', encabezado: 'Vigencia' },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'acciones',
       acciones: () => [
@@ -115,6 +117,7 @@ export class CuponesListComponent {
   protected readonly filas = computed<Fila[]>(() =>
     this.cupones().map((fila) => ({
       ...fila,
+      estadoTexto: fila.activo ? 'Activo' : 'Inactivo',
       tipoTexto: fila.tipo === 'porcentaje' ? 'Porcentaje' : 'Monto fijo',
       valorTexto:
         fila.tipo === 'porcentaje'

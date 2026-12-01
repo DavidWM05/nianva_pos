@@ -19,14 +19,15 @@ const LIMITES = limitesDe('/precios/listas', 'post');
   standalone: true,
   imports: [DynamicFormComponent],
   template:
-    '<nucleo-dynamic-form [fields]="fields" [readonly]="readonly" [enviando]="enviando" (formSubmit)="enviar($event)" />',
+    '<nucleo-dynamic-form [fields]="fields" [formulario]="formulario" [readonly]="readonly" [enviando]="enviando" (formSubmit)="enviar($event)" />',
 })
 export class ListaPrecioFormComponent implements OnChanges {
   @Input() valorInicial: ListaPrecio | null = null;
   @Input() readonly = false;
+  @Input() formulario: string | null = null;
   @Input() enviando = false;
   @Output() guardar = new EventEmitter<{ nombre: string }>();
-  @ViewChild(DynamicFormComponent) private formulario?: DynamicFormComponent;
+  @ViewChild(DynamicFormComponent) private formularioDinamico?: DynamicFormComponent;
   protected fields: DynamicFormField[] = [];
   ngOnChanges(cambios?: SimpleChanges): void {
     if (this.fields.length > 0 && !cambios?.['valorInicial']) return;
@@ -45,6 +46,6 @@ export class ListaPrecioFormComponent implements OnChanges {
       this.guardar.emit({ nombre: datos['nombre'] });
   }
   setServerErrors(errores: Record<string, string | string[]>): void {
-    this.formulario?.setServerErrors(errores);
+    this.formularioDinamico?.setServerErrors(errores);
   }
 }
