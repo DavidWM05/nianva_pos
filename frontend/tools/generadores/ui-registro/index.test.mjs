@@ -59,6 +59,18 @@ describe('generador ui-registro', () => {
     expect(html).not.toContain('<ui-totales');
   });
 
+  it('en maestro distingue lectura, edición y la única pestaña de auditoría', async () => {
+    const tree = arbol();
+    await generar(tree, opcionesMaestro);
+    const html = tree.archivos.get(`${componente}.html`);
+    const ts = tree.archivos.get(`${componente}.ts`);
+
+    expect(ts).toContain("import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';");
+    expect(html).toContain("@if (modo() === 'edicion')");
+    expect(html).toContain('[iniciarCerrada]="true"');
+    expect(html).not.toContain('PENDIENTE');
+  });
+
   it('la variante documento agrega ui-lineas y ui-totales', async () => {
     const tree = arbol();
     await generar(tree, opcionesDocumento);
@@ -117,6 +129,15 @@ describe('generador ui-registro', () => {
       const resultados = await eslint.lintText(contenido, { filePath: ruta });
       expect(resultados.flatMap((resultado) => resultado.messages), ruta).toEqual([]);
     }
+  });
+
+  it('el maestro asocia Guardar de la barra con el formulario', async () => {
+    const tree = arbol();
+    await generar(tree, opcionesMaestro);
+    const html = tree.archivos.get(componente + '.html');
+    expect(html).toMatch(/<ui-registro\b[\s\S]*?formulario="form-[^"]+"/);
+    expect(html).toMatch(/<form id="form-[^"]+" \(ngSubmit\)="guardar\(\)"/);
+    expect(html).not.toMatch(/<(button|ui-btn-enviar)\b|\(guardar\)=/);
   });
 
   it('no sobrescribe archivos que ya existen', async () => {

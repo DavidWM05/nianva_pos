@@ -69,30 +69,36 @@ export const appRoutes: Route[] = [
       {
         path: 'metodos-pago',
         data: { breadcrumb: 'Métodos de pago' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/metodos-pago-list/metodos-pago-list.component').then(
-            (m) => m.MetodosPagoListComponent,
-          ),
-      },
-      {
-        // Ruta estatica ANTES de metodos-pago/:id -- si no, el router la
-        // interpretaria como una busqueda de metodo de pago con id="nuevo".
-        path: 'metodos-pago/nuevo',
-        title: 'Nuevo método de pago',
-        data: { breadcrumb: 'Nuevo método de pago' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/metodo-pago-crear/metodo-pago-crear.component').then(
-            (m) => m.MetodoPagoCrearComponent,
-          ),
-      },
-      {
-        path: 'metodos-pago/:id',
-        title: 'Detalle de método de pago',
-        data: { breadcrumb: 'Detalle' },
-        loadComponent: () =>
-          import('./modules/administracion/pages/metodo-pago-detalle/metodo-pago-detalle.component').then(
-            (m) => m.MetodoPagoDetalleComponent,
-          ),
+        children: [
+          {
+            path: '',
+            data: { breadcrumb: null },
+            loadComponent: () =>
+              import('./modules/administracion/pages/metodos-pago-list/metodos-pago-list.component').then(
+                (m) => m.MetodosPagoListComponent,
+              ),
+          },
+          {
+            // Ruta estatica ANTES de metodos-pago/:id -- si no, el router la
+            // interpretaria como una busqueda de metodo de pago con id="nuevo".
+            path: 'nuevo',
+            title: 'Nuevo método de pago',
+            data: { breadcrumb: 'Nuevo método de pago' },
+            loadComponent: () =>
+              import('./modules/administracion/pages/metodos-pago-registro/metodos-pago-registro.component').then(
+                (m) => m.MetodosPagoRegistroComponent,
+              ),
+          },
+          {
+            path: ':id',
+            title: 'Detalle de método de pago',
+            data: { breadcrumb: 'Detalle' },
+            loadComponent: () =>
+              import('./modules/administracion/pages/metodos-pago-registro/metodos-pago-registro.component').then(
+                (m) => m.MetodosPagoRegistroComponent,
+              ),
+          },
+        ],
       },
       {
         path: 'usuarios',
@@ -188,83 +194,101 @@ export const appRoutes: Route[] = [
           {
             path: 'categorias',
             data: { breadcrumb: 'Categorías' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/categorias-list/categorias-list.component').then(
-                (m) => m.CategoriasListComponent,
-              ),
-          },
-          {
-            // Ruta estatica ANTES de categorias/:id -- mismo motivo que productos/nuevo.
-            path: 'categorias/nuevo',
-            title: 'Nueva categoría',
-            data: { breadcrumb: 'Nueva categoría' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/categoria-crear/categoria-crear.component').then(
-                (m) => m.CategoriaCrearComponent,
-              ),
-          },
-          {
-            path: 'categorias/:id',
-            title: 'Detalle de categoría',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/categoria-detalle/categoria-detalle.component').then(
-                (m) => m.CategoriaDetalleComponent,
-              ),
+            children: [
+              {
+                path: '',
+                data: { breadcrumb: null },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/categorias-list/categorias-list.component').then(
+                    (m) => m.CategoriasListComponent,
+                  ),
+              },
+              {
+                // Ruta estatica ANTES de categorias/:id -- mismo motivo que productos/nuevo.
+                path: 'nuevo',
+                title: 'Nueva categoría',
+                data: { breadcrumb: 'Nueva categoría' },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/categorias-registro/categorias-registro.component').then(
+                    (m) => m.CategoriasRegistroComponent,
+                  ),
+              },
+              {
+                path: ':id',
+                title: 'Detalle de categoría',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/categorias-registro/categorias-registro.component').then(
+                    (m) => m.CategoriasRegistroComponent,
+                  ),
+              },
+            ],
           },
           {
             path: 'departamentos',
             data: { breadcrumb: 'Departamentos' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/departamentos-list/departamentos-list.component').then(
-                (m) => m.DepartamentosListComponent,
-              ),
-          },
-          {
-            // Ruta estatica ANTES de departamentos/:id -- mismo motivo que productos/nuevo.
-            path: 'departamentos/nuevo',
-            title: 'Nuevo departamento',
-            data: { breadcrumb: 'Nuevo departamento' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/departamento-crear/departamento-crear.component').then(
-                (m) => m.DepartamentoCrearComponent,
-              ),
+            children: [
+              {
+                path: '',
+                data: { breadcrumb: null },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/departamentos-list/departamentos-list.component').then(
+                    (m) => m.DepartamentosListComponent,
+                  ),
+              },
+              {
+                // Ruta estatica ANTES de departamentos/:id -- mismo motivo que productos/nuevo.
+                path: 'nuevo',
+                title: 'Nuevo departamento',
+                data: { breadcrumb: 'Nuevo departamento' },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/departamentos-registro/departamentos-registro.component').then(
+                    (m) => m.DepartamentosRegistroComponent,
+                  ),
+              },
+              {
+                path: ':id',
+                title: 'Detalle de departamento',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/departamentos-registro/departamentos-registro.component').then(
+                    (m) => m.DepartamentosRegistroComponent,
+                  ),
+              },
+            ],
           },
           {
             path: 'atributos',
             data: { breadcrumb: 'Atributos' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/atributos-listado/atributos-listado.component').then(
-                (m) => m.AtributosListadoComponent,
-              ),
-          },
-          {
-            // Ruta estatica ANTES de atributos/:id -- mismo motivo que productos/nuevo.
-            path: 'atributos/nuevo',
-            title: 'Nuevo atributo',
-            data: { breadcrumb: 'Nuevo atributo' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/atributo-registro/atributo-registro.component').then(
-                (m) => m.AtributoRegistroComponent,
-              ),
-          },
-          {
-            path: 'atributos/:id',
-            title: 'Detalle de atributo',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/atributo-registro/atributo-registro.component').then(
-                (m) => m.AtributoRegistroComponent,
-              ),
-          },
-          {
-            path: 'departamentos/:id',
-            title: 'Detalle de departamento',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/departamento-detalle/departamento-detalle.component').then(
-                (m) => m.DepartamentoDetalleComponent,
-              ),
+            children: [
+              {
+                path: '',
+                data: { breadcrumb: null },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/atributos-listado/atributos-listado.component').then(
+                    (m) => m.AtributosListadoComponent,
+                  ),
+              },
+              {
+                // Ruta estatica ANTES de atributos/:id -- mismo motivo que productos/nuevo.
+                path: 'nuevo',
+                title: 'Nuevo atributo',
+                data: { breadcrumb: 'Nuevo atributo' },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/atributo-registro/atributo-registro.component').then(
+                    (m) => m.AtributoRegistroComponent,
+                  ),
+              },
+              {
+                path: ':id',
+                title: 'Detalle de atributo',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/atributo-registro/atributo-registro.component').then(
+                    (m) => m.AtributoRegistroComponent,
+                  ),
+              },
+            ],
           },
         ],
       },
@@ -901,6 +925,7 @@ export const appRoutes: Route[] = [
         children: [
           {
             path: '',
+            data: { breadcrumb: null },
             loadComponent: () => import('./modules/terminales/pages/terminales-listado/terminales-listado.component').then((m) => m.TerminalesListadoComponent),
           },
           {

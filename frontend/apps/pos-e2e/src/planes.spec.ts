@@ -33,7 +33,7 @@ test.describe('P2 · planes', () => {
     await expect(page).toHaveURL(/\/terminales\/nuevo$/);
     await expect(page.getByText('Terminales habilitadas: 1 de 1')).toBeVisible();
     await expect(page.getByText('Límite de terminales alcanzado.')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Guardar terminal' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
 
     sinErrores(errores, '/planes/basico/cuota');
   });

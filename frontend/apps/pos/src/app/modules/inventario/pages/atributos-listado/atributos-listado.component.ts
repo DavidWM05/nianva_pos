@@ -96,7 +96,7 @@ export class AtributosListadoComponent {
 
   protected ejecutar(evento: { fila: Atributo; accion: AccionEmitida }): void {
     if (evento.accion.tipo === 'ver' || evento.accion.tipo === 'editar') {
-      void this.router.navigate([evento.fila.id], { relativeTo: this.ruta });
+      void this.router.navigate([evento.fila.id], { relativeTo: this.ruta, queryParams: evento.accion.tipo === 'editar' ? { editar: '1' } : undefined });
     }
   }
 }

@@ -4,9 +4,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { limitesDe } from '@nianva/api-contrato';
 import { SesionActualService } from '@nianva/domain-sesion';
 import { ConfirmDialogService, ToastService } from '@nianva/ui-feedback';
-import { BtnEnviarComponent, CampoComponent } from '@nianva/ui-forms';
-import { FormActionsComponent, PageComponent, PageHeaderComponent, SectionComponent } from '@nianva/ui-layout';
-import { EntidadSelectorComponent, RecordTabConfig, RecordTabsComponent, mensajeError } from '@nianva/ui-shared';
+import { CampoComponent } from '@nianva/ui-forms';
+import { RegistroCabeceraComponent, SectionComponent } from '@nianva/ui-layout';
+import { EntidadSelectorComponent, mensajeError } from '@nianva/ui-shared';
+import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
 import { MatButton } from '@angular/material/button';
 import { finalize } from 'rxjs';
 
@@ -15,7 +16,7 @@ import { TerminalListadoService, type Terminal } from '@nianva/domain-nucleo';
 
 @Component({
   selector: 'nucleo-terminal-registro',
-  imports: [BtnEnviarComponent, CampoComponent, EntidadSelectorComponent, FormActionsComponent, MatButton, PageComponent, PageHeaderComponent, ReactiveFormsModule, RecordTabsComponent, SectionComponent],
+  imports: [ CampoComponent, EntidadSelectorComponent, MatButton, RegistroComponent, RegistroCabeceraComponent, ReactiveFormsModule, SectionComponent],
   templateUrl: './terminal-registro.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -37,7 +38,8 @@ export class TerminalRegistroComponent {
   protected readonly estado = signal<'listo' | 'cargando' | 'error'>(this.id === null ? 'listo' : 'cargando');
   protected readonly enviando = signal(false);
   protected readonly eliminando = signal(false);
-  protected readonly tabs: RecordTabConfig[] = [{ label: 'General', icon: 'pi pi-desktop' }];
+  protected readonly modo = signal<ModoRegistro>(this.id === null ? 'edicion' : 'lectura');
+  protected readonly puedeEditar = computed(() => this.sesion.sesion()?.permisos.includes('terminales.administrar') ?? false);
   protected readonly maxNombre = limitesDe('/terminales', 'post').nombre.maxLength;
   protected readonly limite = computed(() => this.sesion.sesion()?.limites?.terminales);
   protected readonly cuotaLlena = computed(() => {
@@ -66,6 +68,7 @@ export class TerminalRegistroComponent {
       next: (terminal) => {
         this.establecer(terminal);
         this.estado.set('listo');
+        if (this.ruta.snapshot.queryParamMap?.get('editar') === '1') this.editar();
       },
       error: (error: unknown) => {
         this.estado.set('error');
@@ -74,7 +77,23 @@ export class TerminalRegistroComponent {
     });
   }
 
+  protected editar(): void {
+    if (this.registro() && this.puedeEditar()) this.modo.set('edicion');
+  }
+
+  protected cancelar(): void {
+    const terminal = this.registro();
+    if (terminal) {
+      this.establecer(terminal);
+      this.sucursalId.set(terminal.sucursal_id);
+      this.modo.set('lectura');
+    } else {
+      void this.router.navigate(['/terminales']);
+    }
+  }
+
   protected guardar(): void {
+    if (this.modo() !== 'edicion' || !this.puedeEditar()) return;
     this.nombre.markAsTouched();
     const sucursalId = this.permiteElegirSucursal()
       ? this.sucursalId()
@@ -92,6 +111,8 @@ export class TerminalRegistroComponent {
         this.toast.success('Terminal guardada.');
         if (this.id === null) {
           void this.router.navigate(['/terminales', terminal.id]);
+        } else {
+          this.modo.set('lectura');
         }
       },
       error: (error: unknown) => this.toast.error(mensajeError(error, 'No se pudo guardar la terminal.')),

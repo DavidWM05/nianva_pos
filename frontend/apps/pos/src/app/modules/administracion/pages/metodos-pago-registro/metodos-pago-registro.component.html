@@ -1,0 +1,42 @@
+<ui-registro variante="maestro" [modo]="modo()" [nuevo]="nuevo" [estado]="estado()"
+  [puedeEditar]="puedeEditar()" [enviando]="guardando()" formulario="form-metodo-pago"
+  (editar)="editar()" (cancelar)="cancelar()" (reintentar)="reintentar()">
+  <ui-registro-cabecera cabecera clave="metodos-pago" [titulo]="titulo()" />
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-metodo-pago-form
+        [valorInicial]="registro()"
+        [enviando]="guardando()"
+        formulario="form-metodo-pago"
+        (guardar)="onGuardar($event)"
+      />
+    } @else if (registro(); as actual) {
+      @if (actual.es_global) {
+        <ui-alert tono="info">Este es un método de pago del catálogo global y no se puede editar -- solo visualizar.</ui-alert>
+      } @else if (!puedeEditar()) {
+        <ui-alert tono="info">No tienes permiso para editar métodos de pago -- solo visualizar.</ui-alert>
+      }
+      <dl uiDatos>
+        <dt>Tipo</dt>
+        <dd>{{ tipoTexto() }}</dd>
+        <dt>Incluir en el corte financiero</dt>
+        <dd>{{ actual.incluir_en_financiero ? 'Sí' : 'No' }}</dd>
+      </dl>
+    }
+  </ui-section>
+  <div pestanas>
+    <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+      <ng-template>
+        @if (registro(); as actual) {
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="metodos_pago" [registroId]="actual.id" />
+          } @placeholder {
+            <ui-skeleton forma="bloque" />
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="bloque" />
+          }
+        }
+      </ng-template>
+    </nucleo-record-tabs>
+  </div>
+</ui-registro>

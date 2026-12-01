@@ -1,32 +1,28 @@
-<ui-page-header
-  clave="atributos"
-  [subtitulo]="nuevo ? 'Nuevo atributo' : 'Detalle de atributo'"
->
-  @if (!nuevo && permisos().eliminar) {
-    <button acciones matButton="outlined" type="button" (click)="eliminar()">
-      Eliminar atributo
-    </button>
-  }
-</ui-page-header>
-<ui-page [estado]="estado()" forma="detalle" (reintentar)="cargar()">
-  @if (nuevo) {
-    <nucleo-atributo-form
-      submitLabel="Crear atributo"
-      [readonly]="!puedeGuardar()"
-      [enviando]="guardando()"
-      (guardar)="guardar($event)"
-    />
+<ui-registro variante="maestro" [modo]="modo()" [nuevo]="nuevo" [estado]="estado()"
+  [puedeEditar]="!nuevo && puedeGuardar()" [enviando]="guardando()" formulario="form-atributo" [guardarDeshabilitado]="!puedeGuardar()"
+  (editar)="editar()" (cancelar)="cancelar()" (reintentar)="cargar()">
+  <ui-registro-cabecera cabecera clave="atributos" [titulo]="atributo()?.nombre ?? 'Nuevo atributo'" />
+  @if (modo() === 'edicion') {
+    <ui-section cuerpo titulo="Datos generales">
+      <nucleo-atributo-form
+        [valorInicial]="atributo()"
+        formulario="form-atributo"
+        [readonly]="!puedeGuardar()"
+        [enviando]="guardando()"
+        (guardar)="guardar($event)"
+      />
+    </ui-section>
   } @else if (atributo(); as actual) {
-    <h2>{{ actual.nombre }}</h2>
-    <nucleo-record-tabs [tabs]="tabs">
-      <ng-template
-        ><nucleo-atributo-form
-          [valorInicial]="actual"
-          submitLabel="Guardar cambios"
-          [readonly]="!puedeGuardar()"
-          [enviando]="guardando()"
-          (guardar)="guardar($event)"
-      /></ng-template>
+    <ui-section cuerpo titulo="Datos generales">
+      <dl uiDatos>
+        <dt>Orden</dt>
+        <dd>{{ actual.orden }}</dd>
+      </dl>
+    </ui-section>
+  }
+  <div pestanas>
+    @if (atributo(); as actual) {
+      <nucleo-record-tabs [tabs]="tabs">
       <ng-template>
         <ui-tabla
           [columnas]="columnasValores"
@@ -73,6 +69,10 @@
           <ui-skeleton forma="bloque" />
         }
       </ng-template>
-    </nucleo-record-tabs>
+      </nucleo-record-tabs>
+    }
+  </div>
+  @if (atributo() && permisos().eliminar && modo() === 'lectura') {
+      <button acciones-extra matButton="outlined" type="button" (click)="eliminar()">Eliminar atributo</button>
   }
-</ui-page>
+</ui-registro>

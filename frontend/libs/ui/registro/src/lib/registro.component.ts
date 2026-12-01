@@ -45,6 +45,8 @@ export class RegistroComponent {
   readonly estado = input<EstadoPagina>('listo');
   readonly puedeEditar = input(false);
   readonly enviando = input(false);
+  readonly formulario = input<string | null>(null);
+  readonly guardarDeshabilitado = input(false);
   /** Un registro nuevo no tiene pestanas ni acciones extra: aun no se ha guardado. */
   readonly nuevo = input(false);
 

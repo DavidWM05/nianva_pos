@@ -88,13 +88,18 @@ describe('Atributos de variante: registro', () => {
     expect(form.form.get('nombre').disabled).toBe(true);
   });
 
+  // Corrección UI-20 (H7c): ya no hay pestaña General; los datos van en el cuerpo y las pestañas son Valores y Auditoría.
   it('el detalle ofrece General, Valores y Auditoría y lista los valores', async () => {
     const { el } = await crearRegistro({
       id: '1',
       servicio: { obtener: () => of({ data: talla, meta: { permisos: permisosTodos } }) },
     });
 
-    expect(el.querySelectorAll('[role="tab"]')).toHaveLength(3);
+    expect([...el.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent?.trim()))
+      .toEqual(['Valores', 'Auditoría']);
+    const datos = el.querySelector('ui-registro ui-section[cuerpo]');
+    expect(datos?.textContent).toContain('Orden');
+    expect(datos?.closest('[role="tabpanel"]')).toBeNull();
     expect(el.textContent).toContain('Valores');
     expect(el.textContent).toContain('CH');
     expect(el.textContent).toContain('Eliminar atributo');

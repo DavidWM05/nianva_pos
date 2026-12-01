@@ -107,4 +107,36 @@ describe('DynamicFormComponent: envio', () => {
     fixture.detectChanges();
     expect(indicador()?.getAttribute('aria-hidden')).toBe('true');
   });
+  it('con formulario asigna el id y omite el botón interno', () => {
+    fixture.componentRef.setInput('formulario', 'x');
+    fixture.detectChanges();
+
+    const form = (fixture.nativeElement as HTMLElement).querySelector('form');
+    expect(form?.id).toBe('x');
+    expect(boton()).toBeNull();
+  });
+
+  it('el botón externo asociado dispara onSubmit una vez', () => {
+    fixture.componentRef.setInput('formulario', 'x');
+    fixture.detectChanges();
+
+    const onSubmit = vi.spyOn(component, 'onSubmit');
+    const host = fixture.nativeElement as HTMLElement;
+    const externo = host.ownerDocument.createElement('button');
+    externo.type = 'submit';
+    externo.setAttribute('form', 'x');
+    host.after(externo);
+    try {
+      externo.click();
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(emitidos).toEqual([{ correo: 'vendedor@abarrotes.test', password: 'equivocada' }]);
+    } finally {
+      externo.remove();
+    }
+  });
+
+  it('sin formulario sigue mostrando el botón interno de envío', () => {
+    expect(boton()?.textContent?.trim()).toBe('Guardar');
+  });
+
 });

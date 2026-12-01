@@ -80,7 +80,7 @@
                     }
                     @case ('cantidad') {
                       <span class="ui-tabla__numero">
-                        {{ valor(fila, columna.campo) | cantidad: unidadDe(columna, fila) }}
+                        {{ valor(fila, columna.campo) | cantidad: unidadDe(columna, fila) : pluralDe(columna) }}
                       </span>
                     }
                     @case ('porcentaje') {
@@ -118,7 +118,7 @@
                   }
                   @case ('cantidad') {
                     <span class="ui-tabla__numero">
-                      {{ totalDe(columna) | cantidad: unidadTotal(columna) }}
+                      {{ totalDe(columna) | cantidad: unidadTotal(columna) : pluralDe(columna) }}
                     </span>
                   }
                   @case ('porcentaje') {
@@ -185,7 +185,7 @@
               }
               @case ('cantidad') {
                 <span class="ui-tabla__numero">
-                  {{ valor(fila, campoDe(col.columna)) | cantidad: unidadDe(col.columna, fila) }}
+                  {{ valor(fila, campoDe(col.columna)) | cantidad: unidadDe(col.columna, fila) : pluralDe(col.columna) }}
                 </span>
               }
               @case ('porcentaje') {
@@ -215,7 +215,7 @@
                 }
                 @case ('cantidad') {
                   <span class="ui-tabla__numero">
-                    {{ totalDe(col.columna) | cantidad: unidadTotal(col.columna) }}
+                    {{ totalDe(col.columna) | cantidad: unidadTotal(col.columna) : pluralDe(col.columna) }}
                   </span>
                 }
                 @case ('porcentaje') {

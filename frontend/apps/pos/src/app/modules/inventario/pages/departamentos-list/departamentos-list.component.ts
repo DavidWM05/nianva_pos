@@ -36,11 +36,14 @@ const PERMISOS_VACIOS: DepartamentosPermisos = {
   eliminar: false,
 };
 
+type FilaDepartamento = Departamento & { estadoTexto: string };
+
 /**
  * "Nuevo departamento"/"Editar" navegan a /inventario/departamentos/nuevo /
  * /inventario/departamentos/:id (vistas dedicadas, ver
  * DepartamentoCrearComponent / DepartamentoDetalleComponent) -- mismo
  * criterio de Fase B, nunca un modal.
+ * UI19-H7c: las dos rutas comparten el componente de registro.
  */
 @Component({
   selector: 'nucleo-departamentos-list',
@@ -63,7 +66,7 @@ export class DepartamentosListComponent {
   private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
-  protected readonly departamentos = signal<Departamento[]>([]);
+  protected readonly departamentos = signal<FilaDepartamento[]>([]);
   protected readonly total = signal(0);
   protected readonly loading = signal(false);
   protected readonly permisos = signal<DepartamentosPermisos>(PERMISOS_VACIOS);
@@ -96,7 +99,7 @@ export class DepartamentosListComponent {
     permisos: { ...this.permisos() },
   }));
   protected readonly filaInactiva = (fila: Departamento) => !fila.activo;
-  protected readonly columnas: ColumnaListado<Departamento>[] = [
+  protected readonly columnas: ColumnaListado<FilaDepartamento>[] = [
     {
       tipo: 'principal',
       campo: 'nombre',
@@ -104,6 +107,7 @@ export class DepartamentosListComponent {
       ordenable: true,
     },
     { tipo: 'texto', campo: 'descripcion', encabezado: 'Descripción' },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'acciones',
       acciones: () => {
@@ -163,7 +167,10 @@ export class DepartamentosListComponent {
     this.error.set(false);
     this.departamentoService.listar(evento, this.busqueda()).subscribe({
       next: (respuesta) => {
-        this.departamentos.set(respuesta.data);
+        this.departamentos.set(respuesta.data.map((fila) => ({
+          ...fila,
+          estadoTexto: fila.activo ? 'Activo' : 'Inactivo',
+        })));
         this.total.set(respuesta.total);
         this.permisos.set(respuesta.permisos);
         this.loading.set(false);
@@ -177,12 +184,8 @@ export class DepartamentosListComponent {
     });
   }
 
-  irADetalle(departamento: Departamento): void {
-    this.router.navigate(['/inventario/departamentos', departamento.id]);
-  }
-
   onAccion(fila: Departamento, accion: AccionEmitida): void {
-    if (accion.tipo === 'editar') this.irADetalle(fila);
+    if (accion.tipo === 'editar') void this.router.navigate(['/inventario/departamentos', fila.id], { queryParams: { editar: '1' } });
     if (accion.tipo === 'estado') void this.onDesactivar(fila);
   }
 

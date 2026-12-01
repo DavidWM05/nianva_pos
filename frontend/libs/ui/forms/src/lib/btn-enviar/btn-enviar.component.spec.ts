@@ -142,4 +142,19 @@ describe('BtnEnviarComponent', () => {
     fixture.detectChanges();
     expect(boton.disabled).toBe(false);
   });
+  it('formulario vincula el botón interno con el formulario', () => {
+    const fixture = render();
+    fixture.componentRef.setInput('formulario', 'x');
+    fixture.detectChanges();
+
+    const boton = (fixture.nativeElement as HTMLElement).querySelector('button');
+    expect(boton?.getAttribute('form')).toBe('x');
+  });
+
+  it('sin formulario el botón interno omite el atributo form', () => {
+    const fixture = render();
+    const boton = (fixture.nativeElement as HTMLElement).querySelector('button');
+    expect(boton?.hasAttribute('form')).toBe(false);
+  });
+
 });

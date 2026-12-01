@@ -13,14 +13,18 @@ test('B4b: alta, edición, elección persistente y borrado de una terminal', asy
   await expect(page).toHaveURL(/\/terminales\/nuevo$/);
 
   const nombre = page.getByRole('textbox', { name: 'Nombre', exact: true });
-  const guardar = page.getByRole('button', { name: 'Guardar terminal' });
+  const guardar = page.getByRole('button', { name: 'Guardar', exact: true });
   await nombre.fill('Terminal B4 caja');
   await guardar.click();
   await expect(page).toHaveURL(/\/terminales\/\d+$/);
   const ruta = new URL(page.url()).pathname;
+  await expect(page.getByRole('heading', { name: 'Terminal B4 caja', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(nombre).toHaveValue('Terminal B4 caja');
   await nombre.fill('Terminal B4 auxiliar');
   await guardar.click();
+  await expect(page.getByRole('heading', { name: 'Terminal B4 auxiliar', exact: true })).toBeVisible();
+  await abrirPantalla(page, '/terminales');
   await expect(page.getByRole('heading', { name: 'Terminales', exact: true })).toBeVisible();
   await expect(page.getByText('Terminal B4 auxiliar', { exact: true })).toBeVisible();
 

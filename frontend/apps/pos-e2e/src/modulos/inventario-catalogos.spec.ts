@@ -39,11 +39,13 @@ for (const entidad of [
         .fill('Descripción inicial 50k');
       await capturarPantalla50k(page, entidad.ruta + '-formulario');
       await page
-        .getByRole('button', { name: 'Crear ' + entidad.singular, exact: true })
+        .getByRole('button', { name: 'Guardar', exact: true })
         .click();
       await expect(page).toHaveURL(
         new RegExp('/inventario/' + entidad.ruta + '/[0-9]+$'),
       );
+      await expect(page.getByRole('heading', { name: nombre, exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Editar', exact: true }).click();
       await expect(page.getByRole('textbox', { name: /^Nombre/ })).toHaveValue(
         nombre,
       );
@@ -59,15 +61,18 @@ for (const entidad of [
           new URL(r.url()).pathname.includes('/' + entidad.ruta + '/'),
       );
       await page
-        .getByRole('button', { name: 'Guardar cambios', exact: true })
+        .getByRole('button', { name: 'Guardar', exact: true })
         .click();
       expect((await guardada).ok()).toBe(true);
       await page.reload();
+      await expect(page.getByRole('heading', { name: nombre, exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Editar', exact: true }).click();
       await expect(
         page.getByRole('textbox', { name: 'Descripción', exact: true }),
       ).toHaveValue('Descripción editada 50k');
       expect(consultasAuditoria).toBe(0);
       await capturarPantalla50k(page, entidad.ruta + '-detalle-editado');
+      await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
       await page.getByRole('tab', { name: /Auditoría/ }).click();
       await expect(page.locator('nucleo-audit-log-viewer')).toBeVisible();
       await expect.poll(() => consultasAuditoria).toBeGreaterThan(0);

@@ -167,6 +167,10 @@ export class TablaComponent<T extends object> {
     return this.unidad(columna as ColumnaCantidad<T>, fila);
   }
 
+  protected pluralDe(columna: ColumnaListado<T>): string | undefined {
+    return columna.tipo === 'cantidad' ? columna.unidadPlural : undefined;
+  }
+
   protected unidad(columna: ColumnaCantidad<T>, fila: T): string {
     const unidad = columna.unidad;
 
