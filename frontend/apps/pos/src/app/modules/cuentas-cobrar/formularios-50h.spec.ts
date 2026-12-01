@@ -1,6 +1,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '@nianva/ui-shared';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ConfirmDialogService, ToastService } from '@nianva/ui-shared';
 import { vi } from 'vitest';
 import { of as observableDe } from 'rxjs';
 import { describe, expect, it } from 'vitest';
@@ -9,25 +10,27 @@ import {
   BUSCADOR_VENTA,
 } from '../../core/buscadores-entidad.tokens';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
-import { GiftCardFormComponent } from '../gift-cards/pages/gift-card-form/gift-card-form.component';
+import { GiftCardsRegistroComponent } from '../gift-cards/pages/gift-cards-registro/gift-cards-registro.component';
 import { GiftCardService } from '@nianva/domain-gift-cards';
-import { PlanPagoFormComponent } from '../ventas-plazos/pages/plan-pago-form/plan-pago-form.component';
+import { VentasPlazosRegistroComponent } from '../ventas-plazos/pages/ventas-plazos-registro/ventas-plazos-registro.component';
 import { PlanPagoService } from '@nianva/domain-ventas-plazos';
 
 for (const pantalla of [
   {
     nombre: 'gift card',
-    componente: GiftCardFormComponent,
+    componente: GiftCardsRegistroComponent,
     servicio: GiftCardService,
     token: BUSCADOR_CLIENTE,
     guardar: 'emitir',
+    registro: true,
   },
   {
     nombre: 'plan de pago',
-    componente: PlanPagoFormComponent,
+    componente: VentasPlazosRegistroComponent,
     servicio: PlanPagoService,
     token: BUSCADOR_VENTA,
     guardar: 'crearPlan',
+    registro: true,
   },
 ]) {
   describe('50h formulario ' + pantalla.nombre, () => {
@@ -52,6 +55,11 @@ for (const pantalla of [
             provide: ToastService,
             useValue: { warn: vi.fn(), error: vi.fn(), success: vi.fn() },
           },
+          { provide: ConfirmDialogService, useValue: { confirm: vi.fn() } },
+          {
+            provide: ActivatedRoute,
+            useValue: { snapshot: { paramMap: convertToParamMap({}) } },
+          },
         ],
       }).compileComponents();
       const fixture = TestBed.createComponent(
@@ -63,6 +71,8 @@ for (const pantalla of [
         'ui-btn-enviar button',
       );
       expect(boton).not.toBeNull();
+      const selectorCabecera = pantalla.registro ? 'ui-registro-cabecera h1' : 'ui-page-header h1';
+      expect(host.querySelectorAll(selectorCabecera)).toHaveLength(1);
       expect(host.querySelectorAll('h1')).toHaveLength(1);
       expect(boton?.disabled).toBe(true);
       boton?.click();

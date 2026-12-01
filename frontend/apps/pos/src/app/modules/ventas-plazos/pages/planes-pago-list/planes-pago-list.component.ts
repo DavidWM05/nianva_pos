@@ -21,7 +21,7 @@ import { PlanesPagoPermisos, PlanPago, PlanPagoService } from '@nianva/domain-ve
 
 const PERMISOS_VACIOS: PlanesPagoPermisos = { crear: false };
 
-type FilaSaldo = PlanPago & { clienteTexto: string };
+type FilaSaldo = PlanPago & { clienteTexto: string; folioTexto: string };
 
 @Component({
   selector: 'nucleo-planes-pago-list',
@@ -105,10 +105,12 @@ export class PlanesPagoListComponent {
     this.planes().map((fila) => ({
       ...fila,
       clienteTexto: fila.cliente?.nombre ?? 'Sin cliente',
+      folioTexto: fila.folio ?? 'Sin definir',
     })),
   );
   protected readonly columnas: ColumnaListado<FilaSaldo>[] = [
-    { tipo: 'principal', campo: 'clienteTexto', encabezado: 'Cliente' },
+    { tipo: 'principal', campo: 'folioTexto', encabezado: 'Folio' },
+    { tipo: 'texto', campo: 'clienteTexto', encabezado: 'Cliente' },
     { tipo: 'dinero', campo: 'monto_total', encabezado: 'Monto total' },
     { tipo: 'cantidad', campo: 'numero_cuotas', encabezado: 'Cuotas' },
     { tipo: 'texto', campo: 'periodicidad', encabezado: 'Periodicidad' },

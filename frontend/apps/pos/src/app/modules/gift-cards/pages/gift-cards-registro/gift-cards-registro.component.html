@@ -1,0 +1,145 @@
+<ui-registro
+  variante="documento"
+  [modo]="modo()"
+  [nuevo]="nuevo"
+  [estado]="estado()"
+  [puedeEditar]="false"
+  [enviando]="guardando()"
+  [guardarDeshabilitado]="!monto() || monto()! <= 0"
+  (guardar)="emitir()"
+  (cancelar)="cancelar()"
+  (reintentar)="reintentar()"
+>
+  <ui-registro-cabecera
+    cabecera
+    clave="gift-cards"
+    [titulo]="titulo()"
+    [estado]="giftCard()?.estado ?? null"
+    entidadEstado="giftCard"
+  />
+
+  <ng-container cuerpo>
+    @if (nuevo) {
+      <ui-section titulo="Cliente (opcional)">
+        <nucleo-entidad-selector
+          [buscador]="buscadorCliente"
+          label="Cliente"
+          placeholder="Buscar cliente por nombre... (dejar vacío para una gift card anónima)"
+          [valorInicial]="clienteId()"
+          (seleccionado)="clienteId.set($event)"
+        />
+      </ui-section>
+
+      <ui-section titulo="Datos de la gift card">
+        <ui-campo etiqueta="Monto" [requerido]="true">
+          <ui-input-dinero
+            [min]="0.01"
+            [ngModel]="monto()"
+            (ngModelChange)="monto.set($event)"
+          />
+        </ui-campo>
+        <ui-campo #campoFecha etiqueta="Fecha de expiración (opcional)">
+          <input
+            [id]="campoFecha.controlId()"
+            [matDatepicker]="calendario"
+            [ngModel]="fechaExpiracion()"
+            (ngModelChange)="fechaExpiracion.set($event)"
+          />
+          <mat-datepicker-toggle [for]="calendario" />
+          <mat-datepicker #calendario />
+        </ui-campo>
+      </ui-section>
+    } @else if (giftCard(); as gc) {
+      <ui-section titulo="Datos de la gift card">
+        <dl uiDatos>
+          <dt>Cliente</dt>
+          <dd>{{ gc.cliente?.nombre ?? 'Anónima' }}</dd>
+          <dt>Creada</dt>
+          <dd>{{ gc.created_at | fechaHora }}</dd>
+          <dt>Vence</dt>
+          <dd>
+            {{ gc.fecha_expiracion ? (gc.fecha_expiracion | fecha) : 'Sin definir' }}
+          </dd>
+          <dt>Saldo inicial</dt>
+          <dd>{{ gc.saldo_inicial | dinero }}</dd>
+          <dt>Saldo actual</dt>
+          <dd>{{ gc.saldo_actual | dinero }}</dd>
+        </dl>
+      </ui-section>
+
+      <ui-section titulo="Recargas">
+        <ui-tabla
+          [columnas]="columnasHistorial"
+          [filas]="filasHistorial()"
+          [meta]="metaHistorial()"
+          mensajeVacio="Esta gift card no se ha recargado todavía."
+          (cambio)="cambiarPaginaHistorial($event)"
+        />
+      </ui-section>
+    }
+  </ng-container>
+
+  <div pestanas>
+    @if (!nuevo && giftCard(); as gc) {
+      <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+        <ng-template>
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer [tabla]="'gift_cards'" [registroId]="gc.id" />
+          } @placeholder {
+            <ui-skeleton forma="bloque" />
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="bloque" />
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+
+  <ng-container acciones-extra>
+    @if (!nuevo && giftCard(); as gc) {
+      @if (puedeRecargar()) {
+        <button matButton="filled" type="button" (click)="abrirRecargar()">
+          Recargar saldo
+        </button>
+      }
+      @if (puedeCancelar()) {
+        <button matButton="text" type="button" (click)="cancelar()">
+          Cancelar gift card
+        </button>
+      }
+    }
+  </ng-container>
+</ui-registro>
+
+<ui-modal
+  titulo="Recargar saldo"
+  [visible]="mostrarRecargar()"
+  (visibleChange)="cerrarRecargar()"
+  tamano="md"
+>
+  <ui-campo etiqueta="Monto a recargar" [requerido]="true">
+    <ui-input-dinero
+      [min]="limitesRecarga.monto.minimum"
+      [max]="limitesRecarga.monto.maximum"
+      [ngModel]="montoRecarga()"
+      (ngModelChange)="montoRecarga.set($event)"
+    />
+  </ui-campo>
+  @if (mostrarRecargar()) {
+    <nucleo-lineas-pago
+      [montoObjetivo]="montoRecarga() ?? 0"
+      (cambio)="onPagosRecarga($event)"
+    />
+  }
+  @if (cajaRequerida()) {
+    <ui-alert tono="advertencia">Abre una caja para registrar la recarga.</ui-alert>
+  }
+  <ui-form-actions acciones>
+    <ui-btn-enviar
+      etiqueta="Confirmar recarga"
+      [enviando]="recargando()"
+      [deshabilitado]="!recargaValida()"
+      (click)="confirmarRecargar()"
+    />
+  </ui-form-actions>
+</ui-modal>

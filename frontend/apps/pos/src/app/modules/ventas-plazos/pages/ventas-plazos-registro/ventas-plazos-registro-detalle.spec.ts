@@ -1,11 +1,17 @@
-import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { PlanPago, PlanPagoService } from '@nianva/domain-ventas-plazos';
+import { REGISTRO_NAVEGACION } from '@nianva/ui-layout';
 import { AuditLogSource, ToastService } from '@nianva/ui-shared';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
+
+import { BUSCADOR_VENTA } from '../../../../core/buscadores-entidad.tokens';
+import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
+import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
+import { VentasPlazosRegistroComponent } from './ventas-plazos-registro.component';
 
 // jsdom no implementa ResizeObserver -- lo usa PrimeNG's TabList (detras de
 // RecordTabsComponent) en ngAfterViewInit.
@@ -19,12 +25,8 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 /* eslint-enable @typescript-eslint/no-empty-function */
 
-import { PlanPago, PlanPagoService } from '@nianva/domain-ventas-plazos';
-import { PlanPagoDetalleComponent } from './plan-pago-detalle.component';
-import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
-
-describe('PlanPagoDetalleComponent', () => {
-  let fixture: ComponentFixture<PlanPagoDetalleComponent>;
+describe('VentasPlazosRegistroComponent (detalle)', () => {
+  let fixture: ComponentFixture<VentasPlazosRegistroComponent>;
   let planPagoService: { obtener: ReturnType<typeof vi.fn>; pagarCuota: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
 
@@ -54,19 +56,21 @@ describe('PlanPagoDetalleComponent', () => {
     toast = { success: vi.fn(), error: vi.fn() };
 
     await TestBed.configureTestingModule({
-      imports: [PlanPagoDetalleComponent],
+      imports: [VentasPlazosRegistroComponent],
       deferBlockBehavior: DeferBlockBehavior.Manual,
       providers: [
         provideAnimationsAsync(),
         ...proveedoresDePantalla(),
+        { provide: REGISTRO_NAVEGACION, useValue: [{ clave: 'ventas-plazos', ruta: 'ventas-plazos', nombre: 'Ventas a plazos', icono: 'pi pi-calendar-clock' }] },
         { provide: PlanPagoService, useValue: planPagoService },
+        { provide: BUSCADOR_VENTA, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
         { provide: AuditLogSource, useValue: { listar: vi.fn().mockReturnValue(of([])) } },
         { provide: ToastService, useValue: toast },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: ulidDePrueba(7) }) } } },
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PlanPagoDetalleComponent);
+    fixture = TestBed.createComponent(VentasPlazosRegistroComponent);
     fixture.detectChanges();
   }
 

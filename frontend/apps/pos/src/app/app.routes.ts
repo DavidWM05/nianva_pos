@@ -616,21 +616,27 @@ export const appRoutes: Route[] = [
           },
           {
             // Ruta estatica ANTES de :id -- mismo motivo que productos/nuevo.
-            path: 'emitir',
-            title: 'Emitir gift card',
-            data: { breadcrumb: 'Emitir gift card' },
+            path: 'nuevo',
+            title: 'Nueva gift card',
+            data: { breadcrumb: 'Nueva gift card' },
             loadComponent: () =>
-              import('./modules/gift-cards/pages/gift-card-form/gift-card-form.component').then(
-                (m) => m.GiftCardFormComponent,
+              import('./modules/gift-cards/pages/gift-cards-registro/gift-cards-registro.component').then(
+                (m) => m.GiftCardsRegistroComponent,
               ),
+          },
+          {
+            // Alias de texto: la emisión vive en /nuevo.
+            path: 'emitir',
+            redirectTo: 'nuevo',
+            pathMatch: 'full',
           },
           {
             path: ':id',
             title: 'Detalle de gift card',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
-              import('./modules/gift-cards/pages/gift-card-detalle/gift-card-detalle.component').then(
-                (m) => m.GiftCardDetalleComponent,
+              import('./modules/gift-cards/pages/gift-cards-registro/gift-cards-registro.component').then(
+                (m) => m.GiftCardsRegistroComponent,
               ),
           },
         ],
@@ -873,8 +879,8 @@ export const appRoutes: Route[] = [
             title: 'Nuevo plan de pago',
             data: { breadcrumb: 'Nuevo plan de pago' },
             loadComponent: () =>
-              import('./modules/ventas-plazos/pages/plan-pago-form/plan-pago-form.component').then(
-                (m) => m.PlanPagoFormComponent,
+              import('./modules/ventas-plazos/pages/ventas-plazos-registro/ventas-plazos-registro.component').then(
+                (m) => m.VentasPlazosRegistroComponent,
               ),
           },
           {
@@ -882,8 +888,8 @@ export const appRoutes: Route[] = [
             title: 'Detalle de plan de pago',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>
-              import('./modules/ventas-plazos/pages/plan-pago-detalle/plan-pago-detalle.component').then(
-                (m) => m.PlanPagoDetalleComponent,
+              import('./modules/ventas-plazos/pages/ventas-plazos-registro/ventas-plazos-registro.component').then(
+                (m) => m.VentasPlazosRegistroComponent,
               ),
           },
         ],
