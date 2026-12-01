@@ -80,7 +80,7 @@ test('saldos: emitir, buscar y recargar una gift card', async ({ page }) => {
   await expect(page.locator('ui-btn-enviar button')).toBeDisabled();
   await capturarPantalla50h(page, 'gift-cards-emitir');
   await page.getByRole('textbox', { name: 'Monto', exact: true }).fill('100');
-  await page.getByRole('button', { name: /Emitir gift card$/ }).click();
+  await page.getByRole('button', { name: /Guardar$/ }).click();
   await expect(
     page.getByRole('button', { name: /Recargar saldo$/ }),
   ).toBeVisible();
@@ -171,7 +171,7 @@ test('saldos: crear un plan, pagar una cuota y comprobar el estado guardado', as
   await page
     .getByRole('spinbutton', { name: 'Número de cuotas (2 a 36)', exact: true })
     .fill('2');
-  await page.getByRole('button', { name: /Crear plan de pago$/ }).click();
+  await page.getByRole('button', { name: /Guardar$/ }).click();
   await page
     .getByRole('button', { name: /Pagar$/ })
     .first()
