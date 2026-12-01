@@ -7,8 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { BUSCADOR_CATEGORIA, BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../core/buscadores-entidad.tokens';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
-import { ClienteService } from '@nianva/domain-crm';
-import { ClienteCrearComponent } from '../crm/pages/cliente-crear/cliente-crear.component';
+import { ClienteService, CrmAvanzadoService } from '@nianva/domain-crm';
+import { ClientesRegistroComponent } from '../crm/pages/clientes-registro/clientes-registro.component';
 import { CuponService, ReglaPrecioService } from '@nianva/domain-precios';
 import { CuponCrearComponent } from './pages/cupon-crear/cupon-crear.component';
 import { CuponDetalleComponent } from './pages/cupon-detalle/cupon-detalle.component';
@@ -18,7 +18,7 @@ import { ReglaPrecioDetalleComponent } from './pages/regla-precio-detalle/regla-
 
 vi.stubGlobal('ResizeObserver', class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); });
 
-const paginas: Type<object>[] = [ClienteCrearComponent, CuponCrearComponent, CuponDetalleComponent, PreciosComponent, ReglaPrecioCrearComponent, ReglaPrecioDetalleComponent];
+const paginas: Type<object>[] = [ClientesRegistroComponent, CuponCrearComponent, CuponDetalleComponent, PreciosComponent, ReglaPrecioCrearComponent, ReglaPrecioDetalleComponent];
 for (const componente of paginas) {
   describe(componente.name, () => {
     it('usa el encabezado del registro y conserva un solo h1', async () => {
@@ -28,7 +28,8 @@ for (const componente of paginas) {
         deferBlockBehavior: DeferBlockBehavior.Manual,
         providers: [
           ...proveedoresDePantalla(),
-          { provide: ClienteService, useValue: {} },
+          { provide: ClienteService, useValue: { obtener: vi.fn().mockReturnValue(of({ cliente: { id: 1, nombre: 'Cliente', es_sistema: false }, permisos: { editar: false } })), ventas: vi.fn().mockReturnValue(of([])) } },
+          { provide: CrmAvanzadoService, useValue: { interacciones: vi.fn().mockReturnValue(of([])), loyalty: vi.fn().mockReturnValue(of({ puntos_loyalty: 0, puntos_acumulados: 0, historial: [] })) } },
           { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: '1' }) } } },
           { provide: BUSCADOR_CATEGORIA, useValue: buscador },
           { provide: BUSCADOR_PRODUCTO, useValue: buscador },
@@ -41,7 +42,7 @@ for (const componente of paginas) {
       const fixture = TestBed.createComponent(componente);
       fixture.detectChanges();
       const elemento: HTMLElement = fixture.nativeElement;
-      expect(elemento.querySelector('ui-page-header')).not.toBeNull();
+      expect(elemento.querySelector('ui-page-header, ui-registro-cabecera')).not.toBeNull();
       expect(elemento.querySelectorAll('h1')).toHaveLength(1);
     });
   });

@@ -21,6 +21,9 @@ const LIMITES = limitesDe('/clientes', 'post');
  * ClienteCrearComponent) y por la pestana General de la vista de registro
  * (con valorInicial, y con `readonly` cuando falta el permiso de editar) --
  * mismos campos, mismas validaciones, un solo lugar que las declara.
+ *
+ * Correccion UI-20: alta y edicion comparten el cuerpo de ClientesRegistroComponent;
+ * ya no hay pestana General. El Guardar de la barra se asocia con `formulario`.
  */
 @Component({
   selector: 'nucleo-cliente-form',
@@ -33,6 +36,9 @@ const LIMITES = limitesDe('/clientes', 'post');
 export class ClienteFormComponent implements OnChanges {
   @Input() valorInicial: Cliente | null = null;
   @Input() submitLabel = 'Guardar';
+  /** Id del formulario para que el Guardar de la barra de ui-registro lo envie. */
+  @Input() formulario: string | null = null;
+  @Input() enviando = false;
   /** Modo visualizar (ver el reporte del punto 1): mismo formulario, deshabilitado, sin boton de guardar. */
   @Input() readonly = false;
 

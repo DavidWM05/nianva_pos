@@ -25,8 +25,6 @@
     "apps/pos/src/app/modules/cotizaciones/pages/cotizaciones-list/cotizaciones-list.component.scss": 0,
     "apps/pos/src/app/modules/crm/cliente-form/cliente-form.component.scss": 0,
     "apps/pos/src/app/modules/crm/pages/campana-form/campana-form.component.scss": 0,
-    "apps/pos/src/app/modules/crm/pages/cliente-crear/cliente-crear.component.scss": 0,
-    "apps/pos/src/app/modules/crm/pages/cliente-detalle/cliente-detalle.component.scss": 0,
     "apps/pos/src/app/modules/crm/pages/clientes-list/clientes-list.component.scss": 0,
     "apps/pos/src/app/modules/cuentas-cobrar/pages/cuenta-cobrar-detalle/cuenta-cobrar-detalle.component.scss": 0,
     "apps/pos/src/app/modules/cuentas-cobrar/pages/cuentas-cobrar-list/cuentas-cobrar-list.component.scss": 0,
