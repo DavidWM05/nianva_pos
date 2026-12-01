@@ -14,7 +14,8 @@ import {
   FormsModule,
   Validators,
 } from '@angular/forms';
-import { PageComponent, PageHeaderComponent } from '@nianva/ui-layout';
+import { DatosComponent, RegistroCabeceraComponent, SectionComponent } from '@nianva/ui-layout';
+import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
 import { TablaComponent, ColumnaListado } from '@nianva/ui-data';
 import {
   BtnEnviarComponent,
@@ -54,8 +55,10 @@ const LIMITES_ITEM = limitesDe('/precios/listas/{lista}/items', 'post');
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    PageComponent,
-    PageHeaderComponent,
+    RegistroComponent,
+    RegistroCabeceraComponent,
+    SectionComponent,
+    DatosComponent,
     TablaComponent,
     BtnEnviarComponent,
     CampoComponent,
@@ -96,6 +99,7 @@ export class ListaPrecioRegistroComponent implements OnInit {
     eliminar: false,
   });
   protected readonly nuevo = this.route.snapshot.paramMap.get('id') === null;
+  protected readonly modo = signal<ModoRegistro>(this.nuevo ? 'edicion' : 'lectura');
   protected readonly puedeGuardar = computed(() =>
     this.nuevo
       ? (this.sesion.sesion()?.permisos.includes('listas_precio.crear') ??
@@ -103,7 +107,6 @@ export class ListaPrecioRegistroComponent implements OnInit {
       : this.permisos().editar,
   );
   protected readonly tabs = [
-    { label: 'General' },
     { label: 'Precios' },
     { label: 'Clientes' },
     { label: 'Auditoría' },
@@ -177,8 +180,20 @@ export class ListaPrecioRegistroComponent implements OnInit {
         error: () => this.estado.set('error'),
       });
   }
+  protected editar(): void {
+    if (this.puedeGuardar()) this.modo.set('edicion');
+  }
+
+  protected cancelar(): void {
+    if (this.nuevo) {
+      void this.router.navigate(['/precios/listas']);
+      return;
+    }
+    this.modo.set('lectura');
+  }
+
   guardar(datos: { nombre: string }): void {
-    if (!this.puedeGuardar() || this.guardando()) return;
+    if (this.modo() !== 'edicion' || !this.puedeGuardar() || this.guardando()) return;
     this.guardando.set(true);
     const lista = this.lista();
     const peticion = lista
@@ -188,7 +203,10 @@ export class ListaPrecioRegistroComponent implements OnInit {
       next: () => {
         this.toast.success('Cambios guardados.');
         if (this.nuevo) void this.router.navigate(['/precios/listas']);
-        else this.cargar(false);
+        else {
+          this.modo.set('lectura');
+          this.cargar(false);
+        }
       },
       error: (e) => {
         if (e.status === 422 && e.error?.errors)

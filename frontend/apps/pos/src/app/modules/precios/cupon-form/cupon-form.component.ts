@@ -3,7 +3,7 @@ import {
   Component,
   EventEmitter,
   Input,
-  OnChanges,
+  OnChanges, SimpleChanges,
   Output,
   ViewChild,
 } from '@angular/core';
@@ -30,6 +30,8 @@ const LIMITES = limitesDe('/cupones', 'post');
 })
 export class CuponFormComponent implements OnChanges {
   @Input() valorInicial: Cupon | null = null;
+  @Input() formulario: string | null = null;
+  @Input() enviando = false;
   @Input() submitLabel = 'Guardar';
   /** Modo visualizar (ver el reporte del punto 1): mismo formulario, deshabilitado, sin boton de guardar. */
   @Input() readonly = false;
@@ -40,7 +42,9 @@ export class CuponFormComponent implements OnChanges {
 
   protected fields: DynamicFormField[] = [];
 
-  ngOnChanges(): void {
+  ngOnChanges(cambios?: SimpleChanges): void {
+    if (cambios && Object.keys(cambios).every((campo) => campo === 'formulario' || campo === 'enviando')) return;
+
     this.fields = [
       {
         name: 'codigo',

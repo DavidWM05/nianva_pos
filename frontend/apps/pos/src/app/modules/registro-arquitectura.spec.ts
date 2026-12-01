@@ -37,9 +37,6 @@ const EXCEPCIONES: Record<string, string> = {
 // Pantallas anteriores a UI-20. La lista solo baja: si una ya usa ui-registro,
 // hay que sacarla de aquí; si aparece una nueva, el test falla.
 const PENDIENTES: Record<string, string> = {
-  'precios/listas': 'pantalla anterior a UI-20',
-  'precios/reglas': 'pantalla anterior a UI-20',
-  'precios/cupones': 'pantalla anterior a UI-20',
   apartados: 'pantalla anterior a UI-20',
   devoluciones: 'pantalla anterior a UI-20',
   'gift-cards': 'pantalla anterior a UI-20',
@@ -48,7 +45,7 @@ const PENDIENTES: Record<string, string> = {
   'ventas-plazos': 'pantalla anterior a UI-20',
 };
 
-const MIGRADAS = new Set(['sucursales', 'cotizaciones', 'metodos-pago', 'inventario/categorias', 'inventario/departamentos', 'inventario/atributos', 'terminales', 'crm/clientes', 'usuarios', 'roles', 'inventario/productos']);
+const MIGRADAS = new Set(['sucursales', 'cotizaciones', 'metodos-pago', 'inventario/categorias', 'inventario/departamentos', 'inventario/atributos', 'terminales', 'crm/clientes', 'usuarios', 'roles', 'inventario/productos', 'precios/listas', 'precios/reglas', 'precios/cupones']);
 
 function texto(node: ts.Node | undefined): string | null {
   return node !== undefined && ts.isStringLiteral(node) ? node.text : null;

@@ -315,67 +315,104 @@ export const appRoutes: Route[] = [
         data: { breadcrumb: 'Precios y promociones' },
         children: [
           {
-            path: 'listas/nuevo',
-            title: 'Nueva lista de precio',
-            loadComponent: () =>
-              import('./modules/precios/pages/lista-precio-registro/lista-precio-registro.component').then(
-                (m) => m.ListaPrecioRegistroComponent,
-              ),
-          },
-          {
-            path: 'listas/:id',
-            title: 'Lista de precio',
-            loadComponent: () =>
-              import('./modules/precios/pages/lista-precio-registro/lista-precio-registro.component').then(
-                (m) => m.ListaPrecioRegistroComponent,
-              ),
-          },
-          {
             path: 'listas',
-            loadComponent: () =>
-              import('./modules/precios/pages/listas-precio-listado/listas-precio-listado.component').then(
-                (m) => m.ListasPrecioListadoComponent,
-              ),
+            data: { breadcrumb: 'Listas de precio' },
+            children: [
+              {
+                path: '',
+                data: { breadcrumb: null },
+                loadComponent: () =>
+                  import('./modules/precios/pages/listas-precio-listado/listas-precio-listado.component').then(
+                    (m) => m.ListasPrecioListadoComponent,
+                  ),
+              },
+              {
+                path: 'nuevo',
+                title: 'Nueva lista de precio',
+                data: { breadcrumb: 'Nueva lista de precio' },
+                loadComponent: () =>
+                  import('./modules/precios/pages/lista-precio-registro/lista-precio-registro.component').then(
+                    (m) => m.ListaPrecioRegistroComponent,
+                  ),
+              },
+              {
+                path: ':id',
+                title: 'Lista de precio',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () =>
+                  import('./modules/precios/pages/lista-precio-registro/lista-precio-registro.component').then(
+                    (m) => m.ListaPrecioRegistroComponent,
+                  ),
+              },
+            ],
+          },
+          {
+            path: 'reglas',
+            data: { breadcrumb: 'Reglas de precio' },
+            children: [
+              {
+                // El listado vive en una pestaña de /precios; esta ruta solo da destino a la miga.
+                path: '',
+                pathMatch: 'full',
+                redirectTo: '/precios',
+              },
+              {
+                // Ruta estatica ANTES de reglas/:id -- si no, el router la
+                // interpretaria como una busqueda de regla con id="nuevo".
+                path: 'nuevo',
+                title: 'Nueva regla de precio',
+                data: { breadcrumb: 'Nueva regla de precio' },
+                loadComponent: () =>
+                  import('./modules/precios/pages/reglas-precio-registro/reglas-precio-registro.component').then(
+                    (m) => m.ReglasPrecioRegistroComponent,
+                  ),
+              },
+              {
+                path: ':id',
+                title: 'Detalle de regla de precio',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () =>
+                  import('./modules/precios/pages/reglas-precio-registro/reglas-precio-registro.component').then(
+                    (m) => m.ReglasPrecioRegistroComponent,
+                  ),
+              },
+            ],
+          },
+          {
+            path: 'cupones',
+            data: { breadcrumb: 'Cupones' },
+            children: [
+              {
+                // El listado vive en una pestaña de /precios; esta ruta solo da destino a la miga.
+                path: '',
+                pathMatch: 'full',
+                redirectTo: '/precios',
+              },
+              {
+                // Ruta estatica ANTES de cupones/:id -- mismo motivo que reglas/nuevo.
+                path: 'nuevo',
+                title: 'Nuevo cupón',
+                data: { breadcrumb: 'Nuevo cupón' },
+                loadComponent: () =>
+                  import('./modules/precios/pages/cupones-registro/cupones-registro.component').then(
+                    (m) => m.CuponesRegistroComponent,
+                  ),
+              },
+              {
+                path: ':id',
+                title: 'Detalle de cupón',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () =>
+                  import('./modules/precios/pages/cupones-registro/cupones-registro.component').then(
+                    (m) => m.CuponesRegistroComponent,
+                  ),
+              },
+            ],
           },
           {
             path: '',
             loadComponent: () =>
               import('./modules/precios/pages/precios/precios.component').then((m) => m.PreciosComponent),
-          },
-          {
-            // Ruta estatica ANTES de reglas/:id -- si no, el router la
-            // interpretaria como una busqueda de regla con id="nuevo".
-            path: 'reglas/nuevo',
-            title: 'Nueva regla de precio',
-            data: { breadcrumb: 'Nueva regla de precio' },
-            loadComponent: () =>
-              import('./modules/precios/pages/regla-precio-crear/regla-precio-crear.component').then(
-                (m) => m.ReglaPrecioCrearComponent,
-              ),
-          },
-          {
-            path: 'reglas/:id',
-            title: 'Detalle de regla de precio',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/precios/pages/regla-precio-detalle/regla-precio-detalle.component').then(
-                (m) => m.ReglaPrecioDetalleComponent,
-              ),
-          },
-          {
-            // Ruta estatica ANTES de cupones/:id -- mismo motivo que reglas/nuevo.
-            path: 'cupones/nuevo',
-            title: 'Nuevo cupón',
-            data: { breadcrumb: 'Nuevo cupón' },
-            loadComponent: () =>
-              import('./modules/precios/pages/cupon-crear/cupon-crear.component').then((m) => m.CuponCrearComponent),
-          },
-          {
-            path: 'cupones/:id',
-            title: 'Detalle de cupón',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/precios/pages/cupon-detalle/cupon-detalle.component').then((m) => m.CuponDetalleComponent),
           },
         ],
       },

@@ -48,13 +48,14 @@ export class ListasPrecioListadoComponent {
   private readonly router = inject(Router);
   private readonly confirmar = inject(ConfirmDialogService);
 
-  protected readonly columnas: ColumnaListado<ListaPrecio>[] = [
+  protected readonly columnas: ColumnaListado<ListaPrecio & { estadoTexto?: string }>[] = [
     {
       tipo: 'principal',
       campo: 'nombre',
       encabezado: 'Nombre',
       ordenable: true,
     },
+    { tipo: 'texto', campo: 'estadoTexto', encabezado: 'Estado' },
     {
       tipo: 'acciones',
       acciones: (fila) => {
@@ -73,6 +74,10 @@ export class ListasPrecioListadoComponent {
   ];
 
   protected readonly filas = signal<ListaPrecio[]>([]);
+  protected readonly filasConEstado = computed(() => this.filas().map((fila) => ({
+    ...fila,
+    estadoTexto: fila.activo ? 'Activa' : 'Inactiva',
+  })));
   protected readonly meta = signal<MetaListado | null>(null);
   protected readonly cargando = signal(false);
   protected readonly fallo = signal(false);
