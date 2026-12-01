@@ -33,7 +33,7 @@ test('el nombre con HTML se muestra literal y no ejecuta XSS en las pantallas de
   await comprobarTextoLiteral(page, filaProducto);
 
   await page.goto(`/inventario/productos/${producto.id}`);
-  const tituloProducto = page.getByTestId('producto-detalle-encabezado').getByRole('heading', { level: 2 });
+  const tituloProducto = page.locator('ui-registro-cabecera').getByRole('heading', { level: 1 });
   await expect(tituloProducto).toHaveText(NOMBRE_XSS);
   await comprobarTextoLiteral(page, tituloProducto);
 

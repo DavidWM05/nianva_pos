@@ -19,7 +19,7 @@ import { VarianteFormComponent } from './variante-form/variante-form.component';
 import { CompraFormComponent } from './compra-form/compra-form.component';
 import { ProveedorFormComponent } from './proveedor-form/proveedor-form.component';
 import { ProductosListComponent } from './pages/productos-list/productos-list.component';
-import { ProductoDetalleComponent } from './pages/producto-detalle/producto-detalle.component';
+import { ProductosRegistroComponent } from './pages/productos-registro/productos-registro.component';
 import { KardexListComponent } from './kardex-list/kardex-list.component';
 import { VariantesListComponent } from './variantes-list/variantes-list.component';
 
@@ -153,13 +153,13 @@ describe('50m productos', () => {
     );
   });
   it('conserva el nombre del registro bajo un único h1 compartido', async () => {
-    const { host } = await crear(ProductoDetalleComponent);
+    const { host } = await crear(ProductosRegistroComponent);
     expect(host.querySelectorAll('h1')).toHaveLength(1);
-    expect(host.querySelector('ui-page-header h1')).not.toBeNull();
-    expect(host.querySelector('h2')?.textContent).toContain(producto.nombre);
+    expect(host.querySelector('ui-registro-cabecera h1')?.textContent).toContain(producto.nombre);
+    expect(host.textContent?.split(producto.nombre)).toHaveLength(2);
   });
   it('permite reintentar una carga fallida del producto', async () => {
-    const { fixture, servicio, host } = await crear(ProductoDetalleComponent);
+    const { fixture, servicio, host } = await crear(ProductosRegistroComponent);
     servicio.obtener.mockReturnValueOnce(
       throwError(() => new Error('sin conexión')),
     );
@@ -175,7 +175,7 @@ describe('50m productos', () => {
     expect(host.querySelector('ui-tabla')).not.toBeNull();
   });
   it('permite recuperar el kardex tras una carga fallida', async () => {
-    const { fixture, servicio } = await crear(ProductoDetalleComponent);
+    const { fixture, servicio } = await crear(ProductosRegistroComponent);
     servicio.kardex.mockReturnValueOnce(
       throwError(() => new Error('sin conexión')),
     );

@@ -177,31 +177,37 @@ export const appRoutes: Route[] = [
           {
             path: 'productos',
             data: { breadcrumb: 'Productos' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/productos-list/productos-list.component').then(
-                (m) => m.ProductosListComponent,
-              ),
-          },
-          {
-            // Ruta estatica ANTES de productos/:id -- si no, el router la
-            // interpretaria como una busqueda de producto con id="nuevo".
-            path: 'productos/nuevo',
-            title: 'Nuevo producto',
-            data: { breadcrumb: 'Nuevo producto' },
-            loadComponent: () =>
-              import('./modules/inventario/pages/producto-crear/producto-crear.component').then(
-                (m) => m.ProductoCrearComponent,
-              ),
-          },
-          {
-            path: 'productos/:id',
-            title: 'Detalle de producto',
-            data: { breadcrumb: 'Detalle' },
-            resolve: { atributos: atributosDeVarianteResolver },
-            loadComponent: () =>
-              import('./modules/inventario/pages/producto-detalle/producto-detalle.component').then(
-                (m) => m.ProductoDetalleComponent,
-              ),
+            children: [
+              {
+                path: '',
+                data: { breadcrumb: null },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/productos-list/productos-list.component').then(
+                    (m) => m.ProductosListComponent,
+                  ),
+              },
+              {
+                // Ruta estatica ANTES de productos/:id -- si no, el router la
+                // interpretaria como una busqueda de producto con id="nuevo".
+                path: 'nuevo',
+                title: 'Nuevo producto',
+                data: { breadcrumb: 'Nuevo producto' },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/productos-registro/productos-registro.component').then(
+                    (m) => m.ProductosRegistroComponent,
+                  ),
+              },
+              {
+                path: ':id',
+                title: 'Detalle de producto',
+                data: { breadcrumb: 'Detalle' },
+                resolve: { atributos: atributosDeVarianteResolver },
+                loadComponent: () =>
+                  import('./modules/inventario/pages/productos-registro/productos-registro.component').then(
+                    (m) => m.ProductosRegistroComponent,
+                  ),
+              },
+            ],
           },
           {
             path: 'categorias',

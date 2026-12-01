@@ -1,9 +1,11 @@
+import { DineroPipe, PorcentajePipe } from '@nianva/ui-format';
+import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
 import { PresentacionesComponent } from '../../presentaciones/presentaciones.component';
 import { BotonCrearComponent } from '@nianva/ui-actions';
 import { CampoComponent, SelectFiltroComponent } from '@nianva/ui-forms';
 import {
-  PageComponent,
-  PageHeaderComponent,
+  DatosComponent,
+  RegistroCabeceraComponent,
   SectionComponent,
 } from '@nianva/ui-layout';
 import { AlertComponent, SkeletonComponent } from '@nianva/ui-feedback';
@@ -12,13 +14,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
   OnInit,
   ViewChild,
   computed,
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   AuditLogViewerComponent,
   RecordTabConfig,
@@ -41,6 +44,15 @@ import { VariantesListComponent } from '../../variantes-list/variantes-list.comp
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 
 /**
+ * Vista dedicada, no modal (ver el reporte del punto 1): producto es una
+ * entidad raiz, igual que cliente/regla de precio/cupon -- el modal queda
+ * reservado para sub-recursos anidados (variante dentro de producto,
+ * abono dentro de apartado). Al guardar, navega al detalle recien creado
+ * (mismo patron que ApartadoFormComponent).
+ */
+// UI-20: el registro unifica alta y detalle.
+
+/**
  * Vista de registro de Inventario -- General (formulario + variantes con
  * su stock por sucursal), Kardex (de la variante seleccionada), Auditoria
  * (@defer on viewport, igual que en Crm). Kardex NO usa @defer: el
@@ -53,8 +65,9 @@ import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion
  * proveedor existente (ver ProveedorFormComponent, alta rapida desde el
  * mismo modal).
  */
+// UI-20: Datos generales y Variantes van en el cuerpo.
 @Component({
-  selector: 'nucleo-producto-detalle',
+  selector: 'nucleo-productos-registro',
   standalone: true,
   imports: [
     FormsModule,
@@ -70,26 +83,33 @@ import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion
     BotonCrearComponent,
     CampoComponent,
     SelectFiltroComponent,
-    PageComponent,
-    PageHeaderComponent,
+    DatosComponent,
+    RegistroCabeceraComponent,
+    RegistroComponent,
+    DineroPipe,
+    PorcentajePipe,
     SectionComponent,
     AlertComponent,
     SkeletonComponent,
     ModalComponent,
   ],
-  templateUrl: './producto-detalle.component.html',
+  templateUrl: './productos-registro.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductoDetalleComponent implements OnInit {
+export class ProductosRegistroComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  protected readonly nuevo = this.route.snapshot.paramMap.get('id') === null;
+  protected readonly modo = signal<ModoRegistro>(this.nuevo ? 'edicion' : 'lectura');
   private readonly productoService = inject(ProductoService);
-  private readonly compraService = inject(CompraService);
+  private get compraService(): CompraService { return this.injector.get(CompraService); }
   private readonly toast = inject(ToastService);
   // Inventario->Configuracion, excepcion documentada igual que
   // CajaController->GastoService en el backend (ver ese docblock): esta
   // pagina orquesta la lectura de un flag de otro modulo, VarianteFormComponent
   // en si mismo no conoce Configuracion, solo recibe un boolean por @Input.
-  private readonly configuracionService = inject(ConfiguracionService);
+  private get configuracionService(): ConfiguracionService { return this.injector.get(ConfiguracionService); }
   // API-07: una llave por operacion; se conserva si el envio falla y se renueva al confirmar.
   private readonly intentoCompra = new IntentoOperacion();
 
@@ -103,7 +123,6 @@ export class ProductoDetalleComponent implements OnInit {
   private formularioProveedor?: ProveedorFormComponent;
 
   protected readonly tabs: RecordTabConfig[] = [
-    { label: 'General', icon: 'pi pi-box' },
     { label: 'Kardex', icon: 'pi pi-list' },
     { label: 'Auditoría', icon: 'pi pi-history' },
   ];
@@ -148,6 +167,7 @@ export class ProductoDetalleComponent implements OnInit {
   private productoId!: number;
 
   ngOnInit(): void {
+    if (this.nuevo) return;
     this.productoId = Number(this.route.snapshot.paramMap.get('id'));
     this.cargarProducto();
 
@@ -185,9 +205,24 @@ export class ProductoDetalleComponent implements OnInit {
     });
   }
 
-  onGuardarProducto(payload: ProductoFormPayload): void {
+  protected editar(): void {
+    if (this.puedeEditar()) this.modo.set('edicion');
+  }
+
+  protected cancelar(): void {
+    if (this.guardando()) return;
+    if (this.nuevo) void this.router.navigate(['/inventario/productos']);
+    else this.modo.set('lectura');
+  }
+
+  onGuardar(payload: ProductoFormPayload): void {
+    if (this.guardando() || this.modo() !== 'edicion') return;
+    if (this.nuevo) {
+      this.crearProducto(payload);
+      return;
+    }
     const producto = this.producto();
-    if (!producto) {
+    if (!producto || !this.puedeEditar()) {
       return;
     }
 
@@ -197,6 +232,7 @@ export class ProductoDetalleComponent implements OnInit {
       next: () => {
         this.guardando.set(false);
         this.toast.success('Cambios guardados.');
+        this.modo.set('lectura');
         this.cargarProducto();
       },
       error: (error: HttpErrorResponse) => {
@@ -375,6 +411,27 @@ export class ProductoDetalleComponent implements OnInit {
           this.formularioProveedor?.setServerErrors(error.error.errors);
         } else {
           this.toast.error('No se pudo crear el proveedor.');
+        }
+      },
+    });
+  }
+
+  private crearProducto(payload: ProductoFormPayload): void {
+    this.guardando.set(true);
+
+    this.productoService.crear(payload).subscribe({
+      next: (producto) => {
+        this.guardando.set(false);
+        this.toast.success('Producto creado.');
+        this.router.navigate(['/inventario/productos', producto.id]);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.guardando.set(false);
+
+        if (error.status === 422 && error.error?.errors) {
+          this.formularioProducto?.setServerErrors(error.error.errors);
+        } else {
+          this.toast.error('No se pudo crear el producto.');
         }
       },
     });

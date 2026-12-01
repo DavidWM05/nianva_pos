@@ -62,6 +62,7 @@ export class ProductoFormComponent implements OnInit, OnChanges {
 
   @Input() valorInicial: Producto | null = null;
   @Input() submitLabel = 'Guardar';
+  @Input() formulario: string | null = null;
   /** Modo visualizar (ver el reporte del punto 1): mismo formulario, deshabilitado, sin boton de guardar. */
   @Input() readonly = false;
 
