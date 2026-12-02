@@ -22,9 +22,9 @@ test('apartados: crear, buscar y registrar un abono con pago mixto', async ({
   const errores = vigilarErrores(page);
   await abrirPantalla(page, '/apartados');
   await capturarPantalla50f(page, 'apartados-lista');
-  await page.getByPlaceholder('Buscar por cliente...').fill('E2E-INEXISTENTE');
+  await page.locator('.apartados-list__buscar').fill('E2E-INEXISTENTE');
   await expect(
-    page.getByText('No hay apartados registrados todavía.'),
+    page.getByText('No hay apartados que coincidan con el filtro.'),
   ).toBeVisible({ timeout: 20000 });
   await capturarPantalla50f(page, 'apartados-vacio');
   await page.getByRole('button', { name: /Nuevo apartado$/ }).click();
@@ -56,7 +56,7 @@ test('apartados: crear, buscar y registrar un abono con pago mixto', async ({
   ).toBeVisible({ timeout: 20000 });
   await abrirPantalla(page, '/apartados');
   await page
-    .getByPlaceholder('Buscar por cliente...')
+    .locator('.apartados-list__buscar')
     .fill('Cliente Abarrotes 1');
   await expect(
     page

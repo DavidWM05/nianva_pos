@@ -237,9 +237,19 @@ final class Listado
                 return;
             }
 
+            $columnaValidacion = (string) ($configuracion['columna_validacion'] ?? 'id');
+
+            if ($columnaValidacion === 'ulid') {
+                $valor = strtolower($valor);
+            }
+
+            $regla = $columnaValidacion === 'ulid'
+                ? ReglasTenant::existeUlid($tabla, $tenantId)
+                : ReglasTenant::existe($tabla, $tenantId);
+
             $existe = Validator::make(
                 ['valor' => $valor],
-                ['valor' => ReglasTenant::existe($tabla, $tenantId)],
+                ['valor' => $regla],
             )->passes();
 
             if (! $existe) {

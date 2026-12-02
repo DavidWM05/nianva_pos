@@ -67,6 +67,8 @@ export interface ApartadosListaPermisos {
 export interface ApartadosPagina {
   data: Apartado[];
   total: number;
+  /** Filtros efectivos que devuelve el backend, incluidos los que aplica por defecto. */
+  filtrosAplicados?: Record<string, unknown>;
   permisos: ApartadosListaPermisos;
 }
 

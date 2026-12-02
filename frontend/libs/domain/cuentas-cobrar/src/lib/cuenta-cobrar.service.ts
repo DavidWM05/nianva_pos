@@ -1,4 +1,4 @@
-import { RespuestaDe, CuerpoDe } from '@nianva/api-contrato';
+import { RespuestaDe, CuerpoDe, operations } from '@nianva/api-contrato';
 import { ConsultaPagina, urlApi, opcionesIdempotencia } from '@nianva/core-http';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -11,9 +11,17 @@ import {
   ReporteCuentasCobrar,
 } from './cuenta-cobrar.types';
 
+export type FiltrosCuentasCobrar = NonNullable<operations['cuentaCobrar.index']['parameters']['query']>;
+
+export interface ConsultaCuentasCobrar extends ConsultaPagina {
+  filtros?: FiltrosCuentasCobrar;
+}
+
 export interface CuentasCobrarPagina {
   data: CuentaCobrar[];
   total: number;
+  filtrosAplicados?: Record<string, unknown>;
+  permisos?: Record<string, boolean>;
 }
 
 export interface RegistrarAbonoRespuesta {
@@ -31,14 +39,7 @@ export interface RegistrarAbonoRespuesta {
 export class CuentaCobrarService {
   private readonly http = inject(HttpClient);
 
-  listar(
-    evento: ConsultaPagina,
-    filtros: {
-      clienteNombre?: string;
-      estado?: EstadoCuentaCobrar | null;
-      vencidas?: boolean;
-    } = {},
-  ): Observable<CuentasCobrarPagina> {
+  listar(evento: ConsultaCuentasCobrar, busqueda: string): Observable<CuentasCobrarPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
 
@@ -49,22 +50,21 @@ export class CuentaCobrarService {
         .set('sort_field', evento.sortField)
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
-    if (filtros.clienteNombre?.trim()) {
-      params = params.set('filtro_cliente', filtros.clienteNombre.trim());
+    if (busqueda.trim()) {
+      params = params.set('q', busqueda.trim());
     }
-    if (filtros.estado) {
-      params = params.set('filtro_estado', filtros.estado);
-    }
-    if (filtros.vencidas) {
-      params = params.set('vencidas', '1');
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
-      .get<RespuestaDe<'/cuentas-cobrar', 'get'>>(urlApi(`/cuentas-cobrar`), {
+      .get<RespuestaDe<'/cuentas-cobrar', 'get'>>(urlApi('/cuentas-cobrar'), {
         params,
       })
       .pipe(
-        map((r) => ({ data: r.data, total: r.meta.total })),
+        map((r) => ({ data: r.data, total: r.meta.total, filtrosAplicados: r.meta.filtros_aplicados, permisos: r.meta.permisos })),
       );
   }
 

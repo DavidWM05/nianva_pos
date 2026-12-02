@@ -102,4 +102,38 @@ describe('ApartadosListComponent', () => {
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(texto).not.toContain('Nuevo apartado');
   });
+
+  it('envia estado, alcances, fecha y orden al servicio', async () => {
+    await crearComponente({ crear: true });
+
+    fixture.componentInstance.onEstadoCambio('activo');
+    fixture.componentInstance.onVencimientoCambio('por_vencer');
+    fixture.componentInstance.onSaldoCambio('con_saldo');
+    fixture.componentInstance.onFechaCambio({ desde: '2026-01-01', hasta: '2026-01-31' });
+    fixture.componentInstance.onOrdenCambio({ campo: 'total', direccion: 'desc' });
+
+    const [evento] = apartadoService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(evento['filtros']).toEqual({
+      filtro_estado: 'activo',
+      filtro_por_vencer: true,
+      filtro_con_saldo: true,
+      filtro_fecha_creacion_desde: '2026-01-01',
+      filtro_fecha_creacion_hasta: '2026-01-31',
+    });
+    expect(evento['sortField']).toBe('total');
+    expect(evento['sortOrder']).toBe(-1);
+  });
+
+  it('envia la busqueda como q al servicio', async () => {
+    vi.useFakeTimers();
+    await crearComponente({ crear: true });
+
+    fixture.componentInstance.onBuscarInput('A-1-1');
+    vi.advanceTimersByTime(300);
+
+    const [evento, busqueda] = apartadoService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(busqueda).toBe('A-1-1');
+    expect(evento['filtros']).toEqual({ filtro_estado: '' });
+    vi.useRealTimers();
+  });
 });

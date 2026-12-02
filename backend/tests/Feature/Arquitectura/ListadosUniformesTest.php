@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Arquitectura;
 
+use App\Modules\Apartados\Models\Apartado;
 use App\Modules\Crm\Models\Cliente;
+use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Nucleo\Models\Permiso;
@@ -24,11 +26,9 @@ class ListadosUniformesTest extends TestCase
 
     /** @var list<string> */
     private const PENDIENTES = [
-        'api/v1/apartados',
         'api/v1/auditoria',
         'api/v1/categorias',
         'api/v1/cotizaciones',
-        'api/v1/cuentas-cobrar',
         'api/v1/cuentas-pagar',
         'api/v1/cupones',
         'api/v1/departamentos',
@@ -143,7 +143,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         $ids = [];
 
-        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver'] as $nombre) {
+        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver'] as $nombre) {
             [$modulo, $accion] = explode('.', $nombre);
             $ids[] = Permiso::firstOrCreate(
                 ['nombre' => $nombre],
@@ -169,10 +169,21 @@ class ListadosUniformesTest extends TestCase
         Atributo::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Atributo '.$token]);
         Producto::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Producto '.$token]);
         $cliente = Cliente::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Cliente '.$token]);
-        Venta::factory()->create([
+        Apartado::factory()->create([
             'tenant_id' => $tenant->id,
             'sucursal_id' => $sucursal->id,
             'usuario_id' => $auth->id,
+            'cliente_id' => $cliente->id,
+        ]);
+        $ventaListado = Venta::factory()->create([
+            'tenant_id' => $tenant->id,
+            'sucursal_id' => $sucursal->id,
+            'usuario_id' => $auth->id,
+            'cliente_id' => $cliente->id,
+        ]);
+        CuentaCobrar::factory()->create([
+            'tenant_id' => $tenant->id,
+            'venta_id' => $ventaListado->id,
             'cliente_id' => $cliente->id,
         ]);
         Terminal::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'nombre' => 'Terminal '.$token]);
