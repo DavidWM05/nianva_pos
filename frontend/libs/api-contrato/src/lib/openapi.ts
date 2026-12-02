@@ -4690,7 +4690,30 @@ export interface operations {
     "apartado.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por folio o nombre del cliente. */
+                q?: string;
+                /** @description Campo de orden: fecha_creacion, fecha_vencimiento o total. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Nombre del cliente. */
+                filtro_cliente?: string;
+                /** @description Estado del apartado: activo, completado o cancelado. */
+                filtro_estado?: string;
+                /** @description Solo apartados activos vencidos. */
+                filtro_vencidos?: boolean;
+                /** @description Solo apartados activos que vencen en los proximos 7 dias. */
+                filtro_por_vencer?: boolean;
+                /** @description Solo apartados con total mayor que lo abonado. */
+                filtro_con_saldo?: boolean;
+                /** @description Fecha de creacion desde. */
+                filtro_fecha_creacion_desde?: string;
+                /** @description Fecha de creacion hasta. */
+                filtro_fecha_creacion_hasta?: string;
             };
             header?: never;
             path?: never;
@@ -4698,6 +4721,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `ApartadoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -4707,6 +4731,9 @@ export interface operations {
                         data: components["schemas"]["ApartadoResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                             };
@@ -6477,7 +6504,30 @@ export interface operations {
     "cuentaCobrar.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por folio de la venta o nombre del cliente. */
+                q?: string;
+                /** @description Campo de orden: id, monto_total, saldo_pendiente, fecha_vencimiento o created_at. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Estado: pendiente, pagada o anulada; vacio para todos. */
+                filtro_estado?: string;
+                /** @description Ulid del cliente. */
+                filtro_cliente_id?: string;
+                /** @description Solo cuentas pendientes vencidas. */
+                vencidas?: boolean;
+                /** @description Vencimiento desde. */
+                filtro_fecha_vencimiento_desde?: string;
+                /** @description Vencimiento hasta. */
+                filtro_fecha_vencimiento_hasta?: string;
+                /** @description Saldo pendiente minimo. */
+                filtro_saldo_pendiente_min?: number;
+                /** @description Nombre del cliente. */
+                filtro_cliente?: string;
             };
             header?: never;
             path?: never;
@@ -6485,6 +6535,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `CuentaCobrarResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6494,6 +6545,9 @@ export interface operations {
                         data: components["schemas"]["CuentaCobrarResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 [key: string]: boolean;
                             };

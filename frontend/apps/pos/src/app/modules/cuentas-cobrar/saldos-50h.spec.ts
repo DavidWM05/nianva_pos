@@ -125,7 +125,7 @@ for (const pantalla of pantallas) {
         fixture.detectChanges();
         expect(
           Reflect.get(componente, notas ? 'clienteFiltroId' : 'estadoFiltro')(),
-        ).toBeNull();
+        ).toBe(notas ? null : pantalla.nombre === 'cuentas-cobrar' ? 'pendiente' : null);
         expect(Reflect.get(componente, 'meta')().page).toBe(1);
         expect(listar).toHaveBeenCalledTimes(3);
       });

@@ -28,7 +28,8 @@ test('saldos: cobrar y pagar conservan abonos, referencias y saldo al recargar',
     ],
   ]) {
     await abrirPantalla(page, '/' + ruta);
-    await page.getByPlaceholder(/Buscar por/).fill(nombre);
+    const buscador = ruta === 'cuentas-cobrar' ? page.locator('.cuentas-cobrar-list__buscar') : page.getByPlaceholder(/Buscar por/);
+    await buscador.fill(nombre);
     await expect(
       page.getByRole('cell', { name: nombre, exact: true }).first(),
     ).toBeVisible();
@@ -215,7 +216,8 @@ test('saldos: listados, detalles y auditoría accesibles en escritorio y móvil'
       ruta === 'cuentas-pagar' ||
       ruta === 'gift-cards'
     ) {
-      await page.getByPlaceholder(/Buscar por/).fill('E2E-INEXISTENTE-50H');
+      const buscador = ruta === 'cuentas-cobrar' ? page.locator('.cuentas-cobrar-list__buscar') : page.getByPlaceholder(/Buscar por/);
+      await buscador.fill('E2E-INEXISTENTE-50H');
       await expect(page.locator('ui-empty')).toBeVisible();
       await capturarPantalla50h(page, ruta + '-vacio');
       await page.getByRole('button', { name: 'Limpiar', exact: true }).click();

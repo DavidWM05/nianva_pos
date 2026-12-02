@@ -1,5 +1,66 @@
-<ui-page-header clave="apartados">@if (permisos().crear) { <ui-btn-crear acciones objeto="apartado" genero="m" ruta="/apartados/nuevo" /> }</ui-page-header>
+<ui-page-header clave="apartados">
+  @if (permisos().crear) {
+    <ui-btn-crear acciones objeto="apartado" genero="m" ruta="/apartados/nuevo" />
+  }
+</ui-page-header>
 <ui-page [estado]="estado()" forma="listado" (reintentar)="reintentar()">
-  <ui-filter-bar [meta]="meta()"><ui-campo #buscador etiqueta="Buscar por cliente"><input type="search" [id]="buscador.controlId()" placeholder="Buscar por cliente..." [value]="busqueda()" (input)="onBuscarInput($any($event.target).value)" /></ui-campo></ui-filter-bar>
-  <ui-tabla [columnas]="columnas" [filas]="filas()" [meta]="meta()" [cargando]="loading()" mensajeVacio="No hay apartados registrados todavía." (cambio)="onCambio($event)" (accion)="verFila($event.fila)" />
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="4"
+    (limpiar)="limpiarFiltros()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por folio o cliente"
+      placeholder="Folio o nombre del cliente..."
+      clase="apartados-list__buscar"
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="estadoFiltro()"
+      (cambio)="onEstadoCambio($event)"
+    />
+    <ui-filtro-seleccion
+      secundario
+      etiqueta="Vencimiento"
+      [opciones]="vencimientos"
+      [valor]="vencimientoFiltro()"
+      (cambio)="onVencimientoCambio($event)"
+    />
+    <ui-filtro-seleccion
+      secundario
+      etiqueta="Saldo"
+      [opciones]="saldos"
+      [valor]="saldoFiltro()"
+      (cambio)="onSaldoCambio($event)"
+    />
+    <ui-filtro-rango
+      secundario
+      tipo="fecha"
+      etiqueta="Fecha de creación"
+      [desde]="fechaDesde()"
+      [hasta]="fechaHasta()"
+      (cambio)="onFechaCambio($event)"
+    />
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
+    />
+  </ui-filter-bar>
+  <ui-tabla
+    [columnas]="columnas"
+    [filas]="filas()"
+    [meta]="meta()"
+    [cargando]="loading()"
+    [mostrarOrdenTarjetas]="false"
+    mensajeVacio="No hay apartados que coincidan con el filtro."
+    (cambio)="onCambio($event)"
+    (accion)="verFila($event.fila)"
+  />
 </ui-page>

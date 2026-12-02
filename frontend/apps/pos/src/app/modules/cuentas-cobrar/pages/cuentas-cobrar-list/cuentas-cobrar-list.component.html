@@ -3,36 +3,60 @@
   <ui-filter-bar
     [meta]="meta()"
     [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="4"
     (limpiar)="limpiarFiltros()"
   >
-    <ui-campo #busqueda etiqueta="Buscar por cliente"
-      ><input
-        type="text"
-        placeholder="Buscar por cliente..."
-        [ngModel]="clienteFiltro()"
-        (ngModelChange)="onClienteInput($event)"
-        [id]="busqueda.controlId()"
-    /></ui-campo>
-    <ui-campo etiqueta="Estado"
-      ><ui-select-filtro
-        [opciones]="estados"
-        placeholder="Estado"
-        [ngModel]="estadoFiltro()"
-        (ngModelChange)="onEstadoCambio($event)"
-        ariaLabel="Estado"
-    /></ui-campo>
-    <mat-checkbox
-      [ngModel]="soloVencidas()"
-      (ngModelChange)="onVencidasCambio($event)"
-      >Solo vencidas</mat-checkbox
-    >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por folio o cliente"
+      placeholder="Folio o nombre del cliente..."
+      clase="cuentas-cobrar-list__buscar"
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="estadoFiltro()"
+      (cambio)="onEstadoCambio($event)"
+    />
+    <ui-filtro-seleccion
+      secundario
+      etiqueta="Vencidas"
+      [opciones]="vencidasOpciones"
+      [valor]="soloVencidas() ? '1' : ''"
+      (cambio)="onVencidasSeleccion($event)"
+    />
+    <ui-filtro-rango
+      secundario
+      tipo="fecha"
+      etiqueta="Vencimiento"
+      [desde]="fechaDesde()"
+      [hasta]="fechaHasta()"
+      (cambio)="onFechaCambio($event)"
+    />
+    <ui-campo secundario etiqueta="Saldo pendiente mínimo">
+      <ui-input-dinero
+        ariaLabel="Saldo pendiente mínimo"
+        placeholder="Mínimo"
+        [ngModel]="saldoMinimo()"
+        (ngModelChange)="onSaldoMinimoCambio($event)"
+      />
+    </ui-campo>
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
+    />
   </ui-filter-bar>
   <ui-tabla
     [columnas]="columnas"
     [filas]="filas()"
     [meta]="meta()"
     [cargando]="loading()"
-    mensajeVacio="No hay cuentas por cobrar que coincidan con la búsqueda."
+    [mostrarOrdenTarjetas]="false"
+    mensajeVacio="No hay cuentas por cobrar que coincidan con el filtro."
     (cambio)="onCambio($event)"
     (accion)="irADetalle($event.fila)"
   />

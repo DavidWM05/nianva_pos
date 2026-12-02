@@ -23,13 +23,13 @@ class RespuestasConResourceTest extends TestCase
      * @var array<string, int>
      */
     private const PENDIENTES = [
-        'app/Modules/Apartados/Http/Controllers/ApartadoController.php' => 3,
+        'app/Modules/Apartados/Http/Controllers/ApartadoController.php' => 2,
         'app/Modules/Auditoria/Http/Controllers/AuditoriaController.php' => 2,
         'app/Modules/Configuracion/Http/Controllers/ConfiguracionController.php' => 1,
         'app/Modules/Cotizaciones/Http/Controllers/CotizacionController.php' => 4,
         'app/Modules/Crm/Http/Controllers/ClienteController.php' => 2,
         'app/Modules/CrmAvanzado/Http/Controllers/CrmAvanzadoController.php' => 4,
-        'app/Modules/CuentasCobrar/Http/Controllers/CuentaCobrarController.php' => 4,
+        'app/Modules/CuentasCobrar/Http/Controllers/CuentaCobrarController.php' => 3,
         'app/Modules/CuentasPagar/Http/Controllers/CuentaPagarController.php' => 4,
         'app/Modules/Delivery/Http/Controllers/PedidoController.php' => 1,
         'app/Modules/Devoluciones/Http/Controllers/DevolucionController.php' => 2,

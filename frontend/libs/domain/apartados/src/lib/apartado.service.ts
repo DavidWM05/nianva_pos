@@ -1,4 +1,4 @@
-import { CuerpoDe, RespuestaDe } from '@nianva/api-contrato';
+import { CuerpoDe, operations, RespuestaDe } from '@nianva/api-contrato';
 import { ConsultaPagina, urlApi, opcionesIdempotencia, opcionesOperacionSupervisada } from '@nianva/core-http';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -13,12 +13,18 @@ import {
   ResultadoCancelacion,
 } from './apartado.types';
 
+export type FiltrosApartados = NonNullable<operations['apartado.index']['parameters']['query']>;
+
+export interface ConsultaApartados extends ConsultaPagina {
+  filtros?: FiltrosApartados;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApartadoService {
   private readonly http = inject(HttpClient);
 
   /** Mismo contrato que ClienteService/VentaService.listar(). */
-  listar(evento: ConsultaPagina, busqueda: string): Observable<ApartadosPagina> {
+  listar(evento: ConsultaApartados, busqueda: string): Observable<ApartadosPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
 
@@ -28,14 +34,19 @@ export class ApartadoService {
       params = params.set('sort_field', evento.sortField).set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
     if (busqueda.trim()) {
-      params = params.set('filtro_cliente', busqueda.trim());
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
       .get<RespuestaDe<'/apartados', 'get'>>(urlApi(`/apartados`), {
         params,
       })
-      .pipe(map((r) => ({ data: r.data, total: r.meta.total, permisos: r.meta.permisos })));
+      .pipe(map((r) => ({ data: r.data, total: r.meta.total, filtrosAplicados: r.meta.filtros_aplicados, permisos: r.meta.permisos })));
   }
 
   obtener(id: string): Observable<{ apartado: Apartado; permisos: ApartadoDetallePermisos }> {
