@@ -129,6 +129,12 @@ Route → middleware permiso:* → FormRequest → Controller → Action / Servi
 - Una pantalla de listado nueva se crea con el generador (UI-09):
   `pnpm nx g @nianva/generadores:ui-listado --entidad=… --plural=… --modulo=… --clave=… --endpoint=/…`.
   Imprime los pasos que faltan (ruta, entrada del registro de navegación y `nx sync`).
+- Filtros de un listado (UI-09 y API-06):
+  - en el servidor, el `index` se declara con `Listado::aplicar()`;
+  - en la pantalla, se usan las piezas `ui-filtro-*` en `ui-filter-bar`, con los filtros en la
+    URL (`FiltrosUrlService`);
+  - maestros en «Solo activos», documentos por más recientes, relaciones con selector y la
+    sucursal solo con `sucursales.todas`.
 - Para buscar o elegir una entidad de otro módulo, usa `EntidadSelectorComponent` con el
   contrato `BuscadorEntidad`/`BuscadorDeHijos` y su token. Nunca importes el servicio concreto
   de otro módulo.

@@ -168,10 +168,42 @@ mueven a la lib nueva que corresponda.
   - crear o editar algo corto se hace en `ui-modal`; algo largo, en una página propia;
   - toda entidad raíz tiene sus rutas `/modulo`, `/modulo/nuevo` y `/modulo/:id` (se hereda de
     `.claude/CLAUDE.md` §4).
-- **Por qué:** en Lite se fijó Productos como modelo y se copió a mano en las demás pantallas.
-- **Verifica:** el generador de Nx `ui-listado` crea la pantalla con esa estructura, y la revisión
-  del PR la exige.
-- **Desde:** Fase 2.
+  - **filtros** (desde H6, 2026-12):
+    - se arman solo con las piezas de `libs/ui/data`: `ui-filtro-busqueda`,
+      `ui-filtro-seleccion`, `ui-filtro-relacion`, `ui-filtro-rango` y `ui-filtro-orden`, dentro
+      de `ui-filter-bar`. No se arman filtros a mano;
+    - una sola búsqueda (`q`) que cubre el nombre y el identificador del registro (código, SKU,
+      folio, número). La etiqueta dice qué busca: «Buscar por nombre o código»;
+    - **estado por defecto:**
+      - maestros con `activo`: «Solo activos», con «Solo inactivos» y «Todos»;
+      - documentos: «Todos», salvo las cuentas por cobrar y por pagar, que abren en
+        «Pendientes»;
+    - **orden:** un selector «Ordenar por» con «Más recientes» y «Más antiguos», además de los
+      encabezados ordenables. Por defecto, maestros por nombre A–Z y documentos por más
+      recientes;
+    - **relaciones** (categoría, cliente, proveedor, sucursal…): con un selector que busca, nunca
+      con texto libre;
+    - **rangos:** de fecha en documentos, y de importe donde tenga sentido (total, saldo,
+      precio);
+    - **sucursal:** se ofrece solo a quien tiene `sucursales.todas` (SEG-02);
+    - **resumen y URL:** la barra muestra lo aplicado («Mostrando: …») con «Limpiar», a partir de
+      `meta.filtros_aplicados` (API-06). Los filtros viven en la URL con `FiltrosUrlService`:
+      sobreviven al regresar del detalle y se pueden compartir;
+    - **a 390 px:** los filtros secundarios se pliegan detrás de «Filtros (n)», y la búsqueda y
+      el estado quedan a la vista;
+    - **respuestas viejas:** la pantalla descarta las que llegan tarde (`Subject` + `switchMap`),
+      para que el resumen y las filas coincidan siempre.
+- **Por qué:**
+  - en Lite se fijó Productos como modelo y se copió a mano en las demás pantallas;
+  - en la revisión de UI-19 (H6) cada listado filtraba distinto: unos con texto libre, otros sin
+    estado por defecto, y ninguno conservaba los filtros al volver del detalle.
+- **Verifica:**
+  - el generador de Nx `ui-listado` crea la pantalla con esa estructura, y la revisión del PR
+    la exige;
+  - el generador incluye la barra con búsqueda, estado y orden, y los filtros en la URL (desde
+    H6d);
+  - la página `/filtros` del catálogo visual muestra cada pieza.
+- **Desde:** Fase 2; los filtros, desde UI-19 H6 (2026-12).
 
 ### UI-10 · Plantilla de reporte
 - **Regla:**
