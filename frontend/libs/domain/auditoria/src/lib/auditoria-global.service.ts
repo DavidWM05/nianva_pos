@@ -42,6 +42,9 @@ export class AuditoriaGlobalService {
     if (filtros.fecha_hasta) {
       params = params.set('fecha_hasta', filtros.fecha_hasta);
     }
+    if (filtros.accion) {
+      params = params.set('accion', filtros.accion);
+    }
 
     return this.http
       .get<RespuestaDe<'/auditoria/global', 'get'>>(urlApi(`/auditoria/global`), {

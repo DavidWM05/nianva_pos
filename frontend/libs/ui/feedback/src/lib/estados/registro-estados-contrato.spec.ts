@@ -13,6 +13,7 @@ interface Esquema {
   enum?: string[];
   properties?: Record<string, Esquema>;
   items?: Esquema;
+  $ref?: string;
 }
 
 interface Contrato {
@@ -29,7 +30,12 @@ function deEsquema(nombre: string, propiedad = 'estado'): Esquema | undefined {
 function deRuta(ruta: string, propiedad: string): Esquema | undefined {
   const cuerpo = contrato.paths[ruta]?.['get']?.responses['200']?.content?.['application/json']?.schema;
 
-  return cuerpo?.properties?.['data']?.items?.properties?.[propiedad];
+  // UI19-H6c3: un listado que publica su Resource llega como `$ref` en `data.items`; se sigue la
+  // referencia para leer la propiedad en el esquema del Resource.
+  const item = cuerpo?.properties?.['data']?.items;
+  const resuelto = item?.$ref ? contrato.components.schemas[item.$ref.replace('#/components/schemas/', '')] : item;
+
+  return resuelto?.properties?.[propiedad];
 }
 
 const FUENTES: Record<EntidadConEstado, () => Esquema | undefined> = {

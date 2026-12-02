@@ -18,6 +18,14 @@
         (ngModelChange)="filtroUsuarioId.set($event); onFiltrar()"
       />
     </ui-campo>
+    <ui-campo etiqueta="Acción">
+      <ui-select-filtro
+        [opciones]="acciones"
+        [ngModel]="filtroAccion()"
+        ariaLabel="Acción"
+        (ngModelChange)="filtroAccion.set($event); onFiltrar()"
+      />
+    </ui-campo>
     <ui-campo etiqueta="Desde">
       <input type="date" aria-label="Desde" [value]="filtroFechaDesde()" (change)="filtroFechaDesde.set($any($event.target).value); onFiltrar()" />
     </ui-campo>

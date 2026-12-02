@@ -16,14 +16,14 @@ class ListarGastosRequest extends SolicitudNegocio
     {
         return [
             // DAT-08: la sesión de caja llega por su ulid publicado; toDto() la traduce al id.
-            'caja_sesion_id' => ['required', 'string', 'ulid', ReglasCaja::delTenantPorUlid($this->tenantId())],
+            'caja_sesion_id' => ['nullable', 'string', 'ulid', ReglasCaja::delTenantPorUlid($this->tenantId())],
         ];
     }
 
     public function toDto(): ListarGastosDto
     {
         return new ListarGastosDto(
-            cajaSesionId: UlidPublico::idInterno('caja_sesiones', (string) $this->validated('caja_sesion_id')),
+            cajaSesionId: $this->validated('caja_sesion_id') === null ? null : UlidPublico::idInterno('caja_sesiones', (string) $this->validated('caja_sesion_id')),
         );
     }
 }

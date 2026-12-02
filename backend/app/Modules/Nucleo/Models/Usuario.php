@@ -15,6 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Notifications\Notification;
 
+/** @property string $nombre */
 #[Fillable([
     'tenant_id', 'sucursal_id', 'nombre', 'apellido', 'alias', 'correo',
     'password', 'telefono', 'avatar_url', 'activo',

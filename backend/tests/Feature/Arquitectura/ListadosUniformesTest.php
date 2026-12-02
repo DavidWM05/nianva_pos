@@ -8,6 +8,7 @@ use App\Modules\Crm\Models\Cliente;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
 use App\Modules\Devoluciones\Models\Devolucion;
+use App\Modules\Gastos\Models\Gasto;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\Compra;
@@ -23,6 +24,7 @@ use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Precios\Models\ListaPrecio;
 use App\Modules\Tpv\Models\Venta;
+use App\Modules\VentasPlazos\Models\PlanPagoCliente;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -37,13 +39,10 @@ class ListadosUniformesTest extends TestCase
         'api/v1/categorias',
         'api/v1/cupones',
         'api/v1/departamentos',
-        'api/v1/devoluciones',
         'api/v1/dispositivos-confiables',
-        'api/v1/gastos',
         'api/v1/metodos-pago',
         'api/v1/pedidos',
         'api/v1/permisos',
-        'api/v1/planes-pago-cliente',
         'api/v1/prestamos',
         'api/v1/proveedores',
         'api/v1/reglas-precio',
@@ -146,7 +145,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         $ids = [];
 
-        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver'] as $nombre) {
+        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver', 'devoluciones.ver', 'gastos.ver', 'ventas_plazos.ver'] as $nombre) {
             [$modulo, $accion] = explode('.', $nombre);
             $ids[] = Permiso::firstOrCreate(
                 ['nombre' => $nombre],
@@ -230,6 +229,16 @@ class ListadosUniformesTest extends TestCase
         GiftCard::factory()->create([
             'tenant_id' => $tenant->id,
             'cliente_id' => $cliente->id,
+        ]);
+        Gasto::factory()->create([
+            'sucursal_id' => $sucursal->id,
+            'usuario_id' => $auth->id,
+            'descripcion' => 'Gasto '.$token,
+        ]);
+        PlanPagoCliente::factory()->create([
+            'tenant_id' => $tenant->id,
+            'cliente_id' => $cliente->id,
+            'concepto' => 'Plan '.$token,
         ]);
         Terminal::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'nombre' => 'Terminal '.$token]);
         Usuario::factory()->create([
