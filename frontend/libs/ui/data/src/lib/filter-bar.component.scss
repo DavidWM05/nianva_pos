@@ -16,10 +16,10 @@
 }
 
 .ui-filter-bar__resumen {
-  color: var(--nv-texto-suave);
-  font-size: var(--nv-font-size-sm);
+  color: var(--nv-texto-suave); font-size: var(--nv-font-size-sm);
 }
 
 .ui-filter-bar__icono-limpiar {
   margin-inline-end: var(--nv-spacing-2);
 }
+.ui-filter-bar__secundarios{display:contents}.ui-filter-bar__toggle{display:none}@media (max-width: 767px){.ui-filter-bar__toggle{display:inline-flex}.ui-filter-bar__secundarios{display:none;flex-direction:column;width:100%;gap:var(--nv-spacing-2)}:host(.ui-filter-bar--secundarios-abiertos) .ui-filter-bar__secundarios{display:flex}}

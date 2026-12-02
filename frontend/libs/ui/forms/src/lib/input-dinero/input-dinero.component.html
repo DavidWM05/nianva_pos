@@ -7,6 +7,8 @@
     [value]="texto()"
     [disabled]="deshabilitado()"
     [attr.aria-required]="ariaRequerido() ? 'true' : null"
+    [attr.aria-label]="ariaLabel()"
+    [attr.placeholder]="placeholder()"
     [attr.aria-invalid]="ariaInvalido() ? 'true' : null"
     [attr.aria-describedby]="descritoPor()"
     (focus)="alEnfocar($event)"

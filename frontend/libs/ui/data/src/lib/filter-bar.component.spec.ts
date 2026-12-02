@@ -59,4 +59,31 @@ describe('FilterBarComponent', () => {
     const texto = (fixture.nativeElement.textContent ?? '').replace(/\s+/g, ' ').trim();
     expect(texto).toContain('Mostrando 0–0 de 0');
   });
+  it('muestra los filtros aplicados con su etiqueta legible', () => {
+    const fixture = render(true);
+    fixture.componentRef.setInput('filtrosAplicados', [
+      { etiqueta: 'activos', valor: '' },
+      { etiqueta: 'categoría', valor: 'Bebidas' },
+    ]);
+    fixture.detectChanges();
+
+    const texto = (fixture.nativeElement.textContent ?? '').replace(/\s+/g, ' ').trim();
+    expect(texto).toContain('Mostrando 26–50 de 1,234 · activos · categoría Bebidas');
+  });
+
+  it('pliega los filtros secundarios detras de Filtros (n)', () => {
+    const fixture = render();
+    fixture.componentRef.setInput('secundarios', 2);
+    fixture.detectChanges();
+    const toggle = fixture.nativeElement.querySelector('.ui-filter-bar__toggle') as HTMLButtonElement;
+
+    expect(toggle.textContent).toContain('Filtros (2)');
+    expect(fixture.nativeElement.classList.contains('ui-filter-bar--secundarios-abiertos')).toBe(false);
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.classList.contains('ui-filter-bar--secundarios-abiertos')).toBe(true);
+  });
+
 });

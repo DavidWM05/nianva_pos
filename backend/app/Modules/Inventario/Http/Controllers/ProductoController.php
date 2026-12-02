@@ -8,6 +8,9 @@ use App\Modules\Inventario\Http\Resources\ProductoResource;
 use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Nucleo\Services\TenantContext;
+use App\Modules\Nucleo\Support\Listado;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
@@ -18,8 +21,21 @@ use Illuminate\Http\Request;
  */
 class ProductoController extends Controller
 {
-    private const CAMPOS_ORDENABLES = ['nombre', 'precio_venta', 'stock_total'];
+    private const CAMPOS_ORDENABLES = ['nombre', 'precio_venta', 'stock_total', 'created_at'];
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por nombre, codigo de barras/SKU o atributo de la variante.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden: nombre, precio_venta, stock_total o created_at.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
+    #[QueryParameter('filtro_nombre', type: 'string', description: 'Nombre o valor de atributo de la variante.')]
+    #[QueryParameter('filtro_activo', type: 'string', description: 'Activo (1) o inactivo (0); vacio para todos.')]
+    #[QueryParameter('filtro_categoria_id', type: 'integer', description: 'Categoria del tenant.')]
+    #[QueryParameter('filtro_departamento_id', type: 'integer', description: 'Departamento del tenant.')]
+    #[QueryParameter('filtro_precio_venta_min', type: 'float', description: 'Precio de venta minimo.')]
+    #[QueryParameter('filtro_precio_venta_max', type: 'float', description: 'Precio de venta maximo.')]
+    #[QueryParameter('filtro_con_existencia', type: 'boolean', description: 'Solo productos con existencia.')]
+    #[QueryParameter('filtro_agotados', type: 'boolean', description: 'Solo productos agotados.')]
     public function index(Request $request)
     {
         $query = Producto::query()
@@ -37,41 +53,67 @@ class ProductoController extends Controller
             )
             ->with(['categoria:id,nombre', 'departamento:id,nombre']);
 
-        if ($nombre = $request->query('filtro_nombre')) {
-            // ARQ-07: tambien por el valor de atributo de alguna variante ("M", "Rojo", "1/2 pulgada").
-            $query->where(fn ($q) => $q
-                ->where('nombre', 'like', "%{$nombre}%")
-                ->orWhereHas('variantes.valoresAtributo.valor', fn ($v) => $v->where('valor', 'like', "%{$nombre}%")));
-        }
-
-        if ($categoriaId = $request->query('filtro_categoria_id')) {
-            $query->where('categoria_id', $categoriaId);
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('nombre');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
-        $usuario = $request->user();
-
-        return response()->json([
-            'data' => ProductoResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => [
-                    'crear' => $usuario->tienePermiso('inventario.crear'),
-                    'editar' => $usuario->tienePermiso('inventario.editar'),
-                    'eliminar' => $usuario->tienePermiso('inventario.eliminar'),
+        $listado = Listado::aplicar(
+            $request,
+            $query,
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'nombre',
+                'filtros' => [
+                    'nombre' => [
+                        'operador' => 'like',
+                        'columnas' => ['nombre'],
+                        'relaciones' => [
+                            // ARQ-07: tambien por el valor de atributo de alguna variante ("M", "Rojo", "1/2 pulgada").
+                            ['relacion' => 'variantes.valoresAtributo.valor', 'columna' => 'valor'],
+                        ],
+                    ],
+                    'activo' => '=',
+                    'categoria_id' => ['operador' => 'relacion', 'tabla' => 'categorias'],
+                    'departamento_id' => ['operador' => 'relacion', 'tabla' => 'departamentos'],
+                    'precio_venta' => ['operador' => 'rango'],
+                ],
+                'busqueda' => [
+                    'nombre',
+                    ['relacion' => 'variantes', 'columna' => 'codigo_barras'],
+                    ['relacion' => 'variantes.valoresAtributo.valor', 'columna' => 'valor'],
+                ],
+                'filtros_por_defecto' => ['activo' => true],
+                'alcances' => [
+                    'con_existencia' => [
+                        'parametro' => 'filtro_con_existencia',
+                        'aplicar' => fn (Builder $consulta) => $consulta->whereHas(
+                            'variantes.stock',
+                            fn (Builder $stock) => $stock->where('stock_actual', '>', 0),
+                        ),
+                    ],
+                    'agotados' => [
+                        'parametro' => 'filtro_agotados',
+                        'aplicar' => fn (Builder $consulta) => $consulta->whereDoesntHave(
+                            'variantes.stock',
+                            fn (Builder $stock) => $stock->where('stock_actual', '>', 0),
+                        ),
+                    ],
                 ],
             ],
-        ]);
+            $this->permisosDe($request),
+        );
+
+        return ProductoResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
+    }
+
+    /**
+     * @return array{crear: bool, editar: bool, eliminar: bool}
+     */
+    private function permisosDe(Request $request): array
+    {
+        $usuario = $request->user();
+
+        return [
+            'crear' => $usuario->tienePermiso('inventario.crear'),
+            'editar' => $usuario->tienePermiso('inventario.editar'),
+            'eliminar' => $usuario->tienePermiso('inventario.eliminar'),
+        ];
     }
 
     public function show(Request $request, Producto $producto)

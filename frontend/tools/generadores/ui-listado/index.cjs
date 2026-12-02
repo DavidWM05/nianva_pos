@@ -68,12 +68,12 @@ import {
   CambioListado,
   ColumnaListado,
   FilterBarComponent,
+  FiltroBusquedaComponent,
   MetaListado,
   TablaComponent,
   parametrosListado,
 } from '@nianva/ui-data';
 import { PageComponent, PageHeaderComponent } from '@nianva/ui-layout';
-import { CampoComponent } from '@nianva/ui-forms';
 
 import { ${Entidad}ListadoService } from '../../${o.entidad}-listado.service';
 import { ${Entidad} } from '../../${o.entidad}.types';
@@ -85,7 +85,7 @@ import { ${Entidad} } from '../../${o.entidad}.types';
 @Component({
   selector: 'nucleo-${o.plural}-listado',
   standalone: true,
-  imports: [PageHeaderComponent, PageComponent, FilterBarComponent, TablaComponent, BotonCrearComponent, CampoComponent],
+  imports: [PageHeaderComponent, PageComponent, FilterBarComponent, FiltroBusquedaComponent, TablaComponent, BotonCrearComponent],
   templateUrl: './${o.plural}-listado.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -171,16 +171,12 @@ export class ${Plural}ListadoComponent {
 
 <ui-page [estado]="fallo() ? 'error' : 'listo'" forma="listado" (reintentar)="cargar()">
   <ui-filter-bar [meta]="meta()" [hayFiltros]="hayFiltros()" (limpiar)="limpiar()">
-    <ui-campo #campoBuscar etiqueta="Buscar">
-      <input
-        #buscador
-        [id]="campoBuscar.controlId()"
-        type="search"
-        placeholder="Buscar"
-        [value]="busqueda()"
-        (keyup.enter)="buscar(buscador.value)"
-      />
-    </ui-campo>
+    <ui-filtro-busqueda
+      etiqueta="Buscar"
+      placeholder="Buscar"
+      [valor]="busqueda()"
+      (cambio)="buscar($event)"
+    />
   </ui-filter-bar>
 
   <ui-tabla

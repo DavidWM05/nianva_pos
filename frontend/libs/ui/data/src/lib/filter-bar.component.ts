@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { CantidadPipe } from '@nianva/ui-format';
 
 import { MetaListado } from './listado.types';
+import { FiltroAplicado } from './filtros.types';
 
 @Component({
   selector: 'ui-filter-bar',
@@ -13,9 +14,21 @@ import { MetaListado } from './listado.types';
       <div class="ui-filter-bar__filtros">
         <ng-content />
       </div>
+      @if (secundarios() > 0) {
+        <button class="ui-filter-bar__toggle" matButton="text" type="button" (click)="alternarSecundarios()">
+          <i class="pi pi-filter" matButtonIcon aria-hidden="true"></i>
+          <span>Filtros ({{ secundarios() }})</span>
+        </button>
+      }
+      <div class="ui-filter-bar__secundarios">
+        <ng-content select="[secundario]" />
+      </div>
       <div class="ui-filter-bar__resumen">
         <span>
           Mostrando {{ inicio() | cantidad }}–{{ fin() | cantidad }} de {{ total() | cantidad }}
+          @for (filtro of filtrosAplicados(); track $index) {
+            · {{ filtro.etiqueta }} {{ filtro.valor }}
+          }
         </span>
         @if (hayFiltros()) {
           <button matButton="text" type="button" (click)="limpiar.emit()">
@@ -27,12 +40,19 @@ import { MetaListado } from './listado.types';
     </div>
   `,
   styleUrl: './filter-bar.component.scss',
+  host: {
+    '[class.ui-filter-bar--secundarios-abiertos]': 'abiertos()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FilterBarComponent {
   readonly meta = input<MetaListado | null>(null);
   readonly hayFiltros = input(false);
+  readonly filtrosAplicados = input<readonly FiltroAplicado[]>([]);
+  readonly secundarios = input(0);
   readonly limpiar = output<void>();
+
+  protected readonly abiertos = signal(false);
 
   protected readonly total = () => this.meta()?.total ?? 0;
   protected readonly inicio = () => {
@@ -43,4 +63,8 @@ export class FilterBarComponent {
     const meta = this.meta();
     return meta === null ? 0 : Math.min(meta.total, meta.page * meta.rows);
   };
+
+  protected alternarSecundarios(): void {
+    this.abiertos.update((abiertos) => !abiertos);
+  }
 }

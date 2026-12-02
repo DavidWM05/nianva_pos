@@ -141,7 +141,7 @@ test('inventario productos: crear variante, registrar compra y consultar su kard
   await expect(page.locator('nucleo-audit-log-viewer')).toBeVisible();
   await capturarPantalla50m(page, 'producto-auditoria');
   await abrirPantalla(page, '/inventario');
-  await page.getByPlaceholder('Buscar por nombre...').fill(nombre);
+  await page.getByRole('searchbox').fill(nombre);
   await expect(
     page.getByRole('cell', { name: nombre, exact: true }),
   ).toBeVisible();
@@ -154,7 +154,7 @@ test('inventario productos: crear variante, registrar compra y consultar su kard
   await page.locator('ui-confirm-dialog [data-cancelar]').click();
   await expect(page.locator('ui-confirm-dialog')).toBeHidden();
   await page
-    .getByPlaceholder('Buscar por nombre...')
+    .getByRole('searchbox')
     .fill('PRODUCTO-INEXISTENTE-50M');
   await expect(page.locator('ui-empty')).toBeVisible();
   await capturarPantalla50m(page, 'productos-vacio');

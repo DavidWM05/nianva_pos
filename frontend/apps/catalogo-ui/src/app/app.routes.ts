@@ -34,6 +34,10 @@ export const appRoutes: Routes = [
     loadComponent: () => import('./paginas/data.page').then((m) => m.DataPage),
   },
   {
+    path: 'filtros',
+    loadComponent: () => import('./paginas/filtros.page').then((m) => m.FiltrosPage),
+  },
+  {
     path: 'forms',
     loadComponent: () => import('./paginas/forms.page').then((m) => m.FormsPage),
   },

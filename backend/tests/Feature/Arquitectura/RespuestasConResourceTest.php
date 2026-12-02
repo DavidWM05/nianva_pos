@@ -39,7 +39,7 @@ class RespuestasConResourceTest extends TestCase
         'app/Modules/Inventario/Http/Controllers/CompraController.php' => 1,
         'app/Modules/Inventario/Http/Controllers/DepartamentoController.php' => 3,
         'app/Modules/Inventario/Http/Controllers/KardexController.php' => 1,
-        'app/Modules/Inventario/Http/Controllers/ProductoController.php' => 2,
+        'app/Modules/Inventario/Http/Controllers/ProductoController.php' => 1,
         'app/Modules/Inventario/Http/Controllers/ProveedorController.php' => 2,
         'app/Modules/NotasCredito/Http/Controllers/NotaCreditoController.php' => 2,
         'app/Modules/Nucleo/Http/Controllers/ConfiguracionSeguridadController.php' => 2,

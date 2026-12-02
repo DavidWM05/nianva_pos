@@ -1,4 +1,4 @@
-import { RespuestaDe, CuerpoDe } from '@nianva/api-contrato';
+import { CuerpoDe, operations, RespuestaDe } from '@nianva/api-contrato';
 import { ConsultaPagina, urlApi } from '@nianva/core-http';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -26,6 +26,13 @@ export interface ProductoFormPayload {
   sin_descuento?: boolean;
 }
 
+export type FiltrosProductos = NonNullable<operations['producto.index']['parameters']['query']>;
+
+export interface ConsultaProductos extends ConsultaPagina {
+  /** Filtros ya traducidos a las claves del contrato. */
+  filtros?: FiltrosProductos;
+}
+
 export interface VarianteFormPayload {
   precio_venta?: number | null;
   costo?: number | null;
@@ -40,7 +47,7 @@ export class ProductoService {
 
   /** Mismo contrato que ClienteService.listar() -- ver el reporte de CRM. */
   listar(
-    evento: ConsultaPagina,
+    evento: ConsultaProductos,
     busqueda: string,
   ): Observable<ProductosPagina> {
     const rows = evento.rows || 25;
@@ -54,7 +61,12 @@ export class ProductoService {
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
     if (busqueda.trim()) {
-      params = params.set('filtro_nombre', busqueda.trim());
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
@@ -68,6 +80,7 @@ export class ProductoService {
           return {
             data: r.data,
             total: r.meta.total,
+            filtrosAplicados: r.meta.filtros_aplicados,
             permisos: r.meta.permisos,
           };
         }),
