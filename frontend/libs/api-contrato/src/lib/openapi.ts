@@ -6011,7 +6011,30 @@ export interface operations {
     "cotizacion.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por numero de cotizacion o nombre del cliente. */
+                q?: string;
+                /** @description Campo de orden: id, total, created_at o fecha_vencimiento. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Estado: pendiente, convertida, vencida o anulada; vacio para todos. */
+                filtro_estado?: string;
+                /** @description Ulid del cliente. */
+                filtro_cliente_id?: string;
+                /** @description Numero de cotizacion. */
+                filtro_numero_cotizacion?: string;
+                /** @description Nombre del cliente. */
+                filtro_cliente?: string;
+                /** @description Solo cotizaciones vencidas por estado o fecha. */
+                filtro_vencidas?: boolean;
+                /** @description Fecha de creacion desde. */
+                desde?: string;
+                /** @description Fecha de creacion hasta. */
+                hasta?: string;
             };
             header?: never;
             path?: never;
@@ -6019,6 +6042,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `CotizacionResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6028,6 +6052,9 @@ export interface operations {
                         data: components["schemas"]["CotizacionResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 [key: string]: boolean;
                             };
@@ -6783,7 +6810,30 @@ export interface operations {
     "cuentaPagar.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por folio de la compra o razon social del proveedor. */
+                q?: string;
+                /** @description Campo de orden: id, monto_total, saldo_pendiente, fecha_vencimiento o created_at. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Estado: pendiente, pagada o anulada; vacio para todos. */
+                filtro_estado?: string;
+                /** @description Id interno del proveedor del tenant. */
+                filtro_proveedor_id?: number;
+                /** @description Solo cuentas pendientes vencidas. */
+                vencidas?: boolean;
+                /** @description Vencimiento desde. */
+                filtro_fecha_vencimiento_desde?: string;
+                /** @description Vencimiento hasta. */
+                filtro_fecha_vencimiento_hasta?: string;
+                /** @description Saldo pendiente minimo. */
+                filtro_saldo_pendiente_min?: number;
+                /** @description Razon social del proveedor. */
+                filtro_proveedor?: string;
             };
             header?: never;
             path?: never;
@@ -6791,6 +6841,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `CuentaPagarResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -6800,6 +6851,9 @@ export interface operations {
                         data: components["schemas"]["CuentaPagarResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 [key: string]: boolean;
                             };

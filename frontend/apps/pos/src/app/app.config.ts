@@ -24,6 +24,7 @@ import { provideFormatoRegionalDeSesion } from './auth/formato-regional-de-sesio
 import {
   BUSCADOR_CATEGORIA,
   BUSCADOR_CLIENTE,
+  BUSCADOR_PROVEEDOR,
   BUSCADOR_DEPARTAMENTO,
   BUSCADOR_LISTA_PRECIO,
   BUSCADOR_METODO_PAGO,
@@ -39,6 +40,7 @@ import {
 } from './core/buscadores-entidad.tokens';
 import { MetodoPagoBuscadorService } from './modules/administracion/metodo-pago-buscador.service';
 import { SucursalBuscadorService } from './modules/administracion/sucursal-buscador.service';
+import { ProveedorBuscadorService } from './modules/inventario/proveedor-buscador.service';
 import { UsuarioBuscadorService } from './modules/administracion/usuario-buscador.service';
 import { ClienteBuscadorService } from './modules/crm/cliente-buscador.service';
 import { CategoriaBuscadorService } from './modules/inventario/categoria-buscador.service';
@@ -79,6 +81,7 @@ export const appConfig: ApplicationConfig = {
     { provide: BUSCADOR_DEPARTAMENTO, useExisting: DepartamentoBuscadorService },
     { provide: BUSCADOR_LISTA_PRECIO, useExisting: ListaPrecioBuscadorService },
     { provide: BUSCADOR_CLIENTE, useExisting: ClienteBuscadorService },
+    { provide: BUSCADOR_PROVEEDOR, useExisting: ProveedorBuscadorService },
     { provide: BUSCADOR_SUCURSAL, useExisting: SucursalBuscadorService },
     { provide: BUSCADOR_METODO_PAGO, useExisting: MetodoPagoBuscadorService },
     { provide: BUSCADOR_USUARIO, useExisting: UsuarioBuscadorService },

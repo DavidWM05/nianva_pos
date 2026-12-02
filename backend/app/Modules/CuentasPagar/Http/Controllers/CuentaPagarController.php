@@ -17,7 +17,10 @@ use App\Modules\Nucleo\Http\Requests\ConsultarReporteTenantRequest;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\Planes;
 use App\Modules\Nucleo\Support\DecimalApi;
+use App\Modules\Nucleo\Support\Listado;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Dedoc\Scramble\Attributes\Response;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -26,40 +29,61 @@ class CuentaPagarController extends Controller
 {
     private const CAMPOS_ORDENABLES = ['id', 'monto_total', 'saldo_pendiente', 'fecha_vencimiento', 'created_at'];
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por folio de la compra o razon social del proveedor.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden: id, monto_total, saldo_pendiente, fecha_vencimiento o created_at.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
+    #[QueryParameter('filtro_estado', type: 'string', description: 'Estado: pendiente, pagada o anulada; vacio para todos.')]
+    #[QueryParameter('filtro_proveedor_id', type: 'integer', description: 'Id interno del proveedor del tenant.')]
+    #[QueryParameter('vencidas', type: 'boolean', description: 'Solo cuentas pendientes vencidas.')]
+    #[QueryParameter('filtro_fecha_vencimiento_desde', type: 'string', format: 'date', description: 'Vencimiento desde.')]
+    #[QueryParameter('filtro_fecha_vencimiento_hasta', type: 'string', format: 'date', description: 'Vencimiento hasta.')]
+    #[QueryParameter('filtro_saldo_pendiente_min', type: 'float', description: 'Saldo pendiente minimo.')]
+    #[QueryParameter('filtro_proveedor', type: 'string', description: 'Razon social del proveedor.')]
     public function index(Request $request)
     {
-        $query = CuentaPagar::query()->with(['proveedor:id,razon_social', 'compra:id,ulid,folio']);
-
-        if ($estado = $request->query('filtro_estado')) {
-            $query->where('estado', $estado);
-        }
-
-        if ($proveedorId = $request->query('filtro_proveedor_id')) {
-            $query->where('proveedor_id', $proveedorId);
-        }
-
-        if ($proveedor = $request->query('filtro_proveedor')) {
-            $query->whereHas('proveedor', fn ($p) => $p->where('razon_social', 'like', "%{$proveedor}%"));
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderByDesc('id');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => CuentaPagarResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => $this->permisosDe($request, 'cuentas_pagar', ['ver', 'registrar_pago']),
+        $listado = Listado::aplicar(
+            $request,
+            CuentaPagar::query()->with(['proveedor:id,razon_social', 'compra:id,ulid,folio']),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'id',
+                'direccion_por_defecto' => 'desc',
+                'filtros' => [
+                    'proveedor_id' => [
+                        'operador' => 'relacion',
+                        'tabla' => 'proveedores',
+                        'relacion' => 'proveedor',
+                        'columna' => 'id',
+                    ],
+                    'proveedor' => [
+                        'operador' => 'like',
+                        'columnas' => [],
+                        'relaciones' => [['relacion' => 'proveedor', 'columna' => 'razon_social']],
+                    ],
+                    'estado' => '=',
+                    'fecha_vencimiento' => ['operador' => 'rango_fechas'],
+                    'saldo_pendiente' => ['operador' => 'rango'],
+                ],
+                'filtros_por_defecto' => ['estado' => 'pendiente'],
+                'busqueda' => [
+                    ['relacion' => 'compra', 'columna' => 'folio'],
+                    ['relacion' => 'proveedor', 'columna' => 'razon_social'],
+                ],
+                'alcances' => [
+                    'vencidas' => [
+                        'parametro' => 'vencidas',
+                        'aplicar' => fn (Builder $consulta) => $consulta
+                            ->where('estado', 'pendiente')
+                            ->whereDate('fecha_vencimiento', '<', now()->toDateString()),
+                    ],
+                ],
             ],
-        ]);
+            $this->permisosDe($request, 'cuentas_pagar', ['ver', 'registrar_pago']),
+        );
+
+        return CuentaPagarResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function show(CuentaPagar $cuentaPagar)

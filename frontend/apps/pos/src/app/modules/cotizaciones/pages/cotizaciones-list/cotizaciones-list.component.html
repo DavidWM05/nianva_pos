@@ -1,5 +1,59 @@
-<ui-page-header clave="cotizaciones">@if (permisos().crear) { <ui-btn-crear acciones objeto="cotización" genero="f" ruta="/cotizaciones/crear" /> }</ui-page-header>
+<ui-page-header clave="cotizaciones">
+  @if (permisos().crear) {
+    <ui-btn-crear acciones objeto="cotización" genero="f" ruta="/cotizaciones/crear" />
+  }
+</ui-page-header>
 <ui-page [estado]="estado()" forma="listado" (reintentar)="reintentar()">
-  <ui-filter-bar [meta]="meta()"><ui-campo #buscador etiqueta="Buscar por número"><input type="search" [id]="buscador.controlId()" placeholder="Buscar por número..." [value]="busqueda()" (input)="onBuscarInput($any($event.target).value)" /></ui-campo><ui-campo etiqueta="Estado"><ui-select-filtro [opciones]="estados" [ngModel]="estadoFiltro()" (ngModelChange)="onEstadoCambio($event)" /></ui-campo></ui-filter-bar>
-  <ui-tabla [columnas]="columnas" [filas]="filas()" [meta]="meta()" [cargando]="loading()" mensajeVacio="No hay cotizaciones que coincidan con la búsqueda." (cambio)="onCambio($event)" (accion)="verFila($event.fila)" />
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="3"
+    (limpiar)="limpiarFiltros()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por número o cliente"
+      placeholder="Número o nombre del cliente..."
+      clase="cotizaciones-list__buscar"
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="estadoFiltro()"
+      (cambio)="onEstadoCambio($event)"
+    />
+    <ui-filtro-seleccion
+      secundario
+      etiqueta="Vencidas"
+      [opciones]="vencidasOpciones"
+      [valor]="soloVencidas() ? '1' : ''"
+      (cambio)="onVencidasSeleccion($event)"
+    />
+    <ui-filtro-rango
+      secundario
+      tipo="fecha"
+      etiqueta="Fecha de creación"
+      [desde]="fechaDesde()"
+      [hasta]="fechaHasta()"
+      (cambio)="onFechaCambio($event)"
+    />
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
+    />
+  </ui-filter-bar>
+  <ui-tabla
+    [columnas]="columnas"
+    [filas]="filas()"
+    [meta]="meta()"
+    [cargando]="loading()"
+    [mostrarOrdenTarjetas]="false"
+    mensajeVacio="No hay cotizaciones que coincidan con el filtro."
+    (cambio)="onCambio($event)"
+    (accion)="irADetalle($event.fila)"
+  />
 </ui-page>

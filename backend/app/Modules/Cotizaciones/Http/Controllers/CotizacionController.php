@@ -13,6 +13,9 @@ use App\Modules\Cotizaciones\Http\Requests\ConvertirCotizacionRequest;
 use App\Modules\Cotizaciones\Http\Requests\CrearCotizacionRequest;
 use App\Modules\Cotizaciones\Http\Resources\CotizacionResource;
 use App\Modules\Cotizaciones\Models\Cotizacion;
+use App\Modules\Nucleo\Support\Listado;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
@@ -26,53 +29,70 @@ class CotizacionController extends Controller
 {
     private const CAMPOS_ORDENABLES = ['id', 'total', 'created_at', 'fecha_vencimiento'];
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por numero de cotizacion o nombre del cliente.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden: id, total, created_at o fecha_vencimiento.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
+    #[QueryParameter('filtro_estado', type: 'string', description: 'Estado: pendiente, convertida, vencida o anulada; vacio para todos.')]
+    #[QueryParameter('filtro_cliente_id', type: 'string', description: 'Ulid del cliente.')]
+    #[QueryParameter('filtro_numero_cotizacion', type: 'string', description: 'Numero de cotizacion.')]
+    #[QueryParameter('filtro_cliente', type: 'string', description: 'Nombre del cliente.')]
+    #[QueryParameter('filtro_vencidas', type: 'boolean', description: 'Solo cotizaciones vencidas por estado o fecha.')]
+    #[QueryParameter('desde', type: 'string', format: 'date', description: 'Fecha de creacion desde.')]
+    #[QueryParameter('hasta', type: 'string', format: 'date', description: 'Fecha de creacion hasta.')]
     public function index(Request $request)
     {
-        $query = Cotizacion::query()->with(['cliente:id,ulid,nombre']);
+        $hoy = now()->toDateString();
 
-        if ($estado = $request->query('filtro_estado')) {
-            $query->where('estado', $estado);
-        }
-
-        if ($clienteId = $request->query('filtro_cliente_id')) {
-            // DAT-08: el filtro recibe el ulid publicado del cliente.
-            $query->whereHas('cliente', fn ($q) => $q->where('ulid', strtolower((string) $clienteId)));
-        }
-
-        if ($desde = $request->query('desde')) {
-            $query->whereDate('created_at', '>=', $desde);
-        }
-
-        if ($hasta = $request->query('hasta')) {
-            $query->whereDate('created_at', '<=', $hasta);
-        }
-
-        if ($numero = $request->query('filtro_numero_cotizacion')) {
-            $query->where('numero_cotizacion', 'like', "%{$numero}%");
-        }
-
-        if ($cliente = $request->query('filtro_cliente')) {
-            $query->whereHas('cliente', fn ($c) => $c->where('nombre', 'like', "%{$cliente}%"));
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderByDesc('id');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => CotizacionResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => $this->permisosDe($request, 'cotizaciones', ['ver', 'crear', 'editar', 'eliminar', 'convertir', 'precio_manual']),
+        $listado = Listado::aplicar(
+            $request,
+            Cotizacion::query()->with(['cliente:id,ulid,nombre']),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'id',
+                'direccion_por_defecto' => 'desc',
+                'filtros' => [
+                    // DAT-08: el filtro recibe el ulid publicado del cliente.
+                    // Correccion (UI19-H6c2a): Listado valida el ulid y aplica el whereHas.
+                    'cliente_id' => [
+                        'operador' => 'relacion',
+                        'tabla' => 'clientes',
+                        'relacion' => 'cliente',
+                        'columna' => 'ulid',
+                        'columna_validacion' => 'ulid',
+                    ],
+                    'numero_cotizacion' => 'like',
+                    'cliente' => [
+                        'operador' => 'like',
+                        'columnas' => [],
+                        'relaciones' => [['relacion' => 'cliente', 'columna' => 'nombre']],
+                    ],
+                    'estado' => '=',
+                    'created_at' => ['operador' => 'rango_fechas', 'desde' => 'desde', 'hasta' => 'hasta'],
+                ],
+                'busqueda' => [
+                    'numero_cotizacion',
+                    ['relacion' => 'cliente', 'columna' => 'nombre'],
+                ],
+                'alcances' => [
+                    'vencidas' => [
+                        'parametro' => 'filtro_vencidas',
+                        'aplicar' => function (Builder $consulta) use ($hoy): void {
+                            $consulta->where(function (Builder $subconsulta) use ($hoy): void {
+                                $subconsulta->where('estado', 'vencida')
+                                    ->orWhere(fn (Builder $pendiente) => $pendiente
+                                        ->where('estado', 'pendiente')
+                                        ->whereDate('fecha_vencimiento', '<', $hoy));
+                            });
+                        },
+                    ],
+                ],
             ],
-        ]);
+            $this->permisosDe($request, 'cotizaciones', ['ver', 'crear', 'editar', 'eliminar', 'convertir', 'precio_manual']),
+        );
+
+        return CotizacionResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function store(CrearCotizacionRequest $request, CrearCotizacion $action)

@@ -17,9 +17,9 @@ test('cotizaciones: crear, buscar, abrir y editar una cotización', async ({
   const errores = vigilarErrores(page);
   await abrirPantalla(page, '/cotizaciones');
   await capturarPantalla50f(page, 'cotizaciones-lista');
-  await page.getByPlaceholder('Buscar por número...').fill('E2E-INEXISTENTE');
+  await page.locator('.cotizaciones-list__buscar').fill('E2E-INEXISTENTE');
   await expect(
-    page.getByText('No hay cotizaciones que coincidan con la búsqueda.'),
+    page.getByText('No hay cotizaciones que coincidan con el filtro.'),
   ).toBeVisible({ timeout: 20000 });
   await capturarPantalla50f(page, 'cotizaciones-vacio');
   await page.getByRole('button', { name: /Nueva cotización$/ }).click();
@@ -64,7 +64,7 @@ test('cotizaciones: crear, buscar, abrir y editar una cotización', async ({
     page.getByText(observaciones + ' editada', { exact: true }),
   ).toBeVisible({ timeout: 20000 });
   await abrirPantalla(page, '/cotizaciones');
-  await page.getByPlaceholder('Buscar por número...').fill(numero);
+  await page.locator('.cotizaciones-list__buscar').fill(numero);
   const fila = page
     .getByRole('row')
     .filter({ has: page.getByRole('cell', { name: numero, exact: true }) });

@@ -3,10 +3,14 @@
 namespace Tests\Feature\Arquitectura;
 
 use App\Modules\Apartados\Models\Apartado;
+use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Models\Cliente;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
+use App\Modules\CuentasPagar\Models\CuentaPagar;
 use App\Modules\Inventario\Models\Atributo;
+use App\Modules\Inventario\Models\Compra;
 use App\Modules\Inventario\Models\Producto;
+use App\Modules\Inventario\Models\Proveedor;
 use App\Modules\Nucleo\Models\Permiso;
 use App\Modules\Nucleo\Models\Rol;
 use App\Modules\Nucleo\Models\Sucursal;
@@ -28,8 +32,6 @@ class ListadosUniformesTest extends TestCase
     private const PENDIENTES = [
         'api/v1/auditoria',
         'api/v1/categorias',
-        'api/v1/cotizaciones',
-        'api/v1/cuentas-pagar',
         'api/v1/cupones',
         'api/v1/departamentos',
         'api/v1/devoluciones',
@@ -143,7 +145,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         $ids = [];
 
-        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver'] as $nombre) {
+        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver'] as $nombre) {
             [$modulo, $accion] = explode('.', $nombre);
             $ids[] = Permiso::firstOrCreate(
                 ['nombre' => $nombre],
@@ -184,6 +186,25 @@ class ListadosUniformesTest extends TestCase
         CuentaCobrar::factory()->create([
             'tenant_id' => $tenant->id,
             'venta_id' => $ventaListado->id,
+            'cliente_id' => $cliente->id,
+        ]);
+        $proveedorListado = Proveedor::factory()->create(['tenant_id' => $tenant->id, 'razon_social' => 'Proveedor '.$token]);
+        $compraListado = Compra::factory()->create([
+            'tenant_id' => $tenant->id,
+            'proveedor_id' => $proveedorListado->id,
+            'sucursal_id' => $sucursal->id,
+            'usuario_id' => $auth->id,
+            'total' => 100,
+        ]);
+        CuentaPagar::factory()->create([
+            'tenant_id' => $tenant->id,
+            'compra_id' => $compraListado->id,
+            'proveedor_id' => $proveedorListado->id,
+        ]);
+        Cotizacion::factory()->create([
+            'tenant_id' => $tenant->id,
+            'sucursal_id' => $sucursal->id,
+            'usuario_id' => $auth->id,
             'cliente_id' => $cliente->id,
         ]);
         Terminal::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'nombre' => 'Terminal '.$token]);
