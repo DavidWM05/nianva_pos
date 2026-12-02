@@ -139,6 +139,25 @@
 - **Verifica:** un test de contrato de `/v1/sesion` por plan.
 - **Desde:** Fase 2; los límites, en la Fase 7.
 
+### API-10 · Registros inactivos en operaciones nuevas
+- **Regla:**
+  - un registro maestro inactivo (`activo = false`: cliente, producto, proveedor, método de
+    pago…) no se usa en una operación nueva (venta, apartado, cotización, compra…);
+  - el servidor es quien lo impide: la Action o el FormRequest rechaza el registro inactivo con
+    un error de negocio con su `error_code` (API-03), no solo la pantalla;
+  - los buscadores y selectores para una operación nueva piden solo activos;
+  - los filtros de listados, los reportes, el detalle de documentos existentes y las cuentas
+    (CxC, CxP) siguen mostrando los inactivos: un cliente dado de baja puede tener saldo o
+    historial;
+  - desactivar un registro no modifica los documentos que ya lo usan.
+- **Por qué:** en UI-19 (H6c1a, hallazgo T1) el buscador de clientes del TPV ofrecía clientes
+  inactivos, y nada en el servidor impedía venderles.
+- **Verifica:** por cada operación, un test de feature que manda un registro inactivo y espera
+  el `error_code`, y uno que confirma que el listado con `filtro_activo=` vacío lo sigue
+  mostrando.
+- **Desde:** UI-19 H5 (B4); cada operación la cumple al tocarse, con clientes en venta y
+  apartado primero.
+
 ## Excepciones
 
 Ninguna acordada.
