@@ -7,10 +7,13 @@ use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Models\Cliente;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
+use App\Modules\Devoluciones\Models\Devolucion;
+use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\Compra;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\Proveedor;
+use App\Modules\NotasCredito\Models\NotaCredito;
 use App\Modules\Nucleo\Models\Permiso;
 use App\Modules\Nucleo\Models\Rol;
 use App\Modules\Nucleo\Models\Sucursal;
@@ -37,9 +40,7 @@ class ListadosUniformesTest extends TestCase
         'api/v1/devoluciones',
         'api/v1/dispositivos-confiables',
         'api/v1/gastos',
-        'api/v1/gift-cards',
         'api/v1/metodos-pago',
-        'api/v1/notas-credito',
         'api/v1/pedidos',
         'api/v1/permisos',
         'api/v1/planes-pago-cliente',
@@ -145,7 +146,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         $ids = [];
 
-        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver'] as $nombre) {
+        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver'] as $nombre) {
             [$modulo, $accion] = explode('.', $nombre);
             $ids[] = Permiso::firstOrCreate(
                 ['nombre' => $nombre],
@@ -205,6 +206,29 @@ class ListadosUniformesTest extends TestCase
             'tenant_id' => $tenant->id,
             'sucursal_id' => $sucursal->id,
             'usuario_id' => $auth->id,
+            'cliente_id' => $cliente->id,
+        ]);
+        $clienteNota = Cliente::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Cliente nota']);
+        $ventaNota = Venta::factory()->create([
+            'tenant_id' => $tenant->id,
+            'sucursal_id' => $sucursal->id,
+            'usuario_id' => $auth->id,
+            'cliente_id' => $clienteNota->id,
+        ]);
+        $devolucionNota = Devolucion::factory()->create([
+            'tenant_id' => $tenant->id,
+            'sucursal_id' => $sucursal->id,
+            'usuario_id' => $auth->id,
+            'venta_id' => $ventaNota->id,
+            'folio' => 'DEV-'.$token,
+        ]);
+        NotaCredito::factory()->create([
+            'tenant_id' => $tenant->id,
+            'cliente_id' => $clienteNota->id,
+            'devolucion_id' => $devolucionNota->id,
+        ]);
+        GiftCard::factory()->create([
+            'tenant_id' => $tenant->id,
             'cliente_id' => $cliente->id,
         ]);
         Terminal::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'nombre' => 'Terminal '.$token]);

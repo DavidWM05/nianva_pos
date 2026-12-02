@@ -42,7 +42,7 @@ describe('NotasCreditoListComponent', () => {
         ...proveedoresDePantalla(),
         provideRouter([]),
         { provide: NotaCreditoService, useValue: notaCreditoService },
-        { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
+        { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: (id: string) => of({ id, nombre: 'Cliente' }) } },
       ],
     }).compileComponents();
 
@@ -64,7 +64,34 @@ describe('NotasCreditoListComponent', () => {
     fixture.componentInstance.onClienteSeleccionado(ulidDePrueba(9));
 
     expect(notaCreditoService.listar).toHaveBeenCalledTimes(2);
-    expect(notaCreditoService.listar).toHaveBeenLastCalledWith(expect.objectContaining({ first: 0 }), { clienteId: ulidDePrueba(9) });
+    expect(notaCreditoService.listar).toHaveBeenLastCalledWith(
+      expect.objectContaining({ first: 0, filtros: { filtro_estado: '', filtro_cliente_id: ulidDePrueba(9) } }),
+      '',
+    );
+  });
+
+  it('envia estado, con saldo y vencidas al servicio', async () => {
+    await crearComponente();
+
+    fixture.componentInstance.onEstadoCambio('activa');
+    fixture.componentInstance.onConSaldoSeleccion('1');
+    fixture.componentInstance.onVencidasSeleccion('1');
+
+    const [evento] = notaCreditoService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(evento['filtros']).toEqual({ filtro_estado: 'activa', filtro_con_saldo: true, filtro_vencidas: true });
+  });
+
+  it('envia la busqueda como q al servicio', async () => {
+    vi.useFakeTimers();
+    await crearComponente();
+
+    fixture.componentInstance.onBuscarInput('DEV-1');
+    vi.advanceTimersByTime(300);
+
+    const [evento, busqueda] = notaCreditoService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(busqueda).toBe('DEV-1');
+    expect(evento['filtros']).toEqual({ filtro_estado: '' });
+    vi.useRealTimers();
   });
 
   it('"Ver" navega al detalle de la nota de crédito', async () => {

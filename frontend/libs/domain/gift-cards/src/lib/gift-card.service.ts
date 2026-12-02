@@ -1,20 +1,24 @@
-import { RespuestaDe, CuerpoDe } from '@nianva/api-contrato';
+import { RespuestaDe, CuerpoDe, operations } from '@nianva/api-contrato';
 import { ConsultaPagina, urlApi, opcionesIdempotencia } from '@nianva/core-http';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
-import {
-  EstadoGiftCard,
-  GiftCard,
-  GiftCardEmitirPayload,
-} from './gift-card.types';
+import { GiftCard, GiftCardEmitirPayload } from './gift-card.types';
 
 export type PagoRecarga = CuerpoDe<'/gift-cards/{giftCard}/recargar', 'post'>['pagos'][number];
+
+export type FiltrosGiftCards = NonNullable<operations['giftCard.index']['parameters']['query']>;
+
+export interface ConsultaGiftCards extends ConsultaPagina {
+  filtros?: FiltrosGiftCards;
+}
 
 export interface GiftCardsPagina {
   data: GiftCard[];
   total: number;
+  filtrosAplicados?: Record<string, unknown>;
+  permisos?: Record<string, boolean>;
 }
 
 /**
@@ -31,14 +35,7 @@ export interface GiftCardsPagina {
 export class GiftCardService {
   private readonly http = inject(HttpClient);
 
-  listar(
-    evento: ConsultaPagina,
-    filtros: {
-      clienteId?: string | null;
-      estado?: EstadoGiftCard | null;
-      codigo?: string;
-    } = {},
-  ): Observable<GiftCardsPagina> {
+  listar(evento: ConsultaGiftCards, busqueda: string): Observable<GiftCardsPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
 
@@ -49,19 +46,18 @@ export class GiftCardService {
         .set('sort_field', evento.sortField)
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
-    if (filtros.clienteId) {
-      params = params.set('filtro_cliente_id', filtros.clienteId);
+    if (busqueda.trim()) {
+      params = params.set('q', busqueda.trim());
     }
-    if (filtros.estado) {
-      params = params.set('filtro_estado', filtros.estado);
-    }
-    if (filtros.codigo?.trim()) {
-      params = params.set('filtro_codigo', filtros.codigo.trim());
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
-      .get<RespuestaDe<'/gift-cards', 'get'>>(urlApi(`/gift-cards`), { params })
-      .pipe(map((r) => ({ data: r.data, total: r.meta.total })));
+      .get<RespuestaDe<'/gift-cards', 'get'>>(urlApi('/gift-cards'), { params })
+      .pipe(map((r) => ({ data: r.data, total: r.meta.total, filtrosAplicados: r.meta.filtros_aplicados, permisos: r.meta.permisos })));
   }
 
   obtener(id: string): Observable<GiftCard> {

@@ -111,7 +111,7 @@ test('saldos: emitir, buscar y recargar una gift card', async ({ page }) => {
   await page.reload();
   await expect(page.locator('dd').filter({ hasText: '$125.00' })).toBeVisible();
   await abrirPantalla(page, '/gift-cards');
-  await page.getByPlaceholder('Buscar por código...').fill(codigo!.trim());
+  await page.locator('.gift-cards-list__buscar').fill(codigo!.trim());
   await expect(
     page.getByRole('cell', { name: codigo!.trim(), exact: true }),
   ).toBeVisible();
@@ -224,7 +224,9 @@ test('saldos: listados, detalles y auditoría accesibles en escritorio y móvil'
         ? page.locator('.cuentas-cobrar-list__buscar')
         : ruta === 'cuentas-pagar'
           ? page.locator('.cuentas-pagar-list__buscar')
-          : page.getByPlaceholder(/Buscar por/);
+          : ruta === 'gift-cards'
+            ? page.locator('.gift-cards-list__buscar')
+            : page.getByPlaceholder(/Buscar por/);
       await buscador.fill('E2E-INEXISTENTE-50H');
       await expect(page.locator('ui-empty')).toBeVisible();
       await capturarPantalla50h(page, ruta + '-vacio');
