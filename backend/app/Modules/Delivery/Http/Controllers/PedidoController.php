@@ -9,51 +9,52 @@ use App\Modules\Delivery\Http\Requests\CrearPedidoRequest;
 use App\Modules\Delivery\Http\Resources\PedidoResource;
 use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Delivery\Services\PedidoService;
+use App\Modules\Nucleo\Support\Listado;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 class PedidoController extends Controller
 {
     private const CAMPOS_ORDENABLES = ['id', 'created_at', 'costo_delivery'];
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por numero de pedido o cliente.')]
+    #[QueryParameter('filtro_estado', type: 'string', description: 'Estado del pedido.')]
+    #[QueryParameter('filtro_repartidor_id', type: 'integer', description: 'Repartidor.')]
+    #[QueryParameter('filtro_cliente_id', type: 'string', description: 'Ulid del cliente.')]
+    #[QueryParameter('filtro_numero_pedido', type: 'string', description: 'Numero de pedido.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
     public function index(Request $request)
     {
-        $query = Pedido::query()->with(['cliente:id,ulid,nombre', 'repartidor:id,nombre']);
-
-        if ($estado = $request->query('filtro_estado')) {
-            $query->where('estado', $estado);
-        }
-
-        if ($repartidorId = $request->query('filtro_repartidor_id')) {
-            $query->where('repartidor_id', $repartidorId);
-        }
-
-        if ($clienteId = $request->query('filtro_cliente_id')) {
-            // DAT-08: el filtro recibe el ulid publicado del cliente.
-            $query->whereHas('cliente', fn ($q) => $q->where('ulid', strtolower((string) $clienteId)));
-        }
-
-        if ($numero = $request->query('filtro_numero_pedido')) {
-            $query->where('numero_pedido', 'like', "%{$numero}%");
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderByDesc('id');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => PedidoResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => $this->permisosDe($request, 'pedidos', ['ver', 'crear', 'cambiar_estado', 'asignar_repartidor']),
+        $listado = Listado::aplicar(
+            $request,
+            Pedido::query()->with(['cliente:id,ulid,nombre', 'repartidor:id,nombre']),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'id',
+                'direccion_por_defecto' => 'desc',
+                'filtros' => [
+                    'estado' => '=',
+                    'repartidor_id' => '=',
+                    // DAT-08: el filtro recibe el ulid publicado del cliente.
+                    // Correccion (UI19-H6c3): Listado valida el ulid y aplica el whereHas.
+                    'cliente_id' => [
+                        'operador' => 'relacion',
+                        'tabla' => 'clientes',
+                        'relacion' => 'cliente',
+                        'columna' => 'ulid',
+                        'columna_validacion' => 'ulid',
+                    ],
+                    'numero_pedido' => 'like',
+                ],
+                'busqueda' => ['numero_pedido', ['relacion' => 'cliente', 'columna' => 'nombre']],
             ],
-        ]);
+            $this->permisosDe($request, 'pedidos', ['ver', 'crear', 'cambiar_estado', 'asignar_repartidor']),
+        );
+
+        return PedidoResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function store(CrearPedidoRequest $request, PedidoService $service)

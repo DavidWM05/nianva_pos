@@ -9022,7 +9022,24 @@ export interface operations {
     "pedido.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por numero de pedido o cliente. */
+                q?: string;
+                /** @description Estado del pedido. */
+                filtro_estado?: string;
+                /** @description Repartidor. */
+                filtro_repartidor_id?: number;
+                /** @description Ulid del cliente. */
+                filtro_cliente_id?: string;
+                /** @description Numero de pedido. */
+                filtro_numero_pedido?: string;
+                /** @description Campo de orden. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
             };
             header?: never;
             path?: never;
@@ -9030,6 +9047,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `PedidoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9039,6 +9057,9 @@ export interface operations {
                         data: components["schemas"]["PedidoResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 [key: string]: boolean;
                             };
@@ -9602,7 +9623,16 @@ export interface operations {
     "prestamo.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por referencia o proveedor. */
+                q?: string;
+                /** @description Campo de orden. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
             };
             header?: never;
             path?: never;
@@ -9610,6 +9640,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `PrestamoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9619,6 +9650,9 @@ export interface operations {
                         data: components["schemas"]["PrestamoResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 [key: string]: boolean;
                             };

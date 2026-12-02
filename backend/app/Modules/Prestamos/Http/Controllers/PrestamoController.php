@@ -4,11 +4,13 @@ namespace App\Modules\Prestamos\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Nucleo\Services\TenantContext;
+use App\Modules\Nucleo\Support\Listado;
 use App\Modules\Prestamos\Http\Requests\CrearPrestamoRequest;
 use App\Modules\Prestamos\Http\Requests\RegistrarPagoPrestamoRequest;
 use App\Modules\Prestamos\Http\Resources\PrestamoResource;
 use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Prestamos\Services\PrestamoService;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 class PrestamoController extends Controller
@@ -24,28 +26,26 @@ class PrestamoController extends Controller
         return new PrestamoResource($prestamo);
     }
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por referencia o proveedor.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
     public function index(Request $request)
     {
-        $query = Prestamo::with('pagos');
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderByDesc('id');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => PrestamoResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => $this->permisosDe($request, 'prestamos', ['ver', 'crear', 'pagar']),
+        $listado = Listado::aplicar(
+            $request,
+            Prestamo::with(['pagos', 'proveedor:id,razon_social']),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'id',
+                'direccion_por_defecto' => 'desc',
+                'busqueda' => ['referencia', ['relacion' => 'proveedor', 'columna' => 'razon_social']],
             ],
-        ]);
+            $this->permisosDe($request, 'prestamos', ['ver', 'crear', 'pagar']),
+        );
+
+        return PrestamoResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function store(CrearPrestamoRequest $request)
