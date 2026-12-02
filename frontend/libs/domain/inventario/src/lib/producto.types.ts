@@ -79,6 +79,8 @@ export interface ProductosPermisos {
 export interface ProductosPagina {
   data: Producto[];
   total: number;
+  /** Filtros efectivos que devuelve el backend, incluidos los que aplica por defecto. */
+  filtrosAplicados?: Record<string, unknown>;
   permisos: ProductosPermisos;
 }
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Arquitectura;
 
 use App\Modules\Inventario\Models\Atributo;
+use App\Modules\Inventario\Models\Producto;
 use App\Modules\Nucleo\Models\Permiso;
 use App\Modules\Nucleo\Models\Rol;
 use App\Modules\Nucleo\Models\Sucursal;
@@ -40,7 +41,6 @@ class ListadosUniformesTest extends TestCase
         'api/v1/permisos',
         'api/v1/planes-pago-cliente',
         'api/v1/prestamos',
-        'api/v1/productos',
         'api/v1/proveedores',
         'api/v1/reglas-precio',
         'api/v1/sucursales',
@@ -167,6 +167,7 @@ class ListadosUniformesTest extends TestCase
             'es_sistema' => false,
         ]);
         Atributo::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Atributo '.$token]);
+        Producto::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Producto '.$token]);
         Terminal::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'nombre' => 'Terminal '.$token]);
         Usuario::factory()->create([
             'tenant_id' => $tenant->id,

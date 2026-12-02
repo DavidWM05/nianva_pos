@@ -24,7 +24,7 @@
   <ui-empty [mensaje]="mensajeVacio()" />
 } @else if (pantalla.angosta()) {
   <div class="ui-tabla__tarjetas">
-    @if (columnasOrdenables().length > 0) {
+    @if (mostrarOrdenTarjetas() && columnasOrdenables().length > 0) {
       <div class="ui-tabla__orden">
         <label [for]="idOrden">Ordenar</label>
         <select [id]="idOrden" [value]="ordenCampo() ?? ''" (change)="cambiarOrden($event)">

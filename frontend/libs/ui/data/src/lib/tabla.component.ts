@@ -50,6 +50,9 @@ export class TablaComponent<T extends object> {
   readonly meta = input<MetaListado | null>(null);
   readonly cargando = input(false);
   readonly mostrarPaginador = input(true);
+  /** En pantallas con su propio selector de orden, oculta el de las tarjetas. */
+  readonly mostrarOrdenTarjetas = input(true);
+
   readonly mensajeVacio = input('No hay resultados.');
   readonly filaInactiva = input<((fila: T) => boolean) | undefined>(undefined);
   readonly totales = input<Partial<Record<keyof T, number | string>> | null>(null);

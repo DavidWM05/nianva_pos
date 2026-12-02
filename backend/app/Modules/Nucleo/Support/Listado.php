@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Support;
 
+use App\Modules\Nucleo\Services\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 final class Listado
 {
@@ -29,12 +31,13 @@ final class Listado
      * @param  array<string, mixed>  $permisos
      * @return array{
      *     items: array<int, mixed>,
-     *     meta: array{total: int, page: int, rows: int, filtros_aplicados: array<string, mixed>, permisos: array<string, mixed>}
+     *     meta: array{total: int, page: int, rows: int, filtros_aplicados: object, permisos: array<string, mixed>}
      * }
      */
     public static function aplicar(Request $request, Builder $consulta, array $declaracion, array $permisos): array
     {
         $filtros = $declaracion['filtros'] ?? [];
+        /** @var array<string, mixed> $aplicados */
         $aplicados = [];
         $porDefecto = $declaracion['filtros_por_defecto'] ?? [];
 
@@ -69,11 +72,37 @@ final class Listado
             self::aplicarFiltro($consulta, $campo, $configuracion, $valores, $aplicados);
         }
 
+        foreach ($declaracion['alcances'] ?? [] as $nombre => $configuracion) {
+            $parametro = $configuracion['parametro'] ?? "filtro_{$nombre}";
+            $valor = self::escalar($request, $parametro);
+
+            if (! self::esVerdadero($valor)) {
+                continue;
+            }
+
+            $aplicar = $configuracion['aplicar'] ?? null;
+
+            if (is_callable($aplicar)) {
+                $aplicar($consulta);
+                $aplicados[$nombre] = true;
+            }
+        }
+
         $busqueda = trim(self::escalar($request, 'q') ?? '');
 
         if ($busqueda !== '' && ($columnas = $declaracion['busqueda'] ?? []) !== []) {
             $consulta->where(function (Builder $subconsulta) use ($columnas, $busqueda): void {
                 foreach ($columnas as $columna) {
+                    if (is_array($columna)) {
+                        $relacion = (string) ($columna['relacion'] ?? '');
+                        $campo = (string) ($columna['columna'] ?? '');
+                        if ($relacion !== '' && $campo !== '') {
+                            $subconsulta->orWhereHas($relacion, fn (Builder $relacionConsulta) => $relacionConsulta->where($campo, 'like', "%{$busqueda}%"));
+                        }
+
+                        continue;
+                    }
+
                     $subconsulta->orWhere($columna, 'like', "%{$busqueda}%");
                 }
             });
@@ -103,7 +132,7 @@ final class Listado
                 'total' => $paginador->total(),
                 'page' => $paginador->currentPage(),
                 'rows' => $rows,
-                'filtros_aplicados' => $aplicados,
+                'filtros_aplicados' => new \ArrayObject($aplicados),
                 'permisos' => $permisos,
             ],
         ];
@@ -126,10 +155,19 @@ final class Listado
      */
     private static function parametrosDeFiltro(string $campo, string|array $configuracion): array
     {
-        if (is_array($configuracion) && ($configuracion['operador'] ?? null) === 'rango_fechas') {
+        $operador = is_array($configuracion) ? ($configuracion['operador'] ?? '=') : $configuracion;
+
+        if ($operador === 'rango_fechas') {
             return [
                 $configuracion['desde'] ?? "filtro_{$campo}_desde",
                 $configuracion['hasta'] ?? "filtro_{$campo}_hasta",
+            ];
+        }
+
+        if ($operador === 'rango') {
+            return [
+                $configuracion['min'] ?? "filtro_{$campo}_min",
+                $configuracion['max'] ?? "filtro_{$campo}_max",
             ];
         }
 
@@ -164,18 +202,82 @@ final class Listado
             return;
         }
 
+        if ($operador === 'rango') {
+            $parametroMin = is_array($configuracion) ? ($configuracion['min'] ?? "filtro_{$campo}_min") : "filtro_{$campo}_min";
+            $parametroMax = is_array($configuracion) ? ($configuracion['max'] ?? "filtro_{$campo}_max") : "filtro_{$campo}_max";
+            $minimo = is_array($valores) ? ($valores[$parametroMin] ?? '') : '';
+            $maximo = is_array($valores) ? ($valores[$parametroMax] ?? '') : '';
+
+            if ($minimo !== '') {
+                $consulta->where($campo, '>=', $minimo);
+                $aplicados["{$campo}_min"] = $minimo;
+            }
+
+            if ($maximo !== '') {
+                $consulta->where($campo, '<=', $maximo);
+                $aplicados["{$campo}_max"] = $maximo;
+            }
+
+            return;
+        }
+
         $valor = is_array($valores) ? ($valores["filtro_{$campo}"] ?? null) : $valores;
 
         if ($valor === null || $valor === '') {
             return;
         }
 
+        if ($operador === 'relacion') {
+            $tabla = (string) ($configuracion['tabla'] ?? '');
+            $tenantId = app(TenantContext::class)->id();
+
+            if ($tabla === '' || $tenantId === null) {
+                return;
+            }
+
+            $existe = Validator::make(
+                ['valor' => $valor],
+                ['valor' => ReglasTenant::existe($tabla, $tenantId)],
+            )->passes();
+
+            if (! $existe) {
+                $consulta->whereRaw('1 = 0');
+
+                return;
+            }
+
+            $consulta->where($campo, $valor);
+            $aplicados[$campo] = $valor;
+
+            return;
+        }
+
         if ($operador === 'like') {
-            $consulta->where($campo, 'like', "%{$valor}%");
+            $columnas = is_array($configuracion) ? ($configuracion['columnas'] ?? [$campo]) : [$campo];
+            $relaciones = is_array($configuracion) ? ($configuracion['relaciones'] ?? []) : [];
+
+            $consulta->where(function (Builder $subconsulta) use ($columnas, $relaciones, $valor): void {
+                foreach ($columnas as $columna) {
+                    $subconsulta->orWhere($columna, 'like', "%{$valor}%");
+                }
+
+                foreach ($relaciones as $relacion) {
+                    $nombre = (string) ($relacion['relacion'] ?? '');
+                    $columna = (string) ($relacion['columna'] ?? '');
+                    if ($nombre !== '' && $columna !== '') {
+                        $subconsulta->orWhereHas($nombre, fn (Builder $relacionConsulta) => $relacionConsulta->where($columna, 'like', "%{$valor}%"));
+                    }
+                }
+            });
         } else {
             $consulta->where($campo, $valor);
         }
 
         $aplicados[$campo] = $valor;
+    }
+
+    private static function esVerdadero(?string $valor): bool
+    {
+        return $valor !== null && in_array(strtolower($valor), ['1', 'true', 'on', 'si', 'sí'], true);
     }
 }

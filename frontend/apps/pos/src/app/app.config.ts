@@ -24,6 +24,7 @@ import { provideFormatoRegionalDeSesion } from './auth/formato-regional-de-sesio
 import {
   BUSCADOR_CATEGORIA,
   BUSCADOR_CLIENTE,
+  BUSCADOR_DEPARTAMENTO,
   BUSCADOR_LISTA_PRECIO,
   BUSCADOR_INSUMO,
   BUSCADOR_PRODUCTO,
@@ -39,6 +40,7 @@ import { SucursalBuscadorService } from './modules/administracion/sucursal-busca
 import { UsuarioBuscadorService } from './modules/administracion/usuario-buscador.service';
 import { ClienteBuscadorService } from './modules/crm/cliente-buscador.service';
 import { CategoriaBuscadorService } from './modules/inventario/categoria-buscador.service';
+import { DepartamentoBuscadorService } from './modules/inventario/departamento-buscador.service';
 import { ProductoBuscadorService } from './modules/inventario/producto-buscador.service';
 import { VariantesDeProductoBuscadorService } from './modules/inventario/variantes-de-producto-buscador.service';
 import { InsumoBuscadorService } from './modules/produccion/insumo-buscador.service';
@@ -72,6 +74,7 @@ export const appConfig: ApplicationConfig = {
     { provide: BUSCADOR_PRODUCTO, useExisting: ProductoBuscadorService },
     { provide: BUSCADOR_VARIANTE_DE_PRODUCTO, useExisting: VariantesDeProductoBuscadorService },
     { provide: BUSCADOR_CATEGORIA, useExisting: CategoriaBuscadorService },
+    { provide: BUSCADOR_DEPARTAMENTO, useExisting: DepartamentoBuscadorService },
     { provide: BUSCADOR_LISTA_PRECIO, useExisting: ListaPrecioBuscadorService },
     { provide: BUSCADOR_CLIENTE, useExisting: ClienteBuscadorService },
     { provide: BUSCADOR_SUCURSAL, useExisting: SucursalBuscadorService },

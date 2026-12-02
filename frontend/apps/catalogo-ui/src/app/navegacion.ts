@@ -7,6 +7,7 @@ export const CATALOGO_NAVEGACION = [
   { clave: 'catalogo-actions', ruta: 'actions', nombre: 'Acciones', icono: 'pi pi-bolt' },
   { clave: 'catalogo-layout', ruta: 'layout', nombre: 'Layout', icono: 'pi pi-window-maximize' },
   { clave: 'catalogo-data', ruta: 'data', nombre: 'Datos', icono: 'pi pi-table' },
+  { clave: 'catalogo-filtros', ruta: 'filtros', nombre: 'Filtros', icono: 'pi pi-filter' },
   { clave: 'catalogo-forms', ruta: 'forms', nombre: 'Formularios', icono: 'pi pi-pencil' },
   { clave: 'catalogo-registro', ruta: 'registro', nombre: 'Plantilla de registro', icono: 'pi pi-file' },
   { clave: 'catalogo-overlays', ruta: 'overlays', nombre: 'Overlays', icono: 'pi pi-window-maximize' },

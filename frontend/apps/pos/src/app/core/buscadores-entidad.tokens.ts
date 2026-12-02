@@ -15,6 +15,7 @@ export const BUSCADOR_VARIANTE_DE_PRODUCTO = new InjectionToken<BuscadorDeHijos<
   'BUSCADOR_VARIANTE_DE_PRODUCTO',
 );
 export const BUSCADOR_CATEGORIA = new InjectionToken<BuscadorEntidad>('BUSCADOR_CATEGORIA');
+export const BUSCADOR_DEPARTAMENTO = new InjectionToken<BuscadorEntidad>('BUSCADOR_DEPARTAMENTO');
 /** Prerrequisito de TPV (buscador de cliente para la pantalla de venta). */
 // DAT-08 (D-2): el cliente se identifica por su ulid.
 export const BUSCADOR_CLIENTE = new InjectionToken<BuscadorEntidad<EntidadBuscable<string>>>('BUSCADOR_CLIENTE');

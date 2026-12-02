@@ -53,6 +53,8 @@ describe('generador ui-listado', () => {
 
     expect(html).toContain('<ui-page-header clave="notas-credito">');
     expect(html).toContain('<ui-btn-crear acciones objeto="nota credito" genero="f"');
+    expect(html).toContain('<ui-filtro-busqueda');
+    expect(html).toContain('(cambio)="buscar($event)"');
     expect(html.indexOf('<ui-filter-bar')).toBeLessThan(html.indexOf('<ui-tabla'));
     expect(html).toContain('(reintentar)="cargar()"');
     expect(html).not.toMatch(/\(click\)|\(rowClick\)|onRowSelect/);

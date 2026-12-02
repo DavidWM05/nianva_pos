@@ -65,4 +65,12 @@ describe('TablaComponent en tarjetas: orden', () => {
     expect(idPrimera).not.toBe(idSegunda);
     expect(segunda.querySelector('.ui-tabla__orden label')?.getAttribute('for')).toBe(idSegunda);
   });
+  it('puede ocultar el orden de tarjetas cuando la pantalla ya tiene su selector', () => {
+    const fixture = render(enPagina3);
+    fixture.componentRef.setInput('mostrarOrdenTarjetas', false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.ui-tabla__orden')).toBeNull();
+  });
+
 });

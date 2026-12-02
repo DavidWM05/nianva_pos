@@ -14,6 +14,8 @@ import { CampoBase } from '../campo/campo-base';
 })
 export class InputDineroComponent extends CampoBase {
   readonly min = input<number | null>(null);
+  readonly ariaLabel = input<string | null>(null);
+  readonly placeholder = input<string | null>(null);
   readonly max = input<number | null>(null);
   readonly permitirNegativo = input(false);
 

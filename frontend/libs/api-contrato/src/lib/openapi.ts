@@ -4910,9 +4910,7 @@ export interface operations {
                             total: number;
                             page: number;
                             rows: unknown;
-                            filtros_aplicados: {
-                                q: string;
-                            };
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -9724,7 +9722,32 @@ export interface operations {
     "producto.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por nombre, codigo de barras/SKU o atributo de la variante. */
+                q?: string;
+                /** @description Campo de orden: nombre, precio_venta, stock_total o created_at. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Nombre o valor de atributo de la variante. */
+                filtro_nombre?: string;
+                /** @description Activo (1) o inactivo (0); vacio para todos. */
+                filtro_activo?: string;
+                /** @description Categoria del tenant. */
+                filtro_categoria_id?: number;
+                /** @description Departamento del tenant. */
+                filtro_departamento_id?: number;
+                /** @description Precio de venta minimo. */
+                filtro_precio_venta_min?: number;
+                /** @description Precio de venta maximo. */
+                filtro_precio_venta_max?: number;
+                /** @description Solo productos con existencia. */
+                filtro_con_existencia?: boolean;
+                /** @description Solo productos agotados. */
+                filtro_agotados?: boolean;
             };
             header?: never;
             path?: never;
@@ -9732,6 +9755,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `ProductoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9741,6 +9765,9 @@ export interface operations {
                         data: components["schemas"]["ProductoResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -10246,9 +10273,7 @@ export interface operations {
                             total: number;
                             page: number;
                             rows: unknown;
-                            filtros_aplicados: {
-                                q: string;
-                            };
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -10542,9 +10567,7 @@ export interface operations {
                             total: number;
                             page: number;
                             rows: unknown;
-                            filtros_aplicados: {
-                                q: string;
-                            };
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 ver: boolean;
                             };
@@ -10686,9 +10709,7 @@ export interface operations {
                             total: number;
                             page: number;
                             rows: unknown;
-                            filtros_aplicados: {
-                                q: string;
-                            };
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 administrar: boolean;
                             };
@@ -11036,9 +11057,7 @@ export interface operations {
                             total: number;
                             page: number;
                             rows: unknown;
-                            filtros_aplicados: {
-                                q: string;
-                            };
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;

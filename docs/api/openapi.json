@@ -509,15 +509,7 @@
                                                         },
                                                         "rows": {},
                                                         "filtros_aplicados": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "q": {
-                                                                    "type": "string"
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "q"
-                                                            ]
+                                                            "type": "object"
                                                         },
                                                         "permisos": {
                                                             "type": "object",
@@ -10582,16 +10574,113 @@
                 ],
                 "parameters": [
                     {
-                        "name": "sort_field",
+                        "name": "page",
                         "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por nombre, codigo de barras/SKU o atributo de la variante.",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "description": "Campo de orden: nombre, precio_venta, stock_total o created_at.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_nombre",
+                        "in": "query",
+                        "description": "Nombre o valor de atributo de la variante.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1) o inactivo (0); vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_categoria_id",
+                        "in": "query",
+                        "description": "Categoria del tenant.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_departamento_id",
+                        "in": "query",
+                        "description": "Departamento del tenant.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_precio_venta_min",
+                        "in": "query",
+                        "description": "Precio de venta minimo.",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "filtro_precio_venta_max",
+                        "in": "query",
+                        "description": "Precio de venta maximo.",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "filtro_con_existencia",
+                        "in": "query",
+                        "description": "Solo productos con existencia.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "filtro_agotados",
+                        "in": "query",
+                        "description": "Solo productos agotados.",
+                        "schema": {
+                            "type": "boolean"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `ProductoResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10608,6 +10697,13 @@
                                             "properties": {
                                                 "total": {
                                                     "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
@@ -10631,6 +10727,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }
@@ -11697,15 +11796,7 @@
                                                 },
                                                 "rows": {},
                                                 "filtros_aplicados": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "q": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "q"
-                                                    ]
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
@@ -12218,15 +12309,7 @@
                                                 },
                                                 "rows": {},
                                                 "filtros_aplicados": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "q": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "q"
-                                                    ]
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
@@ -12495,15 +12578,7 @@
                                                 },
                                                 "rows": {},
                                                 "filtros_aplicados": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "q": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "q"
-                                                    ]
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
@@ -13087,15 +13162,7 @@
                                                 },
                                                 "rows": {},
                                                 "filtros_aplicados": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "q": {
-                                                            "type": "string"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "q"
-                                                    ]
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
