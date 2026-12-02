@@ -12,6 +12,7 @@ use App\Modules\Nucleo\Http\Middleware\ModuloActivo;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\EstadoLicenciaPos;
 use App\Modules\Nucleo\Services\Planes;
+use App\Modules\Nucleo\Support\Paleta;
 use Illuminate\Contracts\Session\Session;
 
 /**
@@ -63,6 +64,7 @@ class ObtenerSesion
             limites: $tenantId === null ? null : $this->cuotas->estado($tenantId),
             licencia: $tenantId === null ? null : $this->estadoLicencia->paraSesion($tenantId),
             perfilGiro: $perfil === null ? null : ['clave' => $perfil['clave'], 'nombre' => $perfil['nombre']],
+            paleta: $tenantId === null ? Paleta::Nianva : ($configuracion->paleta ?? Paleta::Nianva),
             regional: [
                 'locale' => 'es-'.strtoupper($usuario->tenant->pais ?? 'MX'),
                 'moneda' => $configuracion->moneda ?? self::MONEDA_POR_DEFECTO,

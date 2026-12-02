@@ -7,6 +7,7 @@ namespace App\Modules\Configuracion\Http\Requests;
 use App\Modules\Configuracion\Dtos\ConfiguracionTenantDto;
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
 use App\Modules\Nucleo\Http\Requests\SolicitudNegocio;
+use App\Modules\Nucleo\Support\Paleta;
 use Illuminate\Validation\Rule;
 
 class ActualizarConfiguracionRequest extends SolicitudNegocio
@@ -32,6 +33,7 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
         return [
             'cupon_combinable_con_promociones' => ['sometimes', 'boolean'],
             'tasa_iva_default' => ['sometimes', 'numeric', 'decimal:0,4', 'regex:/\A(?:0|8|16)(?:\.0{1,4})?\z/'],
+            'paleta' => ['sometimes', 'required', 'string', Rule::in(Paleta::cases())],
             'moneda' => ['required', 'string', 'max:5'],
             'margen_descuento_supervisor' => ['sometimes', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'umbral_descuadre_supervisor' => ['sometimes', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
@@ -62,6 +64,7 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
 
         return new ConfiguracionTenantDto(
             moneda: (string) $v['moneda'],
+            paleta: isset($v['paleta']) ? Paleta::from((string) $v['paleta']) : null,
             zonaHoraria: isset($v['zona_horaria']) ? (string) $v['zona_horaria'] : null,
             mensajeTicket: isset($v['mensaje_ticket']) ? (string) $v['mensaje_ticket'] : null,
             logoUrl: isset($v['logo_url']) ? (string) $v['logo_url'] : null,

@@ -8,6 +8,7 @@ use App\Modules\Configuracion\Database\Factories\ConfiguracionTenantFactory;
 use App\Modules\Nucleo\Models\Concerns\BelongsToTenant;
 use App\Modules\Nucleo\Models\Tenant;
 use App\Modules\Nucleo\Services\TenantContext;
+use App\Modules\Nucleo\Support\Paleta;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,12 +19,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $tasa_iva_default
  * @property string|null $margen_descuento_supervisor
  * @property string|null $umbral_descuadre_supervisor
+ * @property Paleta $paleta
  * @property string $moneda
  * @property string $zona_horaria
  * @property string|null $perfil_giro clave de app/Modules/Configuracion/PerfilesGiro (ARQ-07)
  */
 #[Fillable([
-    'tenant_id', 'moneda', 'zona_horaria', 'mensaje_ticket', 'logo_url', 'mostrar_rfc',
+    'tenant_id', 'paleta', 'moneda', 'zona_horaria', 'mensaje_ticket', 'logo_url', 'mostrar_rfc',
     'mostrar_telefono', 'mostrar_correo', 'backup_auto', 'backup_frecuencia', 'backup_ultimo',
     'codigo_barras_automatico', 'modulos_activos', 'tasa_iva_default', 'cupon_combinable_con_promociones',
     'perfil_giro', 'margen_descuento_supervisor', 'umbral_descuadre_supervisor',
@@ -46,6 +48,7 @@ class ConfiguracionTenant extends Model
     protected function casts(): array
     {
         return [
+            'paleta' => Paleta::class,
             'cupon_combinable_con_promociones' => 'boolean',
             'tasa_iva_default' => 'decimal:4',
             'mostrar_rfc' => 'boolean',

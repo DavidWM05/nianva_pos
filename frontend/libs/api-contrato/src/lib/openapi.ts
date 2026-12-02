@@ -2674,6 +2674,8 @@ export interface components {
         ActualizarConfiguracionRequest: {
             cupon_combinable_con_promociones?: boolean;
             tasa_iva_default?: number;
+            /** @enum {string} */
+            paleta?: "nianva" | "oceano" | "bosque" | "terracota" | "grafito";
             moneda: string;
             margen_descuento_supervisor?: number;
             umbral_descuadre_supervisor?: number;
@@ -2947,6 +2949,7 @@ export interface components {
             cupon_combinable_con_promociones: boolean;
             tasa_iva_default: string;
             moneda: string;
+            paleta: components["schemas"]["Paleta"];
             margen_descuento_supervisor: string;
             umbral_descuadre_supervisor: string;
             zona_horaria: string;
@@ -3950,6 +3953,11 @@ export interface components {
             nombre: string | null;
             monto: string;
         };
+        /**
+         * Paleta
+         * @enum {string}
+         */
+        Paleta: "nianva" | "oceano" | "bosque" | "terracota" | "grafito";
         /** PedidoItemResource */
         PedidoItemResource: {
             id: number;
@@ -4311,6 +4319,7 @@ export interface components {
                 moneda: string;
                 zona_horaria: string;
             };
+            paleta: components["schemas"]["Paleta"];
             licencia: {
                 /** @enum {string} */
                 estado: "sin_licencia" | "activa" | "prueba" | "vencida" | "revocada";
@@ -4639,6 +4648,7 @@ export type NotaCreditoResource = components['schemas']['NotaCreditoResource'];
 export type OrdenProduccionResource = components['schemas']['OrdenProduccionResource'];
 export type PagarCuotaRequest = components['schemas']['PagarCuotaRequest'];
 export type PagoImpresoResource = components['schemas']['PagoImpresoResource'];
+export type Paleta = components['schemas']['Paleta'];
 export type PedidoItemResource = components['schemas']['PedidoItemResource'];
 export type PedidoResource = components['schemas']['PedidoResource'];
 export type PerfilGiroResource = components['schemas']['PerfilGiroResource'];

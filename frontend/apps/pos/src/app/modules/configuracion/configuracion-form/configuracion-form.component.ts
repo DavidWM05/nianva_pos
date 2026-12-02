@@ -1,3 +1,6 @@
+import { PALETAS_UI } from '@nianva/ui-tokens';
+import { PaletaSelectorComponent } from '@nianva/ui-forms';
+import type { PaletaTenant } from '@nianva/domain-configuracion';
 import { DineroPipe, tasaANumero } from '@nianva/ui-format';
 import {
   ChangeDetectionStrategy,
@@ -42,7 +45,7 @@ const OPCIONES_BACKUP_FRECUENCIA: { label: string; value: FrecuenciaBackup }[] =
 @Component({
   selector: 'nucleo-configuracion-form',
   standalone: true,
-  imports: [CampoComponent, DineroPipe, DynamicFormComponent, InputDineroComponent, ReactiveFormsModule, SectionComponent],
+  imports: [CampoComponent, DineroPipe, DynamicFormComponent, InputDineroComponent, ReactiveFormsModule, SectionComponent, PaletaSelectorComponent],
   templateUrl: './configuracion-form.component.html',
   styleUrl: './configuracion-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +54,9 @@ export class ConfiguracionFormComponent implements OnChanges {
   @Input({ required: true }) valorInicial!: ConfiguracionTenant;
 
   readonly enviando = input(false);
+
+  protected readonly opcionesPaleta = PALETAS_UI;
+  protected readonly paleta = new FormControl<PaletaTenant>('nianva', { nonNullable: true });
 
   protected readonly descuento = this.controlUmbral(LIMITES.margen_descuento_supervisor);
   protected readonly descuadre = this.controlUmbral(LIMITES.umbral_descuadre_supervisor);
@@ -62,6 +68,7 @@ export class ConfiguracionFormComponent implements OnChanges {
   protected fields: DynamicFormField[] = [];
 
   ngOnChanges(): void {
+    this.paleta.reset(this.valorInicial.paleta ?? 'nianva');
     this.descuento.reset(Number(this.valorInicial.margen_descuento_supervisor ?? 50));
     this.descuadre.reset(Number(this.valorInicial.umbral_descuadre_supervisor ?? 100));
     this.fields = [
@@ -147,6 +154,11 @@ export class ConfiguracionFormComponent implements OnChanges {
     ];
   }
 
+  protected elegirPaleta(clave: PaletaTenant): void {
+    this.paleta.setValue(clave);
+    this.paleta.markAsDirty();
+  }
+
   onSubmit(value: Record<string, unknown>): void {
     const { descuento, descuadre } = this;
     if (descuento.invalid || descuadre.invalid || this.enviando()) {
@@ -154,6 +166,7 @@ export class ConfiguracionFormComponent implements OnChanges {
     }
 
     this.guardar.emit({
+      ...(this.paleta.dirty ? { paleta: this.paleta.value } : {}),
       ...(descuento.dirty && descuento.value !== null ? { margen_descuento_supervisor: descuento.value } : {}),
       ...(descuadre.dirty && descuadre.value !== null ? { umbral_descuadre_supervisor: descuadre.value } : {}),
       cupon_combinable_con_promociones: Boolean(

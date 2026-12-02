@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Nucleo\Dtos;
 
 use App\Modules\Nucleo\Models\Usuario;
+use App\Modules\Nucleo\Support\Paleta;
 
 /**
  * Lo que devuelve ObtenerSesion (API-09). Tipado para que SesionResource y la
@@ -58,5 +59,6 @@ final readonly class SesionDto
         public ?array $limites = null,
         public ?array $licencia = null,
         public ?array $perfilGiro = null,
+        public Paleta $paleta = Paleta::Nianva,
     ) {}
 }

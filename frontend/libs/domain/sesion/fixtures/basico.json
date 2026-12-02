@@ -170,6 +170,7 @@
             "moneda": "$",
             "zona_horaria": "America/Mexico_City"
         },
+        "paleta": "nianva",
         "licencia": {
             "estado": "sin_licencia",
             "modo_operativo": "operativa",
