@@ -1,4 +1,4 @@
-import { RespuestaDe, CuerpoDe } from '@nianva/api-contrato';
+import { RespuestaDe, CuerpoDe, operations } from '@nianva/api-contrato';
 import { ConsultaPagina, urlApi, opcionesIdempotencia } from '@nianva/core-http';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -11,9 +11,17 @@ import {
   ReporteCuentasPagar,
 } from './cuenta-pagar.types';
 
+export type FiltrosCuentasPagar = NonNullable<operations['cuentaPagar.index']['parameters']['query']>;
+
+export interface ConsultaCuentasPagar extends ConsultaPagina {
+  filtros?: FiltrosCuentasPagar;
+}
+
 export interface CuentasPagarPagina {
   data: CuentaPagar[];
   total: number;
+  filtrosAplicados?: Record<string, unknown>;
+  permisos?: Record<string, boolean>;
 }
 
 export interface RegistrarPagoRespuesta {
@@ -30,13 +38,7 @@ export interface RegistrarPagoRespuesta {
 export class CuentaPagarService {
   private readonly http = inject(HttpClient);
 
-  listar(
-    evento: ConsultaPagina,
-    filtros: {
-      proveedorNombre?: string;
-      estado?: EstadoCuentaPagar | null;
-    } = {},
-  ): Observable<CuentasPagarPagina> {
+  listar(evento: ConsultaCuentasPagar, busqueda: string): Observable<CuentasPagarPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
 
@@ -47,19 +49,21 @@ export class CuentaPagarService {
         .set('sort_field', evento.sortField)
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
-    if (filtros.proveedorNombre?.trim()) {
-      params = params.set('filtro_proveedor', filtros.proveedorNombre.trim());
+    if (busqueda.trim()) {
+      params = params.set('q', busqueda.trim());
     }
-    if (filtros.estado) {
-      params = params.set('filtro_estado', filtros.estado);
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
-      .get<RespuestaDe<'/cuentas-pagar', 'get'>>(urlApi(`/cuentas-pagar`), {
+      .get<RespuestaDe<'/cuentas-pagar', 'get'>>(urlApi('/cuentas-pagar'), {
         params,
       })
       .pipe(
-        map((r) => ({ data: r.data, total: r.meta.total })),
+        map((r) => ({ data: r.data, total: r.meta.total, filtrosAplicados: r.meta.filtros_aplicados, permisos: r.meta.permisos })),
       );
   }
 

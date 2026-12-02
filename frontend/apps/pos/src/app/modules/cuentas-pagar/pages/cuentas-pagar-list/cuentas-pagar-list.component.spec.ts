@@ -63,9 +63,41 @@ describe('CuentasPagarListComponent', () => {
 
     expect(cuentaPagarService.listar).toHaveBeenCalledTimes(2);
     expect(cuentaPagarService.listar).toHaveBeenLastCalledWith(
-      expect.objectContaining({ first: 0 }),
-      { proveedorNombre: '', estado: 'pendiente' },
+      expect.objectContaining({ first: 0, filtros: { filtro_estado: 'pendiente' } }),
+      '',
     );
+  });
+
+  it('envia proveedor, fechas, vencidas y saldo al servicio', async () => {
+    await crearComponente();
+
+    fixture.componentInstance.onProveedorSeleccionado(7);
+    fixture.componentInstance.onVencidasCambio(true);
+    fixture.componentInstance.onFechaCambio({ desde: '2026-01-01', hasta: '2026-01-31' });
+    fixture.componentInstance.onSaldoMinimoCambio(100);
+
+    const [evento] = cuentaPagarService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(evento['filtros']).toEqual({
+      filtro_estado: 'pendiente',
+      vencidas: true,
+      filtro_proveedor_id: 7,
+      filtro_fecha_vencimiento_desde: '2026-01-01',
+      filtro_fecha_vencimiento_hasta: '2026-01-31',
+      filtro_saldo_pendiente_min: 100,
+    });
+  });
+
+  it('envia la busqueda como q al servicio', async () => {
+    vi.useFakeTimers();
+    await crearComponente();
+
+    fixture.componentInstance.onBuscarInput('CO-1');
+    vi.advanceTimersByTime(300);
+
+    const [evento, busqueda] = cuentaPagarService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(busqueda).toBe('CO-1');
+    expect(evento['filtros']).toEqual({ filtro_estado: 'pendiente' });
+    vi.useRealTimers();
   });
 
   it('"Ver" navega al detalle de la cuenta', async () => {

@@ -2855,16 +2855,107 @@
                 ],
                 "parameters": [
                     {
-                        "name": "sort_field",
+                        "name": "page",
                         "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por numero de cotizacion o nombre del cliente.",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "description": "Campo de orden: id, total, created_at o fecha_vencimiento.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_estado",
+                        "in": "query",
+                        "description": "Estado: pendiente, convertida, vencida o anulada; vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_cliente_id",
+                        "in": "query",
+                        "description": "Ulid del cliente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_numero_cotizacion",
+                        "in": "query",
+                        "description": "Numero de cotizacion.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_cliente",
+                        "in": "query",
+                        "description": "Nombre del cliente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_vencidas",
+                        "in": "query",
+                        "description": "Solo cotizaciones vencidas por estado o fecha.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "desde",
+                        "in": "query",
+                        "description": "Fecha de creacion desde.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "hasta",
+                        "in": "query",
+                        "description": "Fecha de creacion hasta.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `CotizacionResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2882,6 +2973,13 @@
                                                 "total": {
                                                     "type": "integer"
                                                 },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
                                                 "permisos": {
                                                     "type": "object",
                                                     "additionalProperties": {
@@ -2891,6 +2989,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }
@@ -4750,8 +4851,99 @@
                 ],
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por folio de la compra o razon social del proveedor.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden: id, monto_total, saldo_pendiente, fecha_vencimiento o created_at.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_estado",
+                        "in": "query",
+                        "description": "Estado: pendiente, pagada o anulada; vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_proveedor_id",
+                        "in": "query",
+                        "description": "Id interno del proveedor del tenant.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "vencidas",
+                        "in": "query",
+                        "description": "Solo cuentas pendientes vencidas.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_vencimiento_desde",
+                        "in": "query",
+                        "description": "Vencimiento desde.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_vencimiento_hasta",
+                        "in": "query",
+                        "description": "Vencimiento hasta.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_saldo_pendiente_min",
+                        "in": "query",
+                        "description": "Saldo pendiente minimo.",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "filtro_proveedor",
+                        "in": "query",
+                        "description": "Razon social del proveedor.",
                         "schema": {
                             "type": "string"
                         }
@@ -4759,7 +4951,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `CuentaPagarResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4777,6 +4969,13 @@
                                                 "total": {
                                                     "type": "integer"
                                                 },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
                                                 "permisos": {
                                                     "type": "object",
                                                     "additionalProperties": {
@@ -4786,6 +4985,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }

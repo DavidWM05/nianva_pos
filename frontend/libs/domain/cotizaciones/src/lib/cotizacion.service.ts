@@ -1,4 +1,4 @@
-import { CuerpoDe, RespuestaDe } from '@nianva/api-contrato';
+import { CuerpoDe, operations, RespuestaDe } from '@nianva/api-contrato';
 import { CODIGOS_EN_PANTALLA, ConsultaPagina, urlApi, opcionesIdempotencia } from '@nianva/core-http';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -13,9 +13,16 @@ export interface CotizacionesPermisos {
   precio_manual?: boolean;
 }
 
+export type FiltrosCotizaciones = NonNullable<operations['cotizacion.index']['parameters']['query']>;
+
+export interface ConsultaCotizaciones extends ConsultaPagina {
+  filtros?: FiltrosCotizaciones;
+}
+
 export interface CotizacionesPagina {
   data: Cotizacion[];
   total: number;
+  filtrosAplicados?: Record<string, unknown>;
   permisos: CotizacionesPermisos;
 }
 
@@ -36,7 +43,7 @@ export class CotizacionService {
   // La pantalla muestra su propio mensaje para `sucursal_requerida` (ARQ-12); el resto, el interceptor.
   private readonly sucursalEnPantalla = new HttpContext().set(CODIGOS_EN_PANTALLA, ['sucursal_requerida']);
 
-  listar(evento: ConsultaPagina, filtros: { numero?: string; estado?: string; clienteId?: string } = {}): Observable<CotizacionesPagina> {
+  listar(evento: ConsultaCotizaciones, busqueda: string): Observable<CotizacionesPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
 
@@ -45,21 +52,20 @@ export class CotizacionService {
     if (evento.sortField) {
       params = params.set('sort_field', evento.sortField).set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
-    if (filtros.numero?.trim()) {
-      params = params.set('filtro_numero_cotizacion', filtros.numero.trim());
+    if (busqueda.trim()) {
+      params = params.set('q', busqueda.trim());
     }
-    if (filtros.estado) {
-      params = params.set('filtro_estado', filtros.estado);
-    }
-    if (filtros.clienteId) {
-      params = params.set('filtro_cliente_id', filtros.clienteId);
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
       .get<RespuestaDe<'/cotizaciones', 'get'>>(urlApi(`/cotizaciones`), {
         params,
       })
-      .pipe(map((r) => ({ data: r.data, total: r.meta.total, permisos: permisosDesde(r.meta.permisos) })));
+      .pipe(map((r) => ({ data: r.data, total: r.meta.total, filtrosAplicados: r.meta.filtros_aplicados, permisos: permisosDesde(r.meta.permisos) })));
   }
 
   permisos(): Observable<CotizacionesPermisos> {
