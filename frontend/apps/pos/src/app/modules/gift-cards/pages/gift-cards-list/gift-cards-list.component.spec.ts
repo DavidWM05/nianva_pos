@@ -41,7 +41,7 @@ describe('GiftCardsListComponent', () => {
         ...proveedoresDePantalla(),
         provideRouter([]),
         { provide: GiftCardService, useValue: giftCardService },
-        { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: vi.fn() } },
+        { provide: BUSCADOR_CLIENTE, useValue: { buscar: vi.fn().mockReturnValue(of([])), obtener: (id: string) => of({ id, nombre: 'Cliente' }) } },
       ],
     }).compileComponents();
 
@@ -64,8 +64,8 @@ describe('GiftCardsListComponent', () => {
 
     expect(giftCardService.listar).toHaveBeenCalledTimes(2);
     expect(giftCardService.listar).toHaveBeenLastCalledWith(
-      expect.objectContaining({ first: 0 }),
-      { clienteId: null, estado: 'activa', codigo: '' },
+      expect.objectContaining({ first: 0, filtros: { filtro_estado: 'activa' } }),
+      '',
     );
   });
 
@@ -76,9 +76,32 @@ describe('GiftCardsListComponent', () => {
 
     expect(giftCardService.listar).toHaveBeenCalledTimes(2);
     expect(giftCardService.listar).toHaveBeenLastCalledWith(
-      expect.objectContaining({ first: 0 }),
-      { clienteId: ulidDePrueba(9), estado: null, codigo: '' },
+      expect.objectContaining({ first: 0, filtros: { filtro_estado: '', filtro_cliente_id: ulidDePrueba(9) } }),
+      '',
     );
+  });
+
+  it('envia con saldo y vencidas al servicio', async () => {
+    await crearComponente();
+
+    fixture.componentInstance.onConSaldoSeleccion('1');
+    fixture.componentInstance.onVencidasSeleccion('1');
+
+    const [evento] = giftCardService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(evento['filtros']).toEqual({ filtro_estado: '', filtro_con_saldo: true, filtro_vencidas: true });
+  });
+
+  it('envia la busqueda como q al servicio', async () => {
+    vi.useFakeTimers();
+    await crearComponente();
+
+    fixture.componentInstance.onBuscarInput('GC-1');
+    vi.advanceTimersByTime(300);
+
+    const [evento, busqueda] = giftCardService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(busqueda).toBe('GC-1');
+    expect(evento['filtros']).toEqual({ filtro_estado: '' });
+    vi.useRealTimers();
   });
 
   it('"Ver" navega al detalle de la gift card', async () => {

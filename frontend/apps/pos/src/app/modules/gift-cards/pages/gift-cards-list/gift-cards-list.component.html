@@ -1,38 +1,53 @@
-<ui-page-header clave="gift-cards"
-  ><ui-btn-crear
-    acciones
-    objeto="gift card"
-    genero="f"
-    ruta="/gift-cards/nuevo"
-/></ui-page-header>
+<ui-page-header clave="gift-cards">
+  <ui-btn-crear acciones objeto="gift card" genero="f" ruta="/gift-cards/nuevo" />
+</ui-page-header>
 <ui-page [estado]="estado()" forma="listado" (reintentar)="reintentar()">
   <ui-filter-bar
     [meta]="meta()"
     [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="4"
     (limpiar)="limpiarFiltros()"
   >
-    <ui-campo #busqueda etiqueta="Buscar por código"
-      ><input
-        type="text"
-        placeholder="Buscar por código..."
-        [ngModel]="codigoFiltro()"
-        (ngModelChange)="onCodigoInput($event)"
-        [id]="busqueda.controlId()"
-    /></ui-campo>
-    <ui-campo etiqueta="Estado"
-      ><ui-select-filtro
-        [opciones]="estados"
-        placeholder="Estado"
-        [ngModel]="estadoFiltro()"
-        (ngModelChange)="onEstadoCambio($event)"
-        ariaLabel="Estado"
-    /></ui-campo>
+    <ui-filtro-busqueda
+      etiqueta="Buscar por código o cliente"
+      placeholder="Código o nombre del cliente..."
+      clase="gift-cards-list__buscar"
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="estadoFiltro()"
+      (cambio)="onEstadoCambio($event)"
+    />
     <nucleo-entidad-selector
       [buscador]="buscadorCliente"
       label="Cliente"
-      placeholder="Buscar cliente por nombre..."
+      placeholder="Buscar cliente..."
       [valorInicial]="clienteFiltroId()"
       (seleccionado)="onClienteSeleccionado($event)"
+    />
+    <ui-filtro-seleccion
+      secundario
+      etiqueta="Saldo"
+      [opciones]="saldoOpciones"
+      [valor]="conSaldo() ? '1' : ''"
+      (cambio)="onConSaldoSeleccion($event)"
+    />
+    <ui-filtro-seleccion
+      secundario
+      etiqueta="Vencidas"
+      [opciones]="vencidasOpciones"
+      [valor]="soloVencidas() ? '1' : ''"
+      (cambio)="onVencidasSeleccion($event)"
+    />
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
     />
   </ui-filter-bar>
   <ui-tabla
@@ -40,7 +55,8 @@
     [filas]="filas()"
     [meta]="meta()"
     [cargando]="loading()"
-    mensajeVacio="No hay gift cards que coincidan con la búsqueda."
+    [mostrarOrdenTarjetas]="false"
+    mensajeVacio="No hay gift cards que coincidan con el filtro."
     (cambio)="onCambio($event)"
     (accion)="irADetalle($event.fila)"
   />

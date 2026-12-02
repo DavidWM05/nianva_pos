@@ -7657,7 +7657,26 @@ export interface operations {
     "giftCard.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por codigo o nombre del cliente. */
+                q?: string;
+                /** @description Campo de orden: id, saldo_actual o created_at. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Ulid del cliente. */
+                filtro_cliente_id?: string;
+                /** @description Estado de la gift card; vacio para todas. */
+                filtro_estado?: string;
+                /** @description Codigo de la gift card. */
+                filtro_codigo?: string;
+                /** @description Solo gift cards activas con saldo. */
+                filtro_con_saldo?: boolean;
+                /** @description Solo gift cards expiradas o activas con fecha vencida. */
+                filtro_vencidas?: boolean;
             };
             header?: never;
             path?: never;
@@ -7665,6 +7684,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `GiftCardResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7674,6 +7694,9 @@ export interface operations {
                         data: components["schemas"]["GiftCardResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 [key: string]: boolean;
                             };
@@ -8545,7 +8568,24 @@ export interface operations {
     "notaCredito.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por cliente o folio de la devolucion de origen. */
+                q?: string;
+                /** @description Campo de orden: id, monto_original, saldo_disponible o created_at. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Ulid del cliente. */
+                filtro_cliente_id?: string;
+                /** @description Estado de la nota; vacio para todos. */
+                filtro_estado?: string;
+                /** @description Solo notas activas o usadas parcialmente con saldo. */
+                filtro_con_saldo?: boolean;
+                /** @description Solo notas expiradas o con fecha de expiracion pasada. */
+                filtro_vencidas?: boolean;
             };
             header?: never;
             path?: never;
@@ -8553,6 +8593,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `NotaCreditoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8562,6 +8603,9 @@ export interface operations {
                         data: components["schemas"]["NotaCreditoResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 [key: string]: boolean;
                             };

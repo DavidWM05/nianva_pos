@@ -1,4 +1,4 @@
-import { RespuestaDe } from '@nianva/api-contrato';
+import { operations, RespuestaDe } from '@nianva/api-contrato';
 import { ConsultaPagina, urlApi } from '@nianva/core-http';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -6,9 +6,17 @@ import { Observable, map } from 'rxjs';
 
 import { NotaCredito } from './nota-credito.types';
 
+export type FiltrosNotasCredito = NonNullable<operations['notaCredito.index']['parameters']['query']>;
+
+export interface ConsultaNotasCredito extends ConsultaPagina {
+  filtros?: FiltrosNotasCredito;
+}
+
 export interface NotasCreditoPagina {
   data: NotaCredito[];
   total: number;
+  filtrosAplicados?: Record<string, unknown>;
+  permisos?: Record<string, boolean>;
 }
 
 /**
@@ -23,10 +31,7 @@ export interface NotasCreditoPagina {
 export class NotaCreditoService {
   private readonly http = inject(HttpClient);
 
-  listar(
-    evento: ConsultaPagina,
-    filtros: { clienteId?: string | null } = {},
-  ): Observable<NotasCreditoPagina> {
+  listar(evento: ConsultaNotasCredito, busqueda: string): Observable<NotasCreditoPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
 
@@ -37,16 +42,21 @@ export class NotaCreditoService {
         .set('sort_field', evento.sortField)
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
-    if (filtros.clienteId) {
-      params = params.set('filtro_cliente_id', filtros.clienteId);
+    if (busqueda.trim()) {
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
-      .get<RespuestaDe<'/notas-credito', 'get'>>(urlApi(`/notas-credito`), {
+      .get<RespuestaDe<'/notas-credito', 'get'>>(urlApi('/notas-credito'), {
         params,
       })
       .pipe(
-        map((r) => ({ data: r.data, total: r.meta.total })),
+        map((r) => ({ data: r.data, total: r.meta.total, filtrosAplicados: r.meta.filtros_aplicados, permisos: r.meta.permisos })),
       );
   }
 

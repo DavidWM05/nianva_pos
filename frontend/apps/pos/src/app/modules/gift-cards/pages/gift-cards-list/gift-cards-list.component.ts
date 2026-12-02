@@ -2,38 +2,62 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   CambioListado,
   ColumnaListado,
+  FiltroAplicado,
+  FiltroBusquedaComponent,
+  FiltroOrdenComponent,
+  FiltroSeleccionComponent,
   FilterBarComponent,
+  FiltrosUrlService,
   MetaListado,
+  OpcionFiltro,
+  OpcionOrden,
   TablaComponent,
 } from '@nianva/ui-data';
-import { CampoComponent, SelectFiltroComponent } from '@nianva/ui-forms';
 import { PageComponent, PageHeaderComponent } from '@nianva/ui-layout';
 import { FechaPipe } from '@nianva/ui-format';
 import { BotonCrearComponent } from '@nianva/ui-actions';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  DataTableLazyEvent,
-  EntidadSelectorComponent,
-} from '@nianva/ui-shared';
-import { Subject, debounceTime } from 'rxjs';
+import { DataTableLazyEvent, EntidadSelectorComponent } from '@nianva/ui-shared';
+import { Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
 
 import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
-import { EstadoGiftCard, GiftCard, GiftCardService } from '@nianva/domain-gift-cards';
+import { FiltrosGiftCards, GiftCard, GiftCardService } from '@nianva/domain-gift-cards';
 
-const ESTADOS: { label: string; value: EstadoGiftCard | null }[] = [
+const ESTADOS: OpcionFiltro[] = [
+  { label: 'Todas', value: '' },
   { label: 'Activas', value: 'activa' },
   { label: 'Usadas', value: 'usada' },
   { label: 'Expiradas', value: 'expirada' },
   { label: 'Canceladas', value: 'cancelada' },
 ];
+
+const SINO: OpcionFiltro[] = [
+  { label: 'Todas', value: '' },
+  { label: 'Solo con saldo', value: '1' },
+];
+
+const VENCIDAS: OpcionFiltro[] = [
+  { label: 'Todas', value: '' },
+  { label: 'Solo vencidas', value: '1' },
+];
+
+const ORDENES: OpcionOrden[] = [
+  { label: 'Más recientes', campo: 'created_at', direccion: 'desc' },
+  { label: 'Más antiguas', campo: 'created_at', direccion: 'asc' },
+  { label: 'Saldo mayor a menor', campo: 'saldo_actual', direccion: 'desc' },
+];
+
+const CLAVES_URL = [
+  'q',
+  'filtro_cliente_id',
+  'filtro_estado',
+  'filtro_con_saldo',
+  'filtro_vencidas',
+  'sort_field',
+  'sort_order',
+] as const;
 
 type FilaSaldo = GiftCard & { clienteTexto: string; venceTexto: string };
 
@@ -44,11 +68,12 @@ type FilaSaldo = GiftCard & { clienteTexto: string; venceTexto: string };
     PageHeaderComponent,
     PageComponent,
     FilterBarComponent,
-    TablaComponent,
-    CampoComponent,
-    SelectFiltroComponent,
-    BotonCrearComponent,
+    FiltroBusquedaComponent,
     EntidadSelectorComponent,
+    FiltroSeleccionComponent,
+    FiltroOrdenComponent,
+    TablaComponent,
+    BotonCrearComponent,
     FormsModule,
   ],
   providers: [FechaPipe],
@@ -59,16 +84,24 @@ type FilaSaldo = GiftCard & { clienteTexto: string; venceTexto: string };
 export class GiftCardsListComponent {
   private readonly giftCardService = inject(GiftCardService);
   private readonly router = inject(Router);
+  private readonly filtrosUrl = inject(FiltrosUrlService);
 
   protected readonly buscadorCliente = inject(BUSCADOR_CLIENTE);
   protected readonly estados = ESTADOS;
+  protected readonly saldoOpciones = SINO;
+  protected readonly vencidasOpciones = VENCIDAS;
+  protected readonly ordenes = ORDENES;
 
   protected readonly giftCards = signal<GiftCard[]>([]);
   protected readonly total = signal(0);
   protected readonly loading = signal(false);
-  protected readonly estadoFiltro = signal<EstadoGiftCard | null>(null);
+  protected readonly busqueda = signal('');
+  protected readonly estadoFiltro = signal<string | null>(null);
   protected readonly clienteFiltroId = signal<string | null>(null);
-  protected readonly codigoFiltro = signal('');
+  protected readonly clienteNombre = signal<string | null>(null);
+  protected readonly conSaldo = signal(false);
+  protected readonly soloVencidas = signal(false);
+  private readonly filtrosAplicadosBackend = signal<Record<string, unknown>>({});
 
   private readonly ultimoEvento = signal<DataTableLazyEvent>({
     first: 0,
@@ -77,30 +110,85 @@ export class GiftCardsListComponent {
     sortOrder: null,
     filters: {},
   });
-  private readonly codigoSubject = new Subject<string>();
+  private readonly busquedaSubject = new Subject<string>();
+  private readonly carga = new Subject<DataTableLazyEvent>();
 
   constructor() {
-    this.codigoSubject
+    this.leerUrl();
+    this.busquedaSubject
       .pipe(debounceTime(300), takeUntilDestroyed())
-      .subscribe((codigo) => {
-        this.codigoFiltro.set(codigo);
+      .subscribe((texto) => {
+        this.busqueda.set(texto);
         this.cargar({ ...this.ultimoEvento(), first: 0 });
+      });
+    this.carga
+      .pipe(
+        switchMap((evento) =>
+          this.giftCardService.listar({ ...evento, filtros: this.parametros() }, this.busqueda()).pipe(
+            catchError(() => {
+              this.loading.set(false);
+              this.primeraCarga.set(false);
+              this.error.set(true);
+              return of(null);
+            }),
+          ),
+        ),
+      )
+      .subscribe({
+        next: (respuesta) => {
+          if (respuesta === null) return;
+          this.giftCards.set(respuesta.data);
+          this.total.set(respuesta.total);
+          this.filtrosAplicadosBackend.set(respuesta.filtrosAplicados ?? {});
+          this.loading.set(false);
+          this.primeraCarga.set(false);
+        },
+        error: () => {
+          this.loading.set(false);
+          this.primeraCarga.set(false);
+          this.error.set(true);
+        },
       });
     this.cargar(this.ultimoEvento());
   }
 
-  onCodigoInput(codigo: string): void {
-    this.codigoSubject.next(codigo);
+  onBuscarInput(texto: string): void {
+    this.busquedaSubject.next(texto);
   }
 
-  onEstadoCambio(estado: EstadoGiftCard | null): void {
-    this.estadoFiltro.set(estado);
+  /** Alias conservado para el input anterior de codigo. */
+  onCodigoInput(codigo: string): void {
+    this.onBuscarInput(codigo);
+  }
+
+  onEstadoCambio(estado: string | null): void {
+    this.estadoFiltro.set(estado === '' || estado === undefined ? null : estado);
     this.cargar({ ...this.ultimoEvento(), first: 0 });
   }
 
   onClienteSeleccionado(clienteId: string | null): void {
     this.clienteFiltroId.set(clienteId);
+    if (clienteId === null) {
+      this.clienteNombre.set(null);
+    } else {
+      const peticion = this.buscadorCliente.obtener(clienteId);
+      peticion?.subscribe((cliente) => this.clienteNombre.set(cliente.nombre));
+    }
     this.cargar({ ...this.ultimoEvento(), first: 0 });
+  }
+
+  onConSaldoSeleccion(valor: string | null): void {
+    this.conSaldo.set(valor === '1');
+    this.cargar({ ...this.ultimoEvento(), first: 0 });
+  }
+
+  onVencidasSeleccion(valor: string | null): void {
+    this.soloVencidas.set(valor === '1');
+    this.cargar({ ...this.ultimoEvento(), first: 0 });
+  }
+
+  onOrdenCambio(orden: { campo: string; direccion: 'asc' | 'desc' }): void {
+    this.cargar({ ...this.ultimoEvento(), first: 0, sortField: orden.campo, sortOrder: orden.direccion === 'desc' ? -1 : 1 });
   }
 
   onLazyLoad(evento: DataTableLazyEvent): void {
@@ -111,74 +199,6 @@ export class GiftCardsListComponent {
     this.router.navigate(['/gift-cards', giftCard.id]);
   }
 
-  private cargar(evento: DataTableLazyEvent): void {
-    this.ultimoEvento.set(evento);
-    this.loading.set(true);
-    this.error.set(false);
-
-    this.giftCardService
-      .listar(evento, {
-        clienteId: this.clienteFiltroId(),
-        estado: this.estadoFiltro(),
-        codigo: this.codigoFiltro(),
-      })
-      .subscribe({
-        next: (respuesta) => {
-          this.giftCards.set(respuesta.data);
-          this.total.set(respuesta.total);
-          this.loading.set(false);
-          this.primeraCarga.set(false);
-        },
-        error: () => {
-          this.loading.set(false);
-          this.primeraCarga.set(false);
-          this.error.set(true);
-        },
-      });
-  }
-
-  private readonly fecha = inject(FechaPipe);
-  protected readonly primeraCarga = signal(true);
-  protected readonly error = signal(false);
-  protected readonly estado = computed(() =>
-    this.primeraCarga() && this.loading()
-      ? 'cargando'
-      : this.error()
-        ? 'error'
-        : 'listo',
-  );
-  protected readonly meta = computed<MetaListado>(() => ({
-    total: this.total(),
-    page:
-      Math.floor(this.ultimoEvento().first / (this.ultimoEvento().rows || 25)) +
-      1,
-    rows: this.ultimoEvento().rows || 25,
-    filtros_aplicados: {},
-    permisos: {},
-  }));
-  protected readonly filas = computed<FilaSaldo[]>(() =>
-    this.giftCards().map((fila) => ({
-      ...fila,
-      clienteTexto: fila.cliente?.nombre ?? 'Anónima',
-      venceTexto: fila.fecha_expiracion
-        ? this.fecha.transform(fila.fecha_expiracion)
-        : 'Sin definir',
-    })),
-  );
-  protected readonly columnas: ColumnaListado<FilaSaldo>[] = [
-    { tipo: 'principal', campo: 'codigo', encabezado: 'Código' },
-    { tipo: 'texto', campo: 'clienteTexto', encabezado: 'Cliente' },
-    { tipo: 'dinero', campo: 'saldo_actual', encabezado: 'Saldo actual' },
-    {
-      tipo: 'estado',
-      campo: 'estado',
-      encabezado: 'Estado',
-      entidad: 'giftCard',
-    },
-    { tipo: 'texto', campo: 'venceTexto', encabezado: 'Vence' },
-    { tipo: 'acciones', acciones: () => [{ tipo: 'ver' }] },
-  ];
-
   reintentar(): void {
     this.cargar(this.ultimoEvento());
   }
@@ -188,27 +208,110 @@ export class GiftCardsListComponent {
       first: (evento.page - 1) * evento.rows,
       rows: evento.rows,
       sortField: evento.sortField,
-      sortOrder:
-        evento.sortOrder === 'asc'
-          ? 1
-          : evento.sortOrder === 'desc'
-            ? -1
-            : null,
+      sortOrder: evento.sortOrder === 'asc' ? 1 : evento.sortOrder === 'desc' ? -1 : null,
       filters: {},
     });
   }
 
-  protected readonly hayFiltros = computed(() =>
-    Boolean(
-      this.codigoFiltro() || this.estadoFiltro() || this.clienteFiltroId(),
-    ),
-  );
-
   limpiarFiltros(): void {
-    this.codigoFiltro.set('');
-    this.estadoFiltro.set(null);
+    this.busqueda.set('');
     this.clienteFiltroId.set(null);
-    this.codigoSubject.next('');
-    this.cargar({ ...this.ultimoEvento(), first: 0 });
+    this.clienteNombre.set(null);
+    this.estadoFiltro.set(null);
+    this.conSaldo.set(false);
+    this.soloVencidas.set(false);
+    this.ultimoEvento.set({ ...this.ultimoEvento(), first: 0, sortField: null, sortOrder: null });
+    this.cargar(this.ultimoEvento());
+  }
+
+  private cargar(evento: DataTableLazyEvent): void {
+    this.ultimoEvento.set(evento);
+    this.loading.set(true);
+    this.error.set(false);
+    this.escribirUrl();
+    this.carga.next(evento);
+  }
+
+  private readonly fecha = inject(FechaPipe);
+  protected readonly primeraCarga = signal(true);
+  protected readonly error = signal(false);
+  protected readonly estado = computed(() => this.primeraCarga() && this.loading() ? 'cargando' : this.error() ? 'error' : 'listo');
+  protected readonly resumenFiltros = computed<FiltroAplicado[]>(() => {
+    const filtros: FiltroAplicado[] = [];
+    if (this.estadoFiltro() === 'activa') filtros.push({ etiqueta: 'Activas', valor: '' });
+    if (this.estadoFiltro() === 'usada') filtros.push({ etiqueta: 'Usadas', valor: '' });
+    if (this.estadoFiltro() === 'expirada') filtros.push({ etiqueta: 'Expiradas', valor: '' });
+    if (this.estadoFiltro() === 'cancelada') filtros.push({ etiqueta: 'Canceladas', valor: '' });
+    if (this.busqueda().trim()) filtros.push({ etiqueta: 'búsqueda', valor: '«' + this.busqueda().trim() + '»' });
+    if (this.clienteFiltroId() !== null) filtros.push({ etiqueta: 'cliente', valor: this.clienteNombre() ?? '#' + this.clienteFiltroId() });
+    if (this.conSaldo()) filtros.push({ etiqueta: 'con saldo', valor: '' });
+    if (this.soloVencidas()) filtros.push({ etiqueta: 'vencidas', valor: '' });
+    return filtros;
+  });
+  protected readonly hayFiltros = computed(() => this.resumenFiltros().length > 0);
+  protected readonly fichaOrden = computed(() =>
+    this.ultimoEvento().sortField === null
+      ? 'created_at:desc'
+      : this.ultimoEvento().sortField + ':' + (this.ultimoEvento().sortOrder === -1 ? 'desc' : 'asc'),
+  );
+  protected readonly meta = computed<MetaListado>(() => ({
+    total: this.total(),
+    page: Math.floor(this.ultimoEvento().first / (this.ultimoEvento().rows || 25)) + 1,
+    rows: this.ultimoEvento().rows || 25,
+    filtros_aplicados: this.filtrosAplicadosBackend(),
+    permisos: {},
+  }));
+  protected readonly filas = computed<FilaSaldo[]>(() =>
+    this.giftCards().map((fila) => ({
+      ...fila,
+      clienteTexto: fila.cliente?.nombre ?? 'Anónima',
+      venceTexto: fila.fecha_expiracion ? this.fecha.transform(fila.fecha_expiracion) : 'Sin definir',
+    })),
+  );
+  protected readonly columnas: ColumnaListado<FilaSaldo>[] = [
+    { tipo: 'principal', campo: 'codigo', encabezado: 'Código' },
+    { tipo: 'texto', campo: 'clienteTexto', encabezado: 'Cliente' },
+    { tipo: 'dinero', campo: 'saldo_actual', encabezado: 'Saldo actual' },
+    { tipo: 'estado', campo: 'estado', encabezado: 'Estado', entidad: 'giftCard' },
+    { tipo: 'texto', campo: 'venceTexto', encabezado: 'Vence' },
+    { tipo: 'acciones', acciones: () => [{ tipo: 'ver' }] },
+  ];
+
+  private leerUrl(): void {
+    const url = this.filtrosUrl.leer(CLAVES_URL);
+    if (url['q'] !== undefined) this.busqueda.set(url['q']);
+    if (url['filtro_cliente_id'] !== undefined) {
+      const id = url['filtro_cliente_id'];
+      this.clienteFiltroId.set(id);
+      const peticion = this.buscadorCliente.obtener(id);
+      peticion?.subscribe((cliente) => this.clienteNombre.set(cliente.nombre));
+    }
+    if (url['filtro_estado'] !== undefined) this.estadoFiltro.set(url['filtro_estado'] === '' ? null : url['filtro_estado']);
+    if (url['filtro_con_saldo'] === '1') this.conSaldo.set(true);
+    if (url['filtro_vencidas'] === '1') this.soloVencidas.set(true);
+    if (url['sort_field'] !== undefined) {
+      this.ultimoEvento.update((evento) => ({ ...evento, sortField: url['sort_field'], sortOrder: url['sort_order'] === 'desc' ? -1 : 1 }));
+    }
+  }
+
+  private parametros(): FiltrosGiftCards {
+    return {
+      filtro_estado: this.estadoFiltro() ?? '',
+      ...(this.clienteFiltroId() === null ? {} : { filtro_cliente_id: this.clienteFiltroId()! }),
+      ...(this.conSaldo() ? { filtro_con_saldo: true } : {}),
+      ...(this.soloVencidas() ? { filtro_vencidas: true } : {}),
+    };
+  }
+
+  private escribirUrl(): void {
+    this.filtrosUrl.escribir({
+      q: this.busqueda().trim(),
+      filtro_cliente_id: this.clienteFiltroId(),
+      filtro_estado: this.estadoFiltro(),
+      filtro_con_saldo: this.conSaldo() ? '1' : null,
+      filtro_vencidas: this.soloVencidas() ? '1' : null,
+      sort_field: this.ultimoEvento().sortField,
+      sort_order: this.ultimoEvento().sortField === null ? null : this.ultimoEvento().sortOrder === -1 ? 'desc' : 'asc',
+    });
   }
 }
