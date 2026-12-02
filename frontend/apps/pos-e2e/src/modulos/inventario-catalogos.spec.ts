@@ -79,9 +79,9 @@ for (const entidad of [
       await capturarPantalla50k(page, entidad.ruta + '-detalle-auditoria');
       await abrirPantalla(page, '/inventario/' + entidad.ruta);
       const filtrada = page.waitForResponse(
-        (r) => new URL(r.url()).searchParams.get('filtro_nombre') === nombre,
+        (r) => new URL(r.url()).searchParams.get('q') === nombre,
       );
-      await page.getByPlaceholder('Buscar por nombre...').fill(nombre);
+      await page.getByRole('searchbox').fill(nombre);
       expect((await filtrada).ok()).toBe(true);
       const fila = page
         .getByRole('row')
@@ -94,9 +94,9 @@ for (const entidad of [
       ).toHaveValue('Descripción editada 50k');
       await abrirPantalla(page, '/inventario/' + entidad.ruta);
       const filtroModal = page.waitForResponse(
-        (r) => new URL(r.url()).searchParams.get('filtro_nombre') === nombre,
+        (r) => new URL(r.url()).searchParams.get('q') === nombre,
       );
-      await page.getByPlaceholder('Buscar por nombre...').fill(nombre);
+      await page.getByRole('searchbox').fill(nombre);
       await filtroModal;
       await page
         .getByRole('row')
@@ -108,7 +108,7 @@ for (const entidad of [
       await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
       await expect(page.getByRole('dialog')).toBeHidden();
       await page
-        .getByPlaceholder('Buscar por nombre...')
+        .getByRole('searchbox')
         .fill('CATALOGO-INEXISTENTE-50K');
       await expect(page.locator('ui-empty')).toBeVisible();
       await capturarPantalla50k(page, entidad.ruta + '-vacio');

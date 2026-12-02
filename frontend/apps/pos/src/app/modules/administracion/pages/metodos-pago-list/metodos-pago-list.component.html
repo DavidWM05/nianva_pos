@@ -8,16 +8,32 @@
 </ui-page-header>
 
 <ui-page [estado]="estadoPagina()" forma="listado">
-  <ui-filter-bar [meta]="meta()" [hayFiltros]="hayFiltros()" (limpiar)="limpiarFiltros()">
-    <ui-campo etiqueta="Buscar">
-      <input
-        type="search"
-        aria-label="Buscar por nombre"
-        placeholder="Buscar por nombre..."
-        [ngModel]="busqueda()"
-        (ngModelChange)="onBuscarInput($event)"
-      />
-    </ui-campo>
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="1"
+    (limpiar)="limpiarFiltros()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por nombre"
+      placeholder="Buscar por nombre..."
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="activo()"
+      (cambio)="onEstadoCambio($event)"
+    />
+    <ui-filtro-seleccion
+      secundario
+      etiqueta="Tipo"
+      [opciones]="tipos"
+      [valor]="tipoFiltro()"
+      (cambio)="onTipoCambio($event)"
+    />
   </ui-filter-bar>
 
   <ui-tabla

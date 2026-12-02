@@ -7,15 +7,18 @@ namespace App\Modules\Precios\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Nucleo\Support\DecimalApi;
+use App\Modules\Nucleo\Support\Listado;
 use App\Modules\Precios\Exceptions\CuponInvalidoException;
 use App\Modules\Precios\Http\Requests\GuardarCuponRequest;
 use App\Modules\Precios\Http\Requests\ValidarCuponRequest;
 use App\Modules\Precios\Http\Resources\CuponResource;
 use App\Modules\Precios\Models\Cupon;
 use App\Modules\Precios\Services\PricingService;
+use App\Modules\Precios\Support\AlcancesVigencia;
 use App\Modules\Precios\Support\Carrito;
 use App\Modules\Precios\Support\ContextoPrecio;
 use Carbon\CarbonImmutable;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 /**
@@ -24,42 +27,42 @@ use Illuminate\Http\Request;
  */
 class CuponController extends Controller
 {
-    private const CAMPOS_ORDENABLES = ['codigo', 'nombre', 'fecha_inicio', 'fecha_fin'];
+    private const CAMPOS_ORDENABLES = ['codigo', 'nombre', 'fecha_inicio', 'fecha_fin', 'created_at'];
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por codigo o nombre.')]
+    #[QueryParameter('filtro_nombre', type: 'string', description: 'Codigo o nombre.')]
+    #[QueryParameter('filtro_tipo', type: 'string', description: 'Tipo de cupon.')]
+    #[QueryParameter('filtro_activo', type: 'string', description: 'Activo (1), inactivo (0); vacio para todos.')]
+    #[QueryParameter('filtro_vigencia', type: 'string', description: 'vigentes, vencidos o futuros.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
     public function index(Request $request)
     {
-        $query = Cupon::query();
-
-        if ($busqueda = $request->query('filtro_nombre')) {
-            $query->where(function ($q) use ($busqueda) {
-                $q->where('nombre', 'like', "%{$busqueda}%")->orWhere('codigo', 'like', "%{$busqueda}%");
-            });
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('nombre');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
-        $usuario = $request->user();
-
-        return response()->json([
-            'data' => CuponResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => [
-                    'crear' => $usuario->tienePermiso('cupones.crear'),
-                    'editar' => $usuario->tienePermiso('cupones.editar'),
-                    'eliminar' => $usuario->tienePermiso('cupones.eliminar'),
+        $listado = Listado::aplicar(
+            $request,
+            Cupon::query(),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'nombre',
+                'filtros' => [
+                    'nombre' => ['operador' => 'like', 'columnas' => ['nombre', 'codigo']],
+                    'tipo' => '=',
+                    'activo' => '=',
                 ],
+                'filtros_por_defecto' => ['activo' => true],
+                'busqueda' => ['nombre', 'codigo'],
+                'alcances' => AlcancesVigencia::para('vigencia'),
             ],
-        ]);
+            [
+                'crear' => $request->user()?->tienePermiso('cupones.crear') ?? false,
+                'editar' => $request->user()?->tienePermiso('cupones.editar') ?? false,
+                'eliminar' => $request->user()?->tienePermiso('cupones.eliminar') ?? false,
+            ],
+        );
+
+        return CuponResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function show(Request $request, Cupon $cupon)

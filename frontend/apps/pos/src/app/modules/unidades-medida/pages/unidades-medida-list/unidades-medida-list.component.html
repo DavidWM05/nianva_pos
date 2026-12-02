@@ -2,7 +2,40 @@
   <ui-btn-crear acciones objeto="unidad" genero="f" (crear)="abrirNueva()" />
 </ui-page-header>
 
-<ui-page [estado]="estadoPagina()" forma="listado" (reintentar)="cargar()">
+<ui-page [estado]="estadoPagina()" forma="listado" (reintentar)="reintentar()">
+  <ui-filter-bar
+    [meta]="metaListado()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="2"
+    (limpiar)="limpiarFiltros()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por nombre o abreviatura"
+      placeholder="Buscar por nombre o abreviatura..."
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="filtroActivo()"
+      (cambio)="onEstadoCambio($event)"
+    />
+    <ui-filtro-seleccion
+      secundario
+      etiqueta="Tipo"
+      [opciones]="tiposFiltro"
+      [valor]="tipoFiltro()"
+      (cambio)="onTipoCambio($event)"
+    />
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
+    />
+  </ui-filter-bar>
   <ui-tabla
     [columnas]="columnas"
     [filas]="filas()"
@@ -10,6 +43,7 @@
     [cargando]="cargando()"
     [filaInactiva]="esInactiva"
     mensajeVacio="Todavía no hay unidades de medida registradas."
+    (cambio)="onCambio($event)"
     (accion)="onAccionVista($event.fila, $event.accion)"
   />
 </ui-page>

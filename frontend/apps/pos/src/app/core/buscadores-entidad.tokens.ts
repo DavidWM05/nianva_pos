@@ -31,6 +31,8 @@ export const BUSCADOR_USUARIO = new InjectionToken<BuscadorEntidad>('BUSCADOR_US
  * chico, <20 filas tipico) -- el adapter filtra client-side sobre la
  * lista completa ya cargada. Prerrequisito de Producción (unidad_medida_id
  * en Insumos/RecetaIngrediente).
+ * Correccion (UI19-H6c3): index() ya pagina; el adapter pide rows=100 para
+ * seguir trabajando con la lista plana.
  */
 export const BUSCADOR_UNIDAD_MEDIDA = new InjectionToken<BuscadorEntidad>('BUSCADOR_UNIDAD_MEDIDA');
 /** Prerrequisito de Producción (elegir insumos al armar los ingredientes de una receta). */

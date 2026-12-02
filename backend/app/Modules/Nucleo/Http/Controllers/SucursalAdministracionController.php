@@ -28,7 +28,7 @@ class SucursalAdministracionController extends Controller
             $request,
             $catalogo->consulta(),
             [
-                'campos_ordenables' => ['nombre', 'activo'],
+                'campos_ordenables' => ['nombre', 'activo', 'created_at'],
                 'orden_por_defecto' => 'nombre',
                 'filtros' => ['activo' => '='],
                 'busqueda' => ['nombre', 'direccion'],

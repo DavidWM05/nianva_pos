@@ -15,5 +15,7 @@ export interface CategoriasPermisos {
 export interface CategoriasPagina {
   data: Categoria[];
   total: number;
+  /** Filtros efectivos que devuelve el backend, incluidos los que aplica por defecto. */
+  filtrosAplicados?: Record<string, unknown>;
   permisos: CategoriasPermisos;
 }

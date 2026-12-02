@@ -15,13 +15,22 @@ export interface CategoriaFormPayload {
   descripcion?: string | null;
 }
 
+/** Filtros que acepta CategoriaController::index() ademas de `q`, paginacion y orden. */
+export interface FiltrosCategorias {
+  filtro_activo?: string;
+}
+
+export interface ConsultaCategorias extends ConsultaPagina {
+  filtros?: FiltrosCategorias;
+}
+
 /** Mismo contrato que ClienteService -- ver el reporte de CRM/Precios. */
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
   private readonly http = inject(HttpClient);
 
   listar(
-    evento: ConsultaPagina,
+    evento: ConsultaCategorias,
     busqueda: string,
   ): Observable<CategoriasPagina> {
     const rows = evento.rows || 25;
@@ -34,7 +43,12 @@ export class CategoriaService {
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
     if (busqueda.trim()) {
-      params = params.set('filtro_nombre', busqueda.trim());
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
@@ -45,10 +59,16 @@ export class CategoriaService {
         map((r) => {
           if (!('meta' in r))
             throw new Error('El listado requiere la respuesta paginada.');
+          const meta = r.meta as {
+            total: number;
+            filtros_aplicados?: Record<string, unknown>;
+            permisos: CategoriasPermisos;
+          };
           return {
             data: r.data,
-            total: r.meta.total,
-            permisos: r.meta.permisos,
+            total: meta.total,
+            filtrosAplicados: meta.filtros_aplicados,
+            permisos: meta.permisos,
           };
         }),
       );

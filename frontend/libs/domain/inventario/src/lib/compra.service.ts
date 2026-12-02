@@ -31,9 +31,18 @@ export interface ProveedorFormPayload {
 export class CompraService {
   private readonly http = inject(HttpClient);
 
-  proveedores(): Observable<ProveedorSimple[]> {
+  /**
+   * Correccion (UI19-H6c3): /proveedores paso a Listado paginado. El
+   * selector conserva el contrato (lista de activos) pidiendo la pagina
+   * maxima y acepta `q`, que el backend busca en razon social, RFC y
+   * telefono.
+   */
+  proveedores(busqueda = ''): Observable<ProveedorSimple[]> {
+    const texto = busqueda.trim();
     return this.http
-      .get<RespuestaDe<'/proveedores', 'get'>>(urlApi(`/proveedores`))
+      .get<RespuestaDe<'/proveedores', 'get'>>(urlApi(`/proveedores`), {
+        params: { rows: 100, filtro_activo: 1, ...(texto === '' ? {} : { q: texto }) },
+      })
       .pipe(map((r) => r.data));
   }
 

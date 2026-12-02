@@ -1797,8 +1797,57 @@
                 ],
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_nombre",
+                        "in": "query",
+                        "description": "Nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1), inactivo (0); vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden: nombre o created_at.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
                         "schema": {
                             "type": "string"
                         }
@@ -1806,7 +1855,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `CategoriaResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1825,6 +1874,13 @@
                                                     "properties": {
                                                         "total": {
                                                             "type": "integer"
+                                                        },
+                                                        "page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rows": {},
+                                                        "filtros_aplicados": {
+                                                            "type": "object"
                                                         },
                                                         "permisos": {
                                                             "type": "object",
@@ -1848,6 +1904,9 @@
                                                     },
                                                     "required": [
                                                         "total",
+                                                        "page",
+                                                        "rows",
+                                                        "filtros_aplicados",
                                                         "permisos"
                                                     ]
                                                 }
@@ -5592,8 +5651,73 @@
                 ],
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por codigo o nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_nombre",
+                        "in": "query",
+                        "description": "Codigo o nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_tipo",
+                        "in": "query",
+                        "description": "Tipo de cupon.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1), inactivo (0); vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_vigencia",
+                        "in": "query",
+                        "description": "vigentes, vencidos o futuros.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
                         "schema": {
                             "type": "string"
                         }
@@ -5601,7 +5725,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `CuponResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -5618,6 +5742,13 @@
                                             "properties": {
                                                 "total": {
                                                     "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
@@ -5641,6 +5772,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }
@@ -5982,8 +6116,57 @@
                 ],
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_nombre",
+                        "in": "query",
+                        "description": "Nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1), inactivo (0); vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden: nombre o created_at.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
                         "schema": {
                             "type": "string"
                         }
@@ -5991,7 +6174,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `DepartamentoResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6010,6 +6193,13 @@
                                                     "properties": {
                                                         "total": {
                                                             "type": "integer"
+                                                        },
+                                                        "page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rows": {},
+                                                        "filtros_aplicados": {
+                                                            "type": "object"
                                                         },
                                                         "permisos": {
                                                             "type": "object",
@@ -6033,6 +6223,9 @@
                                                     },
                                                     "required": [
                                                         "total",
+                                                        "page",
+                                                        "rows",
+                                                        "filtros_aplicados",
                                                         "permisos"
                                                     ]
                                                 }
@@ -8534,8 +8727,65 @@
                 ],
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_nombre",
+                        "in": "query",
+                        "description": "Nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_tipo",
+                        "in": "query",
+                        "description": "Tipo de metodo de pago.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1), inactivo (0); vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden: nombre o tipo.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
                         "schema": {
                             "type": "string"
                         }
@@ -8543,7 +8793,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `MetodoPagoResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8562,6 +8812,13 @@
                                                     "properties": {
                                                         "total": {
                                                             "type": "integer"
+                                                        },
+                                                        "page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rows": {},
+                                                        "filtros_aplicados": {
+                                                            "type": "object"
                                                         },
                                                         "permisos": {
                                                             "type": "object",
@@ -8585,6 +8842,9 @@
                                                     },
                                                     "required": [
                                                         "total",
+                                                        "page",
+                                                        "rows",
+                                                        "filtros_aplicados",
                                                         "permisos"
                                                     ]
                                                 }
@@ -12233,23 +12493,122 @@
                 "tags": [
                     "Proveedor"
                 ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por razon social, RFC o telefono.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1), inactivo (0); vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "description": "Campo de orden: razon_social.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `ProveedorResource`\n\nArray of `ProveedorResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/Proveedor"
-                                            }
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ProveedorResource"
+                                                    }
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rows": {},
+                                                        "filtros_aplicados": {
+                                                            "type": "object"
+                                                        },
+                                                        "permisos": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            },
+                                                            "minItems": 0,
+                                                            "maxItems": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total",
+                                                        "page",
+                                                        "rows",
+                                                        "filtros_aplicados",
+                                                        "permisos"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "data",
+                                                "meta"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ProveedorResource"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
                                         }
-                                    },
-                                    "required": [
-                                        "data"
                                     ]
                                 }
                             }
@@ -12369,8 +12728,81 @@
                 ],
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_nombre",
+                        "in": "query",
+                        "description": "Nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_tipo",
+                        "in": "query",
+                        "description": "Tipo de regla.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activa (1), inactiva (0); vacio para todas.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_vigencia",
+                        "in": "query",
+                        "description": "vigentes, vencidos o futuros.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_categoria_id",
+                        "in": "query",
+                        "description": "Categoria.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
                         "schema": {
                             "type": "string"
                         }
@@ -12378,7 +12810,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `ReglaPrecioResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -12387,17 +12819,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "allOf": [
-                                                    {
-                                                        "$ref": "#/components/schemas/ReglaPrecioResource"
-                                                    },
-                                                    {
-                                                        "type": "object",
-                                                        "required": [
-                                                            "variante"
-                                                        ]
-                                                    }
-                                                ]
+                                                "$ref": "#/components/schemas/ReglaPrecioResource"
                                             }
                                         },
                                         "meta": {
@@ -12405,6 +12827,13 @@
                                             "properties": {
                                                 "total": {
                                                     "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
@@ -12428,6 +12857,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }
@@ -13875,8 +14307,57 @@
                 ],
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por nombre o abreviatura.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_tipo",
+                        "in": "query",
+                        "description": "Tipo: entero o fraccionario.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1), inactivo (0); vacio para todas.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
                         "schema": {
                             "type": "string"
                         }
@@ -13884,7 +14365,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `UnidadMedidaResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -13901,10 +14382,29 @@
                                             "properties": {
                                                 "total": {
                                                     "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
+                                                "permisos": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "minItems": 0,
+                                                    "maxItems": 0
                                                 }
                                             },
                                             "required": [
-                                                "total"
+                                                "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
+                                                "permisos"
                                             ]
                                         }
                                     },
@@ -22103,63 +22603,6 @@
                     "activo"
                 ],
                 "title": "ProductoVarianteResource"
-            },
-            "Proveedor": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "tenant_id": {
-                        "type": "integer"
-                    },
-                    "razon_social": {
-                        "type": "string"
-                    },
-                    "rfc": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "telefono": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "correo": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "direccion": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "activo": {
-                        "type": "boolean"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "tenant_id",
-                    "razon_social",
-                    "rfc",
-                    "telefono",
-                    "correo",
-                    "direccion",
-                    "activo",
-                    "created_at"
-                ],
-                "title": "Proveedor"
             },
             "ProveedorResource": {
                 "type": "object",

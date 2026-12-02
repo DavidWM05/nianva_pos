@@ -14,5 +14,7 @@ export type MetodosPagoPermisos = RespuestaDe<'/metodos-pago/{metodoPago}', 'get
 export interface MetodosPagoPagina {
   data: MetodoPagoAdmin[];
   total: number;
+  /** Filtros efectivos que devuelve el backend, incluidos los que aplica por defecto. */
+  filtrosAplicados?: Record<string, unknown>;
   permisos: MetodosPagoPermisos;
 }

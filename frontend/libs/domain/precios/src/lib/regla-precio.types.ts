@@ -37,5 +37,7 @@ export interface ReglasPrecioPermisos {
 export interface ReglasPrecioPagina {
   data: ReglaPrecio[];
   total: number;
+  /** Filtros efectivos que devuelve el backend, incluidos los que aplica por defecto. */
+  filtrosAplicados?: Record<string, unknown>;
   permisos: ReglasPrecioPermisos;
 }

@@ -30,13 +30,25 @@ export interface ReglaPrecioFormPayload {
   fecha_fin?: string | null;
 }
 
+/** Filtros que acepta ReglaPrecioController::index() ademas de `q`, paginacion y orden. */
+export interface FiltrosReglasPrecio {
+  filtro_activo?: string;
+  filtro_tipo?: string;
+  filtro_vigencia?: string;
+  filtro_categoria_id?: number;
+}
+
+export interface ConsultaReglasPrecio extends ConsultaPagina {
+  filtros?: FiltrosReglasPrecio;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ReglaPrecioService {
   private readonly http = inject(HttpClient);
 
   /** Mismo contrato que ClienteService/ProductoService.listar(). */
   listar(
-    evento: ConsultaPagina,
+    evento: ConsultaReglasPrecio,
     busqueda: string,
   ): Observable<ReglasPrecioPagina> {
     const rows = evento.rows || 25;
@@ -49,7 +61,12 @@ export class ReglaPrecioService {
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
     if (busqueda.trim()) {
-      params = params.set('filtro_nombre', busqueda.trim());
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
@@ -57,11 +74,19 @@ export class ReglaPrecioService {
         params,
       })
       .pipe(
-        map((r) => ({
-          data: r.data,
-          total: r.meta.total,
-          permisos: r.meta.permisos,
-        })),
+        map((r) => {
+          const meta = r.meta as {
+            total: number;
+            filtros_aplicados?: Record<string, unknown>;
+            permisos: ReglasPrecioPermisos;
+          };
+          return {
+            data: r.data,
+            total: meta.total,
+            filtrosAplicados: meta.filtros_aplicados,
+            permisos: meta.permisos,
+          };
+        }),
       );
   }
 

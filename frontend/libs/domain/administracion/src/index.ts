@@ -1,5 +1,9 @@
 export { MetodoPagoAdminService } from './lib/metodo-pago-admin.service';
-export type { MetodoPagoFormPayload } from './lib/metodo-pago-admin.service';
+export type {
+  ConsultaMetodosPago,
+  FiltrosMetodosPago,
+  MetodoPagoFormPayload,
+} from './lib/metodo-pago-admin.service';
 export type { MetodoPagoAdmin, MetodosPagoPagina, MetodosPagoPermisos, TipoMetodoPago } from './lib/metodo-pago.types';
 export { PermisoService } from './lib/permiso.service';
 export type { GrupoPermisos, Permiso } from './lib/permiso.types';

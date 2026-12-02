@@ -10,6 +10,8 @@ import { UnidadMedida, UnidadMedidaService } from '@nianva/domain-unidades-medid
  * filtrando client-side sobre la lista completa. Mismo patron que
  * ClienteBuscadorService/UsuarioBuscadorService. Primer consumidor:
  * Producción (unidad_medida_id en Insumos/RecetaIngrediente).
+ * Correccion (UI19-H6c3): index() ya pagina, pero se sigue pidiendo la pagina
+ * maxima para conservar este contrato de selector (lista plana de activas).
  */
 @Injectable({ providedIn: 'root' })
 export class UnidadMedidaBuscadorService extends BuscadorEntidad<UnidadMedida> {
