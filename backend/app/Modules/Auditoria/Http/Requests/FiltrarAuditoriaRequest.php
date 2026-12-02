@@ -17,6 +17,7 @@ class FiltrarAuditoriaRequest extends SolicitudNegocio
             'usuario_id' => ['nullable', 'integer'],
             'fecha_desde' => ['nullable', 'date'],
             'fecha_hasta' => ['nullable', 'date'],
+            'accion' => ['nullable', 'string', 'in:create,update,delete'],
         ];
     }
 

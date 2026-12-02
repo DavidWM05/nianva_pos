@@ -1,6 +1,6 @@
 import { describe, expectTypeOf, it } from 'vitest';
 
-import type { GastoResource, SesionResource, UsuarioResource } from './openapi';
+import type { GastoResource, SesionResource, TerminalResource, UsuarioResource } from './openapi';
 import type { CuerpoDe, RespuestaDe } from './respuestas';
 
 // Estas aserciones las comprueba tsc (primer comando del target test); en vitest no hacen nada.
@@ -8,7 +8,8 @@ describe('RespuestaDe y CuerpoDe', () => {
   it('toma el cuerpo de la respuesta 200 con su envoltura data', () => {
     expectTypeOf<RespuestaDe<'/sesion', 'get'>>().toEqualTypeOf<{ data: SesionResource }>();
     expectTypeOf<RespuestaDe<'/user', 'get'>>().toEqualTypeOf<{ data: UsuarioResource }>();
-    expectTypeOf<RespuestaDe<'/gastos', 'get'>>().toEqualTypeOf<{ data: GastoResource[] }>();
+    // UI19-H6c3: /gastos pasó a Listado (data + meta); la lista plana se comprueba con /sesion/terminales.
+    expectTypeOf<RespuestaDe<'/sesion/terminales', 'get'>>().toEqualTypeOf<{ data: TerminalResource[] }>();
   });
 
   it('usa la 201 cuando la ruta crea', () => {

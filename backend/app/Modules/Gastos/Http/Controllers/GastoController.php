@@ -12,7 +12,10 @@ use App\Modules\Gastos\Http\Requests\ListarGastosRequest;
 use App\Modules\Gastos\Http\Resources\GastoResource;
 use App\Modules\Gastos\Models\Gasto;
 use App\Modules\Nucleo\Models\Usuario;
+use App\Modules\Nucleo\Support\Listado;
 use App\Modules\Nucleo\Support\SucursalOperacion;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Sin pantalla propia (ver el reporte) -- vive dentro de la vista de
@@ -23,20 +26,45 @@ use App\Modules\Nucleo\Support\SucursalOperacion;
  */
 class GastoController extends Controller
 {
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('caja_sesion_id', type: 'string', description: 'Ulid de la sesion de caja.')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por descripcion.')]
+    #[QueryParameter('filtro_fecha_desde', type: 'string', format: 'date', description: 'Fecha desde.')]
+    #[QueryParameter('filtro_fecha_hasta', type: 'string', format: 'date', description: 'Fecha hasta.')]
+    #[QueryParameter('filtro_monto_min', type: 'float', description: 'Monto minimo.')]
+    #[QueryParameter('filtro_monto_max', type: 'float', description: 'Monto maximo.')]
+    #[QueryParameter('filtro_sucursal_id', type: 'integer', description: 'Sucursal visible para quien tiene sucursales.todas.')]
     public function index(ListarGastosRequest $request)
     {
         $usuario = $request->user();
-        $sucursalId = $usuario instanceof Usuario ? SucursalOperacion::paraFiltro($usuario, null) : null;
+        $sucursalSolicitada = $request->query->has('filtro_sucursal_id')
+            ? (int) $request->query('filtro_sucursal_id')
+            : null;
+        $sucursalFiltro = $usuario instanceof Usuario
+            ? SucursalOperacion::paraFiltro($usuario, $sucursalSolicitada)
+            : null;
 
-        $consulta = Gasto::where('caja_sesion_id', $request->toDto()->cajaSesionId);
+        $listado = Listado::aplicar(
+            $request,
+            Gasto::query()
+                ->when($request->toDto()->cajaSesionId !== null, fn (Builder $consulta) => $consulta->where('caja_sesion_id', $request->toDto()->cajaSesionId))
+                ->when($sucursalFiltro !== null, fn (Builder $consulta) => $consulta->where('sucursal_id', $sucursalFiltro)),
+            [
+                'campos_ordenables' => ['fecha', 'monto'],
+                'orden_por_defecto' => 'fecha',
+                'direccion_por_defecto' => 'desc',
+                'filtros' => [
+                    'descripcion' => 'like',
+                    'fecha' => ['operador' => 'rango_fechas'],
+                    'monto' => ['operador' => 'rango'],
+                ],
+                'busqueda' => ['descripcion'],
+            ],
+            ['crear' => $usuario?->tienePermiso('gastos.crear') ?? false],
+        );
 
-        if ($sucursalId !== null) {
-            $consulta->where('sucursal_id', $sucursalId);
-        }
-
-        $gastos = $consulta->orderByDesc('fecha')->get();
-
-        return response()->json(['data' => GastoResource::collection($gastos)]);
+        return GastoResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function store(CrearGastoRequest $request, RegistrarGasto $registrarGasto, TerminalDeSesion $terminalDeSesion)

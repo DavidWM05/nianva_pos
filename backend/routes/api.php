@@ -6,6 +6,7 @@ use App\Aplicacion\Idempotencia\Idempotencia;
 use App\Modules\Apartados\Http\Controllers\ApartadoController;
 use App\Modules\Apartados\Http\Controllers\ImpresoAbonoController;
 use App\Modules\Auditoria\Http\Controllers\AuditoriaController;
+use App\Modules\Auditoria\Http\Controllers\AuditoriaGlobalController;
 use App\Modules\Configuracion\Http\Controllers\ConfiguracionController;
 use App\Modules\Configuracion\Http\Controllers\PerfilGiroController;
 use App\Modules\Cotizaciones\Http\Controllers\CotizacionController;
@@ -187,7 +188,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // (ver AuditoriaController::global()). Ruta estatica ANTES de que
         // exista cualquier /auditoria/{id} (no existe hoy, pero mantiene
         // la convencion del resto de rutas nuevas).
-        Route::get('/auditoria/global', [AuditoriaController::class, 'global'])->middleware('permiso:auditoria.ver')->middleware('feature:administracion');
+        Route::get('/auditoria/global', [AuditoriaGlobalController::class, 'global'])->middleware('permiso:auditoria.ver')->middleware('feature:administracion');
 
         // Inventario: segundo modulo de negocio real. Categorias/departamentos
         // comparten el namespace de permisos inventario.* (ver CategoriaController).

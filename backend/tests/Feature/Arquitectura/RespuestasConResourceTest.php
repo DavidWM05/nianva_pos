@@ -24,7 +24,7 @@ class RespuestasConResourceTest extends TestCase
      */
     private const PENDIENTES = [
         'app/Modules/Apartados/Http/Controllers/ApartadoController.php' => 2,
-        'app/Modules/Auditoria/Http/Controllers/AuditoriaController.php' => 2,
+        'app/Modules/Auditoria/Http/Controllers/AuditoriaController.php' => 1,
         'app/Modules/Configuracion/Http/Controllers/ConfiguracionController.php' => 1,
         'app/Modules/Cotizaciones/Http/Controllers/CotizacionController.php' => 3,
         'app/Modules/Crm/Http/Controllers/ClienteController.php' => 2,
@@ -32,8 +32,7 @@ class RespuestasConResourceTest extends TestCase
         'app/Modules/CuentasCobrar/Http/Controllers/CuentaCobrarController.php' => 3,
         'app/Modules/CuentasPagar/Http/Controllers/CuentaPagarController.php' => 3,
         'app/Modules/Delivery/Http/Controllers/PedidoController.php' => 1,
-        'app/Modules/Devoluciones/Http/Controllers/DevolucionController.php' => 2,
-        'app/Modules/Gastos/Http/Controllers/GastoController.php' => 1,
+        'app/Modules/Devoluciones/Http/Controllers/DevolucionController.php' => 1,
         'app/Modules/GiftCards/Http/Controllers/GiftCardController.php' => 1,
         'app/Modules/Inventario/Http/Controllers/CategoriaController.php' => 3,
         'app/Modules/Inventario/Http/Controllers/CompraController.php' => 1,
@@ -60,7 +59,7 @@ class RespuestasConResourceTest extends TestCase
         'app/Modules/Tpv/Http/Controllers/CajaController.php' => 2,
         'app/Modules/Tpv/Http/Controllers/VentaController.php' => 3,
         'app/Modules/UnidadesMedida/Http/Controllers/UnidadMedidaController.php' => 2,
-        'app/Modules/VentasPlazos/Http/Controllers/PlanPagoController.php' => 2,
+        'app/Modules/VentasPlazos/Http/Controllers/PlanPagoController.php' => 1,
     ];
 
     /** @var array<string, string> */

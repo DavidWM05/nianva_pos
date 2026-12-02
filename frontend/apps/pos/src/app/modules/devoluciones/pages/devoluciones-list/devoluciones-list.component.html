@@ -1,5 +1,62 @@
-<ui-page-header clave="devoluciones">@if (permisos().crear) { <ui-btn-crear acciones objeto="devolución / cambio" genero="f" ruta="/devoluciones/nuevo" /> }</ui-page-header>
+<ui-page-header clave="devoluciones">
+  @if (permisos().crear) {
+    <ui-btn-crear acciones objeto="devolución / cambio" genero="f" ruta="/devoluciones/nuevo" />
+  }
+</ui-page-header>
 <ui-page [estado]="estado()" forma="listado" (reintentar)="reintentar()">
-  <ui-filter-bar [meta]="meta()"></ui-filter-bar>
-  <ui-tabla [columnas]="columnas" [filas]="filas()" [meta]="meta()" [cargando]="loading()" mensajeVacio="No hay devoluciones registradas todavía." (cambio)="onCambio($event)" (accion)="verFila($event.fila)" />
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="puedeFiltrarSucursal() ? 4 : 3"
+    (limpiar)="limpiarFiltros()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por folio o venta"
+      placeholder="Folio de devolución o venta..."
+      clase="devoluciones-list__buscar"
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Tipo"
+      [opciones]="tipos"
+      [valor]="tipoFiltro()"
+      (cambio)="onTipoCambio($event)"
+    />
+    <ui-filtro-rango
+      secundario
+      tipo="fecha"
+      etiqueta="Fecha"
+      [desde]="fechaDesde()"
+      [hasta]="fechaHasta()"
+      (cambio)="onFechaCambio($event)"
+    />
+    @if (puedeFiltrarSucursal()) {
+      <ui-filtro-relacion
+        secundario
+        etiqueta="Sucursal"
+        placeholder="Buscar sucursal..."
+        [buscador]="buscadorSucursal"
+        [valorInicial]="sucursalId()"
+        (seleccionado)="onSucursalSeleccionada($event)"
+      />
+    }
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
+    />
+  </ui-filter-bar>
+  <ui-tabla
+    [columnas]="columnas"
+    [filas]="filas()"
+    [meta]="meta()"
+    [cargando]="loading()"
+    [mostrarOrdenTarjetas]="false"
+    mensajeVacio="No hay devoluciones que coincidan con el filtro."
+    (cambio)="onCambio($event)"
+    (accion)="verFila($event.fila)"
+  />
 </ui-page>

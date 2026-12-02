@@ -1,4 +1,4 @@
-import { RespuestaDe, CuerpoDe } from '@nianva/api-contrato';
+import { RespuestaDe, CuerpoDe, operations } from '@nianva/api-contrato';
 import { ConsultaPagina, urlApi, opcionesIdempotencia } from '@nianva/core-http';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -16,9 +16,16 @@ export interface PlanesPagoPermisos {
   crear: boolean;
 }
 
+export type FiltrosPlanesPago = NonNullable<operations['planPago.index']['parameters']['query']>;
+
+export interface ConsultaPlanesPago extends ConsultaPagina {
+  filtros?: FiltrosPlanesPago;
+}
+
 export interface PlanesPagoPagina {
   data: PlanPago[];
   total: number;
+  filtrosAplicados?: Record<string, unknown>;
   permisos: PlanesPagoPermisos;
 }
 
@@ -26,7 +33,7 @@ export interface PlanesPagoPagina {
 export class PlanPagoService {
   private readonly http = inject(HttpClient);
 
-  listar(evento: ConsultaPagina): Observable<PlanesPagoPagina> {
+  listar(evento: ConsultaPlanesPago, busqueda: string): Observable<PlanesPagoPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
 
@@ -37,16 +44,25 @@ export class PlanPagoService {
         .set('sort_field', evento.sortField)
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
+    if (busqueda.trim()) {
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
+    }
 
     return this.http
       .get<RespuestaDe<'/planes-pago-cliente', 'get'>>(
-        urlApi(`/planes-pago-cliente`),
+        urlApi('/planes-pago-cliente'),
         { params },
       )
       .pipe(
         map((r) => ({
           data: r.data,
           total: r.meta.total,
+          filtrosAplicados: r.meta.filtros_aplicados,
           permisos: r.meta.permisos,
         })),
       );

@@ -73,6 +73,7 @@ export interface DevolucionesPermisos {
 export interface DevolucionesPagina {
   data: Devolucion[];
   total: number;
+  filtrosAplicados?: Record<string, unknown>;
   permisos: DevolucionesPermisos;
 }
 

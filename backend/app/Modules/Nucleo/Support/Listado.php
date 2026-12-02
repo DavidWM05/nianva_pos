@@ -119,8 +119,9 @@ final class Listado
             $campoOrden = (string) ($declaracion['orden_por_defecto'] ?? $camposOrdenables[0] ?? 'id');
         }
 
-        $orden = $campoValido && self::escalar($request, 'sort_order') === 'desc'
-            ? 'desc'
+        $direccionSolicitada = self::escalar($request, 'sort_order');
+        $orden = $campoValido && in_array($direccionSolicitada, ['asc', 'desc'], true)
+            ? $direccionSolicitada
             : (($declaracion['direccion_por_defecto'] ?? 'asc') === 'desc' ? 'desc' : 'asc');
         $consulta->orderBy($campoOrden, $orden);
 

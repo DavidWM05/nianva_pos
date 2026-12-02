@@ -5,6 +5,7 @@ export interface AuditoriaGlobalFiltros {
   usuario_id?: number;
   fecha_desde?: string;
   fecha_hasta?: string;
+  accion?: 'create' | 'update' | 'delete';
 }
 
 /**

@@ -10,7 +10,188 @@
             "description": "Servidor local de desarrollo"
         }
     ],
+    "tags": [
+        {
+            "name": "Auditoria"
+        }
+    ],
     "paths": {
+        "/auditoria/global": {
+            "get": {
+                "operationId": "auditoria.global",
+                "summary": "Navegador global de auditoria (Fase C, punto 5) -- a diferencia de\nindex() (embebido por registro, sin permiso propio), esta SI exige\nun permiso dedicado (auditoria.ver): aqui no hay una vista de\nregistro de la que \"heredar\" la autorizacion, es una pantalla de\nadministracion que ve TODOS los cambios del tenant de una vez",
+                "tags": [
+                    "Auditoria"
+                ],
+                "parameters": [
+                    {
+                        "name": "tabla",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "usuario_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "fecha_desde",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "fecha_hasta",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "accion",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "create",
+                                "update",
+                                "delete",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "description": "Campo de orden: created_at.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/AuditoriaResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {
+                                                    "type": "integer"
+                                                },
+                                                "filtros_aplicados": {
+                                                    "type": "object",
+                                                    "additionalProperties": {}
+                                                },
+                                                "permisos": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "boolean"
+                                                    }
+                                                },
+                                                "tablas": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "acciones": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
+                                                "permisos",
+                                                "tablas",
+                                                "acciones"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/user": {
             "get": {
                 "responses": {
@@ -1179,176 +1360,6 @@
                                     },
                                     "required": [
                                         "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    }
-                }
-            }
-        },
-        "/auditoria/global": {
-            "get": {
-                "operationId": "auditoria.global",
-                "summary": "Navegador global de auditoria (Fase C, punto 5) -- a diferencia de\nindex() (embebido por registro, sin permiso propio), esta SI exige\nun permiso dedicado (auditoria.ver): aqui no hay una vista de\nregistro de la que \"heredar\" la autorizacion, es una pantalla de\nadministracion que ve TODOS los cambios del tenant de una vez",
-                "tags": [
-                    "Auditoria"
-                ],
-                "parameters": [
-                    {
-                        "name": "tabla",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
-                        }
-                    },
-                    {
-                        "name": "usuario_id",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "integer",
-                                "null"
-                            ]
-                        }
-                    },
-                    {
-                        "name": "fecha_desde",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
-                            "format": "date-time"
-                        }
-                    },
-                    {
-                        "name": "fecha_hasta",
-                        "in": "query",
-                        "schema": {
-                            "type": [
-                                "string",
-                                "null"
-                            ],
-                            "format": "date-time"
-                        }
-                    },
-                    {
-                        "name": "sort_field",
-                        "in": "query",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "tabla_afectada": {
-                                                        "type": "string"
-                                                    },
-                                                    "registro_id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "accion": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "create",
-                                                            "update",
-                                                            "delete"
-                                                        ]
-                                                    },
-                                                    "usuario_id": {
-                                                        "type": [
-                                                            "integer",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "usuario_nombre": {
-                                                        "type": [
-                                                            "string",
-                                                            "null"
-                                                        ]
-                                                    },
-                                                    "cambios": {
-                                                        "type": [
-                                                            "object",
-                                                            "null"
-                                                        ],
-                                                        "additionalProperties": {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "antes": {},
-                                                                "despues": {}
-                                                            },
-                                                            "required": [
-                                                                "antes",
-                                                                "despues"
-                                                            ]
-                                                        }
-                                                    },
-                                                    "fecha": {
-                                                        "type": "string",
-                                                        "format": "date-time"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "id",
-                                                    "tabla_afectada",
-                                                    "registro_id",
-                                                    "accion",
-                                                    "usuario_id",
-                                                    "usuario_nombre",
-                                                    "cambios",
-                                                    "fecha"
-                                                ]
-                                            }
-                                        },
-                                        "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "total": {
-                                                    "type": "integer"
-                                                },
-                                                "tablas": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "total",
-                                                "tablas"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "data",
-                                        "meta"
                                     ]
                                 }
                             }
@@ -6280,9 +6291,25 @@
                 ],
                 "parameters": [
                     {
-                        "name": "filtro_venta_id",
+                        "name": "page",
                         "in": "query",
-                        "description": "DAT-08: el filtro recibe el ulid de la venta, el mismo id que publica VentaResource.",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por folio de devolucion o de la venta origen.",
                         "schema": {
                             "type": "string"
                         }
@@ -6290,14 +6317,65 @@
                     {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden: fecha o diferencia.",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_venta_id",
+                        "in": "query",
+                        "description": "Ulid de la venta origen.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_tipo",
+                        "in": "query",
+                        "description": "Tipo: devolucion o cambio.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_desde",
+                        "in": "query",
+                        "description": "Fecha desde.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_hasta",
+                        "in": "query",
+                        "description": "Fecha hasta.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_sucursal_id",
+                        "in": "query",
+                        "description": "Sucursal visible para quien tiene sucursales.todas.",
+                        "schema": {
+                            "type": "integer"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `DevolucionResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6306,17 +6384,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "allOf": [
-                                                    {
-                                                        "$ref": "#/components/schemas/DevolucionResource"
-                                                    },
-                                                    {
-                                                        "type": "object",
-                                                        "required": [
-                                                            "venta"
-                                                        ]
-                                                    }
-                                                ]
+                                                "$ref": "#/components/schemas/DevolucionResource"
                                             }
                                         },
                                         "meta": {
@@ -6324,6 +6392,13 @@
                                             "properties": {
                                                 "total": {
                                                     "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
@@ -6339,6 +6414,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }
@@ -6635,16 +6713,84 @@
                     {
                         "name": "caja_sesion_id",
                         "in": "query",
-                        "required": true,
                         "description": "DAT-08: la sesi\u00f3n de caja llega por su ulid publicado; toDto() la traduce al id.",
                         "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por descripcion.",
+                        "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_desde",
+                        "in": "query",
+                        "description": "Fecha desde.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_hasta",
+                        "in": "query",
+                        "description": "Fecha hasta.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_monto_min",
+                        "in": "query",
+                        "description": "Monto minimo.",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "filtro_monto_max",
+                        "in": "query",
+                        "description": "Monto maximo.",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "filtro_sucursal_id",
+                        "in": "query",
+                        "description": "Sucursal visible para quien tiene sucursales.todas.",
+                        "schema": {
+                            "type": "integer"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `GastoResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6655,10 +6801,44 @@
                                             "items": {
                                                 "$ref": "#/components/schemas/GastoResource"
                                             }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
+                                                "permisos": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "crear": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "crear"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
+                                                "permisos"
+                                            ]
                                         }
                                     },
                                     "required": [
-                                        "data"
+                                        "data",
+                                        "meta"
                                     ]
                                 }
                             }
@@ -9862,8 +10042,99 @@
                 ],
                 "parameters": [
                     {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por concepto o nombre del cliente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden: id, monto_total, fecha_inicio o created_at.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_cliente_id",
+                        "in": "query",
+                        "description": "Ulid del cliente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_cliente",
+                        "in": "query",
+                        "description": "Nombre del cliente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_con_saldo",
+                        "in": "query",
+                        "description": "Solo planes con saldo pendiente.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "filtro_cuotas_vencidas",
+                        "in": "query",
+                        "description": "Solo planes con cuotas pendientes vencidas.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_inicio_desde",
+                        "in": "query",
+                        "description": "Fecha de inicio desde.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_inicio_hasta",
+                        "in": "query",
+                        "description": "Fecha de inicio hasta.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_periodicidad",
+                        "in": "query",
+                        "description": "Periodicidad del plan.",
                         "schema": {
                             "type": "string"
                         }
@@ -9871,7 +10142,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `PlanPagoResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9889,6 +10160,13 @@
                                                 "total": {
                                                     "type": "integer"
                                                 },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
                                                 "permisos": {
                                                     "type": "object",
                                                     "properties": {
@@ -9903,6 +10181,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }
@@ -16140,6 +16421,72 @@
                     "orden"
                 ],
                 "title": "AtributoResource"
+            },
+            "AuditoriaResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "tabla_afectada": {
+                        "type": "string"
+                    },
+                    "registro_id": {
+                        "type": "integer"
+                    },
+                    "accion": {
+                        "type": "string",
+                        "enum": [
+                            "create",
+                            "update",
+                            "delete"
+                        ]
+                    },
+                    "usuario_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "usuario_nombre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cambios": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                                "antes": {},
+                                "despues": {}
+                            },
+                            "required": [
+                                "antes",
+                                "despues"
+                            ]
+                        }
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "tabla_afectada",
+                    "registro_id",
+                    "accion",
+                    "usuario_id",
+                    "usuario_nombre",
+                    "cambios",
+                    "fecha"
+                ],
+                "title": "AuditoriaResource"
             },
             "AutorizacionSupervisorResource": {
                 "type": "object",

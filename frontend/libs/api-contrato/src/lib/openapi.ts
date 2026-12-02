@@ -1,6 +1,29 @@
 // Generado desde docs/api/openapi.json (API-08). No lo edites a mano: cambia el backend,
 // regenera la especificacion y corre `node libs/api-contrato/scripts/generar.mjs`.
 export interface paths {
+    "/auditoria/global": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Navegador global de auditoria (Fase C, punto 5) -- a diferencia de
+         *     index() (embebido por registro, sin permiso propio), esta SI exige
+         *     un permiso dedicado (auditoria.ver): aqui no hay una vista de
+         *     registro de la que "heredar" la autorizacion, es una pantalla de
+         *     administracion que ve TODOS los cambios del tenant de una vez
+         */
+        get: operations["auditoria.global"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/user": {
         parameters: {
             query?: never;
@@ -192,29 +215,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["auditoria.index"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auditoria/global": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Navegador global de auditoria (Fase C, punto 5) -- a diferencia de
-         *     index() (embebido por registro, sin permiso propio), esta SI exige
-         *     un permiso dedicado (auditoria.ver): aqui no hay una vista de
-         *     registro de la que "heredar" la autorizacion, es una pantalla de
-         *     administracion que ve TODOS los cambios del tenant de una vez
-         */
-        get: operations["auditoria.global"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2809,6 +2809,24 @@ export interface components {
                 orden: number;
             }[];
         };
+        /** AuditoriaResource */
+        AuditoriaResource: {
+            id: number;
+            tabla_afectada: string;
+            registro_id: number;
+            /** @enum {string} */
+            accion: "create" | "update" | "delete";
+            usuario_id: number | null;
+            usuario_nombre: string | null;
+            cambios: {
+                [key: string]: {
+                    antes: unknown;
+                    despues: unknown;
+                };
+            } | null;
+            /** Format: date-time */
+            fecha: string;
+        };
         /** AutorizacionSupervisorResource */
         AutorizacionSupervisorResource: {
             token: string;
@@ -4551,6 +4569,7 @@ export type AppModulesCuentasCobrarHttpRequestsRegistrarAbonoRequest = component
 export type AsignarListaPrecioClienteRequest = components['schemas']['AsignarListaPrecioClienteRequest'];
 export type AsignarRepartidorRequest = components['schemas']['AsignarRepartidorRequest'];
 export type AtributoResource = components['schemas']['AtributoResource'];
+export type AuditoriaResource = components['schemas']['AuditoriaResource'];
 export type AutorizacionSupervisorResource = components['schemas']['AutorizacionSupervisorResource'];
 export type AutorizarSupervisorRequest = components['schemas']['AutorizarSupervisorRequest'];
 export type CajaCierreMetodoResource = components['schemas']['CajaCierreMetodoResource'];
@@ -4687,6 +4706,56 @@ export type ResponseValidationException = components['responses']['ValidationExc
 export type ResponseModelNotFoundException = components['responses']['ModelNotFoundException'];
 export type $defs = Record<string, never>;
 export interface operations {
+    "auditoria.global": {
+        parameters: {
+            query?: {
+                tabla?: string | null;
+                usuario_id?: number | null;
+                fecha_desde?: string | null;
+                fecha_hasta?: string | null;
+                accion?: "create" | "update" | "delete" | null;
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Campo de orden: created_at. */
+                sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AuditoriaResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: number;
+                            filtros_aplicados: {
+                                [key: string]: unknown;
+                            };
+                            permisos: {
+                                [key: string]: boolean;
+                            };
+                            tablas: string[];
+                            acciones: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "apartado.index": {
         parameters: {
             query?: {
@@ -5195,55 +5264,6 @@ export interface operations {
                             /** Format: date-time */
                             fecha: string;
                         }[];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "auditoria.global": {
-        parameters: {
-            query?: {
-                tabla?: string | null;
-                usuario_id?: number | null;
-                fecha_desde?: string | null;
-                fecha_hasta?: string | null;
-                sort_field?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: {
-                            id: number;
-                            tabla_afectada: string;
-                            registro_id: number;
-                            /** @enum {string} */
-                            accion: "create" | "update" | "delete";
-                            usuario_id: number | null;
-                            usuario_nombre: string | null;
-                            cambios: {
-                                [key: string]: {
-                                    antes: unknown;
-                                    despues: unknown;
-                                };
-                            } | null;
-                            /** Format: date-time */
-                            fecha: string;
-                        }[];
-                        meta: {
-                            total: number;
-                            tablas: string[];
-                        };
                     };
                 };
             };
@@ -7432,9 +7452,26 @@ export interface operations {
     "devolucion.index": {
         parameters: {
             query?: {
-                /** @description DAT-08: el filtro recibe el ulid de la venta, el mismo id que publica VentaResource. */
-                filtro_venta_id?: string;
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por folio de devolucion o de la venta origen. */
+                q?: string;
+                /** @description Campo de orden: fecha o diferencia. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Ulid de la venta origen. */
+                filtro_venta_id?: string;
+                /** @description Tipo: devolucion o cambio. */
+                filtro_tipo?: string;
+                /** @description Fecha desde. */
+                filtro_fecha_desde?: string;
+                /** @description Fecha hasta. */
+                filtro_fecha_hasta?: string;
+                /** @description Sucursal visible para quien tiene sucursales.todas. */
+                filtro_sucursal_id?: number;
             };
             header?: never;
             path?: never;
@@ -7442,15 +7479,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `DevolucionResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: (components["schemas"]["DevolucionResource"] & Record<string, never>)[];
+                        data: components["schemas"]["DevolucionResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                             };
@@ -7599,9 +7640,25 @@ export interface operations {
     };
     "gasto.index": {
         parameters: {
-            query: {
+            query?: {
                 /** @description DAT-08: la sesión de caja llega por su ulid publicado; toDto() la traduce al id. */
-                caja_sesion_id: string;
+                caja_sesion_id?: string | null;
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por descripcion. */
+                q?: string;
+                /** @description Fecha desde. */
+                filtro_fecha_desde?: string;
+                /** @description Fecha hasta. */
+                filtro_fecha_hasta?: string;
+                /** @description Monto minimo. */
+                filtro_monto_min?: number;
+                /** @description Monto maximo. */
+                filtro_monto_max?: number;
+                /** @description Sucursal visible para quien tiene sucursales.todas. */
+                filtro_sucursal_id?: number;
             };
             header?: never;
             path?: never;
@@ -7609,6 +7666,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `GastoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7616,6 +7674,15 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["GastoResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: {
+                                crear: boolean;
+                            };
+                        };
                     };
                 };
             };
@@ -9192,7 +9259,30 @@ export interface operations {
     "planPago.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por concepto o nombre del cliente. */
+                q?: string;
+                /** @description Campo de orden: id, monto_total, fecha_inicio o created_at. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Ulid del cliente. */
+                filtro_cliente_id?: string;
+                /** @description Nombre del cliente. */
+                filtro_cliente?: string;
+                /** @description Solo planes con saldo pendiente. */
+                filtro_con_saldo?: boolean;
+                /** @description Solo planes con cuotas pendientes vencidas. */
+                filtro_cuotas_vencidas?: boolean;
+                /** @description Fecha de inicio desde. */
+                filtro_fecha_inicio_desde?: string;
+                /** @description Fecha de inicio hasta. */
+                filtro_fecha_inicio_hasta?: string;
+                /** @description Periodicidad del plan. */
+                filtro_periodicidad?: string;
             };
             header?: never;
             path?: never;
@@ -9200,6 +9290,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `PlanPagoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9209,6 +9300,9 @@ export interface operations {
                         data: components["schemas"]["PlanPagoResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                             };

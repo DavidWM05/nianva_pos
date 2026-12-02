@@ -9,8 +9,13 @@ use App\Modules\Devoluciones\Http\Requests\CrearDevolucionRequest;
 use App\Modules\Devoluciones\Http\Resources\DevolucionResource;
 use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Nucleo\Http\Support\OperacionSupervisorHttp;
+use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Support\DecimalApi;
+use App\Modules\Nucleo\Support\Listado;
+use App\Modules\Nucleo\Support\SucursalOperacion;
 use Dedoc\Scramble\Attributes\HeaderParameter;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
@@ -27,38 +32,62 @@ class DevolucionController extends Controller
 {
     private const CAMPOS_ORDENABLES = ['fecha', 'diferencia'];
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por folio de devolucion o de la venta origen.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden: fecha o diferencia.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
+    #[QueryParameter('filtro_venta_id', type: 'string', description: 'Ulid de la venta origen.')]
+    #[QueryParameter('filtro_tipo', type: 'string', description: 'Tipo: devolucion o cambio.')]
+    #[QueryParameter('filtro_fecha_desde', type: 'string', format: 'date', description: 'Fecha desde.')]
+    #[QueryParameter('filtro_fecha_hasta', type: 'string', format: 'date', description: 'Fecha hasta.')]
+    #[QueryParameter('filtro_sucursal_id', type: 'integer', description: 'Sucursal visible para quien tiene sucursales.todas.')]
     public function index(Request $request)
     {
-        $query = Devolucion::query()->with(['venta:id,ulid,cliente_id,folio', 'venta.cliente:id,nombre', 'ventaSombra:id,ulid,folio']);
-
-        // DAT-08: el filtro recibe el ulid de la venta, el mismo id que publica VentaResource.
-        $ventaUlid = $request->query('filtro_venta_id');
-        if (is_string($ventaUlid) && $ventaUlid !== '') {
-            $query->whereHas('venta', fn ($q) => $q->where('ulid', strtolower($ventaUlid)));
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderByDesc('fecha');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
         $usuario = $request->user();
+        $sucursalSolicitada = $request->query->has('filtro_sucursal_id')
+            ? (int) $request->query('filtro_sucursal_id')
+            : null;
+        $sucursalFiltro = $usuario instanceof Usuario
+            ? SucursalOperacion::paraFiltro($usuario, $sucursalSolicitada)
+            : null;
 
-        return response()->json([
-            'data' => DevolucionResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => [
-                    'crear' => $usuario->tienePermiso('devoluciones.crear'),
+        $alcances = [];
+        if ($request->query->has('filtro_sucursal_id') && $sucursalFiltro !== null) {
+            $alcances['sucursal'] = [
+                'parametro' => 'filtro_sucursal_id',
+                'valor' => true,
+                'aplicar' => fn (Builder $consulta) => $consulta->where('sucursal_id', $sucursalFiltro),
+            ];
+        }
+
+        $listado = Listado::aplicar(
+            $request,
+            Devolucion::query()->with(['venta:id,ulid,cliente_id,folio', 'venta.cliente:id,nombre', 'ventaSombra:id,ulid,folio']),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'fecha',
+                'direccion_por_defecto' => 'desc',
+                'filtros' => [
+                    // DAT-08: el filtro recibe el ulid de la venta, el mismo id que publica VentaResource.
+                    // Correccion (UI19-H6c3): Listado valida el ulid y aplica el whereHas.
+                    'venta_id' => [
+                        'operador' => 'relacion',
+                        'tabla' => 'ventas',
+                        'relacion' => 'venta',
+                        'columna' => 'ulid',
+                        'columna_validacion' => 'ulid',
+                    ],
+                    'tipo' => '=',
+                    'fecha' => ['operador' => 'rango_fechas'],
                 ],
+                'busqueda' => ['folio', ['relacion' => 'venta', 'columna' => 'folio']],
+                'alcances' => $alcances,
             ],
-        ]);
+            ['crear' => $usuario?->tienePermiso('devoluciones.crear') ?? false],
+        );
+
+        return DevolucionResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function show(Devolucion $devolucion)

@@ -55,6 +55,12 @@ export class AuditoriaGlobalComponent implements OnInit {
   protected readonly usuarios = signal<UsuarioAdmin[]>([]);
   protected readonly filtroTabla = signal<string | null>(null);
   protected readonly filtroUsuarioId = signal<number | null>(null);
+  protected readonly filtroAccion = signal<'create' | 'update' | 'delete' | null>(null);
+  protected readonly acciones = [
+    { label: 'Alta', value: 'create' },
+    { label: 'Cambio', value: 'update' },
+    { label: 'Baja', value: 'delete' },
+  ];
   protected readonly filtroFechaDesde = signal<string>('');
   protected readonly filtroFechaHasta = signal<string>('');
   protected readonly entradaSeleccionada = signal<AuditLogEntry | null>(null);
@@ -76,7 +82,7 @@ export class AuditoriaGlobalComponent implements OnInit {
   protected readonly filas = computed<FilaAuditoria[]>(() =>
     this.entradas().map((entrada) => ({ ...entrada, usuarioTexto: entrada.usuario_nombre ?? 'Sistema' })),
   );
-  protected readonly hayFiltros = computed(() => this.filtroTabla() !== null || this.filtroUsuarioId() !== null || this.filtroFechaDesde() !== '' || this.filtroFechaHasta() !== '');
+  protected readonly hayFiltros = computed(() => this.filtroTabla() !== null || this.filtroUsuarioId() !== null || this.filtroAccion() !== null || this.filtroFechaDesde() !== '' || this.filtroFechaHasta() !== '');
 
   ngOnInit(): void {
     this.usuarioService.listarTodos().subscribe((usuarios) => this.usuarios.set(usuarios));
@@ -116,6 +122,7 @@ export class AuditoriaGlobalComponent implements OnInit {
     const filtros: AuditoriaGlobalFiltros = {
       tabla: this.filtroTabla() ?? undefined,
       usuario_id: this.filtroUsuarioId() ?? undefined,
+      accion: this.filtroAccion() ?? undefined,
       fecha_desde: this.filtroFechaDesde() || undefined,
       fecha_hasta: this.filtroFechaHasta() || undefined,
     };

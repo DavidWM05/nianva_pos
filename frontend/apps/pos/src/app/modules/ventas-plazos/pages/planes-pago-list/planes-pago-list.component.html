@@ -4,14 +4,13 @@
   }
 </ui-page-header>
 <ui-page [estado]="estado()" forma="listado" (reintentar)="reintentar()">
-  <ui-filter-bar [meta]="meta()"></ui-filter-bar>
-  <ui-tabla
-    [columnas]="columnas"
-    [filas]="filas()"
-    [meta]="meta()"
-    [cargando]="loading()"
-    mensajeVacio="No hay planes de pago a plazos registrados."
-    (cambio)="onCambio($event)"
-    (accion)="irADetalle($event.fila)"
-  />
+  <ui-filter-bar [meta]="meta()" [hayFiltros]="hayFiltros()" [filtrosAplicados]="resumenFiltros()" [secundarios]="5" (limpiar)="limpiarFiltros()">
+    <ui-filtro-busqueda etiqueta="Buscar por concepto o cliente" placeholder="Concepto o cliente..." clase="planes-pago-list__buscar" [valor]="busqueda()" (cambio)="onBuscarInput($event)" />
+    <nucleo-entidad-selector [buscador]="buscadorCliente" label="Cliente" placeholder="Buscar cliente..." [valorInicial]="clienteFiltroId()" (seleccionado)="onClienteSeleccionado($event)" />
+    <ui-filtro-seleccion secundario etiqueta="Saldo" [opciones]="saldoOpciones" [valor]="conSaldo() ? '1' : ''" (cambio)="onConSaldoSeleccion($event)" />
+    <ui-filtro-seleccion secundario etiqueta="Cuotas" [opciones]="vencidasOpciones" [valor]="cuotasVencidas() ? '1' : ''" (cambio)="onVencidasSeleccion($event)" />
+    <ui-filtro-rango secundario tipo="fecha" etiqueta="Fecha de inicio" [desde]="fechaDesde()" [hasta]="fechaHasta()" (cambio)="onFechaCambio($event)" />
+    <ui-filtro-orden secundario [opciones]="ordenes" [valor]="fichaOrden()" (cambio)="onOrdenCambio($event)" />
+  </ui-filter-bar>
+  <ui-tabla [columnas]="columnas" [filas]="filas()" [meta]="meta()" [cargando]="loading()" [mostrarOrdenTarjetas]="false" mensajeVacio="No hay planes de pago que coincidan con el filtro." (cambio)="onCambio($event)" (accion)="irADetalle($event.fila)" />
 </ui-page>
