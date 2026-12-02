@@ -95,11 +95,42 @@
     `meta.filtros_aplicados`, para que el frontend pinte "Mostrando…" sin adivinar;
   - sin N+1: un listado carga sus relaciones con `with()` (`preventLazyLoading` lo detecta,
     DAT-14).
+  - **todo `index` de listado se declara con `Nucleo/Support/Listado::aplicar()`** y responde
+    `Resource::collection(...)->additional(['meta' => ...])`. No se escriben `if` a mano por
+    filtro. La declaración admite:
+    - `campos_ordenables`, `orden_por_defecto` y `direccion_por_defecto`;
+    - `busqueda`: columnas propias y columnas de relaciones (`['relacion' => …, 'columna' => …]`)
+      para `q`;
+    - `filtros` por operador:
+      - `like`, con `columnas` y `relaciones` opcionales;
+      - `=`;
+      - `rango_fechas` (`filtro_<campo>_desde` / `_hasta`);
+      - `rango` (`filtro_<campo>_min` / `_max`);
+      - `relacion`: valida el id con `ReglasTenant::existe()`, o el ulid publicado con
+        `columna_validacion: 'ulid'` (DAT-08), y aplica `whereHas` si se declara
+        `relacion`/`columna` (también en relaciones «tiene muchos»);
+    - `filtros_por_defecto`: un parámetro presente y vacío (`filtro_activo=`) desactiva el
+      valor por defecto;
+    - `alcances`: filtros con nombre y su consulta declarada (por ejemplo, vencidos o con saldo).
+      Se activan con un parámetro verdadero, o con cualquier valor si declaran `valor => true`;
+  - en un filtro `relacion`, un id o ulid de otro tenant, o uno que no existe, devuelve **cero
+    filas**, nunca un 500 ni filas de otro tenant;
+  - al cambiar un `index`, se conservan los parámetros que ya aceptaba (`filtro_*`, `sort_field`,
+    etc.), y se revisa qué consumidores dependen del filtro por defecto. Un consumidor que
+    necesita todos los registros manda el parámetro vacío de forma explícita.
 - **Por qué:**
   - en Lite, cada pantalla tenía sus propios filtros por defecto y su texto "Mostrando…";
-  - en Pro hay N+1 en reportes (`consideraciones_futuras.md`).
-- **Verifica:** un test de contrato por listado y la suite con `preventLazyLoading`.
-- **Desde:** Fase 1.
+  - en Pro hay N+1 en reportes (`consideraciones_futuras.md`);
+  - en UI-19 (H6) cada `index` filtraba con su propio código y validación; una relación sin
+    validar el tenant podía filtrar por registros ajenos.
+- **Verifica:**
+  - un test de contrato por listado y la suite con `preventLazyLoading`;
+  - `Arquitectura/ListadosUniformesTest` exige `Listado` y el sobre en cada listado, con una
+    lista `PENDIENTES` que solo baja;
+  - `Arquitectura/RespuestasConResourceTest` exige el `Resource`;
+  - cada listado tiene su test `Filtros<Listado>Test` con sus filtros, el aislamiento por tenant
+    de las relaciones y los parámetros históricos.
+- **Desde:** Fase 1; `Listado` y sus operadores, desde UI-19 H6 (2026-12).
 
 ### API-07 · Idempotencia en operaciones de dinero
 - **Regla:**
