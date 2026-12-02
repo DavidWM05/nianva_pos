@@ -82,12 +82,53 @@ for (const nombre of Object.keys(datos.primitive.typography.fontSize)) {
 
 const aliasCss = alias.map(([viejo, nuevo]) => `  ${viejo}: var(${nuevo});`).join('\n');
 
+const paletas = Object.entries(datos.palettes);
+const declaraciones = (entradas) =>
+  entradas.map(([nombre, valor]) => `  --nv-${nombre}: ${valor};`).join('\n');
+
+const muestras = (tema) => declaraciones([
+  ['paleta-nianva-primario', datos.semantic[tema].primario],
+  ['paleta-nianva-acento', datos.semantic[tema].acento],
+  ...paletas.flatMap(([clave, paleta]) => [
+    [`paleta-${clave}-primario`, paleta.primary[paleta[tema].primary]],
+    [`paleta-${clave}-acento`, paleta.accent[paleta[tema].accent]],
+  ]),
+]);
+
+const bloquesPaletas = paletas.flatMap(([clave, paleta]) => ['light', 'dark'].map((tema) => {
+  const base = datos.semantic[tema];
+  const primario = paleta.primary[paleta[tema].primary];
+  const acento = paleta.accent[paleta[tema].accent];
+  const selector = `${tema === 'dark' ? '.nv-tema-oscuro' : ''}[data-nv-paleta="${clave}"]`;
+  const tonos = [
+    ...Object.entries(paleta.primary).map(([nivel, color]) => [`color-primary-${nivel}`, color]),
+    ...Object.entries(paleta.accent).map(([nivel, color]) => [`color-accent-${nivel}`, color]),
+    ['primario', primario],
+    ['primario-texto', base['primario-texto']],
+    ['primario-suave', paleta.primary[tema === 'dark' ? 900 : 100]],
+    ['acento', acento],
+    ['acento-texto', base['acento-texto']],
+    ['acento-suave', paleta.accent[tema === 'dark' ? 950 : 100]],
+    ['foco', primario],
+  ];
+
+  return `${selector} {\n${declaraciones(tonos)}\n}`;
+})).join('\n\n');
+
+const selectoresMuestra = ['nianva', ...paletas.map(([clave]) => clave)].map((clave) => (
+  `[data-nv-muestra-paleta="${clave}"] {
+  --nv-muestra-primario: var(--nv-paleta-${clave}-primario);
+  --nv-muestra-acento: var(--nv-paleta-${clave}-acento);
+}`
+)).join('\n\n');
+
 const css = `/* Generado por scripts/generate.mjs. No editar a mano. */
 :root {
   color-scheme: light;
 ${primitivos.map(([nombre, valor]) => `  ${nombre}: ${valor};`).join('\n')}
 
 ${bloques('light')}
+${muestras('light')}
 
   /* Compatibilidad temporal: las pantallas aun usan --nucleo-*.
      Se retiran al completar la migracion de pantallas (plan, punto 12). */
@@ -97,7 +138,12 @@ ${aliasCss}
 .nv-tema-oscuro {
   color-scheme: dark;
 ${bloques('dark')}
+${muestras('dark')}
 }
+
+${bloquesPaletas}
+
+${selectoresMuestra}
 `;
 
 const formatearTs = (valor, sangria = 0) => {
@@ -124,6 +170,14 @@ const breakpoints = `/** Generado por scripts/generate.mjs. No editar a mano. */
 export const breakpoints = ${formatearTs(datos.breakpoints, 0)} as const;
 
 export type Breakpoint = keyof typeof breakpoints;
+`;
+
+const opcionesPaleta = [
+  { clave: 'nianva', nombre: 'Nianva' },
+  ...paletas.map(([clave, paleta]) => ({ clave, nombre: paleta.nombre })),
+];
+const catalogoPaletas = `/** Generado por scripts/generate.mjs. No editar a mano. */
+export const PALETAS_UI = ${formatearTs(opcionesPaleta)} as const;
 `;
 
 const rolesMaterial = {
@@ -289,6 +343,7 @@ const archivos = new Map([
   [join(raiz, 'src/styles/tokens.css'), css],
   [join(raiz, 'src/styles/material.scss'), materialScss],
   [join(raiz, 'src/lib/breakpoints.ts'), breakpoints],
+  [join(raiz, 'src/lib/paletas.ts'), catalogoPaletas],
 ]);
 
 let fallos = 0;

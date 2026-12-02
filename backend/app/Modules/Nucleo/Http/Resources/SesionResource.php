@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Nucleo\Http\Resources;
 
 use App\Modules\Nucleo\Dtos\SesionDto;
+use App\Modules\Nucleo\Support\Paleta;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -59,6 +60,7 @@ class SesionResource extends JsonResource
      *     modulos_activos: list<string>,
      *     regional: array{locale: string, moneda: string, zona_horaria: string},
      *     licencia: array{estado: 'sin_licencia'|'activa'|'prueba'|'vencida'|'revocada', modo_operativo: 'operativa'|'solo_lectura', motivo: 'revocada'|'instancia_distinta'|'token_invalido'|'gracia_agotada'|'prueba_vencida'|'reloj_atrasado'|null, gracia_hasta: string|null, soporte_hasta: string|null, prueba_hasta: string|null}|null,
+     *     paleta: Paleta,
      *     perfil_giro: array{clave: string, nombre: string}|null
      * }
      */
@@ -75,6 +77,7 @@ class SesionResource extends JsonResource
             'permisos' => $sesion->permisos,
             'modulos_activos' => $sesion->modulosActivos,
             'regional' => $sesion->regional,
+            'paleta' => $sesion->paleta,
             'licencia' => $sesion->licencia,
             'perfil_giro' => $sesion->perfilGiro,
         ];

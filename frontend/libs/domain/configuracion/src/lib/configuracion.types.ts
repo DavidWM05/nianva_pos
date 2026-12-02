@@ -1,9 +1,12 @@
-import type { ConfiguracionSeguridadResource } from '@nianva/api-contrato';
+import type { ConfiguracionSeguridadResource, ConfiguracionTenantResource } from '@nianva/api-contrato';
 
 /** Espejo de ConfiguracionTenantResource del backend (backend/app/Modules/Configuracion). */
 export type FrecuenciaBackup = 'diario' | 'semanal' | 'mensual';
 
+export type PaletaTenant = ConfiguracionTenantResource['paleta'];
+
 export interface ConfiguracionTenant {
+  paleta?: PaletaTenant;
   cupon_combinable_con_promociones?: boolean;
   tasa_iva_default?: string;
   moneda: string;

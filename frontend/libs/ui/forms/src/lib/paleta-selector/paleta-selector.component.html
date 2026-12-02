@@ -1,0 +1,13 @@
+<fieldset [disabled]="deshabilitado()">
+  <legend>Paleta de colores</legend>
+  <div class="opciones">
+    @for (opcion of opciones(); track opcion.clave) {
+      <label [attr.data-nv-muestra-paleta]="opcion.clave">
+        <input type="radio" name="paleta-pos" [value]="opcion.clave"
+          [checked]="seleccion() === opcion.clave" (change)="seleccionada.emit(opcion.clave)" />
+        <span class="muestra" aria-hidden="true"><i></i><i></i></span>
+        {{ opcion.nombre }}
+      </label>
+    }
+  </div>
+</fieldset>

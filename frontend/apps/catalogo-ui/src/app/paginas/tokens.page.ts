@@ -1,13 +1,20 @@
+import { DOCUMENT } from '@angular/common';
+import { inject, signal } from '@angular/core';
+import { PaletaSelectorComponent } from '@nianva/ui-forms';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PageHeaderComponent, SectionComponent } from '@nianva/ui-layout';
-import { breakpoints } from '@nianva/ui-tokens';
+import { breakpoints, PALETAS_UI } from '@nianva/ui-tokens';
 
 @Component({
   selector: 'cat-tokens-page',
   standalone: true,
-  imports: [PageHeaderComponent, SectionComponent],
+  imports: [PageHeaderComponent, SectionComponent, PaletaSelectorComponent],
   template: `
     <ui-page-header clave="catalogo-tokens" subtitulo="Colores, tipografía, espaciado y breakpoints" />
+
+    <ui-section titulo="Paletas">
+      <ui-paleta-selector [opciones]="opcionesPaleta" [seleccion]="paleta()" (seleccionada)="elegir($event)" />
+    </ui-section>
 
     <ui-section titulo="Breakpoints">
       <ul>
@@ -20,8 +27,8 @@ import { breakpoints } from '@nianva/ui-tokens';
 
     <ui-section titulo="Colores semánticos">
       <ul>
-        <li>--nv-primario (violeta de marca)</li>
-        <li>--nv-acento (naranja de marca)</li>
+        <li>--nv-primario (primario de la paleta)</li>
+        <li>--nv-acento (acento de la paleta)</li>
         <li>--nv-texto</li>
         <li>--nv-texto-suave</li>
         <li>--nv-peligro</li>
@@ -40,5 +47,17 @@ import { breakpoints } from '@nianva/ui-tokens';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TokensPage {
+  private readonly html = inject(DOCUMENT).documentElement;
+  protected readonly opcionesPaleta = PALETAS_UI;
+  protected readonly paleta = signal<(typeof PALETAS_UI)[number]['clave']>(
+    PALETAS_UI.find((opcion) => opcion.clave === this.html.dataset['nvPaleta'])?.clave ?? 'nianva',
+  );
+
+  protected elegir(clave: (typeof PALETAS_UI)[number]['clave']): void {
+    this.paleta.set(clave);
+    if (clave === 'nianva') this.html.removeAttribute('data-nv-paleta');
+    else this.html.setAttribute('data-nv-paleta', clave);
+  }
+
   protected readonly breakpoints = breakpoints;
 }

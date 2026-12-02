@@ -270,6 +270,9 @@ export const LIMITES = {
         "requerido": false,
         "decimales": 4
       },
+      "paleta": {
+        "requerido": false
+      },
       "moneda": {
         "requerido": true,
         "maxLength": 5

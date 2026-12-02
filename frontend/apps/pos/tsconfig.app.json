@@ -68,6 +68,9 @@
       "path": "../../libs/domain/administracion"
     },
     {
+      "path": "../../libs/ui/tokens"
+    },
+    {
       "path": "../../libs/api-contrato"
     },
     {

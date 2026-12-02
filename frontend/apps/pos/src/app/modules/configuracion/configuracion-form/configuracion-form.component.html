@@ -1,4 +1,8 @@
 <nucleo-dynamic-form [fields]="fields" [enviando]="enviando()" submitLabel="Guardar configuración" (formSubmit)="onSubmit($event)">
+  <ui-section titulo="Apariencia">
+    <ui-paleta-selector [opciones]="opcionesPaleta" [seleccion]="paleta.value" [deshabilitado]="enviando()"
+      (seleccionada)="elegirPaleta($event)" />
+  </ui-section>
   <ui-section titulo="Autorización de supervisor">
     <ui-campo etiqueta="Descuento manual que pide supervisor" [ayuda]="'Vigente: ' + ((valorInicial.margen_descuento_supervisor ?? 50) | dinero) + ' MXN'" [requerido]="true">
       <ui-input-dinero [formControl]="descuento" [permitirNegativo]="true" />

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Configuracion\Dtos;
 
+use App\Modules\Nucleo\Support\Paleta;
+
 final readonly class ConfiguracionTenantDto
 {
     /**
@@ -25,6 +27,7 @@ final readonly class ConfiguracionTenantDto
         public ?bool $cuponCombinableConPromociones = null,
         public ?string $margenDescuentoSupervisor = null,
         public ?string $umbralDescuadreSupervisor = null,
+        public ?Paleta $paleta = null,
     ) {}
 
     /**
@@ -86,6 +89,10 @@ final readonly class ConfiguracionTenantDto
         }
         if (in_array('umbral_descuadre_supervisor', $this->presentes, true)) {
             $datos['umbral_descuadre_supervisor'] = $this->umbralDescuadreSupervisor;
+        }
+
+        if ($this->paleta !== null) {
+            $datos['paleta'] = $this->paleta->value;
         }
 
         return $datos;

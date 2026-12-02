@@ -1,3 +1,4 @@
+import { PaletaTenantService } from '../../../../core/paleta-tenant.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -42,6 +43,7 @@ import { PerfilGiroComponent } from '../../perfil-giro/perfil-giro.component';
 export class ConfiguracionComponent implements OnInit {
   private readonly configuracionService = inject(ConfiguracionService);
   private readonly toast = inject(ToastService);
+  private readonly paletaTenant = inject(PaletaTenantService);
   private readonly sesion = inject(SesionActualService);
   private readonly authState = inject(AuthStateService, { optional: true });
   private readonly route = inject(ActivatedRoute);
@@ -220,6 +222,7 @@ export class ConfiguracionComponent implements OnInit {
       next: (configuracion) => {
         this.configuracion.set(configuracion);
         this.guardando.set(false);
+        this.paletaTenant.confirmar(configuracion.paleta);
         this.toast.success('Configuración guardada.');
       },
       error: (error: HttpErrorResponse) => {

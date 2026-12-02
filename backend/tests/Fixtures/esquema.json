@@ -2822,6 +2822,12 @@
                 "default": "'1'"
             },
             {
+                "nombre": "paleta",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": "'nianva'"
+            },
+            {
                 "nombre": "perfil_giro",
                 "tipo": "varchar",
                 "nullable": true,

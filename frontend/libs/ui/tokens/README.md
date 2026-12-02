@@ -11,6 +11,7 @@ breakpoints del frontend. Ningun componente debe escribir un color, espaciado o 
     oscuro en `.nv-tema-oscuro`, mas los alias temporales `--nucleo-*`;
   - `src/styles/material.scss`: tema M3 de Angular Material generado desde estos tokens;
   - `src/lib/breakpoints.ts`.
+  - `src/lib/paletas.ts`, catálogo tipado de claves y nombres para los selectores.
 - Los archivos generados se versionan. No se editan a mano.
 
 Desde `frontend/`:
@@ -28,6 +29,12 @@ node libs/ui/tokens/scripts/generate.mjs --check
   apunta a `libs/ui/tokens/src/styles`.
 - Las pantallas actuales siguen usando `--nucleo-*`. Esos alias apuntan a los `--nv-*`
   equivalentes y se retiran al completar la migracion de pantallas (plan, punto 12).
+
+## Paletas por tenant
+
+Nianva es la paleta predeterminada. Las demás se declaran en `tokens.json` con escalas
+`primary` y `accent`. `data-nv-paleta` en `<html>` activa los alias de la paleta
+de la sesión y compone con `.nv-tema-oscuro`. Los colores de estado son compartidos.
 
 ## Tema oscuro
 

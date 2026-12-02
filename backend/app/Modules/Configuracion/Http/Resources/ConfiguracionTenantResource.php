@@ -6,6 +6,7 @@ namespace App\Modules\Configuracion\Http\Resources;
 
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
 use App\Modules\Nucleo\Support\DecimalApi;
+use App\Modules\Nucleo\Support\Paleta;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,6 +21,7 @@ class ConfiguracionTenantResource extends JsonResource
             'cupon_combinable_con_promociones' => $this->cupon_combinable_con_promociones,
             'tasa_iva_default' => DecimalApi::tasa($this->tasa_iva_default),
             'moneda' => $this->moneda,
+            'paleta' => $this->paleta ?? Paleta::Nianva,
             'margen_descuento_supervisor' => DecimalApi::dinero($this->margen_descuento_supervisor ?? ConfiguracionTenant::MARGEN_DESCUENTO_SUPERVISOR_DEFAULT),
             'umbral_descuadre_supervisor' => DecimalApi::dinero($this->umbral_descuadre_supervisor ?? ConfiguracionTenant::UMBRAL_DESCUADRE_SUPERVISOR_DEFAULT),
             'zona_horaria' => $this->zona_horaria,

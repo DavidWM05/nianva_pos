@@ -8,3 +8,4 @@ export * from './lib/input-codigo/input-codigo.component';
 export * from './lib/select-filtro/select-filtro.component';
 export * from './lib/btn-enviar/btn-enviar.component';
 export * from './lib/checklist-agrupado/checklist-agrupado.component';
+export * from './lib/paleta-selector/paleta-selector.component';
