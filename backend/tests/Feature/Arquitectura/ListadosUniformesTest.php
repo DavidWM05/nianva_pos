@@ -7,6 +7,7 @@ use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Models\Cliente;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
+use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Gastos\Models\Gasto;
 use App\Modules\GiftCards\Models\GiftCard;
@@ -28,6 +29,7 @@ use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Precios\Models\Cupon;
 use App\Modules\Precios\Models\ListaPrecio;
 use App\Modules\Precios\Models\ReglaPrecio;
+use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Tpv\Models\Venta;
 use App\Modules\UnidadesMedida\Models\UnidadMedida;
 use App\Modules\VentasPlazos\Models\PlanPagoCliente;
@@ -40,15 +42,28 @@ class ListadosUniformesTest extends TestCase
     use RefreshDatabase;
 
     /** @var list<string> */
-    private const PENDIENTES = [
+    private const PENDIENTES = [];
+
+    /**
+     * Endpoints index que no son listados paginados reales y por eso quedan
+     * fuera del contrato uniforme. No son deuda pendiente: su contrato actual
+     * es intencional y tiene otro consumidor.
+     *
+     * @var list<string>
+     */
+    private const EXENTAS = [
+        // Visor embebido por registro (tabla + registro); el navegador global
+        // vive en /auditoria/global y ya usa Listado.
         'api/v1/auditoria',
+        // Lista pequena de dispositivos del propio usuario, sin paginacion ni
+        // filtros; su consumidor es la pantalla de seguridad de la sesion.
         'api/v1/dispositivos-confiables',
-        'api/v1/pedidos',
+        // Catalogo plano fijo para el checklist de asignacion de permisos de
+        // un rol; paginarlo romperia ese consumidor.
         'api/v1/permisos',
-        'api/v1/prestamos',
-        // Excepcion: es el selector plano del formulario de Usuario, no
-        // un listado paginado. Su pantalla de administracion vive en
-        // /administracion/sucursales y ya usa Listado.
+        // Selector plano del formulario de Usuario, no un listado paginado.
+        // Su pantalla de administracion vive en /administracion/sucursales y
+        // ya usa Listado.
         'api/v1/sucursales',
     ];
 
@@ -86,7 +101,7 @@ class ListadosUniformesTest extends TestCase
 
         $rutas = $rutasIndex
             ->keys()
-            ->reject(fn (string $ruta) => in_array($ruta, self::PENDIENTES, true))
+            ->reject(fn (string $ruta) => in_array($ruta, self::PENDIENTES, true) || in_array($ruta, self::EXENTAS, true))
             ->values();
 
         $this->assertNotEmpty($rutas);
@@ -147,7 +162,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         $ids = [];
 
-        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver', 'devoluciones.ver', 'gastos.ver', 'ventas_plazos.ver', 'metodos_pago.ver', 'cupones.ver', 'reglas_precio.ver'] as $nombre) {
+        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver', 'devoluciones.ver', 'gastos.ver', 'ventas_plazos.ver', 'metodos_pago.ver', 'cupones.ver', 'reglas_precio.ver', 'pedidos.ver', 'prestamos.ver'] as $nombre) {
             [$modulo, $accion] = explode('.', $nombre);
             $ids[] = Permiso::firstOrCreate(
                 ['nombre' => $nombre],
@@ -247,6 +262,16 @@ class ListadosUniformesTest extends TestCase
             'tenant_id' => $tenant->id,
             'cliente_id' => $cliente->id,
             'concepto' => 'Plan '.$token,
+        ]);
+        Pedido::factory()->create([
+            'tenant_id' => $tenant->id,
+            'sucursal_id' => $sucursal->id,
+            'cliente_id' => $cliente->id,
+            'numero_pedido' => 'PED-'.$token,
+        ]);
+        Prestamo::factory()->create([
+            'tenant_id' => $tenant->id,
+            'referencia' => 'PRE-'.$token,
         ]);
         Terminal::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'nombre' => 'Terminal '.$token]);
         Usuario::factory()->create([
