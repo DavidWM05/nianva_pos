@@ -135,6 +135,25 @@
 - **Verifica:** `.gitignore` y la revisión de `git status` antes del commit.
 - **Desde:** Fase 1.
 
+### PRO-11 · Comentarios y código de depuración
+- **Regla:**
+  - un comentario no se borra. Si deja de describir el código, se agrega debajo una línea de
+    corrección (`Correccion (<encargo>): …`) y la original se conserva;
+  - si el código se mueve, su comentario se mueve completo, palabra por palabra;
+  - lo que se entrega no lleva código de depuración: `console.log`, `dd()`, `dump()`, `ray()`,
+    `file_put_contents` para sacar evidencias, ni rutas locales (`C:/…`, carpetas de trabajo
+    fuera del repo) en código ni en tests. Las evidencias de un reporte salen de la salida de
+    los comandos, no desde el test.
+- **Por qué:**
+  - los comentarios guardan el porqué de decisiones que el código no muestra, y en varias
+    entregas se perdieron al reescribir un método;
+  - en UI-19 H6c1a un `file_put_contents` a una carpeta local pasó en la máquina del agente y
+    tumbó el job Backend de CI (#213).
+- **Verifica:** la revisión del diff (PRO-09): líneas de comentario eliminadas y una búsqueda de
+  depuración (`file_put_contents|dd(|dump(|console.log|C:/`) en las líneas agregadas, con su
+  salida en el reporte.
+- **Desde:** UI-19 (2026-12).
+
 ## Checklist de cierre (va en todo reporte)
 
 ```
@@ -155,6 +174,7 @@
 [ ] UI: componentes de libs/ui, sin colores ni @media en la pantalla; revisado   (UI-01..05)
     en claro, oscuro y 375 px; montos y cantidades con pipe
 [ ] Codificación: UTF-8 sin BOM, sin U+FFFD                                      (DAT-12)
+[ ] Comentarios conservados (o con línea de corrección); sin depuración          (PRO-11)
 [ ] Git: sin commit salvo indicación; documentos de estrategia fuera             (PRO-09, PRO-10)
 [ ] Seguimiento: filas de docs/SEGUIMIENTO_FASES.md actualizadas                 (PRO-09)
 ```

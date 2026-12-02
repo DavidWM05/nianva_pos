@@ -37,12 +37,23 @@ mueven a la lib nueva que corresponda.
   - cada color de marca o semántico que se usa como texto tiene su variante `-texto`, con
     contraste de al menos 4.5:1 en ambos temas (por ejemplo, el amarillo y el naranja como
     texto).
-- **Por qué:** 170 violaciones de colores fijos en Lite, y modo oscuro parchado (L-22).
+  - **paletas por negocio** (desde UI-19 H1b):
+    - el negocio elige una de las paletas predefinidas de `tokens.json` (`palettes`: nianva,
+      océano, bosque, terracota y grafito) en Configuración > Empresa. No hay color libre;
+    - una paleta solo redefine los tokens de marca (primario y sus variantes). Los semánticos
+      (éxito, advertencia, peligro, info) no cambian con la paleta;
+    - cada paleta cumple los contrastes de esta regla en claro y oscuro antes de agregarse;
+    - las pantallas y componentes usan los tokens semánticos y nunca nombran una paleta ni un
+      color de una paleta concreta: lo que se ve bien en Nianva debe verse bien en todas.
+- **Por qué:**
+  - 170 violaciones de colores fijos en Lite, y modo oscuro parchado (L-22);
+  - con paletas por negocio, un color de marca fijo en una pantalla rompe las otras cuatro.
 - **Verifica:**
   - stylelint (`color-no-hex`, `declaration-property-value-disallowed-list`) y una regla de
     ESLint en plantillas, bloqueantes;
-  - un test que calcula el contraste de cada par texto/fondo de los tokens en ambos temas.
-- **Desde:** Fase 2.
+  - un test que calcula el contraste de cada par texto/fondo de los tokens en ambos temas;
+  - `tokens-paletas.spec.ts`: el contraste de cada paleta en ambos temas.
+- **Desde:** Fase 2; las paletas, desde UI-19 H1b (2026-12).
 
 ### UI-02 · Componentes, no fragmentos
 - **Regla:**
