@@ -18,6 +18,8 @@ use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\Planes;
 use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Nucleo\Support\DecimalApi;
+use App\Modules\Nucleo\Support\Listado;
+use App\Modules\Nucleo\Support\SucursalOperacion;
 use App\Modules\Precios\Support\ContextoPrecio;
 use App\Modules\Tpv\Dtos\LineaVentaDto;
 use App\Modules\Tpv\Http\Requests\AnularVentaRequest;
@@ -29,7 +31,9 @@ use App\Modules\Tpv\Models\Venta;
 use App\Modules\Tpv\Services\VentaService;
 use Carbon\CarbonImmutable;
 use Dedoc\Scramble\Attributes\HeaderParameter;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Dedoc\Scramble\Attributes\Response;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -75,41 +79,70 @@ class VentaController extends Controller
         return response()->json(['data' => $filas]);
     }
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por folio o nombre del cliente.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden: fecha o total.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
+    #[QueryParameter('filtro_cliente', type: 'string', description: 'Nombre del cliente.')]
+    #[QueryParameter('filtro_folio', type: 'string', description: 'Folio exacto de la venta.')]
+    #[QueryParameter('filtro_estado', type: 'string', description: 'Estado de la venta: completada o anulada.')]
+    #[QueryParameter('filtro_fecha_desde', type: 'string', format: 'date', description: 'Fecha de la venta desde.')]
+    #[QueryParameter('filtro_fecha_hasta', type: 'string', format: 'date', description: 'Fecha de la venta hasta.')]
+    #[QueryParameter('filtro_total_min', type: 'float', description: 'Total minimo.')]
+    #[QueryParameter('filtro_total_max', type: 'float', description: 'Total maximo.')]
+    #[QueryParameter('filtro_metodo_pago_id', type: 'integer', description: 'Metodo de pago del tenant.')]
+    #[QueryParameter('filtro_sucursal_id', type: 'integer', description: 'Sucursal visible para quien tiene sucursales.todas.')]
     public function index(Request $request)
     {
-        $query = Venta::query()->with(['cliente:id,ulid,nombre', 'pagos.metodoPago:id,nombre']);
-
-        if ($clienteNombre = $request->query('filtro_cliente')) {
-            $query->whereHas('cliente', fn ($q) => $q->where('nombre', 'like', "%{$clienteNombre}%"));
-        }
-
-        $folio = $request->query('filtro_folio');
-        if (is_string($folio) && $folio !== '') {
-            $query->where('folio', $folio);
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderByDesc('fecha');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
         $usuario = $request->user();
+        $sucursalSolicitada = $request->query->has('filtro_sucursal_id')
+            ? (int) $request->query('filtro_sucursal_id')
+            : null;
+        $sucursalFiltro = $usuario instanceof Usuario
+            ? SucursalOperacion::paraFiltro($usuario, $sucursalSolicitada)
+            : null;
 
-        return response()->json([
-            'data' => VentaResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => [
-                    'anular' => $usuario->tienePermiso('ventas.anular'),
+        $alcances = [];
+        if ($request->query->has('filtro_sucursal_id') && $sucursalFiltro !== null) {
+            $alcances['sucursal'] = [
+                'parametro' => 'filtro_sucursal_id',
+                'valor' => true,
+                'aplicar' => fn (Builder $consulta) => $consulta->where('sucursal_id', $sucursalFiltro),
+            ];
+        }
+
+        $listado = Listado::aplicar(
+            $request,
+            Venta::query()->with(['cliente:id,ulid,nombre', 'pagos.metodoPago:id,nombre']),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'fecha',
+                'direccion_por_defecto' => 'desc',
+                'filtros' => [
+                    'cliente' => [
+                        'operador' => 'like',
+                        'columnas' => [],
+                        'relaciones' => [['relacion' => 'cliente', 'columna' => 'nombre']],
+                    ],
+                    'folio' => '=',
+                    'estado' => '=',
+                    'fecha' => ['operador' => 'rango_fechas'],
+                    'total' => ['operador' => 'rango'],
+                    'metodo_pago_id' => [
+                        'operador' => 'relacion',
+                        'tabla' => 'metodos_pago',
+                        'relacion' => 'pagos',
+                        'columna' => 'metodo_pago_id',
+                    ],
                 ],
+                'busqueda' => ['folio', ['relacion' => 'cliente', 'columna' => 'nombre']],
+                'alcances' => $alcances,
             ],
-        ]);
+            ['anular' => $usuario?->tienePermiso('ventas.anular') ?? false],
+        );
+
+        return VentaResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function show(Venta $venta)

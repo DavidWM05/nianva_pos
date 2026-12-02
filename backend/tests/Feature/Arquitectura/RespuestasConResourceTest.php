@@ -27,7 +27,7 @@ class RespuestasConResourceTest extends TestCase
         'app/Modules/Auditoria/Http/Controllers/AuditoriaController.php' => 2,
         'app/Modules/Configuracion/Http/Controllers/ConfiguracionController.php' => 1,
         'app/Modules/Cotizaciones/Http/Controllers/CotizacionController.php' => 4,
-        'app/Modules/Crm/Http/Controllers/ClienteController.php' => 3,
+        'app/Modules/Crm/Http/Controllers/ClienteController.php' => 2,
         'app/Modules/CrmAvanzado/Http/Controllers/CrmAvanzadoController.php' => 4,
         'app/Modules/CuentasCobrar/Http/Controllers/CuentaCobrarController.php' => 4,
         'app/Modules/CuentasPagar/Http/Controllers/CuentaPagarController.php' => 4,
@@ -58,7 +58,7 @@ class RespuestasConResourceTest extends TestCase
         'app/Modules/Prestamos/Http/Controllers/PrestamoController.php' => 2,
         'app/Modules/Produccion/Http/Controllers/ProduccionController.php' => 7,
         'app/Modules/Tpv/Http/Controllers/CajaController.php' => 2,
-        'app/Modules/Tpv/Http/Controllers/VentaController.php' => 4,
+        'app/Modules/Tpv/Http/Controllers/VentaController.php' => 3,
         'app/Modules/UnidadesMedida/Http/Controllers/UnidadMedidaController.php' => 2,
         'app/Modules/VentasPlazos/Http/Controllers/PlanPagoController.php' => 2,
     ];

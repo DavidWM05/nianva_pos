@@ -26,6 +26,7 @@ import {
   BUSCADOR_CLIENTE,
   BUSCADOR_DEPARTAMENTO,
   BUSCADOR_LISTA_PRECIO,
+  BUSCADOR_METODO_PAGO,
   BUSCADOR_INSUMO,
   BUSCADOR_PRODUCTO,
   BUSCADOR_PRESENTACION,
@@ -36,6 +37,7 @@ import {
   BUSCADOR_VARIANTE_DE_PRODUCTO,
   BUSCADOR_VENTA,
 } from './core/buscadores-entidad.tokens';
+import { MetodoPagoBuscadorService } from './modules/administracion/metodo-pago-buscador.service';
 import { SucursalBuscadorService } from './modules/administracion/sucursal-buscador.service';
 import { UsuarioBuscadorService } from './modules/administracion/usuario-buscador.service';
 import { ClienteBuscadorService } from './modules/crm/cliente-buscador.service';
@@ -78,6 +80,7 @@ export const appConfig: ApplicationConfig = {
     { provide: BUSCADOR_LISTA_PRECIO, useExisting: ListaPrecioBuscadorService },
     { provide: BUSCADOR_CLIENTE, useExisting: ClienteBuscadorService },
     { provide: BUSCADOR_SUCURSAL, useExisting: SucursalBuscadorService },
+    { provide: BUSCADOR_METODO_PAGO, useExisting: MetodoPagoBuscadorService },
     { provide: BUSCADOR_USUARIO, useExisting: UsuarioBuscadorService },
     { provide: BUSCADOR_UNIDAD_MEDIDA, useExisting: UnidadMedidaBuscadorService },
     { provide: BUSCADOR_INSUMO, useExisting: InsumoBuscadorService },

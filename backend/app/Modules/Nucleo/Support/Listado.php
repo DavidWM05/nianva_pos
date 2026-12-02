@@ -76,7 +76,9 @@ final class Listado
             $parametro = $configuracion['parametro'] ?? "filtro_{$nombre}";
             $valor = self::escalar($request, $parametro);
 
-            if (! self::esVerdadero($valor)) {
+            $aceptaValor = (bool) ($configuracion['valor'] ?? false);
+
+            if (! $aceptaValor ? ! self::esVerdadero($valor) : $valor === null || $valor === '') {
                 continue;
             }
 
@@ -246,7 +248,18 @@ final class Listado
                 return;
             }
 
-            $consulta->where($campo, $valor);
+            $relacion = (string) ($configuracion['relacion'] ?? '');
+            $columna = (string) ($configuracion['columna'] ?? $campo);
+
+            if ($relacion !== '') {
+                $consulta->whereHas(
+                    $relacion,
+                    fn (Builder $relacionConsulta) => $relacionConsulta->where($columna, $valor),
+                );
+            } else {
+                $consulta->where($campo, $valor);
+            }
+
             $aplicados[$campo] = $valor;
 
             return;

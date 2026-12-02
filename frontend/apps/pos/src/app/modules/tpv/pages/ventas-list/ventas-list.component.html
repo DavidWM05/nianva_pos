@@ -4,22 +4,73 @@
   </div>
 
   <ui-page [estado]="estado()" forma="listado" (reintentar)="reintentar()">
-    <ui-filter-bar [meta]="meta()">
-      <ui-campo #buscador etiqueta="Buscar por cliente">
-        <input
-          type="search"
-          [id]="buscador.controlId()"
-          placeholder="Buscar por cliente..."
-          [ngModel]="busquedaTexto()"
-          (ngModelChange)="onBuscarInput($event)"
+    <ui-filter-bar
+      [meta]="meta()"
+      [hayFiltros]="hayFiltros()"
+      [filtrosAplicados]="resumenFiltros()"
+      [secundarios]="puedeFiltrarSucursal() ? 5 : 4"
+      (limpiar)="limpiarFiltros()"
+    >
+      <ui-filtro-busqueda
+        etiqueta="Buscar por folio o cliente"
+        placeholder="Folio o nombre del cliente..."
+        clase="ventas-list__buscar"
+        [valor]="busqueda()"
+        (cambio)="onBuscarInput($event)"
+      />
+      <ui-filtro-seleccion
+        etiqueta="Estado"
+        [opciones]="estados"
+        [valor]="estadoFiltro()"
+        (cambio)="onEstadoCambio($event)"
+      />
+      <ui-filtro-rango
+        secundario
+        tipo="fecha"
+        etiqueta="Fecha de venta"
+        [desde]="fechaDesde()"
+        [hasta]="fechaHasta()"
+        (cambio)="onFechaCambio($event)"
+      />
+      <ui-filtro-rango
+        secundario
+        tipo="dinero"
+        etiqueta="Total"
+        [desde]="totalDesde()"
+        [hasta]="totalHasta()"
+        (cambio)="onTotalCambio($event)"
+      />
+      <ui-filtro-relacion
+        secundario
+        etiqueta="Método de pago"
+        placeholder="Buscar método de pago..."
+        [buscador]="buscadorMetodoPago"
+        [valorInicial]="metodoPagoId()"
+        (seleccionado)="onMetodoPagoCambio($event)"
+      />
+      @if (puedeFiltrarSucursal()) {
+        <ui-filtro-relacion
+          secundario
+          etiqueta="Sucursal"
+          placeholder="Buscar sucursal..."
+          [buscador]="buscadorSucursal"
+          [valorInicial]="sucursalId()"
+          (seleccionado)="onSucursalSeleccionada($event)"
         />
-      </ui-campo>
+      }
+      <ui-filtro-orden
+        secundario
+        [opciones]="ordenes"
+        [valor]="fichaOrden()"
+        (cambio)="onOrdenCambio($event)"
+      />
     </ui-filter-bar>
     <ui-tabla
       [columnas]="columnas"
       [filas]="filas()"
       [meta]="meta()"
       [cargando]="loading()"
+      [mostrarOrdenTarjetas]="false"
       mensajeVacio="No hay ventas registradas todavía."
       (cambio)="onCambio($event)"
       (accion)="alAccion($event.fila, $event.accion)"

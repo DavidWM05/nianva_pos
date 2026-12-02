@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { Router, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router, provideRouter } from '@angular/router';
 import { ToastService } from '@nianva/ui-shared';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -40,7 +40,10 @@ describe('VentasListComponent', () => {
     return { data: ventas, total: ventas.length, permisos };
   }
 
-  async function crearComponente(permisos: VentasPermisos): Promise<void> {
+  async function crearComponente(
+    permisos: VentasPermisos,
+    query: Record<string, string> = {},
+  ): Promise<void> {
     ventaService = {
       listar: vi.fn().mockReturnValue(of(paginaCon(permisos))),
       anular: vi.fn(),
@@ -51,6 +54,7 @@ describe('VentasListComponent', () => {
       providers: [
         provideAnimationsAsync(),
         provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}), queryParamMap: convertToParamMap(query) } } },
         { provide: VentaService, useValue: ventaService },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
       ],
@@ -120,4 +124,55 @@ describe('VentasListComponent', () => {
 
     expect(errorSpy).toHaveBeenCalledWith('La venta ya esta anulada.');
     expect(ventaService.listar).toHaveBeenCalledTimes(2);
-  });});
+  });
+  it('envia estado, fechas, total, metodo de pago y orden al servicio', async () => {
+    await crearComponente({ anular: true });
+
+    fixture.componentInstance.onEstadoCambio('anulada');
+    fixture.componentInstance.onFechaCambio({ desde: '2026-01-01', hasta: '2026-01-31' });
+    fixture.componentInstance.onTotalCambio({ desde: 100, hasta: 500 });
+    fixture.componentInstance.onMetodoPagoCambio('2');
+    fixture.componentInstance.onOrdenCambio({ campo: 'total', direccion: 'asc' });
+
+    const [evento] = ventaService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(evento['filtros']).toEqual({
+      filtro_estado: 'anulada',
+      filtro_fecha_desde: '2026-01-01',
+      filtro_fecha_hasta: '2026-01-31',
+      filtro_total_min: 100,
+      filtro_total_max: 500,
+      filtro_metodo_pago_id: 2,
+    });
+    expect(evento['sortField']).toBe('total');
+    expect(evento['sortOrder']).toBe(1);
+  });
+
+  it('restaura q, estado, fechas, total, metodo y orden desde la URL', async () => {
+    await crearComponente(
+      { anular: true },
+      {
+        q: 'V-1',
+        filtro_estado: 'anulada',
+        filtro_fecha_desde: '2026-01-01',
+        filtro_fecha_hasta: '2026-01-31',
+        filtro_total_min: '100',
+        filtro_total_max: '500',
+        filtro_metodo_pago_id: '2',
+        sort_field: 'total',
+        sort_order: 'asc',
+      },
+    );
+
+    const [evento, busqueda] = ventaService.listar.mock.calls[0] as [Record<string, unknown>, string];
+    expect(busqueda).toBe('V-1');
+    expect(evento['filtros']).toEqual(expect.objectContaining({
+      filtro_estado: 'anulada',
+      filtro_fecha_desde: '2026-01-01',
+      filtro_fecha_hasta: '2026-01-31',
+      filtro_total_min: 100,
+      filtro_total_max: 500,
+      filtro_metodo_pago_id: 2,
+    }));
+    expect(evento['sortField']).toBe('total');
+  });
+});

@@ -64,6 +64,8 @@ export interface VentasPermisos {
 export interface VentasPagina {
   data: Venta[];
   total: number;
+  /** Filtros efectivos que devuelve el backend, incluidos los que aplica por defecto. */
+  filtrosAplicados?: Record<string, unknown>;
   permisos: VentasPermisos;
 }
 

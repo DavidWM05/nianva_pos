@@ -9,6 +9,8 @@ use App\Modules\Crm\Http\Requests\GuardarClienteRequest;
 use App\Modules\Crm\Http\Resources\ClienteResource;
 use App\Modules\Crm\Models\Cliente;
 use App\Modules\Nucleo\Services\TenantContext;
+use App\Modules\Nucleo\Support\Listado;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 /**
@@ -21,48 +23,61 @@ class ClienteController extends Controller
 {
     private const CAMPOS_ORDENABLES = ['nombre', 'documento_fiscal', 'fecha_registro'];
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por nombre, RFC, documento fiscal o telefono.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden: nombre, documento_fiscal o fecha_registro.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
+    #[QueryParameter('filtro_nombre', type: 'string', description: 'Nombre del cliente.')]
+    #[QueryParameter('filtro_documento_fiscal', type: 'string', description: 'Documento fiscal del cliente.')]
+    #[QueryParameter('filtro_activo', type: 'string', description: 'Activo (1), inactivo (0); vacio para todos.')]
+    #[QueryParameter('filtro_fecha_registro_desde', type: 'string', format: 'date', description: 'Fecha de registro desde.')]
+    #[QueryParameter('filtro_fecha_registro_hasta', type: 'string', format: 'date', description: 'Fecha de registro hasta.')]
     public function index(Request $request)
     {
-        $query = Cliente::query();
+        // El frontend oculta "Nuevo cliente" y las acciones de editar
+        // segun esto -- reacciona a lo que dice el backend, nunca a una
+        // lista de roles hardcodeada en el cliente. Va en meta.permisos.
+        $listado = Listado::aplicar(
+            $request,
+            Cliente::query(),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'nombre',
+                'filtros' => [
+                    'nombre' => 'like',
+                    'documento_fiscal' => 'like',
+                    'activo' => '=',
+                    'fecha_registro' => ['operador' => 'rango_fechas'],
+                ],
+                'busqueda' => ['nombre', 'documento_fiscal', 'rfc', 'telefono'],
+                'filtros_por_defecto' => ['activo' => true],
+            ],
+            $this->permisosDe($request),
+        );
 
-        if ($nombre = $request->query('filtro_nombre')) {
-            $query->where('nombre', 'like', "%{$nombre}%");
-        }
+        return ClienteResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
+    }
 
-        if ($documento = $request->query('filtro_documento_fiscal')) {
-            $query->where('documento_fiscal', 'like', "%{$documento}%");
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('nombre');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
+    // El frontend oculta "Nuevo cliente" y las acciones de editar
+    // segun esto -- reacciona a lo que dice el backend, nunca a una
+    // lista de roles hardcodeada en el cliente. Va aqui (en vez de
+    // exigir una llamada de sondeo aparte, como el 403 de
+    // /api/configuracion-seguridad) porque la lista YA se pide
+    // siempre al entrar a la pantalla.
+    // Correccion (UI19-H6c1a): Listado arma meta.permisos; el motivo para no sondear sigue igual.
+    /**
+     * @return array{crear: bool, editar: bool, eliminar: bool}
+     */
+    private function permisosDe(Request $request): array
+    {
         $usuario = $request->user();
 
-        return response()->json([
-            'data' => ClienteResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                // El frontend oculta "Nuevo cliente" y las acciones de editar
-                // segun esto -- reacciona a lo que dice el backend, nunca a una
-                // lista de roles hardcodeada en el cliente. Va aqui (en vez de
-                // exigir una llamada de sondeo aparte, como el 403 de
-                // /api/configuracion-seguridad) porque la lista YA se pide
-                // siempre al entrar a la pantalla.
-                'permisos' => [
-                    'crear' => $usuario->tienePermiso('clientes.crear'),
-                    'editar' => $usuario->tienePermiso('clientes.editar'),
-                    'eliminar' => $usuario->tienePermiso('clientes.eliminar'),
-                ],
-            ],
-        ]);
+        return [
+            'crear' => $usuario->tienePermiso('clientes.crear'),
+            'editar' => $usuario->tienePermiso('clientes.editar'),
+            'eliminar' => $usuario->tienePermiso('clientes.eliminar'),
+        ];
     }
 
     /**

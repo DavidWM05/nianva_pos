@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import type { CuerpoDe, RespuestaDe } from '@nianva/api-contrato';
+import type { CuerpoDe, operations, RespuestaDe } from '@nianva/api-contrato';
 import { ConsultaPagina, urlApi } from '@nianva/core-http';
 import { Observable, map } from 'rxjs';
 
@@ -10,6 +10,12 @@ import {
   ClientesPermisos,
   VentaResumen,
 } from './cliente.types';
+
+export type FiltrosClientes = NonNullable<operations['cliente.index']['parameters']['query']>;
+
+export interface ConsultaClientes extends ConsultaPagina {
+  filtros?: FiltrosClientes;
+}
 
 export interface ClienteFormPayload {
   nombre: string;
@@ -29,9 +35,10 @@ export class ClienteService {
    * sort_order/filtro_<campo>. `busqueda` es un input propio de la lista
    * (no del DataTableComponent, ver la decision de diseno en el reporte),
    * se manda como filtro por nombre.
+   * Correccion (UI19-H6c1a): ahora se manda como `q`; el backend busca en nombre, RFC, documento fiscal o telefono.
    */
   listar(
-    evento: ConsultaPagina,
+    evento: ConsultaClientes,
     busqueda: string,
   ): Observable<ClientesPagina> {
     const rows = evento.rows || 25;
@@ -45,7 +52,12 @@ export class ClienteService {
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
     if (busqueda.trim()) {
-      params = params.set('filtro_nombre', busqueda.trim());
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
@@ -54,6 +66,7 @@ export class ClienteService {
         map((respuesta) => ({
           data: respuesta.data,
           total: respuesta.meta.total,
+          filtrosAplicados: respuesta.meta.filtros_aplicados,
           permisos: respuesta.meta.permisos,
         })),
       );

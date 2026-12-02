@@ -131,8 +131,8 @@ test('tpv: abrir caja, cobrar con pago mixto, ver el detalle y el listado, cerra
   await primeraFila.locator('[aria-label^="Ver"]').first().click();
   await expect(page).toHaveURL(new RegExp(`/tpv/ventas/${venta.data.id}$`));
   await abrirPantalla(page, '/tpv/ventas');
-  const busqueda = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/v1/ventas' && new URL(r.url()).searchParams.has('filtro_cliente'));
-  await page.getByPlaceholder('Buscar por cliente...').fill('sin-ventas-e2e');
+  const busqueda = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/v1/ventas' && new URL(r.url()).searchParams.get('q') === 'sin-ventas-e2e');
+  await page.locator('.ventas-list__buscar').fill('sin-ventas-e2e');
   await busqueda;
   await expect(page.getByText('No hay ventas registradas todavía.')).toBeVisible();
   await capturarPantalla50n(page, 'ventas-lista-vacia');

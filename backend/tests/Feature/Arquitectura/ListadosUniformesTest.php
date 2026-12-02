@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Arquitectura;
 
+use App\Modules\Crm\Models\Cliente;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Nucleo\Models\Permiso;
@@ -12,6 +13,7 @@ use App\Modules\Nucleo\Models\Terminal;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Precios\Models\ListaPrecio;
+use App\Modules\Tpv\Models\Venta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -25,7 +27,6 @@ class ListadosUniformesTest extends TestCase
         'api/v1/apartados',
         'api/v1/auditoria',
         'api/v1/categorias',
-        'api/v1/clientes',
         'api/v1/cotizaciones',
         'api/v1/cuentas-cobrar',
         'api/v1/cuentas-pagar',
@@ -45,7 +46,6 @@ class ListadosUniformesTest extends TestCase
         'api/v1/reglas-precio',
         'api/v1/sucursales',
         'api/v1/unidades-medida',
-        'api/v1/ventas',
     ];
 
     public function test_los_listados_no_pendientes_cumplen_el_contrato(): void
@@ -143,7 +143,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         $ids = [];
 
-        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar'] as $nombre) {
+        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver'] as $nombre) {
             [$modulo, $accion] = explode('.', $nombre);
             $ids[] = Permiso::firstOrCreate(
                 ['nombre' => $nombre],
@@ -168,6 +168,13 @@ class ListadosUniformesTest extends TestCase
         ]);
         Atributo::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Atributo '.$token]);
         Producto::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Producto '.$token]);
+        $cliente = Cliente::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Cliente '.$token]);
+        Venta::factory()->create([
+            'tenant_id' => $tenant->id,
+            'sucursal_id' => $sucursal->id,
+            'usuario_id' => $auth->id,
+            'cliente_id' => $cliente->id,
+        ]);
         Terminal::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'nombre' => 'Terminal '.$token]);
         Usuario::factory()->create([
             'tenant_id' => $tenant->id,

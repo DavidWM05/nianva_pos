@@ -5570,7 +5570,26 @@ export interface operations {
     "cliente.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por nombre, RFC, documento fiscal o telefono. */
+                q?: string;
+                /** @description Campo de orden: nombre, documento_fiscal o fecha_registro. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Nombre del cliente. */
+                filtro_nombre?: string;
+                /** @description Documento fiscal del cliente. */
+                filtro_documento_fiscal?: string;
+                /** @description Activo (1), inactivo (0); vacio para todos. */
+                filtro_activo?: string;
+                /** @description Fecha de registro desde. */
+                filtro_fecha_registro_desde?: string;
+                /** @description Fecha de registro hasta. */
+                filtro_fecha_registro_hasta?: string;
             };
             header?: never;
             path?: never;
@@ -5578,6 +5597,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `ClienteResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5587,14 +5607,9 @@ export interface operations {
                         data: components["schemas"]["ClienteResource"][];
                         meta: {
                             total: number;
-                            /**
-                             * @description El frontend oculta "Nuevo cliente" y las acciones de editar
-                             *     segun esto -- reacciona a lo que dice el backend, nunca a una
-                             *     lista de roles hardcodeada en el cliente. Va aqui (en vez de
-                             *     exigir una llamada de sondeo aparte, como el 403 de
-                             *     /api/configuracion-seguridad) porque la lista YA se pide
-                             *     siempre al entrar a la pantalla.
-                             */
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -11312,8 +11327,34 @@ export interface operations {
     "venta.index": {
         parameters: {
             query?: {
-                filtro_folio?: string;
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por folio o nombre del cliente. */
+                q?: string;
+                /** @description Campo de orden: fecha o total. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+                /** @description Nombre del cliente. */
+                filtro_cliente?: string;
+                /** @description Folio exacto de la venta. */
+                filtro_folio?: string;
+                /** @description Estado de la venta: completada o anulada. */
+                filtro_estado?: string;
+                /** @description Fecha de la venta desde. */
+                filtro_fecha_desde?: string;
+                /** @description Fecha de la venta hasta. */
+                filtro_fecha_hasta?: string;
+                /** @description Total minimo. */
+                filtro_total_min?: number;
+                /** @description Total maximo. */
+                filtro_total_max?: number;
+                /** @description Metodo de pago del tenant. */
+                filtro_metodo_pago_id?: number;
+                /** @description Sucursal visible para quien tiene sucursales.todas. */
+                filtro_sucursal_id?: number;
             };
             header?: never;
             path?: never;
@@ -11321,15 +11362,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `VentaResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: (components["schemas"]["VentaResource"] & Record<string, never>)[];
+                        data: components["schemas"]["VentaResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 anular: boolean;
                             };

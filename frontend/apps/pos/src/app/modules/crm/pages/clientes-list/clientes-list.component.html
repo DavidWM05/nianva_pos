@@ -6,26 +6,45 @@
 <ui-page [estado]="estadoPagina()" forma="listado" (reintentar)="reintentar()">
   <ui-filter-bar
     [meta]="meta()"
-    [hayFiltros]="busqueda().trim() !== ''"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="2"
     (limpiar)="limpiarFiltros()"
   >
-    <ui-campo #campoBuscar etiqueta="Buscar">
-      <input
-        class="clientes-list__buscar"
-        [id]="campoBuscar.controlId()"
-        #buscar
-        type="search"
-        placeholder="Buscar por nombre..."
-        [ngModel]="busqueda()"
-        (ngModelChange)="onBuscarInput($event)"
-      />
-    </ui-campo>
+    <ui-filtro-busqueda
+      etiqueta="Buscar por nombre, RFC o teléfono"
+      placeholder="Nombre, RFC, documento fiscal o teléfono..."
+      clase="clientes-list__buscar"
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="activo()"
+      (cambio)="onEstadoCambio($event)"
+    />
+    <ui-filtro-rango
+      secundario
+      tipo="fecha"
+      etiqueta="Fecha de registro"
+      [desde]="fechaDesde()"
+      [hasta]="fechaHasta()"
+      (cambio)="onFechaRegistroCambio($event)"
+    />
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
+    />
   </ui-filter-bar>
   <ui-tabla
     [columnas]="columnas"
     [filas]="filas()"
     [meta]="meta()"
     [cargando]="loading()"
+    [mostrarOrdenTarjetas]="false"
     [filaInactiva]="esInactiva"
     mensajeVacio="No hay clientes que coincidan con la búsqueda."
     (cambio)="onCambio($event)"

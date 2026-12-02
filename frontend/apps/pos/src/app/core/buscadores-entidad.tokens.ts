@@ -56,3 +56,4 @@ export interface PresentacionBuscable extends EntidadBuscable { factor: string; 
 export const BUSCADOR_PRESENTACION = new InjectionToken<BuscadorDeHijos<PresentacionBuscable>>('BUSCADOR_PRESENTACION');
 
 export const BUSCADOR_SUCURSAL = new InjectionToken<BuscadorEntidad>('BUSCADOR_SUCURSAL');
+export const BUSCADOR_METODO_PAGO = new InjectionToken<BuscadorEntidad>('BUSCADOR_METODO_PAGO');
