@@ -1994,16 +1994,91 @@
                 ],
                 "parameters": [
                     {
-                        "name": "sort_field",
+                        "name": "page",
                         "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por nombre, RFC, documento fiscal o telefono.",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "description": "Campo de orden: nombre, documento_fiscal o fecha_registro.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_nombre",
+                        "in": "query",
+                        "description": "Nombre del cliente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_documento_fiscal",
+                        "in": "query",
+                        "description": "Documento fiscal del cliente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1), inactivo (0); vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_registro_desde",
+                        "in": "query",
+                        "description": "Fecha de registro desde.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_registro_hasta",
+                        "in": "query",
+                        "description": "Fecha de registro hasta.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `ClienteResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2021,9 +2096,15 @@
                                                 "total": {
                                                     "type": "integer"
                                                 },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
                                                 "permisos": {
                                                     "type": "object",
-                                                    "description": "El frontend oculta \"Nuevo cliente\" y las acciones de editar\nsegun esto -- reacciona a lo que dice el backend, nunca a una\nlista de roles hardcodeada en el cliente. Va aqui (en vez de\nexigir una llamada de sondeo aparte, como el 403 de\n/api/configuracion-seguridad) porque la lista YA se pide\nsiempre al entrar a la pantalla.",
                                                     "properties": {
                                                         "crear": {
                                                             "type": "boolean"
@@ -2044,6 +2125,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }
@@ -13715,8 +13799,25 @@
                 ],
                 "parameters": [
                     {
-                        "name": "filtro_folio",
+                        "name": "page",
                         "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por folio o nombre del cliente.",
                         "schema": {
                             "type": "string"
                         }
@@ -13724,14 +13825,97 @@
                     {
                         "name": "sort_field",
                         "in": "query",
+                        "description": "Campo de orden: fecha o total.",
                         "schema": {
                             "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_cliente",
+                        "in": "query",
+                        "description": "Nombre del cliente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_folio",
+                        "in": "query",
+                        "description": "Folio exacto de la venta.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_estado",
+                        "in": "query",
+                        "description": "Estado de la venta: completada o anulada.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_desde",
+                        "in": "query",
+                        "description": "Fecha de la venta desde.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_hasta",
+                        "in": "query",
+                        "description": "Fecha de la venta hasta.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_total_min",
+                        "in": "query",
+                        "description": "Total minimo.",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "filtro_total_max",
+                        "in": "query",
+                        "description": "Total maximo.",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "filtro_metodo_pago_id",
+                        "in": "query",
+                        "description": "Metodo de pago del tenant.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_sucursal_id",
+                        "in": "query",
+                        "description": "Sucursal visible para quien tiene sucursales.todas.",
+                        "schema": {
+                            "type": "integer"
                         }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Array of `VentaResource`",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -13740,17 +13924,7 @@
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "allOf": [
-                                                    {
-                                                        "$ref": "#/components/schemas/VentaResource"
-                                                    },
-                                                    {
-                                                        "type": "object",
-                                                        "required": [
-                                                            "metodos_pago"
-                                                        ]
-                                                    }
-                                                ]
+                                                "$ref": "#/components/schemas/VentaResource"
                                             }
                                         },
                                         "meta": {
@@ -13758,6 +13932,13 @@
                                             "properties": {
                                                 "total": {
                                                     "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
                                                 },
                                                 "permisos": {
                                                     "type": "object",
@@ -13773,6 +13954,9 @@
                                             },
                                             "required": [
                                                 "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
                                                 "permisos"
                                             ]
                                         }

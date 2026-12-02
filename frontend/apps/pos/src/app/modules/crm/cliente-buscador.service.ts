@@ -18,7 +18,7 @@ export class ClienteBuscadorService extends BuscadorEntidad<Cliente> {
 
   buscar(texto: string): Observable<Cliente[]> {
     return this.clienteService
-      .listar({ first: 0, rows: 10, sortField: null, sortOrder: null, filters: {} }, texto)
+      .listar({ first: 0, rows: 10, sortField: null, sortOrder: null, filters: {}, filtros: { filtro_activo: '' } }, texto)
       .pipe(map((respuesta) => respuesta.data));
   }
 

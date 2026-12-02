@@ -1,6 +1,6 @@
 import { proveedoresDePantalla } from '../../../../testing/proveedores-pantalla';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ConfirmDialogService, ToastService } from '@nianva/ui-shared';
 import { of } from 'rxjs';
@@ -44,7 +44,10 @@ describe('ClientesListComponent', () => {
     return { data: clientes, total: clientes.length, permisos };
   }
 
-  async function crearComponente(permisos: ClientesPagina['permisos']): Promise<void> {
+  async function crearComponente(
+    permisos: ClientesPagina['permisos'],
+    query: Record<string, string> = {},
+  ): Promise<void> {
     clienteService = { listar: vi.fn().mockReturnValue(of(paginaCon(permisos))), desactivar: vi.fn() };
 
     await TestBed.configureTestingModule({
@@ -52,6 +55,7 @@ describe('ClientesListComponent', () => {
       providers: [
         ...proveedoresDePantalla(),
         provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}), queryParamMap: convertToParamMap(query) } } },
         provideAnimationsAsync(),
         { provide: ClienteService, useValue: clienteService },
         { provide: ConfirmDialogService, useValue: { confirm: vi.fn() } },
@@ -134,4 +138,44 @@ describe('ClientesListComponent', () => {
     expect(clienteService.listar).toHaveBeenCalledTimes(2);
     expect(clienteService.listar).toHaveBeenLastCalledWith(expect.objectContaining({ first: 0 }), 'carlos');
   });
+  it('envia estado, rango de registro y orden al servicio', async () => {
+    await crearComponente({ crear: true, editar: true, eliminar: true });
+
+    fixture.componentInstance.onEstadoCambio('0');
+    fixture.componentInstance.onFechaRegistroCambio({ desde: '2026-01-01', hasta: '2026-01-31' });
+    fixture.componentInstance.onOrdenCambio({ campo: 'fecha_registro', direccion: 'desc' });
+
+    const [evento] = clienteService.listar.mock.calls.at(-1) as [Record<string, unknown>, string];
+    expect(evento['filtros']).toEqual({
+      filtro_activo: '0',
+      filtro_fecha_registro_desde: '2026-01-01',
+      filtro_fecha_registro_hasta: '2026-01-31',
+    });
+    expect(evento['sortField']).toBe('fecha_registro');
+    expect(evento['sortOrder']).toBe(-1);
+  });
+
+  it('restaura q, estado, rango y orden desde la URL', async () => {
+    await crearComponente(
+      { crear: true, editar: true, eliminar: true },
+      {
+        q: 'ana',
+        filtro_activo: '0',
+        filtro_fecha_registro_desde: '2026-01-01',
+        filtro_fecha_registro_hasta: '2026-01-31',
+        sort_field: 'fecha_registro',
+        sort_order: 'desc',
+      },
+    );
+
+    const [evento, busqueda] = clienteService.listar.mock.calls[0] as [Record<string, unknown>, string];
+    expect(busqueda).toBe('ana');
+    expect(evento['filtros']).toEqual(expect.objectContaining({
+      filtro_activo: '0',
+      filtro_fecha_registro_desde: '2026-01-01',
+      filtro_fecha_registro_hasta: '2026-01-31',
+    }));
+    expect(evento['sortField']).toBe('fecha_registro');
+  });
+
 });

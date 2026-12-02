@@ -10,12 +10,12 @@ test('crm: buscar, abrir, crear y editar un cliente', async ({ page }) => {
   const errores = vigilarErrores(page);
   await abrirPantalla(page, '/crm');
   await capturarPantalla50e(page, 'crm-clientes-lista');
-  await page.getByPlaceholder('Buscar por nombre...').fill('E2E-INEXISTENTE');
+  await page.locator('.clientes-list__buscar').fill('E2E-INEXISTENTE');
   await expect(
     page.getByText('No hay clientes que coincidan con la búsqueda.'),
   ).toBeVisible();
   await capturarPantalla50e(page, 'crm-clientes-vacio');
-  await page.getByPlaceholder('Buscar por nombre...').fill('');
+  await page.locator('.clientes-list__buscar').fill('');
   await page.getByRole('button', { name: /Nuevo cliente$/ }).click();
   await capturarPantalla50e(page, 'crm-cliente-crear');
   const nombre = 'Cliente E2E ' + Date.now();
@@ -43,7 +43,7 @@ test('crm: buscar, abrir, crear y editar un cliente', async ({ page }) => {
   await page.getByRole('button', { name: 'Editar', exact: true }).click();
   await expect(page.locator('#telefono')).toHaveValue('5559876543');
   await abrirPantalla(page, '/crm');
-  await page.getByPlaceholder('Buscar por nombre...').fill(nombre);
+  await page.locator('.clientes-list__buscar').fill(nombre);
   await expect(
     page.getByRole('cell', { name: nombre, exact: true }),
   ).toBeVisible();
