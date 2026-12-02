@@ -10,3 +10,12 @@ export interface UnidadMedida {
   created_at: string;
   updated_at: string;
 }
+
+/** Pagina del listado administrable (UnidadMedidaController::index() ya pagina). */
+export interface UnidadesMedidaPagina {
+  data: UnidadMedida[];
+  total: number;
+  /** Filtros efectivos que devuelve el backend, incluidos los que aplica por defecto. */
+  filtrosAplicados?: Record<string, unknown>;
+  permisos?: Record<string, boolean>;
+}

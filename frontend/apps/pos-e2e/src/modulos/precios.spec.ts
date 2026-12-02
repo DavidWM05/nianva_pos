@@ -14,10 +14,10 @@ test('precios: buscar, crear y editar una regla', async ({ page }) => {
   const vacias = page.waitForResponse(
     (r) =>
       new URL(r.url()).pathname === '/api/v1/reglas-precio' &&
-      new URL(r.url()).searchParams.get('filtro_nombre') === 'E2E-INEXISTENTE',
+      new URL(r.url()).searchParams.get('q') === 'E2E-INEXISTENTE',
     { timeout: 30000 },
   );
-  await lista.getByPlaceholder('Buscar por nombre...').fill('E2E-INEXISTENTE');
+  await lista.getByRole('searchbox').fill('E2E-INEXISTENTE');
   expect((await vacias).status()).toBe(200);
   await expect(
     page.getByText('No hay reglas de precio que coincidan con la búsqueda.'),
@@ -26,15 +26,15 @@ test('precios: buscar, crear y editar una regla', async ({ page }) => {
   const filtradas = page.waitForResponse(
     (r) =>
       new URL(r.url()).pathname === '/api/v1/reglas-precio' &&
-      new URL(r.url()).searchParams.get('filtro_nombre') === 'Mayoreo',
+      new URL(r.url()).searchParams.get('q') === 'Mayoreo',
     { timeout: 30000 },
   );
-  await lista.getByPlaceholder('Buscar por nombre...').fill('Mayoreo');
+  await lista.getByRole('searchbox').fill('Mayoreo');
   expect((await filtradas).status()).toBe(200);
   await expect(
     lista.getByRole('cell', { name: 'Mayoreo 3x2 agua' }).first(),
   ).toBeVisible();
-  await lista.getByPlaceholder('Buscar por nombre...').fill('');
+  await lista.getByRole('searchbox').fill('');
   await lista.getByRole('button', { name: /Nueva regla$/ }).click();
   await capturarPantalla50e(page, 'precios-regla-crear');
   await page.getByRole('combobox', { name: /Aplica a/ }).click();
@@ -96,12 +96,12 @@ test('precios: buscar, crear y editar un cupón', async ({ page }) => {
   await capturarPantalla50e(page, 'precios-cupones-lista');
   const lista = page.locator('nucleo-cupones-list');
   await lista
-    .getByPlaceholder('Buscar por código o nombre...')
+    .getByRole('searchbox')
     .fill('E2E-INEXISTENTE');
   await expect(
     lista.getByText('No hay cupones que coincidan con la búsqueda.'),
   ).toBeVisible();
-  await lista.getByPlaceholder('Buscar por código o nombre...').fill('');
+  await lista.getByRole('searchbox').fill('');
   await lista.getByRole('button', { name: /Nuevo cupón$/ }).click();
   await capturarPantalla50e(page, 'precios-cupon-crear');
   const codigo = 'E2E-' + Date.now();

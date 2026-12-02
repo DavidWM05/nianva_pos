@@ -7,6 +7,8 @@ use App\Modules\Inventario\Http\Requests\GuardarCategoriaRequest;
 use App\Modules\Inventario\Http\Resources\CategoriaResource;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Nucleo\Services\TenantContext;
+use App\Modules\Nucleo\Support\Listado;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 /**
@@ -23,8 +25,13 @@ use Illuminate\Http\Request;
  */
 class CategoriaController extends Controller
 {
-    private const CAMPOS_ORDENABLES = ['nombre'];
-
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por nombre.')]
+    #[QueryParameter('filtro_nombre', type: 'string', description: 'Nombre.')]
+    #[QueryParameter('filtro_activo', type: 'string', description: 'Activo (1), inactivo (0); vacio para todos.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden: nombre o created_at.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
     public function index(Request $request)
     {
         if ($request->boolean('solo_activos')) {
@@ -33,30 +40,20 @@ class CategoriaController extends Controller
             ]);
         }
 
-        $query = Categoria::query();
-
-        if ($nombre = $request->query('filtro_nombre')) {
-            $query->where('nombre', 'like', "%{$nombre}%");
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('nombre');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => CategoriaResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => $this->permisosDe($request),
+        $listado = Listado::aplicar(
+            $request,
+            Categoria::query(),
+            [
+                'campos_ordenables' => ['nombre', 'created_at'],
+                'orden_por_defecto' => 'nombre',
+                'filtros' => ['nombre' => 'like', 'activo' => '='],
+                'filtros_por_defecto' => ['activo' => true],
+                'busqueda' => ['nombre'],
             ],
-        ]);
+            $this->permisosDe($request),
+        );
+
+        return CategoriaResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function show(Request $request, Categoria $categoria)

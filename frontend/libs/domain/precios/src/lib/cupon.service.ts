@@ -18,12 +18,23 @@ export interface CuponFormPayload {
   fecha_fin?: string | null;
 }
 
+/** Filtros que acepta CuponController::index() ademas de `q`, paginacion y orden. */
+export interface FiltrosCupones {
+  filtro_activo?: string;
+  filtro_tipo?: string;
+  filtro_vigencia?: string;
+}
+
+export interface ConsultaCupones extends ConsultaPagina {
+  filtros?: FiltrosCupones;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CuponService {
   private readonly http = inject(HttpClient);
 
   listar(
-    evento: ConsultaPagina,
+    evento: ConsultaCupones,
     busqueda: string,
   ): Observable<CuponesPagina> {
     const rows = evento.rows || 25;
@@ -36,17 +47,30 @@ export class CuponService {
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
     if (busqueda.trim()) {
-      params = params.set('filtro_nombre', busqueda.trim());
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
       .get<RespuestaDe<'/cupones', 'get'>>(urlApi(`/cupones`), { params })
       .pipe(
-        map((r) => ({
-          data: r.data,
-          total: r.meta.total,
-          permisos: r.meta.permisos,
-        })),
+        map((r) => {
+          const meta = r.meta as {
+            total: number;
+            filtros_aplicados?: Record<string, unknown>;
+            permisos: CuponesPermisos;
+          };
+          return {
+            data: r.data,
+            total: meta.total,
+            filtrosAplicados: meta.filtros_aplicados,
+            permisos: meta.permisos,
+          };
+        }),
       );
   }
 

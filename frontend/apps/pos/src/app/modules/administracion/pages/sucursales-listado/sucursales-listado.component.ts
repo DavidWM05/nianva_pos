@@ -4,17 +4,38 @@ import { BotonCrearComponent, AccionEmitida } from '@nianva/ui-actions';
 import {
   CambioListado,
   ColumnaListado,
+  FiltroAplicado,
+  FiltroBusquedaComponent,
+  FiltroOrdenComponent,
+  FiltroSeleccionComponent,
   FilterBarComponent,
+  FiltrosUrlService,
   MetaListado,
+  OpcionFiltro,
+  OpcionOrden,
   TablaComponent,
   parametrosListado,
 } from '@nianva/ui-data';
 import { PageComponent, PageHeaderComponent } from '@nianva/ui-layout';
 import { SesionActualService } from '@nianva/domain-sesion';
-import { CampoComponent } from '@nianva/ui-forms';
 
 import { SucursalAdminService } from '@nianva/domain-administracion';
 import { SucursalAdministracion as Sucursal } from '@nianva/domain-administracion';
+
+const ESTADOS: OpcionFiltro[] = [
+  { label: 'Todas', value: '' },
+  { label: 'Activas', value: '1' },
+  { label: 'Inactivas', value: '0' },
+];
+
+const ORDENES: OpcionOrden[] = [
+  { label: 'Nombre A–Z', campo: 'nombre', direccion: 'asc' },
+  { label: 'Nombre Z–A', campo: 'nombre', direccion: 'desc' },
+  { label: 'Más recientes', campo: 'created_at', direccion: 'desc' },
+  { label: 'Más antiguas', campo: 'created_at', direccion: 'asc' },
+];
+
+const CLAVES_URL = ['q', 'filtro_activo', 'sort_field', 'sort_order'] as const;
 
 interface SucursalFila extends Sucursal {
   direccionTexto: string;
@@ -29,7 +50,16 @@ interface SucursalFila extends Sucursal {
 @Component({
   selector: 'nucleo-sucursales-listado',
   standalone: true,
-  imports: [PageHeaderComponent, PageComponent, FilterBarComponent, TablaComponent, BotonCrearComponent, CampoComponent],
+  imports: [
+    PageHeaderComponent,
+    PageComponent,
+    FiltroBusquedaComponent,
+    FiltroOrdenComponent,
+    FiltroSeleccionComponent,
+    FilterBarComponent,
+    TablaComponent,
+    BotonCrearComponent,
+  ],
   templateUrl: './sucursales-listado.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -37,6 +67,7 @@ export class SucursalesListadoComponent {
   private readonly servicio = inject(SucursalAdminService);
   private readonly router = inject(Router);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly filtrosUrl = inject(FiltrosUrlService);
 
   protected readonly columnas: ColumnaListado<SucursalFila>[] = [
     { tipo: 'principal', campo: 'nombre', encabezado: 'Nombre', ordenable: true },
@@ -55,6 +86,8 @@ export class SucursalesListadoComponent {
   protected readonly fallo = signal(false);
   protected readonly busqueda = signal('');
   protected readonly filtroActivo = signal('');
+  protected readonly estados = ESTADOS;
+  protected readonly ordenes = ORDENES;
   protected readonly sesion = inject(SesionActualService);
   protected readonly limite = computed(() => this.sesion.limite('sucursales'));
   protected readonly cuotaLlena = computed(() => { const l = this.limite(); return l !== null && l.uso >= l.maximo; });
@@ -65,53 +98,78 @@ export class SucursalesListadoComponent {
     if (this.cuotaLlena()) return 'Límite de sucursales alcanzado.';
     return null;
   });
-  protected readonly hayFiltros = computed(() => this.busqueda().trim() !== '' || this.filtroActivo() !== '');
+  protected readonly resumenFiltros = computed<FiltroAplicado[]>(() => {
+    const filtros: FiltroAplicado[] = [];
+    if (this.filtroActivo() === '1') filtros.push({ etiqueta: 'Activas', valor: '' });
+    if (this.filtroActivo() === '0') filtros.push({ etiqueta: 'Inactivas', valor: '' });
+    if (this.busqueda().trim()) filtros.push({ etiqueta: 'búsqueda', valor: '«' + this.busqueda().trim() + '»' });
+    return filtros;
+  });
+  protected readonly hayFiltros = computed(() => this.resumenFiltros().length > 0);
+  protected readonly fichaOrden = computed(() =>
+    this.cambio().sortField === null
+      ? 'nombre:asc'
+      : this.cambio().sortField + ':' + (this.cambio().sortOrder === 'desc' ? 'desc' : 'asc'),
+  );
   protected readonly esInactiva = (fila: Sucursal) => !fila.activo;
 
-  private cambio: CambioListado = { page: 1, rows: 25, sortField: null, sortOrder: null };
+  private readonly cambio = signal<CambioListado>({ page: 1, rows: 25, sortField: null, sortOrder: null });
 
   constructor() {
+    this.leerUrl();
     this.cargar();
   }
 
   /** ui-tabla avisa al paginar u ordenar; la carga inicial ya se hizo en el constructor. */
   protected alCambiar(cambio: CambioListado): void {
-    const igual = cambio.page === this.cambio.page
-      && cambio.rows === this.cambio.rows
-      && cambio.sortField === this.cambio.sortField
-      && cambio.sortOrder === this.cambio.sortOrder;
+    const actual = this.cambio();
+    const igual = cambio.page === actual.page
+      && cambio.rows === actual.rows
+      && cambio.sortField === actual.sortField
+      && cambio.sortOrder === actual.sortOrder;
 
     if (igual && this.meta() !== null) {
       return;
     }
 
-    this.cambio = cambio;
+    this.cambio.set(cambio);
     this.cargar();
   }
 
   protected buscar(texto: string): void {
     this.busqueda.set(texto);
-    this.cambio = { ...this.cambio, page: 1 };
+    this.cambio.update((cambio) => ({ ...cambio, page: 1 }));
     this.cargar();
   }
 
   protected cambioPagina(): void {
-    this.cambio = { ...this.cambio, page: 1 };
+    this.cambio.update((cambio) => ({ ...cambio, page: 1 }));
+    this.cargar();
+  }
+
+  protected onEstadoCambio(valor: string | null): void {
+    this.filtroActivo.set(valor ?? '');
+    this.cambioPagina();
+  }
+
+  protected onOrdenCambio(orden: { campo: string; direccion: 'asc' | 'desc' }): void {
+    this.cambio.update((cambio) => ({ ...cambio, page: 1, sortField: orden.campo, sortOrder: orden.direccion }));
     this.cargar();
   }
 
   protected limpiar(): void {
     this.busqueda.set('');
     this.filtroActivo.set('');
-    this.cambio = { ...this.cambio, page: 1 };
+    this.cambio.update((cambio) => ({ ...cambio, page: 1, sortField: null, sortOrder: null }));
     this.cargar();
   }
 
   protected cargar(): void {
     this.cargando.set(true);
     this.fallo.set(false);
+    this.escribirUrl();
 
-    this.servicio.listar(parametrosListado(this.cambio, { q: this.busqueda(), filtro_activo: this.filtroActivo() || undefined })).subscribe({
+    this.servicio.listar(parametrosListado(this.cambio(), { q: this.busqueda(), filtro_activo: this.filtroActivo() || undefined })).subscribe({
       next: (respuesta) => {
         this.filas.set(
           respuesta.data.map((sucursal) => ({
@@ -128,6 +186,29 @@ export class SucursalesListadoComponent {
         this.cargando.set(false);
         this.fallo.set(true);
       },
+    });
+  }
+
+  private leerUrl(): void {
+    const url = this.filtrosUrl.leer(CLAVES_URL);
+    if (url['q'] !== undefined) this.busqueda.set(url['q']);
+    if (url['filtro_activo'] !== undefined) this.filtroActivo.set(url['filtro_activo']);
+    if (url['sort_field'] !== undefined) {
+      this.cambio.update((cambio) => ({
+        ...cambio,
+        sortField: url['sort_field'],
+        sortOrder: url['sort_order'] === 'desc' ? 'desc' : url['sort_order'] === 'asc' ? 'asc' : null,
+      }));
+    }
+  }
+
+  private escribirUrl(): void {
+    const cambio = this.cambio();
+    this.filtrosUrl.escribir({
+      q: this.busqueda().trim(),
+      filtro_activo: this.filtroActivo(),
+      sort_field: cambio.sortField,
+      sort_order: cambio.sortField === null ? null : cambio.sortOrder,
     });
   }
 

@@ -4311,7 +4311,7 @@ parameters:
 		-
 			message: '#^Cannot call method tienePermiso\(\) on App\\Modules\\Nucleo\\Models\\Usuario\|null\.$#'
 			identifier: method.nonObject
-			count: 5
+			count: 2
 			path: app/Modules/Precios/Http/Controllers/CuponController.php
 
 		-

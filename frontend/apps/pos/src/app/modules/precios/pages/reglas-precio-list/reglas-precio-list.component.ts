@@ -6,28 +6,36 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AccionEmitida, BotonCrearComponent } from '@nianva/ui-actions';
 import {
   CambioListado,
   ColumnaListado,
+  FiltroAplicado,
+  FiltroBusquedaComponent,
+  FiltroOrdenComponent,
+  FiltroRelacionComponent,
+  FiltroSeleccionComponent,
   FilterBarComponent,
+  FiltrosUrlService,
   MetaListado,
+  OpcionFiltro,
+  OpcionOrden,
   TablaComponent,
 } from '@nianva/ui-data';
 import { ConfirmDialogService, ToastService } from '@nianva/ui-feedback';
-import { CampoComponent } from '@nianva/ui-forms';
 import { FechaPipe } from '@nianva/ui-format';
 import {
   EstadoPagina,
   PageComponent,
   SectionComponent,
 } from '@nianva/ui-layout';
-import { DataTableLazyEvent } from '@nianva/ui-shared';
-import { Subject, debounceTime } from 'rxjs';
+import { BuscadorEntidad, DataTableLazyEvent } from '@nianva/ui-shared';
+import { Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
 
-import { ReglaPrecio, ReglaPrecioService, ReglasPrecioPermisos } from '@nianva/domain-precios';
+import { FiltrosReglasPrecio, ReglaPrecio, ReglaPrecioService, ReglasPrecioPermisos } from '@nianva/domain-precios';
+
+import { BUSCADOR_CATEGORIA } from '../../../../core/buscadores-entidad.tokens';
 
 interface Fila extends ReglaPrecio {
   tipoTexto: string;
@@ -40,6 +48,49 @@ const PERMISOS_VACIOS: ReglasPrecioPermisos = {
   crear: false,
   editar: false,
   eliminar: false,
+};
+
+const ESTADOS: OpcionFiltro[] = [
+  { label: 'Solo activas', value: '1' },
+  { label: 'Solo inactivas', value: '0' },
+  { label: 'Todas', value: '' },
+];
+
+const TIPOS: OpcionFiltro[] = [
+  { label: 'Todos', value: '' },
+  { label: 'Porcentaje', value: 'porcentaje' },
+  { label: 'Monto fijo', value: 'monto_fijo' },
+  { label: 'NxM', value: 'nxm' },
+  { label: 'Bundle', value: 'bundle' },
+];
+
+const VIGENCIAS: OpcionFiltro[] = [
+  { label: 'Todas', value: '' },
+  { label: 'Vigentes hoy', value: 'vigentes' },
+  { label: 'Vencidas', value: 'vencidos' },
+  { label: 'Futuras', value: 'futuros' },
+];
+
+const ORDENES: OpcionOrden[] = [
+  { label: 'Nombre A–Z', campo: 'nombre', direccion: 'asc' },
+  { label: 'Nombre Z–A', campo: 'nombre', direccion: 'desc' },
+  { label: 'Más recientes', campo: 'created_at', direccion: 'desc' },
+  { label: 'Más antiguas', campo: 'created_at', direccion: 'asc' },
+];
+
+const CLAVES_URL = [
+  'q',
+  'filtro_activo',
+  'filtro_tipo',
+  'filtro_vigencia',
+  'filtro_categoria_id',
+  'sort_field',
+  'sort_order',
+] as const;
+
+const buscadorVacio: BuscadorEntidad = {
+  buscar: () => of([]),
+  obtener: (id: number) => of({ id, nombre: '#' + id }),
 };
 
 /**
@@ -56,9 +107,11 @@ const PERMISOS_VACIOS: ReglasPrecioPermisos = {
   standalone: true,
   imports: [
     BotonCrearComponent,
-    CampoComponent,
+    FiltroBusquedaComponent,
+    FiltroOrdenComponent,
+    FiltroRelacionComponent,
+    FiltroSeleccionComponent,
     FilterBarComponent,
-    FormsModule,
     PageComponent,
     SectionComponent,
     TablaComponent,
@@ -73,6 +126,9 @@ export class ReglasPrecioListComponent {
   private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly toast = inject(ToastService);
+  private readonly filtrosUrl = inject(FiltrosUrlService);
+  protected readonly buscadorCategoria =
+    inject(BUSCADOR_CATEGORIA, { optional: true }) ?? buscadorVacio;
 
   protected readonly columnas: ColumnaListado<Fila>[] = [
     {
@@ -101,6 +157,16 @@ export class ReglasPrecioListComponent {
   protected readonly loading = signal(false);
   protected readonly permisos = signal<ReglasPrecioPermisos>(PERMISOS_VACIOS);
   protected readonly busqueda = signal('');
+  protected readonly estados = ESTADOS;
+  protected readonly tipos = TIPOS;
+  protected readonly vigencias = VIGENCIAS;
+  protected readonly ordenes = ORDENES;
+  protected readonly activo = signal('1');
+  protected readonly tipoFiltro = signal('');
+  protected readonly vigenciaFiltro = signal('');
+  protected readonly categoriaId = signal<number | null>(null);
+  protected readonly categoriaNombre = signal<string | null>(null);
+  private readonly filtrosAplicadosBackend = signal<Record<string, unknown>>({});
 
   private readonly ultimoEvento = signal<DataTableLazyEvent>({
     first: 0,
@@ -110,6 +176,7 @@ export class ReglasPrecioListComponent {
     filters: {},
   });
   private readonly busquedaSubject = new Subject<string>();
+  private readonly carga = new Subject<DataTableLazyEvent>();
 
   private readonly fecha = inject(FechaPipe);
   protected readonly error = signal(false);
@@ -129,11 +196,35 @@ export class ReglasPrecioListComponent {
     })),
   );
   protected readonly esInactiva = (fila: Fila): boolean => !fila.activo;
+  protected readonly resumenFiltros = computed<FiltroAplicado[]>(() => {
+    const filtros: FiltroAplicado[] = [];
+    if (this.activo() === '1') filtros.push({ etiqueta: 'Solo activas', valor: '' });
+    if (this.activo() === '0') filtros.push({ etiqueta: 'Solo inactivas', valor: '' });
+    if (this.tipoFiltro() !== '') {
+      const tipo = TIPOS.find((opcion) => opcion.value === this.tipoFiltro());
+      filtros.push({ etiqueta: 'tipo', valor: tipo?.label ?? this.tipoFiltro() });
+    }
+    if (this.vigenciaFiltro() !== '') {
+      const vigencia = VIGENCIAS.find((opcion) => opcion.value === this.vigenciaFiltro());
+      filtros.push({ etiqueta: 'vigencia', valor: vigencia?.label ?? this.vigenciaFiltro() });
+    }
+    if (this.categoriaId() !== null) {
+      filtros.push({ etiqueta: 'categoría', valor: this.categoriaNombre() ?? '#' + this.categoriaId() });
+    }
+    if (this.busqueda().trim()) filtros.push({ etiqueta: 'búsqueda', valor: '«' + this.busqueda().trim() + '»' });
+    return filtros;
+  });
+  protected readonly hayFiltros = computed(() => this.resumenFiltros().length > 0);
+  protected readonly fichaOrden = computed(() =>
+    this.ultimoEvento().sortField === null
+      ? 'nombre:asc'
+      : this.ultimoEvento().sortField + ':' + (this.ultimoEvento().sortOrder === -1 ? 'desc' : 'asc'),
+  );
   protected readonly meta = computed<MetaListado>(() => ({
     total: this.total(),
-    page: Math.floor(this.ultimoEvento().first / this.ultimoEvento().rows) + 1,
-    rows: this.ultimoEvento().rows,
-    filtros_aplicados: { filtro_nombre: this.busqueda() },
+    page: Math.floor(this.ultimoEvento().first / (this.ultimoEvento().rows || 25)) + 1,
+    rows: this.ultimoEvento().rows || 25,
+    filtros_aplicados: this.filtrosAplicadosBackend(),
     permisos: { ...this.permisos() },
   }));
   protected readonly estadoPagina = computed<EstadoPagina>(() =>
@@ -165,6 +256,13 @@ export class ReglasPrecioListComponent {
   protected limpiarFiltros(): void {
     this.busqueda.set('');
     this.busquedaSubject.next('');
+    this.activo.set('1');
+    this.tipoFiltro.set('');
+    this.vigenciaFiltro.set('');
+    this.categoriaId.set(null);
+    this.categoriaNombre.set(null);
+    this.ultimoEvento.set({ ...this.ultimoEvento(), first: 0, sortField: null, sortOrder: null });
+    this.cargar(this.ultimoEvento());
   }
   protected reintentar(): void {
     this.cargar(this.ultimoEvento());
@@ -175,17 +273,83 @@ export class ReglasPrecioListComponent {
   }
 
   constructor() {
+    this.leerUrl();
     this.busquedaSubject
       .pipe(debounceTime(300), takeUntilDestroyed())
       .subscribe((texto) => {
         this.busqueda.set(texto);
         this.cargar({ ...this.ultimoEvento(), first: 0 });
       });
+    this.carga
+      .pipe(
+        switchMap((evento) =>
+          this.reglaPrecioService
+            .listar({ ...evento, filtros: this.parametros() }, this.busqueda())
+            .pipe(
+              catchError(() => {
+                this.loading.set(false);
+                this.error.set(true);
+                this.primeraCarga.set(false);
+                return of(null);
+              }),
+            ),
+        ),
+      )
+      .subscribe({
+        next: (respuesta) => {
+          if (respuesta === null) return;
+          this.reglas.set(respuesta.data);
+          this.total.set(respuesta.total);
+          this.filtrosAplicadosBackend.set(respuesta.filtrosAplicados ?? {});
+          this.permisos.set(respuesta.permisos);
+          this.loading.set(false);
+          this.primeraCarga.set(false);
+        },
+        error: () => {
+          this.loading.set(false);
+          this.error.set(true);
+          this.primeraCarga.set(false);
+        },
+      });
     this.cargar(this.ultimoEvento());
   }
 
   onBuscarInput(texto: string): void {
     this.busquedaSubject.next(texto);
+  }
+
+  protected onEstadoCambio(valor: string | null): void {
+    this.activo.set(valor ?? '');
+    this.cargar({ ...this.ultimoEvento(), first: 0 });
+  }
+
+  protected onTipoCambio(valor: string | null): void {
+    this.tipoFiltro.set(valor ?? '');
+    this.cargar({ ...this.ultimoEvento(), first: 0 });
+  }
+
+  protected onVigenciaCambio(valor: string | null): void {
+    this.vigenciaFiltro.set(valor ?? '');
+    this.cargar({ ...this.ultimoEvento(), first: 0 });
+  }
+
+  protected onCategoriaSeleccionada(id: number | null): void {
+    this.categoriaId.set(id);
+    if (id === null) {
+      this.categoriaNombre.set(null);
+    } else {
+      this.buscadorCategoria.obtener(id).subscribe((categoria) => this.categoriaNombre.set(categoria.nombre));
+    }
+    this.cargar({ ...this.ultimoEvento(), first: 0 });
+  }
+
+  protected onOrdenCambio(orden: { campo: string; direccion: 'asc' | 'desc' }): void {
+    this.cargar({
+      ...this.ultimoEvento(),
+      first: 0,
+      sortField: orden.campo,
+      sortOrder: orden.direccion === 'desc' ? -1 : 1,
+    });
   }
 
   onLazyLoad(evento: DataTableLazyEvent): void {
@@ -196,20 +360,53 @@ export class ReglasPrecioListComponent {
     this.ultimoEvento.set(evento);
     this.loading.set(true);
     this.error.set(false);
+    this.escribirUrl();
+    this.carga.next(evento);
+  }
 
-    this.reglaPrecioService.listar(evento, this.busqueda()).subscribe({
-      next: (respuesta) => {
-        this.reglas.set(respuesta.data);
-        this.total.set(respuesta.total);
-        this.permisos.set(respuesta.permisos);
-        this.loading.set(false);
-        this.primeraCarga.set(false);
-      },
-      error: () => {
-        this.loading.set(false);
-        this.error.set(true);
-        this.primeraCarga.set(false);
-      },
+  private parametros(): FiltrosReglasPrecio {
+    return {
+      filtro_activo: this.activo(),
+      filtro_tipo: this.tipoFiltro(),
+      filtro_vigencia: this.vigenciaFiltro(),
+      ...(this.categoriaId() === null ? {} : { filtro_categoria_id: this.categoriaId()! }),
+    };
+  }
+
+  private leerUrl(): void {
+    const url = this.filtrosUrl.leer(CLAVES_URL);
+    if (url['q'] !== undefined) this.busqueda.set(url['q']);
+    if (url['filtro_activo'] !== undefined) this.activo.set(url['filtro_activo']);
+    if (url['filtro_tipo'] !== undefined) this.tipoFiltro.set(url['filtro_tipo']);
+    if (url['filtro_vigencia'] !== undefined) this.vigenciaFiltro.set(url['filtro_vigencia']);
+    if (url['filtro_categoria_id'] !== undefined) {
+      const id = Number(url['filtro_categoria_id']);
+      this.categoriaId.set(id);
+      this.buscadorCategoria.obtener(id).subscribe((categoria) => this.categoriaNombre.set(categoria.nombre));
+    }
+    if (url['sort_field'] !== undefined) {
+      this.ultimoEvento.update((evento) => ({
+        ...evento,
+        sortField: url['sort_field'],
+        sortOrder: url['sort_order'] === 'desc' ? -1 : 1,
+      }));
+    }
+  }
+
+  private escribirUrl(): void {
+    this.filtrosUrl.escribir({
+      q: this.busqueda().trim(),
+      filtro_activo: this.activo(),
+      filtro_tipo: this.tipoFiltro(),
+      filtro_vigencia: this.vigenciaFiltro(),
+      filtro_categoria_id: this.categoriaId(),
+      sort_field: this.ultimoEvento().sortField,
+      sort_order:
+        this.ultimoEvento().sortField === null
+          ? null
+          : this.ultimoEvento().sortOrder === -1
+            ? 'desc'
+            : 'asc',
     });
   }
 

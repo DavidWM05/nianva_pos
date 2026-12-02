@@ -24,5 +24,7 @@ export interface CuponesPermisos {
 export interface CuponesPagina {
   data: Cupon[];
   total: number;
+  /** Filtros efectivos que devuelve el backend, incluidos los que aplica por defecto. */
+  filtrosAplicados?: Record<string, unknown>;
   permisos: CuponesPermisos;
 }

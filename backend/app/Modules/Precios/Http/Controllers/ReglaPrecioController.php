@@ -4,9 +4,12 @@ namespace App\Modules\Precios\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Nucleo\Services\TenantContext;
+use App\Modules\Nucleo\Support\Listado;
 use App\Modules\Precios\Http\Requests\GuardarReglaPrecioRequest;
 use App\Modules\Precios\Http\Resources\ReglaPrecioResource;
 use App\Modules\Precios\Models\ReglaPrecio;
+use App\Modules\Precios\Support\AlcancesVigencia;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 /**
@@ -17,34 +20,45 @@ use Illuminate\Http\Request;
  */
 class ReglaPrecioController extends Controller
 {
-    private const CAMPOS_ORDENABLES = ['nombre', 'fecha_inicio', 'fecha_fin'];
+    private const CAMPOS_ORDENABLES = ['nombre', 'fecha_inicio', 'fecha_fin', 'created_at'];
 
+    #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
+    #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]
+    #[QueryParameter('q', type: 'string', description: 'Busca por nombre.')]
+    #[QueryParameter('filtro_nombre', type: 'string', description: 'Nombre.')]
+    #[QueryParameter('filtro_tipo', type: 'string', description: 'Tipo de regla.')]
+    #[QueryParameter('filtro_activo', type: 'string', description: 'Activa (1), inactiva (0); vacio para todas.')]
+    #[QueryParameter('filtro_vigencia', type: 'string', description: 'vigentes, vencidos o futuros.')]
+    #[QueryParameter('filtro_categoria_id', type: 'integer', description: 'Categoria.')]
+    #[QueryParameter('sort_field', type: 'string', description: 'Campo de orden.')]
+    #[QueryParameter('sort_order', type: 'string', description: 'Direccion del orden: asc o desc.')]
     public function index(Request $request)
     {
-        $query = ReglaPrecio::query()->with(['categoria:id,nombre', 'producto:id,nombre', 'variante:id,producto_id', 'variante.producto:id,nombre', 'variante.valoresAtributo.valor.atributo']);
-
-        if ($nombre = $request->query('filtro_nombre')) {
-            $query->where('nombre', 'like', "%{$nombre}%");
-        }
-
-        $sortField = $request->query('sort_field');
-        if (is_string($sortField) && in_array($sortField, self::CAMPOS_ORDENABLES, true)) {
-            $query->orderBy($sortField, $request->query('sort_order') === 'desc' ? 'desc' : 'asc');
-        } else {
-            $query->orderBy('nombre');
-        }
-
-        $rows = max(1, min(100, (int) $request->query('rows', 25)));
-        $page = max(1, (int) $request->query('page', 1));
-        $paginador = $query->paginate($rows, ['*'], 'page', $page);
-
-        return response()->json([
-            'data' => ReglaPrecioResource::collection($paginador->items()),
-            'meta' => [
-                'total' => $paginador->total(),
-                'permisos' => $this->permisosDe($request, 'reglas_precio'),
+        $listado = Listado::aplicar(
+            $request,
+            ReglaPrecio::query()->with(['categoria:id,nombre', 'producto:id,nombre', 'variante:id,producto_id', 'variante.producto:id,nombre', 'variante.valoresAtributo.valor.atributo']),
+            [
+                'campos_ordenables' => self::CAMPOS_ORDENABLES,
+                'orden_por_defecto' => 'nombre',
+                'filtros' => [
+                    'nombre' => 'like',
+                    'tipo' => '=',
+                    'activo' => '=',
+                    'categoria_id' => [
+                        'operador' => 'relacion',
+                        'tabla' => 'categorias',
+                        'relacion' => 'categoria',
+                        'columna' => 'id',
+                    ],
+                ],
+                'filtros_por_defecto' => ['activo' => true],
+                'busqueda' => ['nombre'],
+                'alcances' => AlcancesVigencia::para('vigencia'),
             ],
-        ]);
+            $this->permisosDe($request, 'reglas_precio'),
+        );
+
+        return ReglaPrecioResource::collection($listado['items'])->additional(['meta' => $listado['meta']]);
     }
 
     public function show(Request $request, ReglaPrecio $regla)

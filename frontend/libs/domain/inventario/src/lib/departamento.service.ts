@@ -15,13 +15,22 @@ export interface DepartamentoFormPayload {
   descripcion?: string | null;
 }
 
+/** Filtros que acepta DepartamentoController::index() ademas de `q`, paginacion y orden. */
+export interface FiltrosDepartamentos {
+  filtro_activo?: string;
+}
+
+export interface ConsultaDepartamentos extends ConsultaPagina {
+  filtros?: FiltrosDepartamentos;
+}
+
 /** Mismo contrato que CategoriaService -- ver el reporte de Fase C. */
 @Injectable({ providedIn: 'root' })
 export class DepartamentoService {
   private readonly http = inject(HttpClient);
 
   listar(
-    evento: ConsultaPagina,
+    evento: ConsultaDepartamentos,
     busqueda: string,
   ): Observable<DepartamentosPagina> {
     const rows = evento.rows || 25;
@@ -34,7 +43,12 @@ export class DepartamentoService {
         .set('sort_order', evento.sortOrder === -1 ? 'desc' : 'asc');
     }
     if (busqueda.trim()) {
-      params = params.set('filtro_nombre', busqueda.trim());
+      params = params.set('q', busqueda.trim());
+    }
+
+    for (const [clave, valor] of Object.entries(evento.filtros ?? {})) {
+      if (valor === null || valor === undefined) continue;
+      params = params.set(clave, String(valor));
     }
 
     return this.http
@@ -45,10 +59,16 @@ export class DepartamentoService {
         map((r) => {
           if (!('meta' in r))
             throw new Error('El listado requiere la respuesta paginada.');
+          const meta = r.meta as {
+            total: number;
+            filtros_aplicados?: Record<string, unknown>;
+            permisos: DepartamentosPermisos;
+          };
           return {
             data: r.data,
-            total: r.meta.total,
-            permisos: r.meta.permisos,
+            total: meta.total,
+            filtrosAplicados: meta.filtros_aplicados,
+            permisos: meta.permisos,
           };
         }),
       );

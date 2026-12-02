@@ -4176,19 +4176,6 @@ export interface components {
              */
             stock_actual?: string;
         };
-        /** Proveedor */
-        Proveedor: {
-            id: number;
-            tenant_id: number;
-            razon_social: string;
-            rfc: string | null;
-            telefono: string | null;
-            correo: string | null;
-            direccion: string | null;
-            activo: boolean;
-            /** Format: date-time */
-            created_at: string;
-        };
         /** ProveedorResource */
         ProveedorResource: {
             id: number;
@@ -4678,7 +4665,6 @@ export type PrestamoPago = components['schemas']['PrestamoPago'];
 export type PrestamoResource = components['schemas']['PrestamoResource'];
 export type ProductoResource = components['schemas']['ProductoResource'];
 export type ProductoVarianteResource = components['schemas']['ProductoVarianteResource'];
-export type Proveedor = components['schemas']['Proveedor'];
 export type ProveedorResource = components['schemas']['ProveedorResource'];
 export type RecargarGiftCardRequest = components['schemas']['RecargarGiftCardRequest'];
 export type RecetaIngrediente = components['schemas']['RecetaIngrediente'];
@@ -5463,7 +5449,20 @@ export interface operations {
     "categoria.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por nombre. */
+                q?: string;
+                /** @description Nombre. */
+                filtro_nombre?: string;
+                /** @description Activo (1), inactivo (0); vacio para todos. */
+                filtro_activo?: string;
+                /** @description Campo de orden: nombre o created_at. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
             };
             header?: never;
             path?: never;
@@ -5471,6 +5470,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `CategoriaResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -5480,6 +5480,9 @@ export interface operations {
                         data: components["schemas"]["CategoriaResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -7108,7 +7111,24 @@ export interface operations {
     "cupon.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por codigo o nombre. */
+                q?: string;
+                /** @description Codigo o nombre. */
+                filtro_nombre?: string;
+                /** @description Tipo de cupon. */
+                filtro_tipo?: string;
+                /** @description Activo (1), inactivo (0); vacio para todos. */
+                filtro_activo?: string;
+                /** @description vigentes, vencidos o futuros. */
+                filtro_vigencia?: string;
+                /** @description Campo de orden. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
             };
             header?: never;
             path?: never;
@@ -7116,6 +7136,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `CuponResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7125,6 +7146,9 @@ export interface operations {
                         data: components["schemas"]["CuponResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -7298,7 +7322,20 @@ export interface operations {
     "departamento.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por nombre. */
+                q?: string;
+                /** @description Nombre. */
+                filtro_nombre?: string;
+                /** @description Activo (1), inactivo (0); vacio para todos. */
+                filtro_activo?: string;
+                /** @description Campo de orden: nombre o created_at. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
             };
             header?: never;
             path?: never;
@@ -7306,6 +7343,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `DepartamentoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7315,6 +7353,9 @@ export interface operations {
                         data: components["schemas"]["DepartamentoResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -8476,7 +8517,22 @@ export interface operations {
     "metodoPago.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por nombre. */
+                q?: string;
+                /** @description Nombre. */
+                filtro_nombre?: string;
+                /** @description Tipo de metodo de pago. */
+                filtro_tipo?: string;
+                /** @description Activo (1), inactivo (0); vacio para todos. */
+                filtro_activo?: string;
+                /** @description Campo de orden: nombre o tipo. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
             };
             header?: never;
             path?: never;
@@ -8484,6 +8540,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `MetodoPagoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8493,6 +8550,9 @@ export interface operations {
                         data: components["schemas"]["MetodoPagoResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -10284,20 +10344,47 @@ export interface operations {
     };
     "proveedor.index": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por razon social, RFC o telefono. */
+                q?: string;
+                /** @description Activo (1), inactivo (0); vacio para todos. */
+                filtro_activo?: string;
+                /** @description Campo de orden: razon_social. */
+                sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
+            /**
+             * @description Array of `ProveedorResource`
+             *
+             *     Array of `ProveedorResource`
+             */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Proveedor"][];
+                        data: components["schemas"]["ProveedorResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: string[];
+                        };
+                    } | {
+                        data: components["schemas"]["ProveedorResource"][];
                     };
                 };
             };
@@ -10364,7 +10451,26 @@ export interface operations {
     "reglaPrecio.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por nombre. */
+                q?: string;
+                /** @description Nombre. */
+                filtro_nombre?: string;
+                /** @description Tipo de regla. */
+                filtro_tipo?: string;
+                /** @description Activa (1), inactiva (0); vacio para todas. */
+                filtro_activo?: string;
+                /** @description vigentes, vencidos o futuros. */
+                filtro_vigencia?: string;
+                /** @description Categoria. */
+                filtro_categoria_id?: number;
+                /** @description Campo de orden. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
             };
             header?: never;
             path?: never;
@@ -10372,15 +10478,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `ReglaPrecioResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        data: (components["schemas"]["ReglaPrecioResource"] & Record<string, never>)[];
+                        data: components["schemas"]["ReglaPrecioResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
                             permisos: {
                                 crear: boolean;
                                 editar: boolean;
@@ -11190,7 +11300,20 @@ export interface operations {
     "unidadMedida.index": {
         parameters: {
             query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por nombre o abreviatura. */
+                q?: string;
+                /** @description Tipo: entero o fraccionario. */
+                filtro_tipo?: string;
+                /** @description Activo (1), inactivo (0); vacio para todas. */
+                filtro_activo?: string;
+                /** @description Campo de orden. */
                 sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
             };
             header?: never;
             path?: never;
@@ -11198,6 +11321,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Array of `UnidadMedidaResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -11207,6 +11331,10 @@ export interface operations {
                         data: components["schemas"]["UnidadMedidaResource"][];
                         meta: {
                             total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: string[];
                         };
                     };
                 };

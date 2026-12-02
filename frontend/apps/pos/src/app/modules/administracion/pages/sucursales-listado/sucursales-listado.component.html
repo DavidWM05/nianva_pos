@@ -9,24 +9,31 @@
 }
 
 <ui-page [estado]="fallo() ? 'error' : cargando() && filas().length === 0 ? 'cargando' : 'listo'" forma="listado" (reintentar)="cargar()">
-  <ui-filter-bar [meta]="meta()" [hayFiltros]="hayFiltros()" (limpiar)="limpiar()">
-    <ui-campo #campoBuscar etiqueta="Buscar">
-      <input
-        #buscador
-        [id]="campoBuscar.controlId()"
-        type="search"
-        placeholder="Buscar"
-        [value]="busqueda()"
-        (keyup.enter)="buscar(buscador.value)"
-      />
-    </ui-campo>
-    <ui-campo etiqueta="Estado">
-      <select [value]="filtroActivo()" (change)="filtroActivo.set($any($event.target).value); cambioPagina()">
-        <option value="">Todas</option>
-        <option value="1">Activas</option>
-        <option value="0">Inactivas</option>
-      </select>
-    </ui-campo>
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="1"
+    (limpiar)="limpiar()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar"
+      placeholder="Buscar"
+      [valor]="busqueda()"
+      (cambio)="buscar($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="filtroActivo()"
+      (cambio)="onEstadoCambio($event)"
+    />
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
+    />
   </ui-filter-bar>
 
   <ui-tabla

@@ -12,16 +12,28 @@
   <ui-filter-bar
     [meta]="meta()"
     [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="1"
     (limpiar)="limpiarFiltros()"
   >
-    <ui-campo #buscador etiqueta="Buscar por nombre"
-      ><input
-        type="text"
-        placeholder="Buscar por nombre..."
-        [id]="buscador.controlId()"
-        [ngModel]="busqueda()"
-        (ngModelChange)="onBuscarInput($event)"
-    /></ui-campo>
+    <ui-filtro-busqueda
+      etiqueta="Buscar por nombre"
+      placeholder="Buscar por nombre..."
+      [valor]="busqueda()"
+      (cambio)="onBuscarInput($event)"
+    />
+    <ui-filtro-seleccion
+      etiqueta="Estado"
+      [opciones]="estados"
+      [valor]="activo()"
+      (cambio)="onEstadoCambio($event)"
+    />
+    <ui-filtro-orden
+      secundario
+      [opciones]="ordenes"
+      [valor]="fichaOrden()"
+      (cambio)="onOrdenCambio($event)"
+    />
   </ui-filter-bar>
   <ui-tabla
     [columnas]="columnas"
