@@ -163,9 +163,11 @@ Route → middleware permiso:* → FormRequest → Controller → Action / Servi
   únicamente cuando corriges deuda, nunca para tapar un error nuevo. Las listas `PENDIENTES` de
   los tests de arquitectura funcionan igual.
 
-## 8. Proceso (PRO-06, PRO-09, PRO-10)
+## 8. Proceso (PRO-06, PRO-09, PRO-10, PRO-12)
 
 - Un tema por encargo y por PR.
+  - Corrección (2026-12, PRO-12): un tema por **commit**. Un PR agrupa un tren o fase de 4 a 6
+    encargos, después de una ronda local completa con `tools/ci-local` en Docker.
 - Revisa `git status` antes de editar; no sobrescribas ni reviertas cambios que no hiciste.
 - Nada de commit ni push sin la indicación explícita del responsable. Un commit por tema, en
   español, con prefijo (`feat`, `fix`, `refactor`, `chore`, `docs`, `test`).

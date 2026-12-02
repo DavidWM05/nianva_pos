@@ -73,6 +73,9 @@
 ### PRO-06 · Un tema por encargo y sin pisar otras sesiones
 - **Regla:**
   - un encargo (o PR) cubre un solo tema;
+    - corrección (2026-12): el tema único se mide por **commit**: cada encargo es un commit con
+      su prefijo. Un PR puede agrupar los commits de un tren o de una fase (PRO-12); nunca
+      mezcla dos temas en un mismo commit;
   - antes de editar, el agente revisa `git status`; si un archivo tiene cambios ajenos, no lo
     sobrescribe: lo reporta y espera;
   - nadie revierte cambios que no hizo;
@@ -154,6 +157,30 @@
   salida en el reporte.
 - **Desde:** UI-19 (2026-12).
 
+### PRO-12 · Ronda local completa y un PR por tren o fase
+- **Regla:**
+  - los encargos de un tren o fase van en ramas apiladas, **un commit por encargo**. Durante el
+    tren solo se corren las pruebas dirigidas de cada encargo (tests nuevos, módulo tocado,
+    reglas de arquitectura afectadas);
+  - al cerrar el tren se corre **una ronda local completa** con `tools/ci-local` en Docker: los
+    mismos pasos de `ci.yml`, catálogo visual incluido, con imágenes iguales a las de CI;
+  - lo que falle se corrige en el commit del encargo que corresponde (`fixup!` + autosquash),
+    nunca en un commit «arreglos varios»;
+  - con la ronda en verde se abre **un PR por tren o fase**, de 4 a 6 encargos como máximo, que
+    se fusiona con **Rebase and merge**: cada commit entra por separado a `master`;
+  - el PR lleva la tabla de la ronda local; CI en GitHub sigue siendo obligatorio para fusionar;
+  - si CI falla en el PR, la corrección va al commit de su encargo y se sube con
+    `--force-with-lease`.
+- **Por qué:** con un PR por encargo, cada uno esperaba su CI, y los checks estrictos obligaban
+  a rebasar y volver a correr los demás cada vez que se fusionaba uno. Una caída de GitHub
+  Actions (2026-12-02) detuvo todos los merges. Con la ronda local, la validación no depende de
+  Actions y CI corre una vez por fase.
+- **Verifica:**
+  - la tabla de `tools/ci-local` en la descripción del PR;
+  - un commit por encargo en el historial de `master`;
+  - CI en verde antes del merge.
+- **Desde:** 2026-12, en cuanto exista `tools/ci-local`; el primer tren es UI-19 H6c3.
+
 ## Checklist de cierre (va en todo reporte)
 
 ```
@@ -175,6 +202,7 @@
     en claro, oscuro y 375 px; montos y cantidades con pipe
 [ ] Codificación: UTF-8 sin BOM, sin U+FFFD                                      (DAT-12)
 [ ] Comentarios conservados (o con línea de corrección); sin depuración          (PRO-11)
+[ ] Tren: un commit por encargo; ronda local completa en verde antes del PR       (PRO-12)
 [ ] Git: sin commit salvo indicación; documentos de estrategia fuera             (PRO-09, PRO-10)
 [ ] Seguimiento: filas de docs/SEGUIMIENTO_FASES.md actualizadas                 (PRO-09)
 ```

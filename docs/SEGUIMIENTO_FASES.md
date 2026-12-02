@@ -162,6 +162,7 @@ Incluye los ajustes anotados al cerrar la Fase 2 («Agua 1L ()», menú lateral 
 | UI-20 | Plantilla de registro | Hecho | `libs/ui/registro` (`ui-registro`, variantes maestro y documento, cabecera, líneas y totales) con página `/registro` del catálogo (H7a); generador `ui-registro` (`@nianva/generadores`) y `modules/registro-arquitectura.spec.ts` con `PENDIENTES` vacío: 20 pantallas migradas (H7b a H7f3). Fila agregada el 2026-12-02; antes la regla solo se seguía dentro de UI-19 | UI19-H7a, UI19-H7b, UI19-H7c, UI19-H7d, UI19-H7d2, UI19-H7e, UI19-H7f1, UI19-H7f2, UI19-H7f3 |
 | UI-01 | Paletas por negocio (enmienda) | Hecho | `tokens-paletas.spec.ts` (contraste de cada paleta en ambos temas); stylelint y ESLint sin colores fijos | UI19-H1b |
 | PRO-11 | Comentarios y código de depuración | Hecho | Revisión del diff (PRO-09) y línea del checklist de cierre | — |
+| PRO-12 | Ronda local completa y un PR por tren o fase | Pendiente | `tools/ci-local` en Docker (encargo `chore/ci-local-docker`); tabla de la ronda en el PR | chore ci-local, UI19-H6c3 |
 | API-10 | Registros inactivos en operaciones nuevas | Pendiente | Test por operación con registro inactivo → `error_code`; clientes en venta y apartado con UI19-H5 B4 | UI19-H5 B4 |
 
 ## Fase 7: planes y licencia
