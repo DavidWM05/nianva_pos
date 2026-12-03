@@ -1,14 +1,16 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
-import { EntidadBuscable, EntidadSelectorComponent, ToastService, mensajeError } from '@nianva/ui-shared';
+import { EntidadSelectorComponent, ToastService, mensajeError } from '@nianva/ui-shared';
 import { CampoComponent } from '@nianva/ui-forms';
 import { CantidadPipe, maximoEnPresentaciones } from '@nianva/ui-format';
+import { forkJoin, map, of, switchMap } from 'rxjs';
 import { VentaService } from '@nianva/domain-tpv';
 
 import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../core/buscadores-entidad.tokens';
 import { SelectorPresentacionComponent } from '../selector-presentacion/selector-presentacion.component';
-import { PresentacionBuscable } from '../../../core/buscadores-entidad.tokens';
+import { BUSCADOR_PRESENTACION, PresentacionBuscable, VarianteDeProductoBuscable } from '../../../core/buscadores-entidad.tokens';
+import type { PresentacionCatalogo } from '../catalogo-venta/catalogo-venta.component';
 import { LineaProductoEnCarrito } from './lineas-producto.types';
 
 /**
@@ -23,10 +25,13 @@ import { LineaProductoEnCarrito } from './lineas-producto.types';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BuscadorLineaProductoComponent {
+  readonly catalogo = input<PresentacionCatalogo>();
   @Input() presentacionesHabilitadas = false;
   @Output() agregada = new EventEmitter<LineaProductoEnCarrito>();
 
   private readonly toast = inject(ToastService);
+  private readonly buscadorPresentacion = inject(BUSCADOR_PRESENTACION, { optional: true });
+  private seleccionVigente = 0;
   private readonly ventaService = inject(VentaService);
   protected readonly buscadorProducto = inject(BUSCADOR_PRODUCTO);
   protected readonly buscadorVarianteDeProducto = inject(BUSCADOR_VARIANTE_DE_PRODUCTO);
@@ -36,9 +41,17 @@ export class BuscadorLineaProductoComponent {
   readonly productoSeleccionadoId = signal<number | null>(null);
   readonly productoSeleccionadoNombre = signal<string | null>(null);
   readonly varianteSeleccionadaId = signal<number | null>(null);
-  readonly variantesDelProductoSeleccionado = signal<EntidadBuscable[]>([]);
+  readonly variantesDelProductoSeleccionado = signal<VarianteDeProductoBuscable[]>([]);
   readonly presentacionSeleccionada = signal<PresentacionBuscable | null>(null);
   readonly cantidadNueva = signal(1);
+
+  protected readonly varianteActual = computed(() =>
+    this.variantesDelProductoSeleccionado().find((variante) => variante.id === this.varianteSeleccionadaId()),
+  );
+  protected readonly atributosVisibles = computed(() => {
+    const ids = new Set(this.catalogo()?.atributos_visibles ?? []);
+    return (this.varianteActual()?.atributos ?? []).filter(({ atributo_id }) => ids.has(atributo_id));
+  });
 
   /** null = variante sin seleccionar o el backend no reporto stock_actual (no bloquea). */
   readonly stockVarianteSeleccionada = computed<number | null>(() => {
@@ -55,18 +68,60 @@ export class BuscadorLineaProductoComponent {
     return stock !== null && this.cantidadNueva() > stock;
   });
 
+  elegirDelCatalogo(id: number): void {
+    const solicitud = ++this.seleccionVigente;
+    forkJoin({
+      producto: this.buscadorProducto.obtener(id),
+      variantes: this.buscadorVarianteDeProducto.hijosDe(id),
+    }).pipe(
+      switchMap(({ producto, variantes }) => {
+        if (variantes.length !== 1 || !this.buscadorPresentacion || !this.presentacionesHabilitadas) {
+          return of({ producto, variantes, requierePresentacion: false });
+        }
+        return this.buscadorPresentacion.hijosDe(variantes[0].id).pipe(
+          map((presentaciones) => ({ producto, variantes, requierePresentacion: presentaciones.length > 0 })),
+        );
+      }),
+    ).subscribe({
+      next: ({ producto, variantes, requierePresentacion }) => {
+        if (solicitud !== this.seleccionVigente) return;
+        this.selectorProductoRef?.limpiar();
+        this.iniciarSeleccion(id);
+        this.cantidadNueva.set(1);
+        this.productoSeleccionadoNombre.set(producto.nombre);
+        this.variantesDelProductoSeleccionado.set(variantes);
+        if (variantes.length === 1) {
+          this.varianteSeleccionadaId.set(variantes[0].id);
+          if (!requierePresentacion && !this.cantidadExcedeStock()) this.agregarLinea();
+        }
+      },
+      error: (error) => {
+        if (solicitud === this.seleccionVigente) this.toast.error(mensajeError(error, 'No se pudo abrir el producto.'));
+      },
+    });
+  }
+
   onProductoSeleccionado(id: number | null): void {
+    const solicitud = ++this.seleccionVigente;
+    this.iniciarSeleccion(id);
+    if (id === null) return;
+
+    this.buscadorProducto.obtener(id).subscribe((producto) => {
+      if (solicitud === this.seleccionVigente) this.productoSeleccionadoNombre.set(producto.nombre);
+    });
+    this.buscadorVarianteDeProducto.hijosDe(id).subscribe((variantes) => {
+      if (solicitud === this.seleccionVigente) this.variantesDelProductoSeleccionado.set(variantes);
+    });
+  }
+
+  private iniciarSeleccion(id: number | null): void {
     this.productoSeleccionadoId.set(id);
     this.varianteSeleccionadaId.set(null);
     this.presentacionSeleccionada.set(null);
     this.variantesDelProductoSeleccionado.set([]);
     this.productoSeleccionadoNombre.set(null);
-
-    if (id === null) return;
-
-    this.buscadorProducto.obtener(id).subscribe((producto) => this.productoSeleccionadoNombre.set(producto.nombre));
-    this.buscadorVarianteDeProducto.hijosDe(id).subscribe((variantes) => this.variantesDelProductoSeleccionado.set(variantes));
   }
+
 
   onVarianteSeleccionada(id: number | null): void {
     this.varianteSeleccionadaId.set(id);

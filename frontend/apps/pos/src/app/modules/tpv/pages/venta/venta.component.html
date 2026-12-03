@@ -44,12 +44,22 @@
             <nucleo-selector-lista-precio [valorInicial]="listaPrecioId()" (seleccionado)="onListaPrecio($event)" />
           }
           <nucleo-lineas-producto
+            #capturaProductos
+            [catalogo]="configuracionTpv()"
             [mostrarEditor]="false"
             [presentacionesHabilitadas]="true"
             [clienteId]="clienteId()"
             [listaPrecioId]="listaPrecioId()"
             (cambio)="onLineasCambio($event)"
           />
+          @if (configuracionTpv(); as configuracion) {
+            <nucleo-catalogo-venta
+              [configuracion]="configuracion"
+              [(vistaElegida)]="vistaCatalogoElegida"
+              (seleccionado)="capturaProductos.elegirDelCatalogo($event)"
+              (buscarEnExpress)="capturaProductos.focusBuscador()"
+            />
+          }
         </section>
       </section>
 

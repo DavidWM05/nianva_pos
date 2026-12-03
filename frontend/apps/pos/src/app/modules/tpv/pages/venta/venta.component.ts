@@ -48,6 +48,7 @@ import {
   LineasPagoCambio,
   LineasPagoComponent,
 } from '../../lineas-pago/lineas-pago.component';
+import { CatalogoVentaComponent } from '../../catalogo-venta/catalogo-venta.component';
 import { EditorLineasProductoComponent } from '../../lineas-producto/editor-lineas-producto.component';
 import { ALMACEN_LINEAS_VENTA } from '../../lineas-producto/lineas-venta-almacen';
 import { LineasProductoComponent } from '../../lineas-producto/lineas-producto.component';
@@ -78,6 +79,7 @@ import { VentaEnCursoService } from '../../venta-en-curso.service';
     SelectorListaPrecioComponent,
     RouterLink,
     EntidadSelectorComponent,
+    CatalogoVentaComponent,
     EditorLineasProductoComponent,
     LineasProductoComponent,
     LineasPagoComponent,
@@ -132,6 +134,8 @@ export class VentaComponent implements OnInit {
   private readonly sesionActual = inject(SesionActualService);
   private readonly ventaEnCurso = inject(VentaEnCursoService);
   private readonly accionesEspacio = inject(AccionesEspacioVentaService);
+  protected readonly configuracionTpv = computed(() => this.sesionActual.sesion()?.tpv ?? undefined);
+  protected readonly vistaCatalogoElegida = this.ventaEnCurso.vistaCatalogoElegida;
   protected readonly clientesConcedidos = computed(() => this.featureDisponible('clientes'));
   protected readonly ofertasConcedidas = computed(() => this.featureDisponible('cupones_promociones_mayoreo'));
   protected readonly giftCardsConcedidas = computed(() => this.moduloDisponible('gift_cards'));

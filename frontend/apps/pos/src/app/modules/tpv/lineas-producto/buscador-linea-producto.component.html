@@ -10,6 +10,7 @@
     labelHijos="Variante"
     placeholder="Buscar producto por nombre..."
     [valorInicial]="productoSeleccionadoId()"
+    [valorInicialHijo]="varianteSeleccionadaId()"
     (seleccionado)="onProductoSeleccionado($event)"
     (hijoSeleccionado)="onVarianteSeleccionada($event)"
   />
@@ -17,7 +18,17 @@
   @if (presentacionesHabilitadas && varianteSeleccionadaId() !== null) {
     <nucleo-selector-presentacion [varianteId]="varianteSeleccionadaId()!" (seleccionado)="presentacionSeleccionada.set($event)" />
   }
-  @if (varianteSeleccionadaId() !== null && stockVarianteSeleccionada() !== null) {
+  @if (catalogo()?.mostrar_sku && varianteActual()?.codigo; as codigoVariante) {
+    <p>SKU: {{ codigoVariante }}</p>
+  }
+  @if (atributosVisibles().length > 0) {
+    <dl>
+      @for (dato of atributosVisibles(); track dato.atributo_id) {
+        <dt>{{ dato.atributo }}</dt><dd>{{ dato.valor_nombre }}</dd>
+      }
+    </dl>
+  }
+  @if (catalogo()?.mostrar_existencias !== false && varianteSeleccionadaId() !== null && stockVarianteSeleccionada() !== null) {
     <p class="buscador-linea__stock" [class.buscador-linea__stock--agotado]="stockVarianteSeleccionada() === 0">
       @if (stockVarianteSeleccionada() === 0) {
         Sin stock disponible en esta sucursal.
