@@ -67,6 +67,7 @@ class RegistrarVenta
             fn (PagoDto $pago) => [
                 'metodo_pago_id' => $pago->metodoPagoId,
                 'monto' => $pago->monto,
+                'efectivo_recibido' => $pago->efectivoRecibido,
             ],
             $dto->pagos,
         );

@@ -3367,6 +3367,7 @@ export interface components {
             pagos: {
                 metodo_pago_id: number;
                 monto: number;
+                efectivo_recibido?: number | null;
             }[];
             cupon_codigo?: string | null;
             descuento_manual?: number | null;
@@ -4683,6 +4684,8 @@ export interface components {
                 metodo_pago_id: number;
                 nombre: string;
                 monto: string;
+                efectivo_recibido: string | null;
+                cambio: string | null;
             }[];
             detalles?: components["schemas"]["VentaLineaResource"][];
         };

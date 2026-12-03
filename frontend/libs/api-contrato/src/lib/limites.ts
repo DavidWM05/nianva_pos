@@ -1902,6 +1902,12 @@ export const LIMITES = {
             "requerido": true,
             "minimum": 0.01,
             "decimales": 2
+          },
+          "efectivo_recibido": {
+            "requerido": false,
+            "minimum": 0,
+            "maximum": 9999999999.99,
+            "decimales": 2
           }
         }
       },
