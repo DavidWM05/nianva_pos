@@ -9703,6 +9703,12 @@
                 "default": null
             },
             {
+                "nombre": "imagen_archivo",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "imagen_url",
                 "tipo": "varchar",
                 "nullable": true,
