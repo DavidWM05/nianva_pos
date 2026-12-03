@@ -24,9 +24,14 @@
             "glob": "**/*",
             "input": "libs/ui/layout/src/assets",
             "output": "assets"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "node_modules/@fontsource-variable/inter",
+            "output": "licenses/inter"
           }
         ],
-        "styles": ["apps/pos/src/styles.scss", "libs/ui/tokens/src/styles/material.scss", "libs/ui/tokens/src/styles/iconos.css", "libs/ui/tokens/src/styles/foco.css", "libs/ui/tokens/src/styles/tamano-texto.css"],
+        "styles": ["libs/ui/tokens/src/styles/fuentes.css", "apps/pos/src/styles.scss", "libs/ui/tokens/src/styles/material.scss", "libs/ui/tokens/src/styles/iconos.css", "libs/ui/tokens/src/styles/foco.css", "libs/ui/tokens/src/styles/tamano-texto.css"],
         "stylePreprocessorOptions": {
           "includePaths": ["libs/ui/tokens/src/styles"]
         }
