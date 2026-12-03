@@ -2,7 +2,7 @@ import { DineroPipe, PorcentajePipe } from '@nianva/ui-format';
 import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
 import { PresentacionesComponent } from '../../presentaciones/presentaciones.component';
 import { BotonCrearComponent } from '@nianva/ui-actions';
-import { CampoComponent, SelectFiltroComponent } from '@nianva/ui-forms';
+import { CampoComponent, InputArchivoComponent, SelectFiltroComponent } from '@nianva/ui-forms';
 import {
   DatosComponent,
   RegistroCabeceraComponent,
@@ -74,6 +74,7 @@ import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion
     PresentacionesComponent,
     RecordTabsComponent,
     ProductoFormComponent,
+    InputArchivoComponent,
     VariantesListComponent,
     VarianteFormComponent,
     KardexListComponent,
@@ -134,6 +135,8 @@ export class ProductosRegistroComponent implements OnInit {
   protected readonly cargando = signal(true);
 
   protected readonly guardando = signal(false);
+  protected readonly guardandoImagen = signal(false);
+  protected readonly nombreImagen = signal<string | null>(null);
   protected readonly guardandoVariante = signal(false);
   protected readonly error = signal(false);
   protected readonly errorKardex = signal(false);
@@ -213,6 +216,29 @@ export class ProductosRegistroComponent implements OnInit {
     if (this.guardando()) return;
     if (this.nuevo) void this.router.navigate(['/inventario/productos']);
     else this.modo.set('lectura');
+  }
+
+  protected cambiarImagen(archivo: File | null): void {
+    const producto = this.producto();
+    if (!producto || !this.puedeEditar() || this.modo() !== 'edicion' || this.guardando() || this.guardandoImagen()) {
+      return;
+    }
+
+    this.guardandoImagen.set(true);
+    const peticion = archivo
+      ? this.productoService.subirImagen(producto.id, archivo)
+      : this.productoService.quitarImagen(producto.id);
+    peticion.subscribe({
+      next: (actualizado) => {
+        this.producto.update((actual) => actual ? { ...actual, imagen_url: actualizado.imagen_url } : actual);
+        this.nombreImagen.set(archivo?.name ?? null);
+        this.guardandoImagen.set(false);
+      },
+      error: () => {
+        this.toast.error('No se pudo cambiar la imagen del producto.');
+        this.guardandoImagen.set(false);
+      },
+    });
   }
 
   onGuardar(payload: ProductoFormPayload): void {

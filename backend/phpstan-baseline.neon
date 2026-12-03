@@ -2599,12 +2599,6 @@ parameters:
 			path: app/Modules/Inventario/Http/Controllers/ProductoVarianteController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Inventario\\Models\\Producto\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Inventario/Http/Controllers/ProductoVarianteController.php
-
-		-
 			message: '#^Method App\\Modules\\Inventario\\Http\\Controllers\\ProductoVarianteController\:\:desactivar\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2690,12 +2684,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Inventario\\Http\\Resources\\ProductoResource\:\:\$descripcion\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Inventario/Http/Resources/ProductoResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Inventario\\Http\\Resources\\ProductoResource\:\:\$imagen_url\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Inventario/Http/Resources/ProductoResource.php
@@ -2963,12 +2951,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Modules/Inventario/Models/Producto.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Inventario\\Models\\Producto\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Inventario/Models/ProductoVariante.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Inventario\\Models\\ProductoVariante\:\:\$producto_id\.$#'

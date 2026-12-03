@@ -47,6 +47,25 @@
       </dl>
     }
   </ui-section>
+  @if (producto(); as actual) {
+    @if (actual.imagen_url || modo() === 'edicion' && puedeEditar()) {
+      <ui-section cuerpo titulo="Imagen">
+        @if (modo() === 'edicion' && puedeEditar()) {
+          <ui-input-archivo
+            etiqueta="Imagen del producto"
+            aceptar="image/jpeg,image/png,image/webp"
+            [vistaPrevia]="actual.imagen_url"
+            [nombre]="nombreImagen()"
+            [deshabilitado]="guardando() || guardandoImagen()"
+            (seleccionado)="cambiarImagen($event)"
+            (quitado)="cambiarImagen(null)"
+          />
+        } @else if (actual.imagen_url) {
+          <img [src]="actual.imagen_url" [alt]="actual.nombre" width="160" />
+        }
+      </ui-section>
+    }
+  }
   <div cuerpo>
     @if (producto(); as actual) {
       <ui-section titulo="Variantes">

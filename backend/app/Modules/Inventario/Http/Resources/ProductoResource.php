@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Inventario\Http\Resources;
 
 use App\Modules\Inventario\Models\Producto;
+use App\Modules\Inventario\Services\ImagenProducto;
 use App\Modules\Nucleo\Support\DecimalApi;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -32,7 +33,7 @@ class ProductoResource extends JsonResource
             'precio_venta' => DecimalApi::dinero($this->precio_venta),
             'tasa_iva' => $this->tasa_iva === null ? null : DecimalApi::tasa($this->tasa_iva),
             'exento_iva' => $this->exento_iva,
-            'imagen_url' => $this->imagen_url,
+            'imagen_url' => ImagenProducto::enlace($this->resource),
             'no_resurtible' => $this->no_resurtible,
             'sin_descuento' => $this->sin_descuento,
             'activo' => $this->activo,

@@ -1200,6 +1200,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/productos/{producto}/imagen/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["productos.imagen.ver"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/productos/{producto}/imagen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["imagenProducto.store"];
+        delete: operations["imagenProducto.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/apartados/{apartado}/abonos/{abono}/impreso": {
         parameters: {
             query?: never;
@@ -3711,6 +3743,14 @@ export interface components {
             nombre: string;
             descripcion?: string | null;
         };
+        /** GuardarImagenProductoRequest */
+        GuardarImagenProductoRequest: {
+            /**
+             * Format: binary
+             * @description Maximum file size: 2048 kilobytes.
+             */
+            imagen: string;
+        };
         /** GuardarInsumoStockRequest */
         GuardarInsumoStockRequest: {
             sucursal_id?: number | null;
@@ -4788,6 +4828,7 @@ export type GuardarConfiguracionTpvRequest = components['schemas']['GuardarConfi
 export type GuardarConfiguracionTpvTerminalRequest = components['schemas']['GuardarConfiguracionTpvTerminalRequest'];
 export type GuardarCuponRequest = components['schemas']['GuardarCuponRequest'];
 export type GuardarDepartamentoRequest = components['schemas']['GuardarDepartamentoRequest'];
+export type GuardarImagenProductoRequest = components['schemas']['GuardarImagenProductoRequest'];
 export type GuardarInsumoStockRequest = components['schemas']['GuardarInsumoStockRequest'];
 export type GuardarListaPrecioItemRequest = components['schemas']['GuardarListaPrecioItemRequest'];
 export type GuardarListaPrecioRequest = components['schemas']['GuardarListaPrecioRequest'];
@@ -8264,6 +8305,90 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         message: "Gift Card cancelada correctamente.";
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "productos.imagen.ver": {
+        parameters: {
+            query?: {
+                tenant?: number;
+            };
+            header?: never;
+            path: {
+                producto: number;
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    "imagenProducto.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The producto ID */
+                producto: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["GuardarImagenProductoRequest"];
+            };
+        };
+        responses: {
+            /** @description `ProductoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "imagenProducto.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The producto ID */
+                producto: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ProductoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductoResource"];
                     };
                 };
             };

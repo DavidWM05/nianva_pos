@@ -24,6 +24,7 @@ use App\Modules\Inventario\Http\Controllers\AtributoValorController;
 use App\Modules\Inventario\Http\Controllers\CategoriaController;
 use App\Modules\Inventario\Http\Controllers\CompraController;
 use App\Modules\Inventario\Http\Controllers\DepartamentoController;
+use App\Modules\Inventario\Http\Controllers\ImagenProductoController;
 use App\Modules\Inventario\Http\Controllers\KardexController;
 use App\Modules\Inventario\Http\Controllers\PresentacionController;
 use App\Modules\Inventario\Http\Controllers\ProductoController;
@@ -64,6 +65,11 @@ use App\Modules\UnidadesMedida\Http\Controllers\UnidadMedidaController;
 use App\Modules\VentasPlazos\Http\Controllers\PlanPagoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// Enlace al portador: el Resource lo emite en una sesión autorizada. Quien tenga la URL puede usarla hasta que caduque o cambie la versión.
+Route::get('/productos/{producto}/imagen/{version}', [ImagenProductoController::class, 'show'])
+    ->whereNumber('producto')->where('version', '[A-Za-z0-9]{40}')
+    ->middleware(['signed', 'throttle:240,1'])->name('productos.imagen.ver');
 
 Route::middleware('auth:sanctum')->group(function () {
     // El frontend llama esto tras login para saber quien es y decidir si
@@ -228,6 +234,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/productos', [ProductoController::class, 'store'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo');
         Route::get('/productos/{producto}', [ProductoController::class, 'show'])->middleware('permiso:inventario.ver')->middleware('feature:catalogo');
         Route::put('/productos/{producto}', [ProductoController::class, 'update'])->middleware('permiso:inventario.editar')->middleware('feature:catalogo');
+        Route::post('/productos/{producto}/imagen', [ImagenProductoController::class, 'store'])->middleware('permiso:inventario.editar')->middleware('feature:catalogo');
+        Route::delete('/productos/{producto}/imagen', [ImagenProductoController::class, 'destroy'])->middleware('permiso:inventario.editar')->middleware('feature:catalogo');
         Route::patch('/productos/{producto}/desactivar', [ProductoController::class, 'desactivar'])
             ->middleware('permiso:inventario.eliminar')->middleware('feature:catalogo');
 

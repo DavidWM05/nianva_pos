@@ -13,10 +13,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property string|null $tasa_iva
  * @property bool $exento_iva
+ * @property int $tenant_id
+ * @property string|null $imagen_url
+ * @property string|null $imagen_archivo
  */
 #[Fillable([
     'tenant_id', 'categoria_id', 'departamento_id', 'nombre', 'descripcion',
@@ -30,6 +34,18 @@ class Producto extends Model
     use HasFactory;
 
     protected $table = 'productos';
+
+    protected static function booted(): void
+    {
+        static::forceDeleted(function (Producto $producto): void {
+            $archivo = $producto->imagen_archivo;
+            if ($archivo !== null) {
+                $producto->getConnection()->afterCommit(
+                    fn () => Storage::disk(config()->string('imagenes-productos.disco'))->delete($archivo),
+                );
+            }
+        });
+    }
 
     protected function casts(): array
     {

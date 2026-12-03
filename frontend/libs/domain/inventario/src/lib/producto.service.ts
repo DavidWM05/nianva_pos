@@ -127,6 +127,18 @@ export class ProductoService {
       .pipe(map((r) => r.data));
   }
 
+  subirImagen(id: number, archivo: File): Observable<Producto> {
+    const cuerpo = new FormData();
+    cuerpo.set('imagen', archivo);
+    return this.http.post<RespuestaDe<'/productos/{producto}/imagen', 'post'>>(urlApi(`/productos/${id}/imagen`), cuerpo)
+      .pipe(map((r) => r.data));
+  }
+
+  quitarImagen(id: number): Observable<Producto> {
+    return this.http.delete<RespuestaDe<'/productos/{producto}/imagen', 'delete'>>(urlApi(`/productos/${id}/imagen`))
+      .pipe(map((r) => r.data));
+  }
+
   desactivar(id: number): Observable<Producto> {
     return this.http
       .patch<RespuestaDe<'/productos/{producto}/desactivar', 'patch'>>(

@@ -6,6 +6,7 @@ import {
   CampoComponent,
   ChecklistAgrupadoComponent,
   GrupoChecklist,
+  InputArchivoComponent,
   InputCantidadComponent,
   InputCodigoComponent,
   InputDineroComponent,
@@ -24,7 +25,8 @@ import { FormActionsComponent, PageHeaderComponent, SectionComponent } from '@ni
     CampoComponent,
     ChecklistAgrupadoComponent,
     FormActionsComponent,
-    InputCantidadComponent,
+    InputArchivoComponent,
+  InputCantidadComponent,
     InputCodigoComponent,
     InputDineroComponent,
     InputPasswordComponent,
@@ -37,6 +39,16 @@ import { FormActionsComponent, PageHeaderComponent, SectionComponent } from '@ni
   ],
   template: `
     <ui-page-header clave="catalogo-forms" subtitulo="Campos, contraseña, PIN, código de verificación y botón de envío" />
+
+    <ui-section titulo="Archivo">
+      <ui-input-archivo etiqueta="Imagen" aceptar="image/png,image/jpeg,image/webp" />
+      <ui-input-archivo
+        etiqueta="Imagen de muestra"
+        aceptar="image/png,image/jpeg,image/webp"
+        nombre="muestra.svg"
+        vistaPrevia="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxNjAgOTYnPjxyZWN0IHdpZHRoPScxNjAnIGhlaWdodD0nOTYnIGZpbGw9JyNlN2VjZjEnLz48Y2lyY2xlIGN4PScxMDUnIGN5PScyNycgcj0nMTMnIGZpbGw9JyNlZmI1NWYnLz48cGF0aCBkPSdNMCA5NiA1NSAzMyAxMTUgOTYgMTQwIDYxIDE2MCA5NlonIGZpbGw9JyM0ODU3NjYnLz48L3N2Zz4="
+      />
+    </ui-section>
 
     <ui-section titulo="Formulario completo">
       <form [formGroup]="form" (ngSubmit)="guardar()">
