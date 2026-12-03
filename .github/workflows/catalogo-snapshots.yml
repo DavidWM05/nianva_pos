@@ -10,6 +10,9 @@ jobs:
   generar-snapshots:
     name: Generar snapshots Linux
     runs-on: ubuntu-latest
+    container:
+      # Versión exacta de @playwright/test en frontend/pnpm-lock.yaml.
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
     defaults:
       run:
         working-directory: frontend
@@ -31,9 +34,6 @@ jobs:
 
       - name: Instalar dependencias con el lockfile
         run: pnpm install --frozen-lockfile
-
-      - name: Instalar Chromium de Playwright
-        run: pnpm exec playwright install --with-deps chromium
 
       - name: Compilar el catálogo
         run: pnpm nx build catalogo-ui

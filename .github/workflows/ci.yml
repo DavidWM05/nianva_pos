@@ -252,6 +252,9 @@ jobs:
       - name: Probar generadores
         run: pnpm exec vitest run tools/generadores
 
+      - name: Probar el ejecutor de CI local
+        run: pnpm exec vitest run --root .. --no-cache tools/ci-local
+
       - name: Revisar estilos con stylelint
         run: pnpm stylelint
 
@@ -267,6 +270,9 @@ jobs:
   catalogo:
     name: Catálogo visual
     runs-on: ubuntu-latest
+    container:
+      # Versión exacta de @playwright/test en frontend/pnpm-lock.yaml.
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
     defaults:
       run:
         working-directory: frontend
@@ -288,9 +294,6 @@ jobs:
 
       - name: Instalar dependencias con el lockfile
         run: pnpm install --frozen-lockfile
-
-      - name: Instalar Chromium de Playwright
-        run: pnpm exec playwright install --with-deps chromium
 
       - name: Compilar el catálogo
         run: pnpm nx build catalogo-ui
