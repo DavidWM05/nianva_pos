@@ -12,21 +12,22 @@ import {
   ViewChild,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { AtajosTecladoComponent, AtajoTeclado } from '@nianva/ui-actions';
 import { SkeletonComponent } from '@nianva/ui-feedback';
-import { FormActionsComponent, TactilComponent } from '@nianva/ui-layout';
+import { FormActionsComponent, PantallaService, TactilComponent } from '@nianva/ui-layout';
 import {
   BtnEnviarComponent,
   CampoComponent,
   InputDineroComponent,
   SelectFiltroComponent,
-  SelectFiltroOpcion,
 } from '@nianva/ui-forms';
 import { aCentavos, DineroPipe } from '@nianva/ui-format';
 import {
@@ -41,16 +42,18 @@ import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-doc
 import { PreferenciaTicketService } from '../../../../core/impresos/preferencia-ticket.service';
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
-import { NotaCredito, NotaCreditoService } from '@nianva/domain-notas-credito';
-import { CajaService, CajaSesion, CuponValidacion, CuponValidacionService, Venta, VentaFormPayload, VentaItemPayload, VentaPagoPayload, VentaService } from '@nianva/domain-tpv';
+import { NotaCreditoService } from '@nianva/domain-notas-credito';
+import { CajaService, CajaSesion, CuponValidacionService, Venta, VentaFormPayload, VentaItemPayload, VentaPagoPayload, VentaService } from '@nianva/domain-tpv';
 import {
   LineasPagoCambio,
   LineasPagoComponent,
 } from '../../lineas-pago/lineas-pago.component';
-import {
-  LineasProductoCambio,
-  LineasProductoComponent,
-} from '../../lineas-producto/lineas-producto.component';
+import { EditorLineasProductoComponent } from '../../lineas-producto/editor-lineas-producto.component';
+import { ALMACEN_LINEAS_VENTA } from '../../lineas-producto/lineas-venta-almacen';
+import { LineasProductoComponent } from '../../lineas-producto/lineas-producto.component';
+import { LineaProductoEnCarrito, LineasProductoCambio } from '../../lineas-producto/lineas-producto.types';
+import { AccionesEspacioVentaService } from '../../espacio-venta/acciones-espacio-venta.service';
+import { VentaEnCursoService } from '../../venta-en-curso.service';
 
 /**
  * Vista de venta: flujo de captura de punto de venta, no una lista+registro
@@ -75,6 +78,7 @@ import {
     SelectorListaPrecioComponent,
     RouterLink,
     EntidadSelectorComponent,
+    EditorLineasProductoComponent,
     LineasProductoComponent,
     LineasPagoComponent,
     MatButton,
@@ -88,8 +92,8 @@ import {
     FormActionsComponent,
     TactilComponent,
   ],
+  providers: [{ provide: ALMACEN_LINEAS_VENTA, useExisting: VentaEnCursoService }],
   templateUrl: './venta.component.html',
-  styleUrl: './venta.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class VentaComponent implements OnInit {
@@ -107,15 +111,13 @@ export class VentaComponent implements OnInit {
    * cambian, el cuerpo es otro: llave nueva y el token del supervisor se descarta.
    */
   private readonly intentoVenta = new IntentoOperacion();
-
   protected readonly buscadorCliente = inject(BUSCADOR_CLIENTE);
-
   @ViewChild(LineasProductoComponent)
   private lineasProductoRef!: LineasProductoComponent;
   @ViewChild(LineasPagoComponent) private lineasPagoRef!: LineasPagoComponent;
   @ViewChild('confirmacion') private confirmacionRef?: ElementRef<HTMLElement>;
   private readonly injector = inject(Injector);
-
+  protected readonly pantalla = inject(PantallaService);
   /** Limites del contrato (UI-11b). El codigo de cupon mide lo que acepta el catalogo de cupones. */
   protected readonly limitesVenta = limitesDe('/ventas', 'post');
   protected readonly limitesCupon = limitesDe('/cupones', 'post');
@@ -127,8 +129,9 @@ export class VentaComponent implements OnInit {
   ];
   protected readonly cargandoCaja = signal(true);
   protected readonly cajaAbierta = signal<CajaSesion | null>(null);
-
   private readonly sesionActual = inject(SesionActualService);
+  private readonly ventaEnCurso = inject(VentaEnCursoService);
+  private readonly accionesEspacio = inject(AccionesEspacioVentaService);
   protected readonly clientesConcedidos = computed(() => this.featureDisponible('clientes'));
   protected readonly ofertasConcedidas = computed(() => this.featureDisponible('cupones_promociones_mayoreo'));
   protected readonly giftCardsConcedidas = computed(() => this.moduloDisponible('gift_cards'));
@@ -137,35 +140,27 @@ export class VentaComponent implements OnInit {
       this.sesionActual.sesion()?.permisos.includes('precios.elegir_lista') ??
       false,
   );
-  protected readonly listaPrecioId = signal<number | null>(null);
-  protected readonly clienteId = signal<string | null>(null);
-
+  protected get listaPrecioId() { return this.ventaEnCurso.listaPrecioId; }
+  protected get clienteId() { return this.ventaEnCurso.clienteId; }
   // -- Carrito (delegado a LineasProductoComponent) --
+  // Correccion H5-1: ahora delega en VentaEnCursoService y en el editor separado.
   protected readonly itemsActuales = signal<VentaItemPayload[]>([]);
   protected readonly subtotal = signal(0);
-
+  protected readonly carritoAbierto = signal(false);
+  protected readonly ventaAngosta = computed(() => this.pantalla.ventaAngosta?.() ?? false);
   // -- Cupon --
-  protected readonly cuponCodigo = signal('');
-  protected readonly cuponAplicado = signal<CuponValidacion | null>(null);
+  protected get cuponCodigo() { return this.ventaEnCurso.cuponCodigo; }
+  protected get cuponAplicado() { return this.ventaEnCurso.cuponAplicado; }
   protected readonly validandoCupon = signal(false);
-
   // -- Descuento manual (SEG-05) --
   // Importe en MXN, como lo recibe el servidor (`descuento_manual`), de 0 al subtotal. Arriba del
   // margen que fija el servidor, la venta pide un supervisor (`ventas.descuento`).
-  protected readonly descuentoManual = signal<number | null>(null);
+  protected get descuentoManual() { return this.ventaEnCurso.descuentoManual; }
   protected readonly descuentoValido = computed(() => {
     const descuento = this.descuentoManual();
-
     return descuento === null || (descuento >= 0 && aCentavos(descuento) <= aCentavos(this.subtotal()));
   });
-
-  protected readonly total = computed(() => {
-    const descuento = this.cuponAplicado()?.descuento ?? 0;
-    const manual = this.descuentoValido() ? (this.descuentoManual() ?? 0) : 0;
-
-    return Math.max(0, aCentavos(this.subtotal()) - aCentavos(descuento) - aCentavos(manual)) / 100;
-  });
-
+  protected readonly total = computed(() => Math.max(0, aCentavos(this.subtotal()) - aCentavos(this.cuponAplicado()?.descuento ?? 0) - aCentavos(this.descuentoValido() ? (this.descuentoManual() ?? 0) : 0)) / 100);
   // -- Gift Card --
   // VentaController::store() no lee un monto para la gift card: aplica
   // min(saldo_actual, total) automaticamente y no hay endpoint para
@@ -174,68 +169,31 @@ export class VentaComponent implements OnInit {
   // card cubra) para calcular cuanto falta en metodos de pago tradicionales
   // -- si la estimacion no coincide con el saldo real, el backend rechaza
   // con pago_no_cuadra y el cajero ajusta.
-  protected readonly giftCardCodigo = signal('');
-  protected readonly giftCardMontoEstimado = signal<number | null>(null);
-
+  protected get giftCardCodigo() { return this.ventaEnCurso.giftCardCodigo; }
+  protected get giftCardMontoEstimado() { return this.ventaEnCurso.giftCardMontoEstimado; }
   // -- Nota de Credito --
   // A diferencia de la gift card, aqui si se conoce el saldo real de
   // antemano (NotaCreditoService.activasPorCliente ya lo trae), asi que el
   // monto a aplicar se calcula exacto, sin que el cajero tenga que adivinar.
-  protected readonly notasCreditoDisponibles = signal<NotaCredito[]>([]);
   // DAT-08: ulid de la nota de crédito elegida.
-  protected readonly notaCreditoSeleccionadaId = signal<string | null>(null);
-  protected readonly notasCreditoOpciones = computed(() =>
-    this.notasCreditoDisponibles().map((n) => ({
-      id: n.id,
-      label: `$${n.saldo_disponible} disponibles (nota #${n.id})`,
-    })),
-  );
+  protected get notasCreditoDisponibles() { return this.ventaEnCurso.notasCreditoDisponibles; }
+  protected get notaCreditoSeleccionadaId() { return this.ventaEnCurso.notaCreditoSeleccionadaId; }
+  protected get notasCreditoOpciones() { return this.ventaEnCurso.notasCreditoOpciones; }
   // Sin nota de credito es una opcion mas: el select de libs/ui no tiene boton de limpiar.
-  protected readonly opcionesNotaCredito = computed<SelectFiltroOpcion[]>(
-    () => [
-      { label: 'Sin nota de crédito', value: null },
-      ...this.notasCreditoOpciones().map((opcion) => ({
-        label: opcion.label,
-        value: opcion.id,
-      })),
-    ],
-  );
-  protected readonly montoNotaCredito = computed(() => {
-    const nota = this.notasCreditoDisponibles().find(
-      (n) => n.id === this.notaCreditoSeleccionadaId(),
-    );
-
-    return nota
-      ? Math.min(aCentavos(nota.saldo_disponible), aCentavos(this.total())) /
-          100
-      : 0;
-  });
-
+  protected get opcionesNotaCredito() { return this.ventaEnCurso.opcionesNotaCredito; }
+  protected get montoNotaCredito() { return this.ventaEnCurso.montoNotaCredito; }
   // Lo que le queda por cubrir a LineasPagoComponent (efectivo/tarjeta/etc)
   // despues de restar lo que se espera cubrir con gift card + nota de
   // credito.
   protected readonly montoObjetivoPago = computed(() => {
-    const giftCardEstimado = this.giftCardCodigo().trim()
-      ? (this.giftCardMontoEstimado() ?? 0)
-      : 0;
-
-    return (
-      Math.max(
-        0,
-        aCentavos(this.total()) -
-          aCentavos(giftCardEstimado) -
-          aCentavos(this.montoNotaCredito()),
-      ) / 100
-    );
+    const giftCard = this.giftCardCodigo().trim() ? (this.giftCardMontoEstimado() ?? 0) : 0;
+    return Math.max(0, aCentavos(this.total()) - aCentavos(giftCard) - aCentavos(this.montoNotaCredito())) / 100;
   });
-
   // -- Pagos (delegado a LineasPagoComponent) --
   protected readonly pagosActuales = signal<VentaPagoPayload[]>([]);
   protected readonly pagoCuadra = signal(false);
-
   protected readonly registrando = signal(false);
   protected readonly ventaRegistrada = signal<Venta | null>(null);
-
   // Antes el boton "Registrar venta" solo miraba pagoCuadra() -- si el
   // cajero limpiaba el cliente despues de que el pago ya cuadraba, el
   // boton seguia habilitado pero registrarVenta() regresaba en silencio
@@ -243,14 +201,7 @@ export class VentaComponent implements OnInit {
   // solo computed() centraliza la condicion real, y mensajeBloqueo()
   // explica cual falta mientras el usuario captura (regla de "feedback en
   // caliente", no solo al someter).
-  protected readonly puedeRegistrar = computed(
-    () =>
-      this.pagoCuadra() &&
-      (!this.clientesConcedidos() || this.clienteId() !== null) &&
-      this.itemsActuales().length > 0 &&
-      this.descuentoValido(),
-  );
-
+  protected readonly puedeRegistrar = computed(() => this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido());
   protected readonly mensajeBloqueo = computed<string | null>(() => {
     if (this.itemsActuales().length === 0)
       return 'Agrega al menos un producto al carrito.';
@@ -259,20 +210,30 @@ export class VentaComponent implements OnInit {
     if (!this.descuentoValido())
       return 'El descuento debe estar entre $0 y el subtotal.';
     if (!this.pagoCuadra()) return 'El pago todavía no cuadra con el total.';
-
     return null;
   });
-
   private featureDisponible(feature: string): boolean {
     const plan = this.sesionActual.sesion()?.plan;
     return plan === undefined || plan?.features.includes(feature) === true;
   }
-
   private moduloDisponible(modulo: string): boolean {
     const sesion = this.sesionActual.sesion();
     return sesion?.plan === undefined || sesion.modulos_activos.includes(modulo);
   }
-
+  constructor() {
+    effect(() => {
+      if (this.ventaEnCurso.lineas().length === 0) return;
+      this.itemsActuales.set(this.ventaEnCurso.itemsActuales());
+      this.subtotal.set(this.ventaEnCurso.subtotal());
+    });
+    effect(() => {
+      this.ventaEnCurso.establecerContexto(this.clienteId(), this.listaPrecioId());
+    });
+    this.accionesEspacio.buscar$.pipe(takeUntilDestroyed()).subscribe(() => this.focusBuscador());
+    this.accionesEspacio.cobrar$.pipe(takeUntilDestroyed()).subscribe(() => this.intentarCobrar());
+    this.accionesEspacio.cancelarLinea$.pipe(takeUntilDestroyed()).subscribe(() => this.cancelarLinea());
+    this.accionesEspacio.cancelarVenta$.pipe(takeUntilDestroyed()).subscribe(() => this.cancelarVenta());
+  }
   ngOnInit(): void {
     this.cajaService.actual().subscribe({
       next: (estado) => {
@@ -281,7 +242,9 @@ export class VentaComponent implements OnInit {
       },
       error: () => this.cargandoCaja.set(false),
     });
-
+    this.sembrarClientePorDefecto();
+  }
+  private sembrarClientePorDefecto(): void {
     // Default a "Publico General" si el usuario no elige un cliente --
     // ver ClienteObserver/TenantObserver en el backend, que siembra ese
     // cliente de sistema para cada tenant. Se resuelve buscandolo por
@@ -290,28 +253,23 @@ export class VentaComponent implements OnInit {
     // el usuario debe elegir un cliente a mano.
     if (!this.clientesConcedidos()) return;
     this.buscadorCliente.buscar('Publico General').subscribe((resultados) => {
-      const publicoGeneral =
-        resultados.find((r) => r.nombre === 'Publico General') ?? resultados[0];
+      const publicoGeneral = resultados.find((r) => r.nombre === 'Publico General') ?? resultados[0];
       if (publicoGeneral && this.clienteId() === null) {
         this.onClienteSeleccionado(publicoGeneral.id);
       }
     });
   }
-
   /** Cambiar de cliente invalida las notas de credito ya listadas -- pertenecen al cliente anterior. */
   onClienteSeleccionado(clienteId: string | null): void {
-    this.clienteId.set(clienteId);
-    this.notaCreditoSeleccionadaId.set(null);
+    this.ventaEnCurso.clienteId.set(clienteId);
+    this.ventaEnCurso.notaCreditoSeleccionadaId.set(null);
     this.notasCreditoDisponibles.set([]);
-
     if (clienteId === null || !this.moduloDisponible('notas_credito')) return;
-
     this.notaCreditoService.activasPorCliente(clienteId).subscribe({
       next: (notas) => this.notasCreditoDisponibles.set(notas),
       error: () => this.notasCreditoDisponibles.set([]),
     });
   }
-
   /**
    * Atajos de teclado del POS -- diferenciador explicito de esta skill
    * frente al resto de Núcleo (ver el reporte). Solo activos mientras se
@@ -332,7 +290,6 @@ export class VentaComponent implements OnInit {
     // tecla antes y la marca como atendida. Sin esta guarda, el Esc que cerraba la lista de
     // variantes tambien descartaba el producto elegido.
     if (event.defaultPrevented) return;
-
     switch (event.key) {
       case 'F2':
         event.preventDefault();
@@ -349,39 +306,43 @@ export class VentaComponent implements OnInit {
         break;
     }
   }
-
   /** Mismo gesto que el boton "Registrar venta", pero con feedback explicito si algo falta (ver mensajeBloqueo()). */
   protected intentarCobrar(): void {
-    if (!this.puedeRegistrar()) {
-      const motivo = this.mensajeBloqueo();
-      if (motivo) this.toast.warn(motivo);
-
-      return;
-    }
-
-    this.registrarVenta();
+    if (this.puedeRegistrar()) return this.registrarVenta();
+    const motivo = this.mensajeBloqueo();
+    if (motivo) this.toast.warn(motivo);
   }
-
   onLineasCambio(cambio: LineasProductoCambio): void {
     this.itemsActuales.set(cambio.items);
     this.subtotal.set(cambio.subtotal);
+    this.ventaEnCurso.subtotal.set(cambio.subtotal);
     // El cupon esta atado a un total que acaba de cambiar -- se pide
     // reaplicar a mano en vez de recalcularlo solo, para que el usuario
     // vea explicitamente el nuevo descuento.
-    this.cuponAplicado.set(null);
+    this.ventaEnCurso.cuponAplicado.set(null);
   }
-
-  onPagosCambio(cambio: LineasPagoCambio): void {
-    this.pagosActuales.set(cambio.pagos);
-    this.pagoCuadra.set(cambio.cuadra && this.itemsActuales().length > 0);
+  onLineaAgregada(linea: LineaProductoEnCarrito): void { this.ventaEnCurso.agregarLinea(linea); }
+  onEditorCantidad(evento: { indice: number; cantidad: number }): void {
+    this.ventaEnCurso.cambiarCantidad(evento.indice, evento.cantidad);
+    this.ventaEnCurso.cuponAplicado.set(null);
   }
-
+  onEditorQuitar(indice: number): void { this.ventaEnCurso.quitarLinea(indice); this.ventaEnCurso.cuponAplicado.set(null); }
+  onListaPrecio(id: number | null): void { this.ventaEnCurso.listaPrecioId.set(id); }
+  focusBuscador(): void { this.lineasProductoRef?.focusBuscador(); }
+  cancelarLinea(): void { this.lineasProductoRef?.cancelarLineaEnCurso(); }
+  cancelarVenta(): void {
+    if (this.itemsActuales().length === 0) return;
+    this.ventaEnCurso.limpiar();
+    this.lineasPagoRef?.reiniciar();
+    this.itemsActuales.set([]);
+    this.subtotal.set(0);
+    this.toast.success('Venta cancelada.');
+  }
+  onPagosCambio(cambio: LineasPagoCambio): void {    this.pagosActuales.set(cambio.pagos);    this.pagoCuadra.set(cambio.cuadra && this.itemsActuales().length > 0);  }
   aplicarCupon(): void {
     const codigo = this.cuponCodigo().trim();
     if (!codigo) return;
-
     this.validandoCupon.set(true);
-
     this.cuponValidacionService.validar(codigo, this.subtotal()).subscribe({
       next: (resultado) => {
         this.cuponAplicado.set(resultado);
@@ -395,18 +356,14 @@ export class VentaComponent implements OnInit {
       },
     });
   }
-
   quitarCupon(): void {
     this.cuponAplicado.set(null);
     this.cuponCodigo.set('');
   }
-
   registrarVenta(): void {
     const clienteId = this.clienteId();
     if (!this.puedeRegistrar()) return;
-
     this.registrando.set(true);
-
     const payload: VentaFormPayload = {
       ...(clienteId === null ? {} : { cliente_id: clienteId }),
       ...(this.listaPrecioId() !== null
@@ -420,7 +377,6 @@ export class VentaComponent implements OnInit {
       // Solo si hay descuento: sin el, el cuerpo es el mismo de siempre.
       ...(this.descuentoManual() ? { descuento_manual: this.descuentoManual() } : {}),
     };
-
     this.supervisor
       .ejecutar(
         this.intentoVenta,
@@ -443,29 +399,23 @@ export class VentaComponent implements OnInit {
         },
       });
   }
-
   /** Imprime el ticket desde la foto de la venta: no la registra ni la cobra otra vez. */
   imprimirTicket(venta: Venta): void {
     this.impresion.imprimir({ tipo: 'venta', venta: venta.id }, this.preferenciaTicket.ancho()).subscribe({ error: () => undefined });
   }
-
   nuevaVenta(): void {
-    this.listaPrecioId.set(null);
+    this.ventaEnCurso.limpiar();
     this.ventaRegistrada.set(null);
+    this.carritoAbierto.set(false);
+    this.sembrarClientePorDefecto();
     // De vuelta a la captura, con el foco listo para el primer producto.
-    afterNextRender(() => this.lineasProductoRef?.focusBuscador(), { injector: this.injector });
+    afterNextRender(() => this.focusBuscador(), { injector: this.injector });
   }
-
   private reiniciarCarrito(): void {
-    this.lineasProductoRef.reiniciar();
+    this.ventaEnCurso.limpiar();
     this.lineasPagoRef.reiniciar();
     this.subtotal.set(0);
     this.itemsActuales.set([]);
-    this.cuponAplicado.set(null);
-    this.cuponCodigo.set('');
-    this.giftCardCodigo.set('');
-    this.giftCardMontoEstimado.set(null);
-    this.notaCreditoSeleccionadaId.set(null);
-    this.descuentoManual.set(null);
+    this.carritoAbierto.set(false);
   }
 }

@@ -1,0 +1,89 @@
+<section class="editor-lineas">
+  <h3>Líneas</h3>
+  @if (lineas().length === 0) {
+    <p>Todavía no hay líneas.</p>
+  } @else if (pantalla.angosta()) {
+    <!-- UI-04: en pantalla angosta, una tarjeta por línea con sus datos etiquetados. -->
+    <ul uiTarjetas aria-label="Líneas del carrito">
+      @for (linea of lineas(); track $index) {
+        <li uiTarjeta>
+          <h4 class="ui-tarjeta__titulo">Línea {{ $index + 1 }}: {{ linea.etiqueta }}</h4>
+          <dl uiDatos>
+            <dt>Precio unitario</dt>
+            <dd>@if (linea.precio_unitario === undefined) { — } @else { {{ linea.precio_unitario | dinero }} }</dd>
+            <dt>Descuento</dt>
+            <dd>@if (tieneDescuento(linea.descuento_aplicado)) { -{{ linea.descuento_aplicado! | dinero }} } @else { — }</dd>
+            <dt>Subtotal</dt>
+            <dd>@if (linea.subtotal === undefined) { — } @else { {{ linea.subtotal | dinero }} }</dd>
+          </dl>
+          <div class="ui-tarjeta__pie">
+            <label>
+              Cantidad
+              <input
+                type="number"
+                min="1"
+                [max]="linea.stockDisponible ?? null"
+                class="editor-lineas__input-cantidad"
+                [attr.aria-label]="'Cantidad de ' + linea.etiqueta"
+                [ngModel]="linea.cantidad"
+                (ngModelChange)="cantidad.emit({ indice: $index, cantidad: $event })"
+              />
+            </label>
+            <button matIconButton type="button" [attr.aria-label]="'Quitar ' + linea.etiqueta" (click)="quitar.emit($index)">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <table class="editor-lineas__tabla">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Cantidad</th>
+          <th>Precio unitario</th>
+          <th>Descuento</th>
+          <th>Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (linea of lineas(); track $index) {
+          <tr>
+            <td>{{ linea.etiqueta }}</td>
+            <td>
+              <input
+                type="number"
+                min="1"
+                [max]="linea.stockDisponible ?? null"
+                class="editor-lineas__input-cantidad"
+                [attr.aria-label]="'Cantidad de ' + linea.etiqueta"
+                [ngModel]="linea.cantidad"
+                (ngModelChange)="cantidad.emit({ indice: $index, cantidad: $event })"
+              />
+            </td>
+            <td>
+              @if (linea.precio_unitario === undefined) { — } @else { {{ linea.precio_unitario | dinero }} }
+            </td>
+            <td>
+              @if (tieneDescuento(linea.descuento_aplicado)) {
+                -{{ linea.descuento_aplicado! | dinero }}
+              } @else {
+                —
+              }
+            </td>
+            <td>
+              @if (linea.subtotal === undefined) { — } @else { {{ linea.subtotal | dinero }} }
+            </td>
+            <td>
+              <button matIconButton type="button" [attr.aria-label]="'Quitar ' + linea.etiqueta" (click)="quitar.emit($index)">
+                <i class="pi pi-trash" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
