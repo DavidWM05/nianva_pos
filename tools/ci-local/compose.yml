@@ -1,0 +1,60 @@
+x-trabajo: &trabajo
+  working_dir: /workspace
+  environment:
+    CI: 'true'
+    COMPOSER_ALLOW_SUPERUSER: '1'
+    COMPOSER_CACHE_DIR: /composer-cache
+    GITHUB_WORKSPACE: /workspace
+    GITHUB_OUTPUT: /tmp/ci-local-github-output
+    RUNNER_TEMP: /tmp/ci-local-runner
+    NX_DAEMON: 'false'
+  volumes:
+    - ../..:/source:ro
+    - ./salida:/salida:ro
+    - pnpm:/pnpm-store
+    - composer:/composer-cache
+
+services:
+  php:
+    <<: *trabajo
+    build:
+      context: .
+      target: php-ci
+  node:
+    <<: *trabajo
+    build:
+      context: .
+      target: node-ci
+  playwright:
+    <<: *trabajo
+    build:
+      context: .
+      target: playwright-ci
+    init: true
+    shm_size: 1gb
+  playwright-php:
+    <<: *trabajo
+    build:
+      context: .
+      target: playwright-php-ci
+    init: true
+    shm_size: 1gb
+  mysql:
+    # Misma versión y healthcheck que Concurrencia en ci.yml.
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: concurrencia
+      MYSQL_ROOT_HOST: '%'
+      MYSQL_DATABASE: nianva_concurrencia
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -pconcurrencia']
+      start_period: 120s
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pnpm:
+    name: nianva-ci-local-pnpm
+  composer:
+    name: nianva-ci-local-composer
