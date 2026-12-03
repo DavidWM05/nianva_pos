@@ -1,4 +1,4 @@
-<div class="venta" uiTactil>
+<div class="venta" [class.venta--angosta]="ventaAngosta()" uiTactil>
   @if (cargandoCaja()) {
     <ui-skeleton forma="bloque" alto="16rem" etiqueta="Verificando estado de caja" />
   } @else if (!cajaAbierta()) {
@@ -22,131 +22,168 @@
       </ui-form-actions>
     </div>
   } @else {
-    <h2>Nueva venta</h2>
+    <div class="venta__cuerpo">
+      <section class="venta__catalogo">
+        <h2>Nueva venta</h2>
 
-    @if (clientesConcedidos()) {
-      <section class="venta__seccion">
-        <h3>Cliente</h3>
-        <nucleo-entidad-selector
-          [buscador]="buscadorCliente"
-          label="Cliente"
-          placeholder="Buscar cliente por nombre..."
-          [valorInicial]="clienteId()"
-          (seleccionado)="onClienteSeleccionado($event)"
-        />
-      </section>
-    }
-
-    <section class="venta__seccion">
-      @if (puedeElegirLista()) {
-        <nucleo-selector-lista-precio [valorInicial]="listaPrecioId()" (seleccionado)="listaPrecioId.set($event)" />
-      }
-      <nucleo-lineas-producto [presentacionesHabilitadas]="true" [clienteId]="clienteId()" [listaPrecioId]="listaPrecioId()" (cambio)="onLineasCambio($event)" />
-    </section>
-
-    @if (ofertasConcedidas()) {
-      <section class="venta__seccion">
-        <h3>Cupón</h3>
-        @if (cuponAplicado(); as cupon) {
-          <p>
-            Cupón <strong>{{ cupon.cupon.codigo }}</strong> aplicado: -{{ cupon.descuento | dinero }}
-            <button matButton type="button" (click)="quitarCupon()">Quitar</button>
-          </p>
-        } @else {
-          <div class="venta__cupon">
-            <ui-campo #campoCupon etiqueta="Código de cupón">
-              <input
-                type="text"
-                [id]="campoCupon.controlId()"
-                placeholder="Código de cupón"
-                [maxlength]="limitesCupon.codigo.maxLength"
-                [ngModel]="cuponCodigo()"
-                (ngModelChange)="cuponCodigo.set($event)"
-              />
-            </ui-campo>
-            <ui-btn-enviar etiqueta="Aplicar" [enviando]="validandoCupon()" [deshabilitado]="!cuponCodigo().trim()" (click)="aplicarCupon()" />
-          </div>
-        }
-      </section>
-    }
-
-    <section class="venta__seccion venta__totales">
-      <p>Subtotal: {{ subtotal() | dinero }}</p>
-      @if (cuponAplicado(); as cupon) {
-        <p>Descuento cupón: -{{ cupon.descuento | dinero }}</p>
-      }
-      <!-- SEG-05: arriba del margen del servidor, registrar pide la autorizacion de un supervisor. -->
-      <ui-campo etiqueta="Descuento" ayuda="Importe en pesos, de 0 al subtotal.">
-        <ui-input-dinero [min]="0" [ngModel]="descuentoManual()" (ngModelChange)="descuentoManual.set($event)" />
-      </ui-campo>
-      <p class="venta__total">Total: {{ total() | dinero }}</p>
-    </section>
-
-    @if (giftCardsConcedidas()) {
-      <section class="venta__seccion">
-        <h3>Gift Card (opcional)</h3>
-        <div class="venta__gift-card">
-          <ui-campo #giftCard etiqueta="Código de la gift card">
-            <input
-              type="text"
-              [id]="giftCard.controlId()"
-              placeholder="Código de la gift card"
-              [maxlength]="limitesVenta.gift_card_codigo.maxLength"
-              [ngModel]="giftCardCodigo()"
-              (ngModelChange)="giftCardCodigo.set($event)"
+        @if (clientesConcedidos()) {
+          <section class="venta__seccion">
+            <h3>Cliente</h3>
+            <nucleo-entidad-selector
+              [buscador]="buscadorCliente"
+              label="Cliente"
+              placeholder="Buscar cliente por nombre..."
+              [valorInicial]="clienteId()"
+              (seleccionado)="onClienteSeleccionado($event)"
             />
+          </section>
+        }
+
+        <section class="venta__seccion venta__busqueda">
+          @if (puedeElegirLista()) {
+            <nucleo-selector-lista-precio [valorInicial]="listaPrecioId()" (seleccionado)="onListaPrecio($event)" />
+          }
+          <nucleo-lineas-producto
+            [mostrarEditor]="false"
+            [presentacionesHabilitadas]="true"
+            [clienteId]="clienteId()"
+            [listaPrecioId]="listaPrecioId()"
+            (cambio)="onLineasCambio($event)"
+          />
+        </section>
+      </section>
+
+      <aside
+        class="venta__carrito"
+        [class.venta__carrito--abierto]="carritoAbierto()"
+        [attr.aria-hidden]="ventaAngosta() && !carritoAbierto() ? 'true' : null"
+      >
+        @if (ventaAngosta()) {
+          <button matButton="text" type="button" class="venta__cerrar-carrito" aria-label="Cerrar carrito" (click)="carritoAbierto.set(false)">
+            <i class="pi pi-times" aria-hidden="true"></i> Cerrar
+          </button>
+        }
+
+        <nucleo-editor-lineas-producto
+          [lineas]="ventaEnCurso.lineas()"
+          (cantidad)="onEditorCantidad($event)"
+          (quitar)="onEditorQuitar($event)"
+        />
+
+        <section class="venta__seccion venta__totales">
+          <p>Subtotal: {{ subtotal() | dinero }}</p>
+          @if (cuponAplicado(); as cupon) {
+            <p>Descuento cupón: -{{ cupon.descuento | dinero }}</p>
+          }
+          <!-- SEG-05: arriba del margen del servidor, registrar pide la autorizacion de un supervisor. -->
+          <ui-campo etiqueta="Descuento" ayuda="Importe en pesos, de 0 al subtotal.">
+            <ui-input-dinero [min]="0" [ngModel]="descuentoManual()" (ngModelChange)="descuentoManual.set($event)" />
           </ui-campo>
-          @if (giftCardCodigo().trim()) {
-            <ui-campo #giftCardMonto etiqueta="Monto que esperas cubrir">
-              <input
-                type="number"
-                [id]="giftCardMonto.controlId()"
-                min="0.01"
-                step="0.01"
-                placeholder="Monto que esperas cubrir"
-                [ngModel]="giftCardMontoEstimado()"
-                (ngModelChange)="giftCardMontoEstimado.set($event)"
+          <p class="venta__total">Total: {{ total() | dinero }}</p>
+        </section>
+
+        @if (ofertasConcedidas()) {
+          <section class="venta__seccion">
+            <h3>Cupón</h3>
+            @if (cuponAplicado(); as cupon) {
+              <p>
+                Cupón <strong>{{ cupon.cupon.codigo }}</strong> aplicado: -{{ cupon.descuento | dinero }}
+                <button matButton type="button" (click)="quitarCupon()">Quitar</button>
+              </p>
+            } @else {
+              <div class="venta__cupon">
+                <ui-campo #campoCupon etiqueta="Código de cupón">
+                  <input
+                    type="text"
+                    [id]="campoCupon.controlId()"
+                    placeholder="Código de cupón"
+                    [maxlength]="limitesCupon.codigo.maxLength"
+                    [ngModel]="cuponCodigo()"
+                    (ngModelChange)="cuponCodigo.set($event)"
+                  />
+                </ui-campo>
+                <ui-btn-enviar etiqueta="Aplicar" [enviando]="validandoCupon()" [deshabilitado]="!cuponCodigo().trim()" (click)="aplicarCupon()" />
+              </div>
+            }
+          </section>
+        }
+
+        @if (giftCardsConcedidas()) {
+          <section class="venta__seccion">
+            <h3>Gift Card (opcional)</h3>
+            <div class="venta__gift-card">
+              <ui-campo #giftCard etiqueta="Código de la gift card">
+                <input
+                  type="text"
+                  [id]="giftCard.controlId()"
+                  placeholder="Código de la gift card"
+                  [maxlength]="limitesVenta.gift_card_codigo.maxLength"
+                  [ngModel]="giftCardCodigo()"
+                  (ngModelChange)="giftCardCodigo.set($event)"
+                />
+              </ui-campo>
+              @if (giftCardCodigo().trim()) {
+                <ui-campo #giftCardMonto etiqueta="Monto que esperas cubrir">
+                  <input
+                    type="number"
+                    [id]="giftCardMonto.controlId()"
+                    min="0.01"
+                    step="0.01"
+                    placeholder="Monto que esperas cubrir"
+                    [ngModel]="giftCardMontoEstimado()"
+                    (ngModelChange)="giftCardMontoEstimado.set($event)"
+                  />
+                </ui-campo>
+              }
+            </div>
+            @if (giftCardCodigo().trim()) {
+              <p class="venta__ayuda">
+                El monto real depende del saldo de la gift card (no se puede consultar antes de cobrar) -- si no coincide con lo
+                estimado, ajusta el resto del pago abajo.
+              </p>
+            }
+          </section>
+        }
+
+        @if (notasCreditoDisponibles().length > 0) {
+          <section class="venta__seccion">
+            <h3>Nota de Crédito (opcional)</h3>
+            <ui-campo etiqueta="Nota de crédito">
+              <ui-select-filtro
+                [opciones]="opcionesNotaCredito()"
+                [todas]="false"
+                [ngModel]="notaCreditoSeleccionadaId()"
+                (ngModelChange)="notaCreditoSeleccionadaId.set($event)"
               />
             </ui-campo>
-          }
+            @if (notaCreditoSeleccionadaId() !== null) {
+              <p class="venta__ayuda">Se aplicarán {{ montoNotaCredito() | dinero }} de esta nota de crédito.</p>
+            }
+          </section>
+        }
+
+        <section class="venta__seccion">
+          <h3>Pago</h3>
+          <nucleo-lineas-pago [montoObjetivo]="montoObjetivoPago()" (cambio)="onPagosCambio($event)" />
+        </section>
+
+        <!-- UI-17: la region existe siempre para que el lector de pantalla anuncie cada cambio. -->
+        <p class="venta__bloqueo-mensaje" role="status">{{ mensajeBloqueo() }}</p>
+
+        <div class="venta__registrar">
+          <ui-btn-enviar etiqueta="Registrar venta" [enviando]="registrando()" [deshabilitado]="!puedeRegistrar()" (click)="registrarVenta()" />
         </div>
-        @if (giftCardCodigo().trim()) {
-          <p class="venta__ayuda">
-            El monto real depende del saldo de la gift card (no se puede consultar antes de cobrar) -- si no coincide con lo
-            estimado, ajusta el resto del pago abajo.
-          </p>
-        }
-      </section>
-    }
-
-    @if (notasCreditoDisponibles().length > 0) {
-      <section class="venta__seccion">
-        <h3>Nota de Crédito (opcional)</h3>
-        <ui-campo etiqueta="Nota de crédito">
-          <ui-select-filtro
-            [opciones]="opcionesNotaCredito()"
-            [todas]="false"
-            [ngModel]="notaCreditoSeleccionadaId()"
-            (ngModelChange)="notaCreditoSeleccionadaId.set($event)"
-          />
-        </ui-campo>
-        @if (notaCreditoSeleccionadaId() !== null) {
-          <p class="venta__ayuda">Se aplicarán {{ montoNotaCredito() | dinero }} de esta nota de crédito.</p>
-        }
-      </section>
-    }
-
-    <section class="venta__seccion">
-      <h3>Pago</h3>
-      <nucleo-lineas-pago [montoObjetivo]="montoObjetivoPago()" (cambio)="onPagosCambio($event)" />
-    </section>
-
-    <!-- UI-17: la region existe siempre para que el lector de pantalla anuncie cada cambio. -->
-    <p class="venta__bloqueo-mensaje" role="status">{{ mensajeBloqueo() }}</p>
-
-    <div>
-      <ui-btn-enviar etiqueta="Registrar venta" [enviando]="registrando()" [deshabilitado]="!puedeRegistrar()" (click)="registrarVenta()" />
+      </aside>
     </div>
+
+    @if (ventaAngosta()) {
+      <div class="venta__resumen-fijo">
+        <span class="venta__total">Total: {{ total() | dinero }}</span>
+        <button matButton="filled" type="button" aria-label="Abrir carrito" (click)="carritoAbierto.set(true)">
+          <i class="pi pi-shopping-cart" aria-hidden="true"></i> Carrito ({{ itemsActuales().length }})
+        </button>
+      </div>
+    }
 
     <ui-atajos-teclado [atajos]="atajos" />
   }

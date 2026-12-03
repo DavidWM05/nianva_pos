@@ -1,16 +1,13 @@
 /* Estilos globales de pos. */
 @use 'tokens.css';
+@use '../../../libs/ui/layout/src/styles/espacio-venta';
 @import 'primeicons/primeicons.css';
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
+html, body {
+  margin: 0; padding: 0; height: 100%;
   font-family: var(--nv-font-family);
   font-size: var(--nv-font-size-base);
-  color: var(--nv-texto);
-  background: var(--nv-fondo);
+  color: var(--nv-texto); background: var(--nv-fondo);
 }
 
 * {
