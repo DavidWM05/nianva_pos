@@ -38,6 +38,16 @@ import { breakpoints, PALETAS_UI } from '@nianva/ui-tokens';
       </ul>
     </ui-section>
 
+    <ui-section titulo="Superficie de navegacion (UI-21)">
+      <ul>
+        <li>--nv-superficie-navegacion-fondo y -texto</li>
+        <li>--nv-superficie-navegacion-texto-suave y -borde</li>
+        <li>--nv-superficie-navegacion-hover-fondo</li>
+        <li>--nv-superficie-navegacion-activo-fondo (primario de la paleta) y -activo-texto</li>
+        <li>--nv-superficie-navegacion-foco</li>
+      </ul>
+    </ui-section>
+
     <ui-section titulo="Tipografía y radios">
       <p>Fuente: Inter, system-ui, Segoe UI, sans-serif.</p>
       <p>Escala: xs 0.75rem, sm 0.8125rem, base 0.875rem, md 1rem, lg 1.125rem, xl 1.25rem, 2xl 1.5rem.</p>

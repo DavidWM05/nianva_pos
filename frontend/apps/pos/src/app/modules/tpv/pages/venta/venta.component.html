@@ -53,11 +53,8 @@
         </section>
       </section>
 
-      <aside
-        class="venta__carrito"
-        [class.venta__carrito--abierto]="carritoAbierto()"
-        [attr.aria-hidden]="ventaAngosta() && !carritoAbierto() ? 'true' : null"
-      >
+      @if (!ventaAngosta() || carritoAbierto()) {
+      <aside class="venta__carrito" [class.venta__carrito--abierto]="carritoAbierto()">
         @if (ventaAngosta()) {
           <button matButton="text" type="button" class="venta__cerrar-carrito" aria-label="Cerrar carrito" (click)="carritoAbierto.set(false)">
             <i class="pi pi-times" aria-hidden="true"></i> Cerrar
@@ -174,11 +171,12 @@
           <ui-btn-enviar etiqueta="Registrar venta" [enviando]="registrando()" [deshabilitado]="!puedeRegistrar()" (click)="registrarVenta()" />
         </div>
       </aside>
+      }
     </div>
 
     @if (ventaAngosta()) {
       <div class="venta__resumen-fijo">
-        <span class="venta__total">Total: {{ total() | dinero }}</span>
+        <span class="venta__total-fijo">Total: {{ total() | dinero }}</span>
         <button matButton="filled" type="button" aria-label="Abrir carrito" (click)="carritoAbierto.set(true)">
           <i class="pi pi-shopping-cart" aria-hidden="true"></i> Carrito ({{ itemsActuales().length }})
         </button>

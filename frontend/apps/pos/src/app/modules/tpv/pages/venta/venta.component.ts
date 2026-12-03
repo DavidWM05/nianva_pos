@@ -222,6 +222,9 @@ export class VentaComponent implements OnInit {
   }
   constructor() {
     effect(() => {
+      if (this.ventaAngosta() && this.ventaEnCurso.lineas().length > 0) this.carritoAbierto.set(true);
+    });
+    effect(() => {
       if (this.ventaEnCurso.lineas().length === 0) return;
       this.itemsActuales.set(this.ventaEnCurso.itemsActuales());
       this.subtotal.set(this.ventaEnCurso.subtotal());
