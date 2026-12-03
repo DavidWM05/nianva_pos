@@ -43,7 +43,8 @@ export async function abrirPantalla(page: Page, ruta: string): Promise<void> {
   await page.goto(ruta.startsWith('/') ? ruta : `/${ruta}`);
   await page.waitForLoadState('networkidle');
   await expect(page).not.toHaveURL(/\/login/);
-  await expect(page.locator('nucleo-pos-layout')).toBeVisible();
+  // UI-21: /tpv/venta vive en el espacio de venta; el resto, en el shell.
+  await expect(page.locator('nucleo-pos-layout, nucleo-espacio-venta')).toBeVisible();
   await expect(page.getByText('No se pudo cargar', { exact: false })).toHaveCount(0);
 }
 

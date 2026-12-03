@@ -1,0 +1,41 @@
+<div class="espacio-venta" [class.espacio-venta--angosta]="angosta()" uiTactil>
+  <header class="espacio-venta__contexto">
+    <strong class="espacio-venta__titulo">Venta</strong>
+    <dl class="espacio-venta__datos" aria-label="Contexto de la venta">
+      <div><dt>Sucursal</dt><dd>{{ sucursal() }}</dd></div>
+      <div><dt>Terminal</dt><dd>{{ terminal() }}</dd></div>
+      <div><dt>Cajero</dt><dd>{{ cajero() }}</dd></div>
+      <div><dt>Caja</dt><dd>{{ cajaAbierta() ? 'Caja abierta' : 'Sin caja abierta' }}</dd></div>
+    </dl>
+    <div class="espacio-venta__contexto-acciones">
+      <a matButton="text" routerLink="/nucleo"><i class="pi pi-th-large" aria-hidden="true"></i> Panel</a>
+      <nucleo-menu-usuario />
+    </div>
+  </header>
+
+  <div class="espacio-venta__cuerpo">
+    <nav class="espacio-venta__acciones" aria-label="Acciones de venta">
+      <button matButton="text" type="button" aria-label="Buscar producto" (click)="acciones.buscar()">
+        <i class="pi pi-search espacio-venta__accion-icono" aria-hidden="true"></i>
+        <span class="espacio-venta__accion-texto">Buscar producto</span>
+      </button>
+      <button matButton="text" type="button" aria-label="Cobrar" (click)="acciones.cobrar()">
+        <i class="pi pi-money-bill espacio-venta__accion-icono" aria-hidden="true"></i>
+        <span class="espacio-venta__accion-texto">Cobrar</span>
+      </button>
+      <button matButton="text" type="button" aria-label="Cancelar linea" (click)="acciones.cancelarLinea()">
+        <i class="pi pi-times espacio-venta__accion-icono" aria-hidden="true"></i>
+        <span class="espacio-venta__accion-texto">Cancelar linea</span>
+      </button>
+      <button matButton="text" type="button" aria-label="Cancelar venta" (click)="acciones.cancelarVenta()">
+        <i class="pi pi-trash espacio-venta__accion-icono" aria-hidden="true"></i>
+        <span class="espacio-venta__accion-texto">Cancelar venta</span>
+      </button>
+    </nav>
+
+    <main class="espacio-venta__contenido">
+      <nucleo-avisos-licencia />
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -59,3 +59,43 @@ describe('Buscador de clientes por ruta', () => {
     expect(buscador).toBe(global);
   });
 });
+
+function resolverEnCadena(cadena: Route[]) {
+  const proveedor = appConfig.providers.find(
+    (entrada) => typeof entrada === 'object' && 'provide' in entrada && entrada.provide === BUSCADOR_CLIENTE,
+  );
+  if (!proveedor) {
+    throw new Error('Falta el proveedor global de clientes');
+  }
+
+  TestBed.configureTestingModule({
+    providers: [proveedor, { provide: ClienteService, useValue: {} }],
+  });
+  const raiz = TestBed.inject(EnvironmentInjector);
+  const inyectores: EnvironmentInjector[] = [];
+  try {
+    const final = cadena.reduce((padreActual, ruta: Route) => {
+      const inyector = createEnvironmentInjector(ruta.providers ?? [], padreActual);
+      inyectores.push(inyector);
+      return inyector;
+    }, raiz);
+    return { buscador: final.get(BUSCADOR_CLIENTE), global: raiz.get(BUSCADOR_CLIENTE) };
+  } finally {
+    inyectores.reverse().forEach((inyector) => inyector.destroy());
+  }
+}
+
+describe('Buscador de clientes en el espacio de venta (UI-21)', () => {
+  // La venta se navega por la ruta de primer nivel, fuera del shell; la entrada dentro del
+  // shell solo conserva el registro. El buscador de activos debe estar en la ruta que se usa.
+  it('resuelve solo clientes activos en /tpv/venta fuera del shell', () => {
+    const espacio = appRoutes.find((ruta) => ruta.path === 'tpv/venta');
+    const pantalla = espacio?.children?.find((ruta) => ruta.path === '');
+    if (!espacio || !pantalla) {
+      throw new Error('No existe la ruta de primer nivel tpv/venta');
+    }
+    const { buscador, global } = resolverEnCadena([espacio, pantalla]);
+    expect(buscador).toBeInstanceOf(ClienteActivoBuscadorService);
+    expect(buscador).not.toBe(global);
+  });
+});

@@ -110,6 +110,8 @@ const bloquesPaletas = paletas.flatMap(([clave, paleta]) => ['light', 'dark'].ma
     ['acento-texto', base['acento-texto']],
     ['acento-suave', paleta.accent[tema === 'dark' ? 950 : 100]],
     ['foco', primario],
+    ['superficie-navegacion-activo-fondo', 'var(--nv-primario)'],
+    ['superficie-navegacion-activo-texto', 'var(--nv-primario-texto)'],
   ];
 
   return `${selector} {\n${declaraciones(tonos)}\n}`;

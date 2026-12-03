@@ -52,6 +52,22 @@ export const appRoutes: Route[] = [
       import('./auth/pages/reset-password/reset-password.component').then((m) => m.ResetPasswordComponent),
   },
   {
+    path: 'tpv/venta',
+    canActivate: [authGuard],
+    canActivateChild: [capacidadGuard],
+    // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
+    providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
+    loadComponent: () =>
+      import('./modules/tpv/espacio-venta/espacio-venta-layout.component').then((m) => m.EspacioVentaLayoutComponent),
+    children: [
+      {
+        path: '',
+        data: { breadcrumb: 'Venta' },
+        loadComponent: () => import('./modules/tpv/pages/venta/venta.component').then((m) => m.VentaComponent),
+      },
+    ],
+  },
+  {
     path: '',
     canActivate: [authGuard],
     canActivateChild: [capacidadGuard],
@@ -462,8 +478,11 @@ export const appRoutes: Route[] = [
         path: 'tpv',
         data: { breadcrumb: 'TPV / Ventas' },
         children: [
-          { path: '', pathMatch: 'full', redirectTo: 'venta' },
+          { path: '', pathMatch: 'full', redirectTo: '/tpv/venta' },
           {
+            // Compatibilidad de registro (UI-08): la ruta real y el marco propio viven en el
+            // primer nivel; esta entrada conserva la pantalla declarada para el registro y los
+            // titulos. El primer nivel gana al navegar.
             path: 'venta',
             // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
             providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
