@@ -38,6 +38,7 @@ export const CODIGOS_ERROR = [
   'devolucion_sobre_venta_sombra',
   'devolucion_variante_no_vendida',
   'dos_pasos_requeridos',
+  'efectivo_insuficiente',
   'empleado_ya_existe',
   'error_interno',
   'feature_no_concedida',

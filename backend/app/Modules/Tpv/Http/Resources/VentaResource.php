@@ -47,6 +47,8 @@ class VentaResource extends JsonResource
                 'metodo_pago_id' => $pago->metodo_pago_id,
                 'nombre' => $pago->metodoPago?->nombre,
                 'monto' => DecimalApi::dinero($pago->monto),
+                'efectivo_recibido' => $pago->getAttribute('efectivo_recibido') === null ? null : DecimalApi::dinero((string) $pago->getAttribute('efectivo_recibido')),
+                'cambio' => $pago->getAttribute('cambio') === null ? null : DecimalApi::dinero((string) $pago->getAttribute('cambio')),
             ])),
             'detalles' => $this->whenLoaded('detalles', fn () => VentaLineaResource::collection($this->detalles)),
         ];

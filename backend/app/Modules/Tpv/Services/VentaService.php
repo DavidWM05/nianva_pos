@@ -10,6 +10,7 @@ use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\ProductoVariante;
 use App\Modules\Inventario\Services\InventarioService;
 use App\Modules\Inventario\Support\UnidadDeVariante;
+use App\Modules\Nucleo\Models\MetodoPago;
 use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Scopes\TenantScope;
@@ -22,6 +23,7 @@ use App\Modules\Precios\Support\ContextoPrecio;
 use App\Modules\Precios\Support\FotoDePrecio;
 use App\Modules\Precios\Support\LineaCarrito;
 use App\Modules\Tpv\Exceptions\CajaSesionNoAbiertaException;
+use App\Modules\Tpv\Exceptions\EfectivoInsuficienteException;
 use App\Modules\Tpv\Exceptions\PagoNoCuadraException;
 use App\Modules\Tpv\Exceptions\VentaTotalNegativoException;
 use App\Modules\Tpv\Exceptions\VentaYaAnuladaException;
@@ -58,7 +60,7 @@ class VentaService
     /**
      * @param  array{tenant_id:int, sucursal_id:int, lista_precio_id?:?int, usuario_id:int, cliente_id:int, cupon_id?:?int, descuento_manual?:float, abono_previo?:float, es_venta_sombra?:bool}  $datosVenta
      * @param  list<array{variante_id:int, cantidad:int|float, presentacion_id?:int|null}>  $items
-     * @param  list<array{metodo_pago_id:int, monto:float}>  $pagos
+     * @param  list<array{metodo_pago_id:int, monto:float, efectivo_recibido?:?string}>  $pagos
      * @param  array<int, InventarioStock>  $stocks
      * @param  list<array<string, mixed>>|null  $fotosCopiadas  DAT-03: lineas con su foto ya fijada (liquidar un apartado); no se recotizan.
      *
@@ -146,11 +148,25 @@ class VentaService
             );
         }
 
+        $tiposPago = MetodoPago::query()->whereIn('id', array_column($pagos, 'metodo_pago_id'))->pluck('tipo', 'id');
         foreach ($pagos as $pago) {
+            $recibido = null;
+            $cambio = null;
+            if ($tiposPago->get($pago['metodo_pago_id']) === 'efectivo') {
+                $monto = Dinero::desde((string) $pago['monto']);
+                $recibido = Dinero::desde($pago['efectivo_recibido'] ?? $monto->aCadena());
+                $cambio = $recibido->restar($monto);
+                if ($cambio->centavos < 0) {
+                    throw new EfectivoInsuficienteException;
+                }
+            }
+
             VentaPago::create([
                 'venta_id' => $venta->id,
                 'metodo_pago_id' => $pago['metodo_pago_id'],
                 'monto' => $pago['monto'],
+                'efectivo_recibido' => $recibido?->aCadena(),
+                'cambio' => $cambio?->aCadena(),
             ]);
             // DAT-04: el pago entra al libro de caja, igual que al total teórico del cierre
             // (sin ventas sombra).
@@ -408,7 +424,7 @@ class VentaService
     }
 
     /**
-     * @param  list<array{metodo_pago_id:int, monto:float}>  $pagos
+     * @param  list<array{metodo_pago_id:int, monto:float, efectivo_recibido?:?string}>  $pagos
      */
     private function verificarPagos(array $pagos, float $total): void
     {

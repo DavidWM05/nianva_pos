@@ -14,8 +14,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Sin tenant_id propio: el aislamiento se resuelve via BelongsToTenantViaRelacion
  * consultando venta.tenant_id (ver tenantRelacion()).
+ *
+ * @property string|null $efectivo_recibido
+ * @property string|null $cambio
  */
-#[Fillable(['venta_id', 'metodo_pago_id', 'monto'])]
+#[Fillable(['venta_id', 'metodo_pago_id', 'monto', 'efectivo_recibido', 'cambio'])]
 class VentaPago extends Model
 {
     use BelongsToTenantViaRelacion;
@@ -31,7 +34,7 @@ class VentaPago extends Model
 
     protected function casts(): array
     {
-        return ['monto' => 'decimal:2'];
+        return ['monto' => 'decimal:2', 'efectivo_recibido' => 'decimal:2', 'cambio' => 'decimal:2'];
     }
 
     public static function tenantRelacion(): string

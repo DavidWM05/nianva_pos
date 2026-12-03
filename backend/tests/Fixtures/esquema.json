@@ -11645,6 +11645,18 @@
     "venta_pagos": {
         "columnas": [
             {
+                "nombre": "cambio",
+                "tipo": "numeric",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "efectivo_recibido",
+                "tipo": "numeric",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "id",
                 "tipo": "integer",
                 "nullable": false,
