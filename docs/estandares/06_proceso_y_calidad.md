@@ -171,6 +171,8 @@
   - el PR lleva la tabla de la ronda local; CI en GitHub sigue siendo obligatorio para fusionar;
   - si CI falla en el PR, la corrección va al commit de su encargo y se sube con
     `--force-with-lease`.
+  - los PR de solo documentación omiten los cinco jobs pesados. La regla compartida vive en
+    `tools/ci-local/solo-docs.txt` y Escaneo corre siempre.
 - **Por qué:** con un PR por encargo, cada uno esperaba su CI, y los checks estrictos obligaban
   a rebasar y volver a correr los demás cada vez que se fusionaba uno. Una caída de GitHub
   Actions (2026-12-02) detuvo todos los merges. Con la ronda local, la validación no depende de
