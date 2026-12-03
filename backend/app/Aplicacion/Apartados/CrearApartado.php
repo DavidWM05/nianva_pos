@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Aplicacion\Apartados;
 
+use App\Aplicacion\Clientes\ExigirClienteActivo;
 use App\Aplicacion\Folios\Folios;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Modules\Apartados\Dtos\CrearApartadoDto;
@@ -22,6 +23,7 @@ final class CrearApartado
     public function ejecutar(CrearApartadoDto $dto, Usuario $usuario): Apartado
     {
         $operacion = function () use ($dto, $usuario): Apartado {
+            ExigirClienteActivo::ejecutar((int) $usuario->getAttribute('tenant_id'), $dto->clienteId);
             $items = array_map(static fn (LineaApartadoDto $linea): array => ['variante_id' => $linea->varianteId, 'cantidad' => $linea->cantidad], $dto->items);
             $sucursalId = (int) $usuario->getAttribute('sucursal_id');
             $stocks = [];

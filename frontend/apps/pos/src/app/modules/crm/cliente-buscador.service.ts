@@ -16,9 +16,11 @@ import { Cliente, ClienteService } from '@nianva/domain-crm';
 export class ClienteBuscadorService extends BuscadorEntidad<Cliente> {
   private readonly clienteService = inject(ClienteService);
 
+  protected readonly filtroActivo: '' | '1' = '';
+
   buscar(texto: string): Observable<Cliente[]> {
     return this.clienteService
-      .listar({ first: 0, rows: 10, sortField: null, sortOrder: null, filters: {}, filtros: { filtro_activo: '' } }, texto)
+      .listar({ first: 0, rows: 10, sortField: null, sortOrder: null, filters: {}, filtros: { filtro_activo: this.filtroActivo } }, texto)
       .pipe(map((respuesta) => respuesta.data));
   }
 
