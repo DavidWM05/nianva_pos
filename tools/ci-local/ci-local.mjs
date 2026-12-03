@@ -21,6 +21,7 @@ export function opciones(args) {
   const solos = new Set();
   let base = 'origin/master';
   let actualizar = false;
+  let completo = false;
   let ayuda = false;
   for (let i = 0; i < args.length; i++) {
     const opcion = args[i];
@@ -35,11 +36,15 @@ export function opciones(args) {
       base = args[++i];
       if (!base || base.startsWith('-')) throw new Error('Falta una referencia válida para --base.');
     } else if (opcion === '--actualizar-capturas') actualizar = true;
+    else if (opcion === '--completo') completo = true;
     else if (opcion === '--help' || opcion === '-h') ayuda = true;
     else throw new Error('Opción desconocida: ' + opcion);
   }
+  if (completo && (solos.size || actualizar)) {
+    throw new Error('--completo no se combina con --solo ni --actualizar-capturas.');
+  }
   if (actualizar) solos.add('catalogo');
-  return { jobs: Object.keys(servicios).filter((job) => !solos.size || solos.has(job)), base, actualizar, ayuda };
+  return { jobs: Object.keys(servicios).filter((job) => !solos.size || solos.has(job)), base, actualizar, ayuda, ...(completo ? { completo } : {}) };
 }
 
 export function firma(texto) {
@@ -75,6 +80,8 @@ export function leerJobs(texto) {
       fila[1], fila[2].replace(/^(['"])(.*)\1$/, '$2'),
     ]));
     jobs.set(m[1], {
+      needs: campo(config, 'needs', 4),
+      if: campo(config, 'if', 4),
       cwd: campo(config, 'working-directory', 8) ?? '.',
       env,
       pasos: pasos.map((p, j) => {
@@ -132,6 +139,41 @@ function salidaComando(exe, args, opts = {}) {
   const r = spawnSync(exe, args, { cwd: raiz, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...opts });
   if (r.error || r.status !== 0) throw new Error(r.error?.message ?? r.stderr?.trim() ?? exe + ' falló.');
   return r.stdout;
+}
+
+export function ejecutarBash(script, args, input) {
+  let bash = 'bash';
+  if (process.platform === 'win32') {
+    const git = spawnSync('git', ['--exec-path'], { cwd: raiz, encoding: 'utf8' });
+    if (git.status !== 0) return git;
+    bash = resolve(git.stdout.trim(), '../../../bin/bash.exe');
+  }
+  return spawnSync(bash, ['-c', script.replace(/\r\n/g, '\n'), 'ci-local', ...args], {
+    cwd: raiz, input, encoding: 'utf8',
+  });
+}
+
+export function clasificarSoloDocs(diff, nuevos = { status: 0, stdout: '' }) {
+  if (diff.status !== 0 || diff.error || nuevos.status !== 0 || nuevos.error) return false;
+  let script;
+  try {
+    script = readFileSync(join(carpeta, 'solo-docs.sh'), 'utf8');
+  } catch {
+    return false;
+  }
+  const r = ejecutarBash(script, ['tools/ci-local/solo-docs.txt'],
+    Buffer.concat([Buffer.from(diff.stdout), Buffer.from(nuevos.stdout)]));
+  return r.status === 0 && r.stdout.trim() === 'true';
+}
+
+function soloDocumentacion(base) {
+  const git = (args) => spawnSync('git', args, { cwd: raiz, maxBuffer: 32 * 1024 * 1024 });
+  const ref = git(['rev-parse', '--verify', '--end-of-options', base + '^{commit}']);
+  if (ref.status !== 0) return false;
+  return clasificarSoloDocs(
+    git(['diff', '--name-only', '--no-renames', '-z', ref.stdout.toString().trim(), '--']),
+    git(['ls-files', '-z', '--others', '--exclude-standard']),
+  );
 }
 
 function prepararSnapshot(salida, base) {
@@ -229,7 +271,7 @@ function ejecutarJob(clave, job, servicio, proyect, salida, resumen, snapshot, a
 function principal() {
   const config = opciones(process.argv.slice(2));
   if (config.ayuda) {
-    process.stdout.write('node tools/ci-local/ci-local.mjs [--solo job[,job]] [--base ref] [--actualizar-capturas]\n');
+    process.stdout.write('node tools/ci-local/ci-local.mjs [--solo job[,job]] [--base ref] [--actualizar-capturas] [--completo]\n');
     return 0;
   }
   const flows = Object.fromEntries(rutas.map((nombre) => [
@@ -242,6 +284,16 @@ function principal() {
   const proyect = 'nianva-ci-local-' + ahora + '-' + process.pid;
   const salida = join(carpeta, 'salida', new Date(ahora).toISOString().replace(/[:.]/g, '-') + '-' + process.pid);
   const resumen = [];
+  const soloDocs = !config.completo && !config.actualizar && soloDocumentacion(config.base);
+  if (soloDocs) {
+    config.jobs = ['escaneo'];
+    resumen.push({
+      job: 'cambios',
+      paso: 'solo documentación: se omiten backend, frontend, catálogo, e2e y concurrencia',
+      resultado: 'OK',
+      segundos: '—',
+    });
+  }
   let resultado = 0;
   mkdirSync(salida, { recursive: true });
   try {

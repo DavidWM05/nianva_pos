@@ -1,0 +1,6 @@
+# Tipo y patrón. Las excepciones son rutas exactas.
+documento docs/*
+documento .claude/*
+documento *.md
+excepcion docs/api/openapi.json
+excepcion docs/estandares/catalogo_error_code.md

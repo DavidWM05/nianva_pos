@@ -16,7 +16,37 @@ permissions:
   contents: read
 
 jobs:
+  cambios:
+    name: Detectar cambios de documentación
+    runs-on: ubuntu-latest
+    outputs:
+      solo_docs: ${{ steps.clasificar.outputs.solo_docs }}
+    steps:
+      - name: Obtener el codigo y su base
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          fetch-depth: 0
+      - name: Clasificar archivos cambiados
+        id: clasificar
+        shell: bash
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          solo_docs=false
+          if [[ "$EVENTO" == pull_request && -n "$BASE_SHA" ]] &&
+            resultado=$(git diff --name-only --no-renames -z "$BASE_SHA" HEAD -- |
+              bash tools/ci-local/solo-docs.sh tools/ci-local/solo-docs.txt) &&
+            [[ "$resultado" == true ]]; then
+            solo_docs=true
+          fi
+          printf 'solo_docs=%s\n' "$solo_docs" >> "$GITHUB_OUTPUT"
+
   concurrencia:
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.solo_docs != 'true' }}
     name: Concurrencia (MySQL)
     runs-on: ubuntu-latest
     services:
@@ -66,6 +96,8 @@ jobs:
         run: php artisan test --group=concurrencia
 
   backend:
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.solo_docs != 'true' }}
     name: Backend
     runs-on: ubuntu-latest
     defaults:
@@ -202,6 +234,8 @@ jobs:
           echo "OK: la especificacion OpenAPI esta al dia."
 
   frontend:
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.solo_docs != 'true' }}
     name: Frontend
     runs-on: ubuntu-latest
     defaults:
@@ -268,6 +302,8 @@ jobs:
         run: pnpm nx run-many -t test
 
   catalogo:
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.solo_docs != 'true' }}
     name: Catálogo visual
     runs-on: ubuntu-latest
     container:
@@ -331,6 +367,8 @@ jobs:
           retention-days: 7
 
   e2e-backend:
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.solo_docs != 'true' }}
     name: e2e con backend
     runs-on: ubuntu-latest
     steps:
@@ -583,6 +621,9 @@ jobs:
 
           hallazgos=""
 
+          # En Markdown se ignoran las citas entre comillas invertidas simples solo para los dos patrones de texto.
+          source <(sed 's/\r$//' tools/ci-local/codificacion-patrones.sh)
+
           es_binaria() {
             case "$1" in
               *.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico|*.svg|*.woff|*.woff2|*.ttf|*.otf|*.eot|*.pdf|*.zip|*.gz|*.tgz|*.mp4|*.mov|*.mp3|*.wav) return 0 ;;
@@ -612,14 +653,11 @@ jobs:
               hallazgos+="U+FFFD: ${ruta}"$'\n'
             fi
 
-            while IFS=: read -r linea _; do
-              hallazgos+="Doble codificacion: ${ruta}:${linea}"$'\n'
-            done < <(LC_ALL=C.UTF-8 grep -nE 'Ã[¡©­³º±‘‰“]|Â[^ -~]' "$ruta" || true)
-
-            while IFS=: read -r linea _; do
-              hallazgos+="??+letra: ${ruta}:${linea}"$'\n'
-            done < <(LC_ALL=C grep -nE '\?\?[[:alpha:]]' "$ruta" || true)
-          done < <(git ls-files -z -- backend/app backend/config backend/routes backend/database backend/tests frontend/apps frontend/libs docs/estandares)
+            patrones=$(hallazgos_de_patrones "$ruta")
+            if [[ -n "$patrones" ]]; then
+              hallazgos+="$patrones"$'\n'
+            fi
+          done < <(git ls-files -z -- backend/app backend/config backend/routes backend/database backend/tests frontend/apps frontend/libs docs .claude ':(exclude)docs/api/openapi.json')
 
           if [ -n "$hallazgos" ]; then
             echo "Hallazgos de codificacion:"

@@ -9,6 +9,7 @@ node tools/ci-local/ci-local.mjs
 node tools/ci-local/ci-local.mjs --solo backend,escaneo --base origin/master
 node tools/ci-local/ci-local.mjs --solo frontend --solo e2e
 node tools/ci-local/ci-local.mjs --actualizar-capturas
+node tools/ci-local/ci-local.mjs --completo --base origin/master
 ```
 
 `--actualizar-capturas` selecciona Catálogo y usa los comandos de `catalogo-snapshots.yml`. Las capturas salen en `tools/ci-local/salida/<corrida>/catalogo/linux/`. Para cotejar un artefacto descargado de Actions, usa `cmp` sobre los archivos correspondientes y comprueba también que ambos directorios tengan los mismos nombres.
@@ -20,3 +21,5 @@ Los pasos de instalación de Actions se resuelven con las imágenes y el snapsho
 El resumen indica estado, segundos y nombre de log por paso. Los logs y artefactos quedan en `tools/ci-local/salida/<fecha>/`. Cualquier fallo produce un código de salida distinto de cero. La primera corrida incluye descarga y construcción de imágenes. La segunda evita esas descargas y reutiliza las cachés de paquetes. Dos regeneraciones de catálogo en Docker Desktop tomaron entre 10 y 13 minutos con distinta carga de trabajo. Consulta el resumen para medir los demás jobs en tu equipo.
 
 El ejecutor lee los comandos de ambos workflows y rechaza cambios sin revisar. Cuando cambies un workflow, revisa la traducción de acciones, condiciones y entorno, actualiza sus SHA-256 en `paridad.json` con finales LF y corre los tests de `tools/ci-local`. El test de paridad falla si se añade, elimina o modifica un paso sin actualizar esa revisión.
+
+Un diff exclusivamente documental contra `--base` ejecuta solo Escaneo. La clasificación incluye los archivos nuevos no ignorados y usa la misma regla que el job `cambios` de GitHub en `solo-docs.txt`. Un diff vacío o un error de clasificación mantienen la selección de jobs. `--completo` fuerza los seis jobs y se usa por separado de `--solo` y `--actualizar-capturas`. La regeneración explícita de capturas sigue ejecutando Catálogo.
