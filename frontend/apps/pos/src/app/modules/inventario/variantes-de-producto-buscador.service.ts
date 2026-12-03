@@ -1,9 +1,11 @@
 import { cantidadANumero } from '@nianva/ui-format';
 import { Injectable, inject } from '@angular/core';
-import { BuscadorDeHijos, EntidadBuscable } from '@nianva/ui-shared';
+import { BuscadorDeHijos } from '@nianva/ui-shared';
 import { Observable, map } from 'rxjs';
 
 import { ProductoService } from '@nianva/domain-inventario';
+
+import { VarianteDeProductoBuscable } from '../../core/buscadores-entidad.tokens';
 
 /**
  * "Hijos" de un producto = sus variantes. La etiqueta es el `nombre` armado
@@ -13,15 +15,17 @@ import { ProductoService } from '@nianva/domain-inventario';
  * producto-variantes.
  */
 @Injectable({ providedIn: 'root' })
-export class VariantesDeProductoBuscadorService extends BuscadorDeHijos<EntidadBuscable> {
+export class VariantesDeProductoBuscadorService extends BuscadorDeHijos<VarianteDeProductoBuscable> {
   private readonly productoService = inject(ProductoService);
 
-  hijosDe(productoId: number): Observable<EntidadBuscable[]> {
+  hijosDe(productoId: number): Observable<VarianteDeProductoBuscable[]> {
     return this.productoService.obtener(productoId).pipe(
       map(({ producto }) =>
         (producto.variantes ?? []).map((variante) => ({
           id: variante.id,
           nombre: variante.nombre ?? `Variante #${variante.id}`,
+          atributos: variante.atributos,
+          codigo: variante.codigo_barras,
           stock_actual: variante.stock_actual === undefined ? undefined : cantidadANumero(variante.stock_actual),
         })),
       ),

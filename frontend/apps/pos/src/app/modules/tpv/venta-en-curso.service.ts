@@ -5,6 +5,7 @@ import { CuponValidacion } from '@nianva/domain-tpv';
 import { aCentavos } from '@nianva/ui-format';
 
 import { BloqueoSesionService } from '../../auth/bloqueo-sesion.service';
+import type { VistaCatalogoVenta } from './catalogo-venta/catalogo-venta.component';
 import { LineasVentaAlmacen } from './lineas-producto/lineas-venta-almacen';
 
 /**
@@ -19,6 +20,7 @@ export class VentaEnCursoService extends LineasVentaAlmacen {
   private readonly bloqueo = inject(BloqueoSesionService);
   private ultimoUsuarioId: number | null = null;
 
+  readonly vistaCatalogoElegida = signal<VistaCatalogoVenta | null>(null);
   readonly clienteId = signal<string | null>(null);
   readonly listaPrecioId = signal<number | null>(null);
   readonly cuponCodigo = signal('');
@@ -75,6 +77,7 @@ export class VentaEnCursoService extends LineasVentaAlmacen {
   }
 
   limpiar(): void {
+    this.vistaCatalogoElegida.set(null);
     this.reiniciar();
     this.clienteId.set(null);
     this.listaPrecioId.set(null);

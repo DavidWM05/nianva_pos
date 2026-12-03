@@ -1,0 +1,93 @@
+<section [attr.data-vista]="vista()">
+  <ui-select-filtro
+    ariaLabel="Vista del catálogo"
+    [todas]="false"
+    [opciones]="vistas"
+    [ngModel]="vista()"
+    (ngModelChange)="vistaElegida.set($event)"
+  />
+
+  @if (vista() === 'express') {
+    <div role="grid" aria-label="Captura express">
+      <div role="row">
+        <div role="gridcell" tabindex="0"
+        (keydown)="activarExpress($event)" (click)="buscarEnExpress.emit()">
+          Buscar o escanear producto
+        </div>
+      </div>
+    </div>
+  } @else {
+    <ui-form-actions>
+      <ui-campo #buscarCampo etiqueta="Filtrar catálogo">
+        <input type="search" [id]="buscarCampo.controlId()" [value]="busqueda()" (input)="buscar($any($event.target).value)" />
+      </ui-campo>
+      <ui-select-filtro ariaLabel="Categoría" [opciones]="categorias()" [ngModel]="categoria()"
+        (ngModelChange)="filtrar($event, departamento(), existencia())" />
+      <ui-select-filtro ariaLabel="Departamento" [opciones]="departamentos()" [ngModel]="departamento()"
+        (ngModelChange)="filtrar(categoria(), $event, existencia())" />
+      <label>
+        <input type="checkbox" [checked]="existencia()" (change)="filtrar(categoria(), departamento(), $any($event.target).checked)" />
+        Con existencia
+      </label>
+    </ui-form-actions>
+    @let estado = resultado();
+    @switch (estado.estado) {
+      @case ('cargando') {
+        <div uiTarjetas [disposicion]="vista() === 'lista' ? 'lista' : 'resumen'" aria-label="Cargando productos">
+          @for (hueco of [1, 2, 3]; track hueco) {
+            <ui-skeleton forma="bloque" alto="5rem" />
+          }
+        </div>
+      }
+      @case ('error') {
+        <ui-alert tono="peligro">{{ estado.mensaje }}</ui-alert>
+        <button type="button" matButton="outlined" (click)="reintentar()">Reintentar</button>
+      }
+      @case ('listo') {
+        @if (estado.pagina.data.length === 0) {
+          <ui-empty mensaje="No hay productos que coincidan." />
+        } @else {
+          <div uiTarjetas [disposicion]="vista() === 'lista' ? 'lista' : 'resumen'"
+            role="grid" aria-label="Productos del catálogo">
+            @for (producto of estado.pagina.data; track producto.id; let indice = $index) {
+              <div uiTarjeta role="row">
+              <div class="catalogo__producto" role="gridcell"
+                [attr.tabindex]="activo(producto.id, idsVisibles()) ? 0 : -1"
+                [attr.aria-selected]="activo(producto.id, idsVisibles())"
+                (focus)="enfocar(producto.id)"
+                (keydown)="navegar($event, indice, producto.id)"
+                (click)="elegir(producto.id)">
+                @if (mostrarImagen(producto.imagen_url)) {
+                  <img [src]="producto.imagen_url" [width]="vista() === 'lista' ? 48 : 110" alt="" (error)="ocultarImagen(producto.imagen_url)" />
+                }
+                <strong class="ui-tarjeta__titulo">{{ producto.nombre }}</strong>
+                @if (configuracion().densidad === 'compacta') {
+                  <div class="ui-tarjeta__pie">
+                    <span>{{ producto.precio_venta | dinero }}</span>
+                    @if (configuracion().mostrar_existencias && producto.stock_total !== undefined) {
+                      <span>Existencia total: {{ producto.stock_total | cantidad }}</span>
+                    }
+                  </div>
+                } @else {
+                  <dl uiDatos>
+                    <dt>Precio</dt><dd>{{ producto.precio_venta | dinero }}</dd>
+                    @if (configuracion().mostrar_existencias && producto.stock_total !== undefined) {
+                      <dt>Existencia total</dt><dd>{{ producto.stock_total | cantidad }}</dd>
+                    }
+                  </dl>
+                }
+              </div>
+              </div>
+            }
+          </div>
+          @if (estado.pagina.total > filas) {
+            <ui-form-actions>
+              <button type="button" matButton [disabled]="primeraFila() === 0" (click)="primeraFila.update(retroceder)">Anterior</button>
+              <button type="button" matButton [disabled]="primeraFila() + filas >= estado.pagina.total" (click)="primeraFila.update(avanzar)">Siguiente</button>
+            </ui-form-actions>
+          }
+        }
+      }
+    }
+  }
+</section>

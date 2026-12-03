@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import type { VarianteAtributo } from '@nianva/domain-inventario';
 import { BuscadorDeHijos, BuscadorEntidad, EntidadBuscable } from '@nianva/ui-shared';
 
 /**
@@ -11,7 +12,11 @@ import { BuscadorDeHijos, BuscadorEntidad, EntidadBuscable } from '@nianva/ui-sh
  * solo app.config.ts conecta ambos lados.
  */
 export const BUSCADOR_PRODUCTO = new InjectionToken<BuscadorEntidad>('BUSCADOR_PRODUCTO');
-export const BUSCADOR_VARIANTE_DE_PRODUCTO = new InjectionToken<BuscadorDeHijos<EntidadBuscable>>(
+export interface VarianteDeProductoBuscable extends EntidadBuscable {
+  atributos?: VarianteAtributo[];
+  codigo?: string | null;
+}
+export const BUSCADOR_VARIANTE_DE_PRODUCTO = new InjectionToken<BuscadorDeHijos<VarianteDeProductoBuscable>>(
   'BUSCADOR_VARIANTE_DE_PRODUCTO',
 );
 export const BUSCADOR_CATEGORIA = new InjectionToken<BuscadorEntidad>('BUSCADOR_CATEGORIA');

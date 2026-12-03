@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import type { PresentacionCatalogo } from '../catalogo-venta/catalogo-venta.component';
 import { ALMACEN_LINEAS_VENTA, LineasVentaAlmacen } from './lineas-venta-almacen';
 import { BuscadorLineaProductoComponent } from './buscador-linea-producto.component';
 import { EditorLineasProductoComponent } from './editor-lineas-producto.component';
@@ -36,6 +37,7 @@ export type { LineaProductoEnCarrito, LineasProductoCambio } from './lineas-prod
   providers: [LineasVentaAlmacen],
 })
 export class LineasProductoComponent implements OnChanges {
+  @Input() catalogo: PresentacionCatalogo | undefined;
   @Input() presentacionesHabilitadas = false;
   @Input() mostrarEditor = true;
   /** DAT-08: ulid del cliente. */
@@ -111,6 +113,10 @@ export class LineasProductoComponent implements OnChanges {
 
   protected get varianteSeleccionadaId() {
     return this.buscadorRef.varianteSeleccionadaId;
+  }
+
+  elegirDelCatalogo(id: number): void {
+    this.buscadorRef.elegirDelCatalogo(id);
   }
 
   onProductoSeleccionado(id: number | null): void {
