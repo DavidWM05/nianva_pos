@@ -6,15 +6,23 @@ import { Sesion, SesionActualService } from '@nianva/domain-sesion';
 import { ToastService } from '@nianva/ui-feedback';
 import { assert, describe, expect, it, vi } from 'vitest';
 
-import avanzado from '@nianva/domain-sesion/fixtures/avanzado.json';
-import basico from '@nianva/domain-sesion/fixtures/basico.json';
-import pro from '@nianva/domain-sesion/fixtures/pro.json';
+import avanzadoJson from '@nianva/domain-sesion/fixtures/avanzado.json';
+import basicoJson from '@nianva/domain-sesion/fixtures/basico.json';
+import proJson from '@nianva/domain-sesion/fixtures/pro.json';
 import { appRoutes } from '../app.routes';
 import { configurarBaseApi, urlApi } from '../core/api-config';
 import { erroresInterceptor } from '../core/errores.interceptor';
 import { NUCLEO_NAV_GROUPS } from '../modules/modules.config';
 import { AuthStateService } from './auth-state.service';
 import { SesionEntrePestanasService } from './sesion-entre-pestanas.service';
+
+function conTpv<T extends { data: { tpv: unknown } }>(fixture: T) {
+  return { ...fixture, data: { ...fixture.data, tpv: fixture.data.tpv as Sesion['tpv'] } };
+}
+
+const avanzado = conTpv(avanzadoJson);
+const basico = conTpv(basicoJson);
+const pro = conTpv(proJson);
 
 const MENU_BASICO = [
   'inventario', 'categorias', 'departamentos', 'atributos', 'unidades-medida', 'listas-precio',

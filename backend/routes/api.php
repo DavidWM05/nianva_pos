@@ -8,6 +8,7 @@ use App\Modules\Apartados\Http\Controllers\ImpresoAbonoController;
 use App\Modules\Auditoria\Http\Controllers\AuditoriaController;
 use App\Modules\Auditoria\Http\Controllers\AuditoriaGlobalController;
 use App\Modules\Configuracion\Http\Controllers\ConfiguracionController;
+use App\Modules\Configuracion\Http\Controllers\ConfiguracionTpvController;
 use App\Modules\Configuracion\Http\Controllers\PerfilGiroController;
 use App\Modules\Cotizaciones\Http\Controllers\CotizacionController;
 use App\Modules\Crm\Http\Controllers\ClienteController;
@@ -111,6 +112,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/terminales/{terminal}', [TerminalController::class, 'show'])->whereNumber('terminal');
             Route::put('/terminales/{terminal}', [TerminalController::class, 'update'])->whereNumber('terminal');
             Route::delete('/terminales/{terminal}', [TerminalController::class, 'destroy'])->whereNumber('terminal');
+            Route::get('/terminales/{terminal}/configuracion-tpv', [ConfiguracionTpvController::class, 'showTerminal'])->whereNumber('terminal');
+            Route::put('/terminales/{terminal}/configuracion-tpv', [ConfiguracionTpvController::class, 'updateTerminal'])->whereNumber('terminal');
+            Route::delete('/terminales/{terminal}/configuracion-tpv', [ConfiguracionTpvController::class, 'destroyTerminal'])->whereNumber('terminal');
+            Route::post('/terminales/{terminal}/configuracion-tpv/copiar', [ConfiguracionTpvController::class, 'copiarTerminal'])->whereNumber('terminal');
         });
 
         Route::get('/configuracion-seguridad', [ConfiguracionSeguridadController::class, 'show'])
@@ -355,6 +360,8 @@ Route::middleware('auth:sanctum')->group(function () {
         // estos ajustes.
         Route::get('/configuracion', [ConfiguracionController::class, 'show'])->middleware('permiso:configuracion.editar');
         Route::put('/configuracion', [ConfiguracionController::class, 'update'])->middleware('permiso:configuracion.editar');
+        Route::get('/configuracion/tpv', [ConfiguracionTpvController::class, 'show'])->middleware('permiso:configuracion.ver');
+        Route::put('/configuracion/tpv', [ConfiguracionTpvController::class, 'update'])->middleware('permiso:configuracion.editar');
         // ARQ-07: perfiles de giro (datos) y aplicar uno al tenant.
         Route::get('/perfiles-giro', [PerfilGiroController::class, 'catalogo'])->middleware('permiso:configuracion.editar');
         Route::put('/configuracion/perfil-giro', [PerfilGiroController::class, 'update'])->middleware('permiso:configuracion.editar');

@@ -171,6 +171,30 @@
             "zona_horaria": "America/Mexico_City"
         },
         "paleta": "nianva",
+        "tpv": {
+            "perfil_operativo": "general",
+            "vista_catalogo": "cuadricula",
+            "densidad": "comoda",
+            "formato_impresion": "80mm",
+            "mostrar_imagenes": true,
+            "mostrar_sku": true,
+            "mostrar_existencias": true,
+            "modo_tactil": false,
+            "ancho_carrito": 34,
+            "impresion_automatica": false,
+            "mostrar_confirmacion": true,
+            "sonidos_activos": false,
+            "metodo_pago_predeterminado_id": null,
+            "atributos_visibles": [],
+            "herramientas": [
+                "consulta_precio",
+                "descuentos",
+                "devoluciones",
+                "historial",
+                "caja",
+                "bloqueo"
+            ]
+        },
         "licencia": {
             "estado": "sin_licencia",
             "modo_operativo": "operativa",

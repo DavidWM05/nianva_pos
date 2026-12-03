@@ -2889,6 +2889,677 @@
             }
         ]
     },
+    "configuracion_tpv_atributos_tenant": {
+        "columnas": [
+            {
+                "nombre": "atributo_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "configuracion_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "orden",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "tpv_atributo_configuracion_tpv_tenant_unico",
+                "columnas": [
+                    "tenant_id",
+                    "configuracion_id",
+                    "atributo_id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "atributo_id"
+                ],
+                "tabla_foranea": "atributos",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "configuracion_id"
+                ],
+                "tabla_foranea": "configuracion_tpv_tenant",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
+    "configuracion_tpv_atributos_terminal": {
+        "columnas": [
+            {
+                "nombre": "atributo_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "configuracion_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "orden",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "tpv_atributo_configuracion_tpv_terminal_unico",
+                "columnas": [
+                    "tenant_id",
+                    "configuracion_id",
+                    "atributo_id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "atributo_id"
+                ],
+                "tabla_foranea": "atributos",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "configuracion_id"
+                ],
+                "tabla_foranea": "configuracion_tpv_terminal",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
+    "configuracion_tpv_herramientas_tenant": {
+        "columnas": [
+            {
+                "nombre": "configuracion_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "herramienta",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "orden",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "tpv_herramienta_configuracion_tpv_tenant_unica",
+                "columnas": [
+                    "tenant_id",
+                    "configuracion_id",
+                    "herramienta"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "configuracion_id"
+                ],
+                "tabla_foranea": "configuracion_tpv_tenant",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
+    "configuracion_tpv_herramientas_terminal": {
+        "columnas": [
+            {
+                "nombre": "configuracion_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "herramienta",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "orden",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "tpv_herramienta_configuracion_tpv_terminal_unica",
+                "columnas": [
+                    "tenant_id",
+                    "configuracion_id",
+                    "herramienta"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "configuracion_id"
+                ],
+                "tabla_foranea": "configuracion_tpv_terminal",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
+    "configuracion_tpv_tenant": {
+        "columnas": [
+            {
+                "nombre": "ancho_carrito",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "campos_personalizados",
+                "tipo": "integer",
+                "nullable": false,
+                "default": "'0'"
+            },
+            {
+                "nombre": "created_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "densidad",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "formato_impresion",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "impresion_automatica",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "metodo_pago_predeterminado_id",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "modo_tactil",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "mostrar_confirmacion",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "mostrar_existencias",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "mostrar_imagenes",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "mostrar_sku",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "perfil_operativo",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "sonidos_activos",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "updated_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "vista_catalogo",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "configuracion_tpv_tenant_tenant_id_unique",
+                "columnas": [
+                    "tenant_id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "metodo_pago_predeterminado_id"
+                ],
+                "tabla_foranea": "metodos_pago",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "set null"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
+    "configuracion_tpv_terminal": {
+        "columnas": [
+            {
+                "nombre": "ancho_carrito",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "atributos_personalizados",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "created_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "densidad",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "formato_impresion",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "herramientas_personalizadas",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "impresion_automatica",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "metodo_pago_predeterminado_id",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "modo_tactil",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "mostrar_confirmacion",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "mostrar_existencias",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "mostrar_imagenes",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "mostrar_sku",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "perfil_operativo",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "sonidos_activos",
+                "tipo": "tinyint",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "terminal_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "updated_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "vista_catalogo",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "configuracion_tpv_terminal_tenant_id_terminal_id_unique",
+                "columnas": [
+                    "tenant_id",
+                    "terminal_id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "metodo_pago_predeterminado_id"
+                ],
+                "tabla_foranea": "metodos_pago",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "set null"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id",
+                    "terminal_id"
+                ],
+                "tabla_foranea": "terminales",
+                "columnas_foraneas": [
+                    "tenant_id",
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
     "cotizacion_detalles": {
         "columnas": [
             {
@@ -10074,6 +10745,14 @@
             {
                 "nombre": "primary",
                 "columnas": [
+                    "id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "terminales_tenant_id_criterio_tpv",
+                "columnas": [
+                    "tenant_id",
                     "id"
                 ],
                 "unico": true
