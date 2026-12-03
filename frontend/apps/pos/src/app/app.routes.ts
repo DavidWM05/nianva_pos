@@ -1,6 +1,8 @@
 import { Route, UrlSegment, UrlSegmentGroup, UrlTree } from '@angular/router';
 
 import { authGuard, capacidadGuard, requiereSesionGuard } from './auth/auth.guard';
+import { BUSCADOR_CLIENTE } from './core/buscadores-entidad.tokens';
+import { ClienteActivoBuscadorService } from './modules/crm/cliente-activo-buscador.service';
 import { ITEM_FUNCION_NO_INCLUIDA } from './modules/modules.config';
 import { atributosDeVarianteResolver } from './modules/inventario/atributos-de-variante.resolver';
 
@@ -463,6 +465,8 @@ export const appRoutes: Route[] = [
           { path: '', pathMatch: 'full', redirectTo: 'venta' },
           {
             path: 'venta',
+            // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
+            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
             data: { breadcrumb: 'Venta' },
             loadComponent: () => import('./modules/tpv/pages/venta/venta.component').then((m) => m.VentaComponent),
           },
@@ -510,6 +514,8 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'nuevo',
+            // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
+            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
             title: 'Nuevo apartado',
             data: { breadcrumb: 'Nuevo apartado' },
             loadComponent: () =>
@@ -519,6 +525,8 @@ export const appRoutes: Route[] = [
           },
           {
             path: ':id',
+            // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
+            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
             title: 'Detalle de apartado',
             data: { breadcrumb: 'Detalle' },
             loadComponent: () =>

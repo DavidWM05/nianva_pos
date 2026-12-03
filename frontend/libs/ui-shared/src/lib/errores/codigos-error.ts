@@ -12,6 +12,7 @@ export const CODIGOS_ERROR = [
   'caja_no_abierta',
   'caja_ya_abierta',
   'caja_ya_cerrada',
+  'cliente_inactivo',
   'cliente_sistema',
   'conflicto',
   'contenido_demasiado_grande',

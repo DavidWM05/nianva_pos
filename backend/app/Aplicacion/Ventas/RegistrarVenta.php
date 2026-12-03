@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Aplicacion\Ventas;
 
 use App\Aplicacion\Caja\CajaDeTerminal;
+use App\Aplicacion\Clientes\ExigirClienteActivo;
 use App\Aplicacion\Folios\Folios;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Aplicacion\Supervisor\Supervisor;
@@ -136,6 +137,7 @@ class RegistrarVenta
             $autorizacion,
             $terminal,
         ) {
+            ExigirClienteActivo::ejecutar($tenantId, $clienteId);
             $caja = CajaDeTerminal::bloquearAbierta($usuario, $terminal);
             $notaCredito = null;
             $totalEstimado = round($subtotal - $descuentoManual - $descuentoCupon, 2);
