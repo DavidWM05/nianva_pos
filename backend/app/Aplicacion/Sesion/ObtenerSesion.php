@@ -6,6 +6,7 @@ namespace App\Aplicacion\Sesion;
 
 use App\Aplicacion\Planes\CuotasPlan;
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use App\Modules\Configuracion\Services\ConfiguracionTpvEfectiva;
 use App\Modules\Configuracion\Support\PerfilesGiro;
 use App\Modules\Nucleo\Dtos\SesionDto;
 use App\Modules\Nucleo\Http\Middleware\ModuloActivo;
@@ -37,6 +38,7 @@ class ObtenerSesion
         private readonly Planes $planes,
         private readonly CuotasPlan $cuotas,
         private readonly EstadoLicenciaPos $estadoLicencia,
+        private readonly ConfiguracionTpvEfectiva $configuracionTpv,
     ) {}
 
     public function ejecutar(Usuario $usuario, ?Session $sesion = null, bool $iniciarPrueba = false): SesionDto
@@ -56,6 +58,7 @@ class ObtenerSesion
 
         return new SesionDto(
             usuario: $usuario,
+            tpv: $tenantId === null ? null : $this->configuracionTpv->paraSesion($tenantId, $terminal?->id),
             terminal: $terminal === null ? null : ['id' => $terminal->id, 'nombre' => $terminal->nombre, 'sucursal_id' => $terminal->sucursal_id],
             sucursal: $sucursal === null ? null : ['id' => $sucursal->id, 'nombre' => $sucursal->nombre],
             permisos: $usuario->nombresPermisos(),

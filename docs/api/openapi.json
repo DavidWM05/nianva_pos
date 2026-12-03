@@ -2819,6 +2819,264 @@
                 }
             }
         },
+        "/terminales/{terminal}/configuracion-tpv": {
+            "get": {
+                "operationId": "configuracionTpv.showTerminal",
+                "tags": [
+                    "ConfiguracionTpv"
+                ],
+                "parameters": [
+                    {
+                        "name": "terminal",
+                        "in": "path",
+                        "required": true,
+                        "description": "The terminal ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ConfiguracionTpvResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ConfiguracionTpvResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "configuracionTpv.updateTerminal",
+                "tags": [
+                    "ConfiguracionTpv"
+                ],
+                "parameters": [
+                    {
+                        "name": "terminal",
+                        "in": "path",
+                        "required": true,
+                        "description": "The terminal ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardarConfiguracionTpvTerminalRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ConfiguracionTpvResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ConfiguracionTpvResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "configuracionTpv.destroyTerminal",
+                "tags": [
+                    "ConfiguracionTpv"
+                ],
+                "parameters": [
+                    {
+                        "name": "terminal",
+                        "in": "path",
+                        "required": true,
+                        "description": "The terminal ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/terminales/{terminal}/configuracion-tpv/copiar": {
+            "post": {
+                "operationId": "configuracionTpv.copiarTerminal",
+                "tags": [
+                    "ConfiguracionTpv"
+                ],
+                "parameters": [
+                    {
+                        "name": "terminal",
+                        "in": "path",
+                        "required": true,
+                        "description": "The terminal ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CopiarConfiguracionTpvRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ConfiguracionTpvResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ConfiguracionTpvResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/configuracion/tpv": {
+            "get": {
+                "operationId": "configuracionTpv.show",
+                "tags": [
+                    "ConfiguracionTpv"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ConfiguracionTpvResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ConfiguracionTpvResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "configuracionTpv.update",
+                "tags": [
+                    "ConfiguracionTpv"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardarConfiguracionTpvRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ConfiguracionTpvResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ConfiguracionTpvResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/caja/consolidado": {
             "get": {
                 "operationId": "consolidadoCaja.show",
@@ -17725,6 +17983,124 @@
                 ],
                 "title": "ConfiguracionTenantResource"
             },
+            "ConfiguracionTpvResource": {
+                "type": "object",
+                "properties": {
+                    "perfil_operativo": {
+                        "type": "string",
+                        "enum": [
+                            "retail",
+                            "tecnico",
+                            "rapida",
+                            "medida",
+                            "general"
+                        ]
+                    },
+                    "vista_catalogo": {
+                        "type": "string",
+                        "enum": [
+                            "cuadricula",
+                            "lista",
+                            "express"
+                        ]
+                    },
+                    "densidad": {
+                        "type": "string",
+                        "enum": [
+                            "comoda",
+                            "compacta"
+                        ]
+                    },
+                    "mostrar_imagenes": {
+                        "type": "boolean"
+                    },
+                    "mostrar_sku": {
+                        "type": "boolean"
+                    },
+                    "mostrar_existencias": {
+                        "type": "boolean"
+                    },
+                    "modo_tactil": {
+                        "type": "boolean"
+                    },
+                    "ancho_carrito": {
+                        "type": "integer"
+                    },
+                    "formato_impresion": {
+                        "type": "string",
+                        "enum": [
+                            "58mm",
+                            "80mm",
+                            "carta"
+                        ]
+                    },
+                    "impresion_automatica": {
+                        "type": "boolean"
+                    },
+                    "mostrar_confirmacion": {
+                        "type": "boolean"
+                    },
+                    "sonidos_activos": {
+                        "type": "boolean"
+                    },
+                    "metodo_pago_predeterminado_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "atributos_visibles": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "herramientas": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "consulta_precio",
+                                "descuentos",
+                                "devoluciones",
+                                "historial",
+                                "caja",
+                                "bloqueo"
+                            ]
+                        }
+                    },
+                    "origen": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "string",
+                            "enum": [
+                                "giro",
+                                "negocio",
+                                "terminal"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "perfil_operativo",
+                    "vista_catalogo",
+                    "densidad",
+                    "mostrar_imagenes",
+                    "mostrar_sku",
+                    "mostrar_existencias",
+                    "modo_tactil",
+                    "ancho_carrito",
+                    "formato_impresion",
+                    "impresion_automatica",
+                    "mostrar_confirmacion",
+                    "sonidos_activos",
+                    "metodo_pago_predeterminado_id",
+                    "atributos_visibles",
+                    "herramientas",
+                    "origen"
+                ],
+                "title": "ConfiguracionTpvResource"
+            },
             "ConfirmTwoFactorRequest": {
                 "type": "object",
                 "properties": {
@@ -17833,6 +18209,18 @@
                     "metodo_pago_id"
                 ],
                 "title": "ConvertirCotizacionRequest"
+            },
+            "CopiarConfiguracionTpvRequest": {
+                "type": "object",
+                "properties": {
+                    "terminal_origen_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "terminal_origen_id"
+                ],
+                "title": "CopiarConfiguracionTpvRequest"
             },
             "CorteConsolidadoCajaResource": {
                 "type": "object",
@@ -19426,6 +19814,14 @@
                 ],
                 "title": "CuponResource"
             },
+            "DensidadTpv": {
+                "type": "string",
+                "enum": [
+                    "comoda",
+                    "compacta"
+                ],
+                "title": "DensidadTpv"
+            },
             "Departamento": {
                 "type": "object",
                 "properties": {
@@ -19947,6 +20343,15 @@
                 ],
                 "title": "FechaConsolidadoCajaRequest"
             },
+            "FormatoImpresionTpv": {
+                "type": "string",
+                "enum": [
+                    "58mm",
+                    "80mm",
+                    "carta"
+                ],
+                "title": "FormatoImpresionTpv"
+            },
             "GastoResource": {
                 "type": "object",
                 "properties": {
@@ -20212,6 +20617,192 @@
                     "nombre"
                 ],
                 "title": "GuardarClienteRequest"
+            },
+            "GuardarConfiguracionTpvRequest": {
+                "type": "object",
+                "properties": {
+                    "ancho_carrito": {
+                        "type": "integer",
+                        "minimum": 28,
+                        "maximum": 44
+                    },
+                    "metodo_pago_predeterminado_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "atributos_visibles": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "uniqueItems": true
+                    },
+                    "herramientas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HerramientaTpv"
+                        },
+                        "uniqueItems": true
+                    },
+                    "perfil_operativo": {
+                        "$ref": "#/components/schemas/PerfilOperativoTpv"
+                    },
+                    "vista_catalogo": {
+                        "$ref": "#/components/schemas/VistaCatalogoTpv"
+                    },
+                    "densidad": {
+                        "$ref": "#/components/schemas/DensidadTpv"
+                    },
+                    "formato_impresion": {
+                        "$ref": "#/components/schemas/FormatoImpresionTpv"
+                    },
+                    "mostrar_imagenes": {
+                        "type": "boolean"
+                    },
+                    "mostrar_sku": {
+                        "type": "boolean"
+                    },
+                    "mostrar_existencias": {
+                        "type": "boolean"
+                    },
+                    "modo_tactil": {
+                        "type": "boolean"
+                    },
+                    "impresion_automatica": {
+                        "type": "boolean"
+                    },
+                    "mostrar_confirmacion": {
+                        "type": "boolean"
+                    },
+                    "sonidos_activos": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "GuardarConfiguracionTpvRequest"
+            },
+            "GuardarConfiguracionTpvTerminalRequest": {
+                "type": "object",
+                "properties": {
+                    "ancho_carrito": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 28,
+                        "maximum": 44
+                    },
+                    "metodo_pago_predeterminado_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "atributos_visibles": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "integer"
+                        },
+                        "uniqueItems": true
+                    },
+                    "herramientas": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/HerramientaTpv"
+                        },
+                        "uniqueItems": true
+                    },
+                    "perfil_operativo": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/PerfilOperativoTpv"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "vista_catalogo": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VistaCatalogoTpv"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "densidad": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DensidadTpv"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "formato_impresion": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/FormatoImpresionTpv"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "mostrar_imagenes": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "mostrar_sku": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "mostrar_existencias": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "modo_tactil": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "impresion_automatica": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "mostrar_confirmacion": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "sonidos_activos": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    }
+                },
+                "title": "GuardarConfiguracionTpvTerminalRequest"
             },
             "GuardarCuponRequest": {
                 "type": "object",
@@ -20717,6 +21308,18 @@
                     "tipo"
                 ],
                 "title": "GuardarUnidadMedidaRequest"
+            },
+            "HerramientaTpv": {
+                "type": "string",
+                "enum": [
+                    "consulta_precio",
+                    "descuentos",
+                    "devoluciones",
+                    "historial",
+                    "caja",
+                    "bloqueo"
+                ],
+                "title": "HerramientaTpv"
             },
             "ImpresoAbonoResource": {
                 "type": "object",
@@ -22166,6 +22769,17 @@
                 ],
                 "title": "PerfilGiroResource"
             },
+            "PerfilOperativoTpv": {
+                "type": "string",
+                "enum": [
+                    "retail",
+                    "tecnico",
+                    "rapida",
+                    "medida",
+                    "general"
+                ],
+                "title": "PerfilOperativoTpv"
+            },
             "Permiso": {
                 "type": "object",
                 "properties": {
@@ -23366,6 +23980,114 @@
                     "paleta": {
                         "$ref": "#/components/schemas/Paleta"
                     },
+                    "tpv": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "perfil_operativo": {
+                                "type": "string",
+                                "enum": [
+                                    "retail",
+                                    "tecnico",
+                                    "rapida",
+                                    "medida",
+                                    "general"
+                                ]
+                            },
+                            "vista_catalogo": {
+                                "type": "string",
+                                "enum": [
+                                    "cuadricula",
+                                    "lista",
+                                    "express"
+                                ]
+                            },
+                            "densidad": {
+                                "type": "string",
+                                "enum": [
+                                    "comoda",
+                                    "compacta"
+                                ]
+                            },
+                            "mostrar_imagenes": {
+                                "type": "boolean"
+                            },
+                            "mostrar_sku": {
+                                "type": "boolean"
+                            },
+                            "mostrar_existencias": {
+                                "type": "boolean"
+                            },
+                            "modo_tactil": {
+                                "type": "boolean"
+                            },
+                            "ancho_carrito": {
+                                "type": "integer"
+                            },
+                            "formato_impresion": {
+                                "type": "string",
+                                "enum": [
+                                    "58mm",
+                                    "80mm",
+                                    "carta"
+                                ]
+                            },
+                            "impresion_automatica": {
+                                "type": "boolean"
+                            },
+                            "mostrar_confirmacion": {
+                                "type": "boolean"
+                            },
+                            "sonidos_activos": {
+                                "type": "boolean"
+                            },
+                            "metodo_pago_predeterminado_id": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "atributos_visibles": {
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                }
+                            },
+                            "herramientas": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "consulta_precio",
+                                        "descuentos",
+                                        "devoluciones",
+                                        "historial",
+                                        "caja",
+                                        "bloqueo"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "perfil_operativo",
+                            "vista_catalogo",
+                            "densidad",
+                            "mostrar_imagenes",
+                            "mostrar_sku",
+                            "mostrar_existencias",
+                            "modo_tactil",
+                            "ancho_carrito",
+                            "formato_impresion",
+                            "impresion_automatica",
+                            "mostrar_confirmacion",
+                            "sonidos_activos",
+                            "metodo_pago_predeterminado_id",
+                            "atributos_visibles",
+                            "herramientas"
+                        ]
+                    },
                     "licencia": {
                         "type": [
                             "object",
@@ -23461,6 +24183,7 @@
                     "modulos_activos",
                     "regional",
                     "paleta",
+                    "tpv",
                     "licencia",
                     "perfil_giro"
                 ],
@@ -24082,6 +24805,15 @@
                     "es_venta_sombra"
                 ],
                 "title": "VentaResource"
+            },
+            "VistaCatalogoTpv": {
+                "type": "string",
+                "enum": [
+                    "cuadricula",
+                    "lista",
+                    "express"
+                ],
+                "title": "VistaCatalogoTpv"
             }
         },
         "responses": {

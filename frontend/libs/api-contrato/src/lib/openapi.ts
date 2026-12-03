@@ -517,6 +517,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/terminales/{terminal}/configuracion-tpv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["configuracionTpv.showTerminal"];
+        put: operations["configuracionTpv.updateTerminal"];
+        post?: never;
+        delete: operations["configuracionTpv.destroyTerminal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/terminales/{terminal}/configuracion-tpv/copiar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["configuracionTpv.copiarTerminal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/configuracion/tpv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["configuracionTpv.show"];
+        put: operations["configuracionTpv.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/caja/consolidado": {
         parameters: {
             query?: never;
@@ -2984,6 +3032,31 @@ export interface components {
             codigo_barras_automatico: boolean;
             perfil_giro: string | null;
         };
+        /** ConfiguracionTpvResource */
+        ConfiguracionTpvResource: {
+            /** @enum {string} */
+            perfil_operativo: "retail" | "tecnico" | "rapida" | "medida" | "general";
+            /** @enum {string} */
+            vista_catalogo: "cuadricula" | "lista" | "express";
+            /** @enum {string} */
+            densidad: "comoda" | "compacta";
+            mostrar_imagenes: boolean;
+            mostrar_sku: boolean;
+            mostrar_existencias: boolean;
+            modo_tactil: boolean;
+            ancho_carrito: number;
+            /** @enum {string} */
+            formato_impresion: "58mm" | "80mm" | "carta";
+            impresion_automatica: boolean;
+            mostrar_confirmacion: boolean;
+            sonidos_activos: boolean;
+            metodo_pago_predeterminado_id: number | null;
+            atributos_visibles: number[];
+            herramientas: ("consulta_precio" | "descuentos" | "devoluciones" | "historial" | "caja" | "bloqueo")[];
+            origen: {
+                [key: string]: "giro" | "negocio" | "terminal";
+            };
+        };
         /** ConfirmTwoFactorRequest */
         ConfirmTwoFactorRequest: {
             code: string;
@@ -3008,6 +3081,10 @@ export interface components {
         /** ConvertirCotizacionRequest */
         ConvertirCotizacionRequest: {
             metodo_pago_id: number;
+        };
+        /** CopiarConfiguracionTpvRequest */
+        CopiarConfiguracionTpvRequest: {
+            terminal_origen_id: number;
         };
         /** CorteConsolidadoCajaResource */
         CorteConsolidadoCajaResource: {
@@ -3369,6 +3446,11 @@ export interface components {
             fecha_fin: string | null;
             activo: boolean;
         };
+        /**
+         * DensidadTpv
+         * @enum {string}
+         */
+        DensidadTpv: "comoda" | "compacta";
         /** Departamento */
         Departamento: {
             id: number;
@@ -3495,6 +3577,11 @@ export interface components {
             /** Format: date */
             fecha_operativa: string;
         };
+        /**
+         * FormatoImpresionTpv
+         * @enum {string}
+         */
+        FormatoImpresionTpv: "58mm" | "80mm" | "carta";
         /** GastoResource */
         GastoResource: {
             /** @description DAT-08: el identificador público es el ulid. */
@@ -3567,6 +3654,42 @@ export interface components {
             /** Format: email */
             correo?: string | null;
             direccion?: string | null;
+        };
+        /** GuardarConfiguracionTpvRequest */
+        GuardarConfiguracionTpvRequest: {
+            ancho_carrito?: number;
+            metodo_pago_predeterminado_id?: number | null;
+            atributos_visibles?: number[];
+            herramientas?: components["schemas"]["HerramientaTpv"][];
+            perfil_operativo?: components["schemas"]["PerfilOperativoTpv"];
+            vista_catalogo?: components["schemas"]["VistaCatalogoTpv"];
+            densidad?: components["schemas"]["DensidadTpv"];
+            formato_impresion?: components["schemas"]["FormatoImpresionTpv"];
+            mostrar_imagenes?: boolean;
+            mostrar_sku?: boolean;
+            mostrar_existencias?: boolean;
+            modo_tactil?: boolean;
+            impresion_automatica?: boolean;
+            mostrar_confirmacion?: boolean;
+            sonidos_activos?: boolean;
+        };
+        /** GuardarConfiguracionTpvTerminalRequest */
+        GuardarConfiguracionTpvTerminalRequest: {
+            ancho_carrito?: number | null;
+            metodo_pago_predeterminado_id?: number | null;
+            atributos_visibles?: number[] | null;
+            herramientas?: components["schemas"]["HerramientaTpv"][] | null;
+            perfil_operativo?: components["schemas"]["PerfilOperativoTpv"] | null;
+            vista_catalogo?: components["schemas"]["VistaCatalogoTpv"] | null;
+            densidad?: components["schemas"]["DensidadTpv"] | null;
+            formato_impresion?: components["schemas"]["FormatoImpresionTpv"] | null;
+            mostrar_imagenes?: boolean | null;
+            mostrar_sku?: boolean | null;
+            mostrar_existencias?: boolean | null;
+            modo_tactil?: boolean | null;
+            impresion_automatica?: boolean | null;
+            mostrar_confirmacion?: boolean | null;
+            sonidos_activos?: boolean | null;
         };
         /** GuardarCuponRequest */
         GuardarCuponRequest: {
@@ -3684,6 +3807,11 @@ export interface components {
             /** @enum {string} */
             tipo: "entero" | "fraccionario";
         };
+        /**
+         * HerramientaTpv
+         * @enum {string}
+         */
+        HerramientaTpv: "consulta_precio" | "descuentos" | "devoluciones" | "historial" | "caja" | "bloqueo";
         /** ImpresoAbonoResource */
         ImpresoAbonoResource: {
             encabezado: {
@@ -4021,6 +4149,11 @@ export interface components {
             categorias: string[];
             modulos_sugeridos: string[];
         };
+        /**
+         * PerfilOperativoTpv
+         * @enum {string}
+         */
+        PerfilOperativoTpv: "retail" | "tecnico" | "rapida" | "medida" | "general";
         /** Permiso */
         Permiso: {
             id: number;
@@ -4325,6 +4458,27 @@ export interface components {
                 zona_horaria: string;
             };
             paleta: components["schemas"]["Paleta"];
+            tpv: {
+                /** @enum {string} */
+                perfil_operativo: "retail" | "tecnico" | "rapida" | "medida" | "general";
+                /** @enum {string} */
+                vista_catalogo: "cuadricula" | "lista" | "express";
+                /** @enum {string} */
+                densidad: "comoda" | "compacta";
+                mostrar_imagenes: boolean;
+                mostrar_sku: boolean;
+                mostrar_existencias: boolean;
+                modo_tactil: boolean;
+                ancho_carrito: number;
+                /** @enum {string} */
+                formato_impresion: "58mm" | "80mm" | "carta";
+                impresion_automatica: boolean;
+                mostrar_confirmacion: boolean;
+                sonidos_activos: boolean;
+                metodo_pago_predeterminado_id: number | null;
+                atributos_visibles: number[];
+                herramientas: ("consulta_precio" | "descuentos" | "devoluciones" | "historial" | "caja" | "bloqueo")[];
+            } | null;
             licencia: {
                 /** @enum {string} */
                 estado: "sin_licencia" | "activa" | "prueba" | "vencida" | "revocada";
@@ -4492,6 +4646,11 @@ export interface components {
             }[];
             detalles?: components["schemas"]["VentaLineaResource"][];
         };
+        /**
+         * VistaCatalogoTpv
+         * @enum {string}
+         */
+        VistaCatalogoTpv: "cuadricula" | "lista" | "express";
     };
     responses: {
         /** @description Unauthenticated */
@@ -4575,9 +4734,11 @@ export type ClienteResource = components['schemas']['ClienteResource'];
 export type CodigoVentaResource = components['schemas']['CodigoVentaResource'];
 export type ConfiguracionSeguridadResource = components['schemas']['ConfiguracionSeguridadResource'];
 export type ConfiguracionTenantResource = components['schemas']['ConfiguracionTenantResource'];
+export type ConfiguracionTpvResource = components['schemas']['ConfiguracionTpvResource'];
 export type ConfirmTwoFactorRequest = components['schemas']['ConfirmTwoFactorRequest'];
 export type ConsolidadoCajaResource = components['schemas']['ConsolidadoCajaResource'];
 export type ConvertirCotizacionRequest = components['schemas']['ConvertirCotizacionRequest'];
+export type CopiarConfiguracionTpvRequest = components['schemas']['CopiarConfiguracionTpvRequest'];
 export type CorteConsolidadoCajaResource = components['schemas']['CorteConsolidadoCajaResource'];
 export type CotizacionDetalleResource = components['schemas']['CotizacionDetalleResource'];
 export type CotizacionResource = components['schemas']['CotizacionResource'];
@@ -4604,6 +4765,7 @@ export type CrmInteraccionResource = components['schemas']['CrmInteraccionResour
 export type CuentaCobrarResource = components['schemas']['CuentaCobrarResource'];
 export type CuentaPagarResource = components['schemas']['CuentaPagarResource'];
 export type CuponResource = components['schemas']['CuponResource'];
+export type DensidadTpv = components['schemas']['DensidadTpv'];
 export type Departamento = components['schemas']['Departamento'];
 export type DepartamentoResource = components['schemas']['DepartamentoResource'];
 export type DesbloquearSesionRequest = components['schemas']['DesbloquearSesionRequest'];
@@ -4614,6 +4776,7 @@ export type EmitirGiftCardRequest = components['schemas']['EmitirGiftCardRequest
 export type EmpleadoResource = components['schemas']['EmpleadoResource'];
 export type EnviarCampanaRequest = components['schemas']['EnviarCampanaRequest'];
 export type FechaConsolidadoCajaRequest = components['schemas']['FechaConsolidadoCajaRequest'];
+export type FormatoImpresionTpv = components['schemas']['FormatoImpresionTpv'];
 export type GastoResource = components['schemas']['GastoResource'];
 export type GenerarNominaRequest = components['schemas']['GenerarNominaRequest'];
 export type GiftCardResource = components['schemas']['GiftCardResource'];
@@ -4621,6 +4784,8 @@ export type GuardarAtributoRequest = components['schemas']['GuardarAtributoReque
 export type GuardarAtributoValorRequest = components['schemas']['GuardarAtributoValorRequest'];
 export type GuardarCategoriaRequest = components['schemas']['GuardarCategoriaRequest'];
 export type GuardarClienteRequest = components['schemas']['GuardarClienteRequest'];
+export type GuardarConfiguracionTpvRequest = components['schemas']['GuardarConfiguracionTpvRequest'];
+export type GuardarConfiguracionTpvTerminalRequest = components['schemas']['GuardarConfiguracionTpvTerminalRequest'];
 export type GuardarCuponRequest = components['schemas']['GuardarCuponRequest'];
 export type GuardarDepartamentoRequest = components['schemas']['GuardarDepartamentoRequest'];
 export type GuardarInsumoStockRequest = components['schemas']['GuardarInsumoStockRequest'];
@@ -4635,6 +4800,7 @@ export type GuardarRolRequest = components['schemas']['GuardarRolRequest'];
 export type GuardarSucursalRequest = components['schemas']['GuardarSucursalRequest'];
 export type GuardarTerminalRequest = components['schemas']['GuardarTerminalRequest'];
 export type GuardarUnidadMedidaRequest = components['schemas']['GuardarUnidadMedidaRequest'];
+export type HerramientaTpv = components['schemas']['HerramientaTpv'];
 export type ImpresoAbonoResource = components['schemas']['ImpresoAbonoResource'];
 export type ImpresoCorteResource = components['schemas']['ImpresoCorteResource'];
 export type ImpresoVentaLineaResource = components['schemas']['ImpresoVentaLineaResource'];
@@ -4658,6 +4824,7 @@ export type Paleta = components['schemas']['Paleta'];
 export type PedidoItemResource = components['schemas']['PedidoItemResource'];
 export type PedidoResource = components['schemas']['PedidoResource'];
 export type PerfilGiroResource = components['schemas']['PerfilGiroResource'];
+export type PerfilOperativoTpv = components['schemas']['PerfilOperativoTpv'];
 export type Permiso = components['schemas']['Permiso'];
 export type PlanPagoResource = components['schemas']['PlanPagoResource'];
 export type PresentacionResource = components['schemas']['PresentacionResource'];
@@ -4687,6 +4854,7 @@ export type UsuarioResource = components['schemas']['UsuarioResource'];
 export type ValidarCuponRequest = components['schemas']['ValidarCuponRequest'];
 export type VentaLineaResource = components['schemas']['VentaLineaResource'];
 export type VentaResource = components['schemas']['VentaResource'];
+export type VistaCatalogoTpv = components['schemas']['VistaCatalogoTpv'];
 export type ResponseAuthenticationException = components['responses']['AuthenticationException'];
 export type ResponseValidationException = components['responses']['ValidationException'];
 export type ResponseModelNotFoundException = components['responses']['ModelNotFoundException'];
@@ -5971,6 +6139,171 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "configuracionTpv.showTerminal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The terminal ID */
+                terminal: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ConfiguracionTpvResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConfiguracionTpvResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "configuracionTpv.updateTerminal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The terminal ID */
+                terminal: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GuardarConfiguracionTpvTerminalRequest"];
+            };
+        };
+        responses: {
+            /** @description `ConfiguracionTpvResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConfiguracionTpvResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "configuracionTpv.destroyTerminal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The terminal ID */
+                terminal: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "configuracionTpv.copiarTerminal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The terminal ID */
+                terminal: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopiarConfiguracionTpvRequest"];
+            };
+        };
+        responses: {
+            /** @description `ConfiguracionTpvResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConfiguracionTpvResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "configuracionTpv.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ConfiguracionTpvResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConfiguracionTpvResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "configuracionTpv.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GuardarConfiguracionTpvRequest"];
+            };
+        };
+        responses: {
+            /** @description `ConfiguracionTpvResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConfiguracionTpvResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
         };
     };

@@ -59,6 +59,11 @@ class UlidEnTransaccionalesTest extends TestCase
      * @var array<string, list<string>>
      */
     private const SIN_ULID = [
+        'Configuración del TPV por negocio y terminal; preferencias y listas, sin transacciones de venta' => [
+            'configuracion_tpv_tenant', 'configuracion_tpv_terminal',
+            'configuracion_tpv_atributos_tenant', 'configuracion_tpv_atributos_terminal',
+            'configuracion_tpv_herramientas_tenant', 'configuracion_tpv_herramientas_terminal',
+        ],
         'EXENTOS (ARQ-10): módulos congelados; D-1 los deja fuera de DAT-08' => [
             'pedidos', 'pedido_items', 'nominas', 'nomina_detalles', 'prestamos', 'prestamo_pagos',
             'loyalty_transacciones', 'crm_interacciones',

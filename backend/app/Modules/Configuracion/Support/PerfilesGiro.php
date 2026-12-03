@@ -9,7 +9,7 @@ namespace App\Modules\Configuracion\Support;
  * codigo. Cada archivo define atributos con sus valores, unidades, categorias semilla y modulos
  * sugeridos. Configuracion solo los lee: crearlos en el catalogo es de App\Aplicacion.
  *
- * @phpstan-type Perfil array{clave: string, nombre: string, atributos: list<array{nombre: string, valores: list<string>}>, unidades: list<array{nombre: string, abreviatura: string, tipo: string}>, categorias: list<string>, modulos_sugeridos: list<string>}
+ * @phpstan-type Perfil array{clave: string, nombre: string, atributos: list<array{nombre: string, valores: list<string>}>, unidades: list<array{nombre: string, abreviatura: string, tipo: string}>, categorias: list<string>, modulos_sugeridos: list<string>, tpv: array{perfil_operativo: string, vista_catalogo: string, densidad: string}}
  */
 final class PerfilesGiro
 {
@@ -22,6 +22,11 @@ final class PerfilesGiro
         foreach (glob(dirname(__DIR__).'/PerfilesGiro/*.php') ?: [] as $archivo) {
             /** @var Perfil $perfil */
             $perfil = require $archivo;
+            foreach (array_intersect_key(CamposConfiguracionTpv::ENUMS, array_flip(['perfil_operativo', 'vista_catalogo', 'densidad'])) as $campo => $enum) {
+                if ($enum::tryFrom($perfil['tpv'][$campo]) === null) {
+                    throw new \UnexpectedValueException("Valor de TPV inválido para {$campo} en {$archivo}.");
+                }
+            }
             $perfiles[] = $perfil;
         }
         usort($perfiles, fn (array $a, array $b) => $a['clave'] === self::PREDETERMINADO ? -1 : ($b['clave'] === self::PREDETERMINADO ? 1 : strcmp($a['nombre'], $b['nombre'])));

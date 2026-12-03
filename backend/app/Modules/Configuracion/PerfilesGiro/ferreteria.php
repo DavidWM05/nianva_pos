@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 // ARQ-07: perfil de giro como datos. Agregar un giro es agregar un archivo como este.
 return [
+    'tpv' => [
+        'perfil_operativo' => 'tecnico',
+        'vista_catalogo' => 'lista',
+        'densidad' => 'compacta',
+    ],
     'clave' => 'ferreteria',
     'nombre' => 'Ferretería',
     'atributos' => [

@@ -338,6 +338,115 @@ export const LIMITES = {
       }
     }
   },
+  "/terminales/{terminal}/configuracion-tpv": {
+    "put": {
+      "ancho_carrito": {
+        "requerido": false,
+        "minimum": 28,
+        "maximum": 44
+      },
+      "metodo_pago_predeterminado_id": {
+        "requerido": false
+      },
+      "atributos_visibles": {
+        "requerido": false
+      },
+      "herramientas": {
+        "requerido": false
+      },
+      "perfil_operativo": {
+        "requerido": false
+      },
+      "vista_catalogo": {
+        "requerido": false
+      },
+      "densidad": {
+        "requerido": false
+      },
+      "formato_impresion": {
+        "requerido": false
+      },
+      "mostrar_imagenes": {
+        "requerido": false
+      },
+      "mostrar_sku": {
+        "requerido": false
+      },
+      "mostrar_existencias": {
+        "requerido": false
+      },
+      "modo_tactil": {
+        "requerido": false
+      },
+      "impresion_automatica": {
+        "requerido": false
+      },
+      "mostrar_confirmacion": {
+        "requerido": false
+      },
+      "sonidos_activos": {
+        "requerido": false
+      }
+    }
+  },
+  "/terminales/{terminal}/configuracion-tpv/copiar": {
+    "post": {
+      "terminal_origen_id": {
+        "requerido": true
+      }
+    }
+  },
+  "/configuracion/tpv": {
+    "put": {
+      "ancho_carrito": {
+        "requerido": false,
+        "minimum": 28,
+        "maximum": 44
+      },
+      "metodo_pago_predeterminado_id": {
+        "requerido": false
+      },
+      "atributos_visibles": {
+        "requerido": false
+      },
+      "herramientas": {
+        "requerido": false
+      },
+      "perfil_operativo": {
+        "requerido": false
+      },
+      "vista_catalogo": {
+        "requerido": false
+      },
+      "densidad": {
+        "requerido": false
+      },
+      "formato_impresion": {
+        "requerido": false
+      },
+      "mostrar_imagenes": {
+        "requerido": false
+      },
+      "mostrar_sku": {
+        "requerido": false
+      },
+      "mostrar_existencias": {
+        "requerido": false
+      },
+      "modo_tactil": {
+        "requerido": false
+      },
+      "impresion_automatica": {
+        "requerido": false
+      },
+      "mostrar_confirmacion": {
+        "requerido": false
+      },
+      "sonidos_activos": {
+        "requerido": false
+      }
+    }
+  },
   "/caja/consolidado": {
     "post": {
       "fecha_operativa": {

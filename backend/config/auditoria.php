@@ -3,6 +3,12 @@
 declare(strict_types=1);
 
 use App\Modules\Apartados\Models\Apartado;
+use App\Modules\Configuracion\Models\AtributoTpvTenant;
+use App\Modules\Configuracion\Models\AtributoTpvTerminal;
+use App\Modules\Configuracion\Models\ConfiguracionTpvTenant;
+use App\Modules\Configuracion\Models\ConfiguracionTpvTerminal;
+use App\Modules\Configuracion\Models\HerramientaTpvTenant;
+use App\Modules\Configuracion\Models\HerramientaTpvTerminal;
 use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Models\Cliente;
 use App\Modules\CrmAvanzado\Models\CrmInteraccion;
@@ -149,6 +155,12 @@ return [
     ],
 
     'auditables' => [
+        ConfiguracionTpvTenant::class,
+        ConfiguracionTpvTerminal::class,
+        AtributoTpvTenant::class,
+        AtributoTpvTerminal::class,
+        HerramientaTpvTenant::class,
+        HerramientaTpvTerminal::class,
         Presentacion::class,
         Usuario::class,
         Terminal::class,
