@@ -21,7 +21,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { AtajosTecladoComponent, AtajoTeclado } from '@nianva/ui-actions';
-import { SkeletonComponent } from '@nianva/ui-feedback';
+import { ConfirmDialogService, SkeletonComponent } from '@nianva/ui-feedback';
 import { FormActionsComponent, PantallaService, TactilComponent } from '@nianva/ui-layout';
 import {
   BtnEnviarComponent,
@@ -104,6 +104,8 @@ export class VentaComponent implements OnInit {
   private readonly cuponValidacionService = inject(CuponValidacionService);
   private readonly notaCreditoService = inject(NotaCreditoService);
   private readonly toast = inject(ToastService);
+  private readonly confirmar = inject(ConfirmDialogService);
+  private confirmandoDescarte = false;
   private readonly supervisor = inject(AutorizacionSupervisorService);
   private readonly preferenciaTicket = inject(PreferenciaTicketService);
   /** UI-12: el ticket de la venta recién registrada, con el ancho de papel de esta terminal. */
@@ -117,6 +119,8 @@ export class VentaComponent implements OnInit {
   @ViewChild(LineasProductoComponent)
   private lineasProductoRef!: LineasProductoComponent;
   @ViewChild(LineasPagoComponent) private lineasPagoRef!: LineasPagoComponent;
+  @ViewChild('abrirCarritoBoton', { read: ElementRef }) private abrirCarritoRef?: ElementRef<HTMLButtonElement>;
+  @ViewChild('cerrarCarritoBoton', { read: ElementRef }) private cerrarCarritoRef?: ElementRef<HTMLButtonElement>;
   @ViewChild('confirmacion') private confirmacionRef?: ElementRef<HTMLElement>;
   private readonly injector = inject(Injector);
   protected readonly pantalla = inject(PantallaService);
@@ -135,6 +139,11 @@ export class VentaComponent implements OnInit {
   private readonly ventaEnCurso = inject(VentaEnCursoService);
   private readonly accionesEspacio = inject(AccionesEspacioVentaService);
   protected readonly configuracionTpv = computed(() => this.sesionActual.sesion()?.tpv ?? undefined);
+  protected readonly anchoCarrito = computed(() => {
+    const ancho = this.configuracionTpv()?.ancho_carrito ?? 34;
+    const { minimum, maximum } = limitesDe('/terminales/{terminal}/configuracion-tpv', 'put').ancho_carrito;
+    return `${Math.max(minimum, Math.min(maximum, ancho))}%`;
+  });
   protected readonly vistaCatalogoElegida = this.ventaEnCurso.vistaCatalogoElegida;
   protected readonly clientesConcedidos = computed(() => this.featureDisponible('clientes'));
   protected readonly ofertasConcedidas = computed(() => this.featureDisponible('cupones_promociones_mayoreo'));
@@ -205,7 +214,17 @@ export class VentaComponent implements OnInit {
   // solo computed() centraliza la condicion real, y mensajeBloqueo()
   // explica cual falta mientras el usuario captura (regla de "feedback en
   // caliente", no solo al someter).
-  protected readonly puedeRegistrar = computed(() => this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido());
+  protected readonly estadoCotizacion = this.ventaEnCurso.estadoCotizacion;
+  protected readonly descuentosDeLineas = this.ventaEnCurso.descuentosDeLineas;
+  protected readonly avisoRecotizacion = this.ventaEnCurso.avisoRecotizacion;
+  protected readonly errorCotizacion = this.ventaEnCurso.errorCotizacion;
+
+  private readonly cotizacionBloqueada = computed(() => {
+    const estado = this.estadoCotizacion();
+    return estado === 'cotizando' || estado === 'error' || estado === 'existencia_insuficiente';
+  });
+
+  protected readonly puedeRegistrar = computed(() => !this.cotizacionBloqueada() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido());
   protected readonly mensajeBloqueo = computed<string | null>(() => {
     if (this.itemsActuales().length === 0)
       return 'Agrega al menos un producto al carrito.';
@@ -213,6 +232,8 @@ export class VentaComponent implements OnInit {
       return 'Selecciona un cliente para continuar.';
     if (!this.descuentoValido())
       return 'El descuento debe estar entre $0 y el subtotal.';
+    if (this.estadoCotizacion() === 'cotizando') return 'Actualizando la cotización.';
+    if (this.cotizacionBloqueada()) return this.errorCotizacion() ?? 'Revisa la cotización para continuar.';
     if (!this.pagoCuadra()) return 'El pago todavía no cuadra con el total.';
     return null;
   });
@@ -225,9 +246,6 @@ export class VentaComponent implements OnInit {
     return sesion?.plan === undefined || sesion.modulos_activos.includes(modulo);
   }
   constructor() {
-    effect(() => {
-      if (this.ventaAngosta() && this.ventaEnCurso.lineas().length > 0) this.carritoAbierto.set(true);
-    });
     effect(() => {
       if (this.ventaEnCurso.lineas().length === 0) return;
       this.itemsActuales.set(this.ventaEnCurso.itemsActuales());
@@ -336,9 +354,35 @@ export class VentaComponent implements OnInit {
   onEditorQuitar(indice: number): void { this.ventaEnCurso.quitarLinea(indice); this.ventaEnCurso.cuponAplicado.set(null); }
   onListaPrecio(id: number | null): void { this.ventaEnCurso.listaPrecioId.set(id); }
   focusBuscador(): void { this.lineasProductoRef?.focusBuscador(); }
+  protected cobrarDesdeResumen(): void {
+    if (!this.carritoAbierto()) {
+      this.abrirCarrito();
+      return;
+    }
+    this.intentarCobrar();
+  }
+
+  protected abrirCarrito(): void {
+    this.carritoAbierto.set(true);
+    afterNextRender(() => this.cerrarCarritoRef?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected cerrarCarrito(): void {
+    this.carritoAbierto.set(false);
+    afterNextRender(() => this.abrirCarritoRef?.nativeElement.focus(), { injector: this.injector });
+  }
+
   cancelarLinea(): void { this.lineasProductoRef?.cancelarLineaEnCurso(); }
-  cancelarVenta(): void {
-    if (this.itemsActuales().length === 0) return;
+  async cancelarVenta(): Promise<void> {
+    if (this.itemsActuales().length === 0 || this.confirmandoDescarte || this.registrando()) return;
+    this.confirmandoDescarte = true;
+    const descartar = await this.confirmar.confirm({
+      header: 'Descartar venta',
+      message: 'Se quitarán las líneas capturadas de esta venta.',
+      acceptLabel: 'Descartar',
+      severity: 'danger',
+    }).finally(() => { this.confirmandoDescarte = false; });
+    if (!descartar || this.registrando()) return;
     this.ventaEnCurso.limpiar();
     this.lineasPagoRef?.reiniciar();
     this.itemsActuales.set([]);
@@ -420,7 +464,7 @@ export class VentaComponent implements OnInit {
   }
   private reiniciarCarrito(): void {
     this.ventaEnCurso.limpiar();
-    this.lineasPagoRef.reiniciar();
+    this.lineasPagoRef?.reiniciar();
     this.subtotal.set(0);
     this.itemsActuales.set([]);
     this.carritoAbierto.set(false);
