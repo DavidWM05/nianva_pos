@@ -124,6 +124,9 @@ Route → middleware permiso:* → FormRequest → Controller → Action / Servi
 - Toda entidad raíz tiene vistas dedicadas: `/modulo`, `/modulo/nuevo`, `/modulo/:id`. El modal
   (`p-dialog`) es solo para sub-recursos anidados sin lista ni detalle propios.
 - `RecordTabsComponent` (`nucleo-record-tabs`) es obligatorio en toda vista de registro.
+- Shell (UI-21): solo dos marcos, el shell administrativo (`ui-shell` + `apps/pos/src/app/shell`) y el
+  espacio de venta `/tpv/venta`. Ninguna pantalla arma su barra lateral o superior; la navegación
+  usa los tokens `superficie-navegacion-*` y no muestra controles que aún no funcionan.
 - Estados de carga (UI-18): skeleton con la forma del contenido en la primera carga, nunca un
   texto "Cargando…" suelto; el botón que envía muestra indicador y queda deshabilitado.
 - Una pantalla de listado nueva se crea con el generador (UI-09):

@@ -383,6 +383,55 @@ mueven a la lib nueva que corresponda.
   `frontend/tools/generadores/ui-registro`.
 - **Desde:** revisión visual UI-19.
 
+### UI-21 · Shell y navegación
+- **Regla:**
+  - la app tiene dos marcos y solo dos:
+    - el **shell administrativo**: `ui-shell` (`libs/ui/layout`), compuesto en
+      `apps/pos/src/app/shell` con la barra lateral, las migas, el menú de usuario y los avisos
+      de licencia. Lo usan todas las rutas con menú, también las del TPV que no son la venta
+      (`/tpv/ventas`, su detalle y la caja);
+    - el **espacio de venta** (`/tpv/venta`): maquetación propia, fuera de UI-19. Lleva barra de
+      acciones vertical, catálogo al centro, carrito fijo a la derecha y barra superior de
+      contexto, sin la barra lateral administrativa. No reemplaza al shell en ninguna otra ruta;
+  - una pantalla no arma su propia barra lateral ni su propia barra superior;
+  - **superficies de navegación:** la barra lateral administrativa y la barra de acciones del
+    TPV usan los mismos tokens `superficie-navegacion-*` (fondo, texto, texto suave, borde,
+    fondo y texto del activo, fondo al pasar el puntero y foco), definidos en `tokens.json`
+    para claro y oscuro:
+    - son oscuras en ambos temas;
+    - el estado activo sale del primario de la paleta del negocio (UI-01); el fondo y el texto
+      no cambian con la paleta;
+    - cada par texto/fondo cumple AA en las cinco paletas y en ambos temas;
+  - **barra superior**, en tres zonas:
+    - izquierda: las migas (shell) o el título del espacio (TPV);
+    - centro: un hueco reservado para el buscador global (command palette). Mientras no exista,
+      el hueco queda vacío: no se muestra un campo, un «Ctrl K» ni una campana que no hagan
+      nada;
+    - derecha: contexto y usuario. En el TPV, sucursal, terminal, estado de la caja y usuario;
+      en el shell, el menú de usuario;
+  - **opciones de navegación:** icono y texto; con la barra colapsada, solo el icono, con
+    `aria-label` y tooltip. Se filtran por permiso, módulo y concesión del plan. Ocultar una
+    opción no la autoriza: el servidor sigue siendo la autoridad (SEG-03);
+  - **responsivo (UI-04):** por debajo de `md`, la barra lateral es un panel que se abre con el
+    botón de menú, como hoy en `ui-shell`. En el TPV, catálogo y carrito pasan a paneles; el
+    total y el botón de cobrar quedan siempre visibles y no hay desplazamiento horizontal;
+  - **atajos:** el TPV conserva F2 (buscar producto), F4 y F9 (cobrar) y Esc (cancelar la
+    línea). Un atajo nuevo necesita aprobación del responsable y una prueba de conflictos.
+- **Por qué:** la propuesta del shell administrativo (Inicio, I1 a I7) y la del TPV adaptativo
+  (H5) piden una barra oscura cada una. Si cada una define sus colores, quedan dos oscuros
+  distintos y diez combinaciones de paleta y tema que revisar dos veces. Además, el buscador
+  global y las notificaciones aún no existen, y un control que no hace nada confunde al cajero.
+  La especificación completa está en `docs/ESPECIFICACION_TPV_ADAPTATIVO.md`.
+- **Verifica** (lo implementa la primera fase que agregue los tokens: H5-2 o la del shell
+  administrativo):
+  - el test de contraste de tokens y `tokens-paletas.spec.ts` cubren los pares
+    `superficie-navegacion-*` en las cinco paletas y en ambos temas;
+  - el catálogo visual (UI-14) muestra el shell y la barra de acciones del TPV a 375, 768 y
+    1280 px, en claro y oscuro;
+  - el e2e de venta a 375 px (UI-04) y los de atajos del TPV;
+  - stylelint: sin colores literales en la barra lateral ni en el espacio de venta.
+- **Desde:** UI19-H5 (H5-2, espacio de venta) y la ronda del shell administrativo (I1 a I7).
+
 ## De las 28 reglas de `estandar_ui.md` de Lite a componentes
 
 | # | Regla de Lite (sección) | En la nueva base |

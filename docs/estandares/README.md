@@ -29,7 +29,7 @@ El estado de cada regla, fase por fase, está en
 | [02_datos.md](02_datos.md) | DAT | Cantidades, dinero, fotos por línea, libros, folios, migraciones |
 | [03_seguridad.md](03_seguridad.md) | SEG | Tenant y sucursal, permisos, XSS, autorizaciones de supervisor, respaldos |
 | [04_api.md](04_api.md) | API | `/api/v1`, sobres de respuesta, errores, paginación, idempotencia |
-| [05_ui_sistema_diseno.md](05_ui_sistema_diseno.md) | UI | Tokens, temas, componentes, plantillas de pantalla y de reporte, impresos |
+| [05_ui_sistema_diseno.md](05_ui_sistema_diseno.md) | UI | Tokens, temas, componentes, plantillas de pantalla y de reporte, impresos, shell y navegación |
 | [06_proceso_y_calidad.md](06_proceso_y_calidad.md) | PRO | Tests, líneas base, encargos a DS, revisión y checklist de cierre |
 
 ## Jerarquía
@@ -179,3 +179,4 @@ Cada lección es un hecho ocurrido. Las de Lite tienen el commit o el archivo; l
 | 2026-12-02 | UI-09, API-06 | Decisión del responsable (UI-19 H6): reglas comunes de filtros de listados (búsqueda única, estado y orden por defecto, relaciones con selector, rangos, sucursal con `sucursales.todas`, filtros en la URL, «Filtros (n)» a 390) y declaración obligatoria con `Listado::aplicar()` y sus operadores; una relación ajena da cero filas |
 | 2026-12-02 | PRO-06, PRO-12 | Decisión del responsable: el tema único se mide por commit; PRO-12 nueva: trenes con pruebas dirigidas, ronda local completa en Docker (`tools/ci-local`, mismos pasos que CI) y un PR por tren o fase de 4 a 6 encargos, fusionado con Rebase and merge |
 | 2026-12-02 | PRO-12 | Los PR de solo documentación omiten cinco jobs mediante una regla común para GitHub Actions y el lanzador local. Escaneo corre siempre. |
+| 2026-12-03 | UI-21 | Nueva, aprobada por el responsable (UI-19 H5-0): dos marcos, el shell administrativo y el espacio de venta del TPV; tokens `superficie-navegacion-*` compartidos y oscuros en ambos temas; barra superior con hueco reservado para el buscador global, sin controles que no funcionen; opciones filtradas por permiso, módulo y concesión; atajos F2, F4/F9 y Esc. Especificación en `docs/ESPECIFICACION_TPV_ADAPTATIVO.md` |
