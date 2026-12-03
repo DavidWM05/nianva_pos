@@ -188,7 +188,7 @@
 
 .venta__cuerpo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(20rem, 32%);
+  grid-template-columns: minmax(0, 1fr) minmax(340px, var(--venta-carrito-ancho, 34%));
   gap: var(--nv-spacing-4);
   min-height: 0;
   flex: 1;
@@ -213,14 +213,28 @@
   display: flex;
   flex-direction: column;
   gap: var(--nv-spacing-3);
-  align-self: start;
+  min-height: 0;
   max-height: 100%;
-  overflow-y: auto;
   padding: var(--nv-spacing-3);
   border: 1px solid var(--nv-borde);
   border-radius: var(--nv-radius-md);
   background: var(--nv-superficie);
 }
+
+.venta__cabecera-carrito,
+.venta__pie-carrito,
+.venta__carrito-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-spacing-3);
+}
+
+.venta__carrito-contenido {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
 
 .venta__seccion {
   display: flex;
@@ -290,10 +304,19 @@
   }
 
   .venta__carrito {
+    display: none;
     inline-size: 100%;
     max-block-size: none;
     margin-block-start: var(--nv-spacing-3);
     border-radius: var(--nv-radius-md);
+  }
+
+  .venta__carrito--abierto {
+    display: flex;
+  }
+
+  .venta__carrito-contenido {
+    overflow-y: visible;
   }
 
   .venta__cerrar-carrito {

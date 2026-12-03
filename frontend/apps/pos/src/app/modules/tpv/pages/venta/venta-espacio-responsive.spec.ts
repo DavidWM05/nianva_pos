@@ -70,12 +70,12 @@ describe('espacio de venta responsivo', () => {
     const raiz = fixture.nativeElement as HTMLElement;
     const abrir = raiz.querySelector<HTMLButtonElement>('[aria-label="Abrir carrito"]');
     expect(abrir).not.toBeNull();
-    expect(raiz.querySelector('.venta__carrito')).toBeNull();
+    expect(raiz.querySelector('.venta__carrito')?.getAttribute('aria-hidden')).toBe('true');
 
     abrir?.click();
     fixture.detectChanges();
 
-    expect(raiz.querySelector('.venta__carrito')).not.toBeNull();
+    expect(raiz.querySelector('.venta__carrito')?.getAttribute('aria-hidden')).toBeNull();
     expect(raiz.textContent).toContain('Total:');
     expect(raiz.querySelector('[aria-label="Cerrar carrito"]')).not.toBeNull();
   });

@@ -92,6 +92,7 @@ test('tpv a 375 px: venta completa con nombre largo y montos de cinco cifras, si
   await page.getByLabel('Cantidad', { exact: true }).fill('3');
   await esTactil(page.getByRole('button', { name: /Agregar línea$/ }), 'Agregar línea');
   await page.getByRole('button', { name: /Agregar línea$/ }).click();
+  await page.getByRole('button', { name: 'Abrir carrito', exact: true }).click();
   const cantidadEnCarrito = page.getByRole('spinbutton', { name: `Cantidad de ${PRODUCTO_LARGO}`, exact: false });
   await expect(cantidadEnCarrito).toHaveValue('3');
   await expect(page.locator('.venta__total')).toContainText('$37,036.50');
