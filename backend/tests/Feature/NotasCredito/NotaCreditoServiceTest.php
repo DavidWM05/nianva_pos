@@ -9,6 +9,7 @@ use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
 use App\Modules\Inventario\Models\Proveedor;
 use App\Modules\Inventario\Services\InventarioService;
+use App\Modules\NotasCredito\Exceptions\NotaCreditoExpiradaException;
 use App\Modules\NotasCredito\Exceptions\NotaCreditoSaldoInsuficienteException;
 use App\Modules\NotasCredito\Exceptions\NotaCreditoSinSaldoException;
 use App\Modules\NotasCredito\Models\NotaCredito;
@@ -18,6 +19,7 @@ use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Tenant;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\TenantContext;
+use App\Modules\Tpv\Models\Venta;
 use App\Modules\Tpv\Services\CajaService;
 use App\Modules\Tpv\Services\VentaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -218,5 +220,55 @@ class NotaCreditoServiceTest extends TestCase
         app(TenantContext::class)->set($tenant2);
 
         $this->assertSame(0, NotaCredito::all()->count());
+    }
+
+    public function test_validar_para_pago_respeta_la_fecha_inclusiva_y_el_vencimiento_nulo(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 3)->setTime(14, 30));
+        $atributos = ['tenant_id' => $this->tenant->id, 'cliente_id' => $this->cliente->id, 'saldo_disponible' => 60];
+        $venceHoy = NotaCredito::factory()->create([...$atributos, 'fecha_expiracion' => today()]);
+        $sinFecha = NotaCredito::factory()->create([...$atributos, 'fecha_expiracion' => null]);
+        $vencida = NotaCredito::factory()->vencidaSinMarcar()->create($atributos);
+
+        foreach ([$venceHoy, $sinFecha] as $nota) {
+            $this->assertTrue($nota->is($this->service->validarParaPago($nota->id)));
+        }
+
+        $this->expectException(NotaCreditoExpiradaException::class);
+        $this->service->validarParaPago($vencida->id);
+    }
+
+    public function test_no_usa_nota_activa_vencida_ni_modifica_saldo_estado_o_usos(): void
+    {
+        $this->comprobarRechazoSinEscritura('activa');
+    }
+
+    public function test_no_usa_nota_usada_parcial_vencida_ni_modifica_saldo_estado_o_usos(): void
+    {
+        $this->comprobarRechazoSinEscritura('usada_parcial');
+    }
+
+    private function comprobarRechazoSinEscritura(string $estado): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 3)->setTime(14, 30));
+        $nota = NotaCredito::factory()->vencidaSinMarcar()->create([
+            'tenant_id' => $this->tenant->id,
+            'cliente_id' => $this->cliente->id,
+            'monto_original' => 100,
+            'saldo_disponible' => 60,
+            'estado' => $estado,
+        ]);
+        $venta = Venta::factory()->create(['tenant_id' => $this->tenant->id]);
+        $rechazada = false;
+
+        try {
+            $this->service->usarEnVentaConNota(Bloqueos04d::modelo($nota), $venta->id, 20);
+        } catch (NotaCreditoExpiradaException) {
+            $rechazada = true;
+        }
+
+        $this->assertTrue($rechazada, 'La nota vencida debe lanzar NotaCreditoExpiradaException.');
+        $this->assertDatabaseHas('notas_credito', ['id' => $nota->id, 'saldo_disponible' => 60, 'estado' => $estado]);
+        $this->assertDatabaseMissing('nota_credito_usos', ['nota_credito_id' => $nota->id]);
     }
 }

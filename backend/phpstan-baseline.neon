@@ -3049,12 +3049,6 @@ parameters:
 			path: app/Modules/NotasCredito/Http/Resources/NotaCreditoResource.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\NotasCredito\\Http\\Resources\\NotaCreditoResource\:\:\$fecha_expiracion\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/NotasCredito/Http/Resources/NotaCreditoResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\NotasCredito\\Http\\Resources\\NotaCreditoResource\:\:\$monto_original\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3123,7 +3117,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\NotasCredito\\Models\\NotaCredito\:\:\$estado\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Modules/NotasCredito/Services/NotaCreditoService.php
 
 		-

@@ -15,7 +15,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/** @property Carbon|null $fecha_expiracion */
 #[Fillable([
     'tenant_id', 'cliente_id', 'devolucion_id', 'monto_original',
     'saldo_disponible', 'fecha_expiracion', 'estado',

@@ -52,7 +52,7 @@ class NotaCreditoService
 
         $notaCreditoId = (int) $notaCredito->getKey();
 
-        if ($notaCredito->estado === 'expirada') {
+        if ($this->estaVencida($notaCredito)) {
             throw new NotaCreditoExpiradaException($notaCreditoId);
         }
 
@@ -105,7 +105,7 @@ class NotaCreditoService
     {
         $notaCreditoId = (int) $notaCredito->getKey();
 
-        if ($notaCredito->estado === 'expirada') {
+        if ($this->estaVencida($notaCredito)) {
             throw new NotaCreditoExpiradaException($notaCreditoId);
         }
 
@@ -114,6 +114,14 @@ class NotaCreditoService
         }
 
         return $notaCredito;
+    }
+
+    private function estaVencida(NotaCredito $notaCredito): bool
+    {
+        $fechaExpiracion = $notaCredito->fecha_expiracion;
+
+        return $notaCredito->estado === 'expirada'
+            || ($fechaExpiracion !== null && $fechaExpiracion->lt(today()));
     }
 
     /** El modelo recibido debe haberse leído con bloqueo en la Action llamadora. */

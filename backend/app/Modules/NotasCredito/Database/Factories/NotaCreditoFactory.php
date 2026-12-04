@@ -72,4 +72,11 @@ class NotaCreditoFactory extends Factory
             'fecha_expiracion' => now()->subDay()->toDateString(),
         ]);
     }
+
+    public function vencidaSinMarcar(): static
+    {
+        return $this->state(fn () => [
+            'fecha_expiracion' => today()->subDay()->toDateString(),
+        ]);
+    }
 }
