@@ -61,8 +61,10 @@ describe('caracterizacion de VentaComponent', () => {
   }
 
   async function pagar(total: number): Promise<void> {
-    const { By } = await import('@angular/platform-browser');
-    const pagos: LineasPagoComponent = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance;
+    fixture.componentInstance['abrirCobro']();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const pagos: LineasPagoComponent = fixture.componentInstance['lineasPagoRef'];
     pagos.actualizarMetodoPago(0, 1);
     pagos.actualizarMontoPago(0, total);
     fixture.detectChanges();

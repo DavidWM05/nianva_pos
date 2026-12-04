@@ -1,6 +1,5 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { NotaCreditoService } from '@nianva/domain-notas-credito';
@@ -13,7 +12,6 @@ import { BUSCADOR_CLIENTE, BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } fr
 import { ImprimirDocumentoService } from '../../core/impresos/imprimir-documento.service';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
 import { ulidDePrueba } from '../../testing/ulid-de-prueba';
-import { LineasPagoComponent } from './lineas-pago/lineas-pago.component';
 import { CajaComponent } from './pages/caja/caja.component';
 import { VentaDetalleComponent } from './pages/venta-detalle/venta-detalle.component';
 import { VentaComponent } from './pages/venta/venta.component';
@@ -78,7 +76,10 @@ describe('VentaComponent: ticket de la venta recien registrada', () => {
     fixture.detectChanges();
     fixture.componentInstance.onLineasCambio({ items: [{ variante_id: 5, cantidad: 1 }], subtotal: 150 });
     fixture.detectChanges();
-    const lineasPago = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance as LineasPagoComponent;
+    fixture.componentInstance['abrirCobro']();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const lineasPago = fixture.componentInstance['lineasPagoRef'];
     lineasPago.actualizarMetodoPago(0, 1);
     lineasPago.actualizarMontoPago(0, 150);
     fixture.detectChanges();

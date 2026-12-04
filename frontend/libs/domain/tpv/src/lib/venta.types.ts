@@ -13,6 +13,8 @@ export interface VentaMetodoPagoResumen {
   metodo_pago_id: number;
   nombre: string | null;
   monto: string;
+  efectivo_recibido?: string | null;
+  cambio?: string | null;
 }
 
 export interface VentaDetalleVariante {
@@ -83,6 +85,8 @@ export interface VentaItemPayload {
 export interface VentaPagoPayload {
   metodo_pago_id: number;
   monto: number;
+  /** B3: solo en efectivo. El servidor calcula el cambio a partir de él. */
+  efectivo_recibido?: number;
 }
 
 export interface ReporteVentasPorSucursal {

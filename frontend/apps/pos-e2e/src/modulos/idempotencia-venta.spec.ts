@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { asegurarCajaAbierta } from '../soporte/api';
-import { agregarAgua50f } from '../soporte/flujo-50f';
+import { abrirCobro50f, agregarAgua50f } from '../soporte/flujo-50f';
 import { abrirPantalla } from '../soporte/humo';
 import { iniciarSesion } from '../soporte/sesion';
 
@@ -30,6 +30,7 @@ async function capturarVenta(page: Page): Promise<void> {
   // El precio lo resuelve el servidor (cotizar): se espera a que el total deje de ser cero.
   await expect(page.locator('.venta__total')).not.toHaveText(/\$0\.00/, { timeout: 20000 });
   const total =(await page.locator('.venta__total').textContent())?.replace(/[^0-9.]/g, '') ?? '';
+  await abrirCobro50f(page);
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();
@@ -65,7 +66,8 @@ test('venta: si la respuesta se pierde, el reintento lleva la misma llave y no d
   await capturarVenta(page);
   await page.getByRole('button', { name: /Registrar venta$/ }).click();
   await expect(page.getByText('No hay conexión con el servidor.', { exact: false })).toBeVisible({ timeout: 20000 });
-  await expect(page.getByRole('heading', { name: 'Nueva venta', exact: true })).toBeVisible();
+  // UI19-H5-5 (PRO-01 autorizado): sin respuesta, la venta sigue en el cobro abierto para reintentar.
+  await expect(page.getByRole('dialog', { name: 'Cobro' })).toBeVisible();
 
   const reintento = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/v1/ventas');
   await page.getByRole('button', { name: /Registrar venta$/ }).click();

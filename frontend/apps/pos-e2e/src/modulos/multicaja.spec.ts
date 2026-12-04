@@ -3,6 +3,7 @@ import path from 'node:path';
 import { expect as comprobar, test, type Page } from '@playwright/test';
 
 import { crearSupervisor, prepararSucursalMulticaja } from '../soporte/backend';
+import { abrirCobro50f } from '../soporte/flujo-50f';
 import { iniciarSesion } from '../soporte/sesion';
 import { autorizarComoSupervisora as autorizarSupervisora, PIN_SUPERVISORA } from '../soporte/supervisor';
 
@@ -47,6 +48,7 @@ async function cobrar(page: Page): Promise<number> {
   const total = page.locator('.venta__total');
   await expect(total).toContainText(/\$[1-9]/);
   const importe = Number((await total.innerText()).replace(/[^0-9.]/g, ''));
+  await abrirCobro50f(page);
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();

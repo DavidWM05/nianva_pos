@@ -11,6 +11,11 @@ ui-modal {
   min-width: 0;
   padding: var(--nv-spacing-6);
   box-sizing: border-box;
+  // UI19-H5-5: un contenido más alto que la ventana dejaba las acciones fuera de vista y sin
+  // desplazamiento. La cabecera y las acciones quedan fijas y el cuerpo se desplaza.
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 100vh;
+  max-height: 100dvh;
 }
 
 .ui-modal__cabecera {
@@ -36,5 +41,7 @@ ui-modal {
 
 .ui-modal__cuerpo {
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
   color: var(--nv-texto);
 }

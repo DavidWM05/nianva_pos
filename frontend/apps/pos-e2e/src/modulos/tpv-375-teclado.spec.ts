@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { asegurarCajaAbierta } from '../soporte/api';
+import { abrirCobro50f } from '../soporte/flujo-50f';
 import { abrirPantalla, sinErrores, sinViolacionesSerias, vigilarErrores } from '../soporte/humo';
 import { iniciarSesion } from '../soporte/sesion';
 import { prepararProductoLargoB1 } from '../soporte/tpv-b1';
@@ -101,6 +102,7 @@ test('tpv a 375 px: venta completa con nombre largo y montos de cinco cifras, si
   await esTactil(page.getByRole('button', { name: `Quitar ${PRODUCTO_LARGO}`, exact: false }), 'quitar línea');
 
   // Pago y totales.
+  await abrirCobro50f(page);
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();
@@ -261,6 +263,7 @@ for (const tema of ['claro', 'oscuro'] as const) {
     await page.getByRole('button', { name: /Agregar línea$/ }).click();
     await expect(page.getByRole('spinbutton', { name: /Cantidad de Agua 1L/ })).toBeVisible();
 
+    await abrirCobro50f(page);
     const pagos = page.locator('nucleo-lineas-pago');
     await pagos.getByRole('combobox').first().click();
     await page.getByRole('option', { name: 'Efectivo', exact: true }).click();

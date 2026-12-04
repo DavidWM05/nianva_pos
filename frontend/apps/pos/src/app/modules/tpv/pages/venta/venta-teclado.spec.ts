@@ -10,7 +10,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BUSCADOR_CLIENTE, BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../../core/buscadores-entidad.tokens';
 import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
-import { LineasPagoComponent } from '../../lineas-pago/lineas-pago.component';
 import { LineasProductoComponent } from '../../lineas-producto/lineas-producto.component';
 import { VentaComponent } from './venta.component';
 
@@ -70,6 +69,9 @@ describe('VentaComponent (teclado y foco)', () => {
     fixture = TestBed.createComponent(VentaComponent);
     document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
+    fixture.componentInstance['abrirCobro']();
+    fixture.detectChanges();
+    await fixture.whenStable();
   }
 
   afterEach(() => {
@@ -85,7 +87,7 @@ describe('VentaComponent (teclado y foco)', () => {
     ventaService.registrar.mockReturnValue(of({ id: ulidDePrueba(7), folio: 'V-1-7', total: 200 }));
     fixture.componentInstance.onLineasCambio({ items: [{ variante_id: 5, cantidad: 2 }], subtotal: 200 });
     fixture.detectChanges();
-    const lineasPago = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance as LineasPagoComponent;
+    const lineasPago = fixture.componentInstance['lineasPagoRef'];
     lineasPago.actualizarMetodoPago(0, 1);
     lineasPago.actualizarMontoPago(0, 200);
     fixture.detectChanges();
@@ -149,7 +151,7 @@ describe('VentaComponent (teclado y foco)', () => {
     fixture.componentInstance.nuevaVenta();
     fixture.detectChanges();
     fixture.componentInstance.onLineasCambio({ items: [{ variante_id: 5, cantidad: 1 }], subtotal: 100 });
-    const lineasPago = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance as LineasPagoComponent;
+    const lineasPago = fixture.componentInstance['lineasPagoRef'];
     lineasPago.actualizarMetodoPago(0, 1);
     lineasPago.actualizarMontoPago(0, 100);
     fixture.detectChanges();

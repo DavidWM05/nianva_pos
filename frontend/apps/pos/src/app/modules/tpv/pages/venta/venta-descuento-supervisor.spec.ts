@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
 import { NotaCreditoService } from '@nianva/domain-notas-credito';
@@ -12,7 +11,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BUSCADOR_CLIENTE, BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../../core/buscadores-entidad.tokens';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 import { ulidDePrueba } from '../../../../testing/ulid-de-prueba';
-import { LineasPagoComponent } from '../../lineas-pago/lineas-pago.component';
 import { VentaComponent } from './venta.component';
 
 // Fase 4, B2 (SEG-05, API-07): descuento manual en importe, de 0 al subtotal. Arriba del margen,
@@ -105,7 +103,9 @@ describe('VentaComponent (descuento y supervisor)', () => {
     fixture.componentInstance.onLineasCambio({ items: [{ variante_id: 5, cantidad: 2 }], subtotal: 200 });
     venta().descuentoManual.set(descuento);
     fixture.detectChanges();
-    const lineasPago = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance as LineasPagoComponent;
+    fixture.componentInstance['abrirCobro']();
+    fixture.detectChanges();
+    const lineasPago = fixture.componentInstance['lineasPagoRef'];
     lineasPago.actualizarMetodoPago(0, 1);
     lineasPago.actualizarMontoPago(0, venta().total());
     fixture.detectChanges();
