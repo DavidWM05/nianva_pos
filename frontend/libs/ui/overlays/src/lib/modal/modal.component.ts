@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   TemplateRef,
   ViewEncapsulation,
   computed,
@@ -50,6 +51,9 @@ export class ModalComponent {
         this.dialogRef?.close();
       }
     });
+    // UI19-H5-5: si la vista que contiene el modal se destruye con el diálogo abierto, el overlay
+    // no puede quedar huérfano tapando la página con aria-hidden.
+    inject(DestroyRef).onDestroy(() => this.dialogRef?.close());
   }
 
   protected alEscape(evento: Event): void {

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { asegurarCajaAbierta } from '../soporte/api';
 import { codigoTotp, secretoDosFactor } from '../soporte/backend';
-import { agregarAgua50f } from '../soporte/flujo-50f';
+import { abrirCobro50f, agregarAgua50f } from '../soporte/flujo-50f';
 import { abrirPantalla, sinViolacionesSerias } from '../soporte/humo';
 import { iniciarSesion, PASSWORD } from '../soporte/sesion';
 import { PIN_SUPERVISORA, autorizarComoSupervisora, dialogoSupervisor, prepararSupervisora } from '../soporte/supervisor';
@@ -37,6 +37,7 @@ async function capturarVenta(page: Page, cantidad: number, descuento: number | n
     await page.locator('.venta__totales').getByRole('textbox', { name: /^Descuento/ }).fill(String(descuento));
     await page.keyboard.press('Tab');
   }
+  await abrirCobro50f(page);
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();

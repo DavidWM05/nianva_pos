@@ -28,10 +28,28 @@ export async function agregarAgua50f(page: Page, producto = 'Agua 1L'): Promise<
   ).toBeVisible();
 }
 
+/**
+ * UI19-H5-5: el pago vive en el modal de cobro. Lo abre con el botón «Cobrar» visible; a 375 px,
+ * el de la barra inferior primero abre el carrito, por eso se reintenta hasta ver el modal.
+ */
+export async function abrirCobro50f(page: Page): Promise<void> {
+  const cobro = page.getByRole('dialog', { name: 'Cobro' });
+  await expect(async () => {
+    if (!(await cobro.isVisible())) {
+      await page.locator('button[aria-label="Cobrar venta"]:visible').first().click();
+    }
+    await expect(cobro).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20000 });
+}
+
 export async function pagarMixto50f(
   page: Page,
   montoPorLinea: string,
 ): Promise<void> {
+  // En la venta el pago está en el modal de cobro; en otras pantallas (devoluciones) está a la vista.
+  if ((await page.locator('nucleo-lineas-pago').count()) === 0) {
+    await abrirCobro50f(page);
+  }
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();

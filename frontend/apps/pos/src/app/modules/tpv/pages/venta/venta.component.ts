@@ -23,6 +23,7 @@ import { RouterLink } from '@angular/router';
 import { AtajosTecladoComponent, AtajoTeclado } from '@nianva/ui-actions';
 import { ConfirmDialogService, SkeletonComponent } from '@nianva/ui-feedback';
 import { FormActionsComponent, PantallaService, TactilComponent } from '@nianva/ui-layout';
+import { ModalComponent } from '@nianva/ui-overlays';
 import {
   BtnEnviarComponent,
   CampoComponent,
@@ -38,8 +39,9 @@ import {
 
 import { finalize } from 'rxjs';
 import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
+import { esErrorNegocio } from '@nianva/ui-shared';
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
-import { PreferenciaTicketService } from '../../../../core/impresos/preferencia-ticket.service';
+import { AnchoTicket, PreferenciaTicketService } from '../../../../core/impresos/preferencia-ticket.service';
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 import { NotaCreditoService } from '@nianva/domain-notas-credito';
@@ -93,6 +95,7 @@ import { VentaEnCursoService } from '../../venta-en-curso.service';
     AtajosTecladoComponent,
     FormActionsComponent,
     TactilComponent,
+    ModalComponent,
   ],
   providers: [{ provide: ALMACEN_LINEAS_VENTA, useExisting: VentaEnCursoService }],
   templateUrl: './venta.component.html',
@@ -160,6 +163,7 @@ export class VentaComponent implements OnInit {
   protected readonly itemsActuales = signal<VentaItemPayload[]>([]);
   protected readonly subtotal = signal(0);
   protected readonly carritoAbierto = signal(false);
+  protected readonly cobroAbierto = signal(false);
   protected readonly ventaAngosta = computed(() => this.pantalla.ventaAngosta?.() ?? false);
   // -- Cupon --
   protected get cuponCodigo() { return this.ventaEnCurso.cuponCodigo; }
@@ -207,6 +211,14 @@ export class VentaComponent implements OnInit {
   protected readonly pagoCuadra = signal(false);
   protected readonly registrando = signal(false);
   protected readonly ventaRegistrada = signal<Venta | null>(null);
+  protected readonly recibidoEfectivo = signal<number | null>(null);
+  protected readonly montoEfectivo = signal(0);
+  protected readonly cambioEfectivo = computed(() => (this.recibidoEfectivo() ?? 0) - this.montoEfectivo());
+  protected readonly metodoPagoPredeterminadoId = computed(() => this.configuracionTpv()?.metodo_pago_predeterminado_id ?? null);
+  protected readonly saldoNotaCredito = computed(() => {
+    const nota = this.notasCreditoDisponibles().find((n) => n.id === this.notaCreditoSeleccionadaId());
+    return nota ? Math.max(0, (aCentavos(nota.saldo_disponible) - aCentavos(this.montoNotaCredito())) / 100) : 0;
+  });
   // Antes el boton "Registrar venta" solo miraba pagoCuadra() -- si el
   // cajero limpiaba el cliente despues de que el pago ya cuadraba, el
   // boton seguia habilitado pero registrarVenta() regresaba en silencio
@@ -224,7 +236,7 @@ export class VentaComponent implements OnInit {
     return estado === 'cotizando' || estado === 'error' || estado === 'existencia_insuficiente';
   });
 
-  protected readonly puedeRegistrar = computed(() => !this.cotizacionBloqueada() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido());
+  protected readonly puedeRegistrar = computed(() => !this.cotizacionBloqueada() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
   protected readonly mensajeBloqueo = computed<string | null>(() => {
     if (this.itemsActuales().length === 0)
       return 'Agrega al menos un producto al carrito.';
@@ -235,6 +247,7 @@ export class VentaComponent implements OnInit {
     if (this.estadoCotizacion() === 'cotizando') return 'Actualizando la cotización.';
     if (this.cotizacionBloqueada()) return this.errorCotizacion() ?? 'Revisa la cotización para continuar.';
     if (!this.pagoCuadra()) return 'El pago todavía no cuadra con el total.';
+    if (this.recibidoEfectivo() !== null && this.cambioEfectivo() < 0) return 'El efectivo recibido es menor que el monto en efectivo.';
     return null;
   });
   private featureDisponible(feature: string): boolean {
@@ -332,7 +345,9 @@ export class VentaComponent implements OnInit {
     }
   }
   /** Mismo gesto que el boton "Registrar venta", pero con feedback explicito si algo falta (ver mensajeBloqueo()). */
+  // H5-5: con el cobro cerrado, F4/F9 solo lo abren; registrar exige ver el cobro antes.
   protected intentarCobrar(): void {
+    if (this.itemsActuales().length > 0 && !this.cobroAbierto()) return this.abrirCobro();
     if (this.puedeRegistrar()) return this.registrarVenta();
     const motivo = this.mensajeBloqueo();
     if (motivo) this.toast.warn(motivo);
@@ -362,6 +377,15 @@ export class VentaComponent implements OnInit {
     this.intentarCobrar();
   }
 
+  protected abrirCobro(): void {
+    this.cobroAbierto.set(true);
+  }
+
+  // Cerrar no descarta nada: los pagos y el recibido siguen ahí al volver a abrir el cobro.
+  protected cerrarCobro(): void {
+    this.cobroAbierto.set(false);
+  }
+
   protected abrirCarrito(): void {
     this.carritoAbierto.set(true);
     afterNextRender(() => this.cerrarCarritoRef?.nativeElement.focus(), { injector: this.injector });
@@ -385,11 +409,16 @@ export class VentaComponent implements OnInit {
     if (!descartar || this.registrando()) return;
     this.ventaEnCurso.limpiar();
     this.lineasPagoRef?.reiniciar();
+    this.recibidoEfectivo.set(null);
     this.itemsActuales.set([]);
     this.subtotal.set(0);
     this.toast.success('Venta cancelada.');
   }
-  onPagosCambio(cambio: LineasPagoCambio): void {    this.pagosActuales.set(cambio.pagos);    this.pagoCuadra.set(cambio.cuadra && this.itemsActuales().length > 0);  }
+  onPagosCambio(cambio: LineasPagoCambio): void {
+    this.pagosActuales.set(cambio.pagos);
+    this.pagoCuadra.set(cambio.cuadra && this.itemsActuales().length > 0);
+    this.montoEfectivo.set(this.lineasPagoRef?.montoEfectivo() ?? 0);
+  }
   aplicarCupon(): void {
     const codigo = this.cuponCodigo().trim();
     if (!codigo) return;
@@ -413,7 +442,7 @@ export class VentaComponent implements OnInit {
   }
   registrarVenta(): void {
     const clienteId = this.clienteId();
-    if (!this.puedeRegistrar()) return;
+    if (!this.puedeRegistrar() || this.registrando()) return;
     this.registrando.set(true);
     const payload: VentaFormPayload = {
       ...(clienteId === null ? {} : { cliente_id: clienteId }),
@@ -439,20 +468,42 @@ export class VentaComponent implements OnInit {
       .subscribe({
         next: (venta) => {
           this.registrando.set(false);
-          this.ventaRegistrada.set(venta);
+          this.cobroAbierto.set(false);
           this.reiniciarCarrito();
+          // La impresión automática no depende de si se muestra la confirmación.
+          if (this.configuracionTpv()?.impresion_automatica && this.impresion.disponible) this.imprimirTicket(venta);
+          if (this.configuracionTpv()?.mostrar_confirmacion === false) {
+            this.toast.success(`Venta ${venta.folio ?? 'sin folio'} registrada.`);
+            this.nuevaVenta();
+            return;
+          }
+          this.ventaRegistrada.set(venta);
           // UI-17: el formulario desaparece; el foco pasa a la confirmacion en lugar de perderse.
           afterNextRender(() => this.confirmacionRef?.nativeElement.focus(), { injector: this.injector });
         },
         error: (error: HttpErrorResponse) => {
           this.registrando.set(false);
-          this.toast.error(mensajeError(error, 'No se pudo registrar la venta.'));
+          this.toast.error(esErrorNegocio(error, 'nota_credito_expirada') ? 'La nota de crédito está vencida. Elige otra o retírala.' : mensajeError(error, 'No se pudo registrar la venta.'));
         },
       });
   }
   /** Imprime el ticket desde la foto de la venta: no la registra ni la cobra otra vez. */
   imprimirTicket(venta: Venta): void {
-    this.impresion.imprimir({ tipo: 'venta', venta: venta.id }, this.preferenciaTicket.ancho()).subscribe({ error: () => undefined });
+    this.impresion.imprimir({ tipo: 'venta', venta: venta.id }, this.anchoTicket()).subscribe({
+      next: () => this.toast.success('Impresión solicitada.'),
+      error: () => this.toast.error('No se pudo solicitar la impresión.'),
+    });
+  }
+
+  private anchoTicket(): AnchoTicket {
+    const formato = this.configuracionTpv()?.formato_impresion;
+    if (formato === '58mm') return 'ticket-58';
+    if (formato === '80mm') return 'ticket-80';
+    return this.preferenciaTicket.ancho();
+  }
+
+  protected cambioDeVenta(venta: Venta): number {
+    return (venta.metodos_pago ?? []).reduce((total, pago) => total + aCentavos(pago.cambio ?? 0), 0) / 100;
   }
   nuevaVenta(): void {
     this.ventaEnCurso.limpiar();
@@ -465,6 +516,7 @@ export class VentaComponent implements OnInit {
   private reiniciarCarrito(): void {
     this.ventaEnCurso.limpiar();
     this.lineasPagoRef?.reiniciar();
+    this.recibidoEfectivo.set(null);
     this.subtotal.set(0);
     this.itemsActuales.set([]);
     this.carritoAbierto.set(false);

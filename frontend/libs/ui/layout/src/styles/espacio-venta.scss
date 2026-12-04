@@ -415,3 +415,48 @@
   gap: var(--nv-spacing-4);
 }
 
+
+/* H5-5: cobro en modal. */
+.venta__cobro {
+  position: fixed;
+  inset: 0;
+  z-index: var(--nv-z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--nv-spacing-4);
+  background: color-mix(in srgb, var(--nv-sombra) 55%, transparent);
+}
+
+.venta__cobro[hidden] {
+  display: none;
+}
+
+.venta__cobro-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nv-spacing-3);
+  inline-size: min(42rem, 100%);
+  max-block-size: calc(100dvh - var(--nv-spacing-8));
+  overflow: auto;
+  padding: var(--nv-spacing-4);
+  border: 1px solid var(--nv-borde);
+  border-radius: var(--nv-radius-lg);
+  background: var(--nv-superficie);
+  color: var(--nv-texto);
+}
+
+.venta__cobro-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nv-spacing-3);
+}
+
+.venta__cobro-cabecera h2 {
+  margin: 0;
+}
+
+.venta__cobro-resumen,
+.venta__cambio {
+  margin: 0;
+}

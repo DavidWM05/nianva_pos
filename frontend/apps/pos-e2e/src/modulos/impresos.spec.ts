@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { asegurarCajaAbierta } from '../soporte/api';
-import { agregarAgua50f } from '../soporte/flujo-50f';
+import { abrirCobro50f, agregarAgua50f } from '../soporte/flujo-50f';
 import { abrirPantalla } from '../soporte/humo';
 import { iniciarSesion } from '../soporte/sesion';
 
@@ -31,6 +31,7 @@ async function venderAgua(page: Page): Promise<{ id: string; folio: string }> {
   await agregarAgua50f(page);
   await expect(page.locator('.venta__total')).not.toHaveText(/\$0\.00/, { timeout: 20000 });
   const total = (await page.locator('.venta__total').textContent())?.replace(/[^0-9.]/g, '') ?? '';
+  await abrirCobro50f(page);
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();

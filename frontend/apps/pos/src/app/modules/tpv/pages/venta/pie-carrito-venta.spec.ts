@@ -109,7 +109,7 @@ describe('Pie del carrito de Venta', () => {
     cerrar?.click();
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(elemento.querySelector('.venta__carrito')).toBeNull();
+    expect(elemento.querySelector('.venta__carrito')?.getAttribute('aria-hidden')).toBe('true');
     expect(abrir).toBe(document.activeElement);
   });
 

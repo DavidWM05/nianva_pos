@@ -49,6 +49,10 @@ export class LineasPagoComponent implements OnInit, OnChanges {
   private readonly metodoPagoService = inject(MetodoPagoService);
 
   @Input({ required: true }) montoObjetivo!: number;
+  /** H5-5: el recibido se captura en el cobro y viaja en el pago de efectivo. */
+  @Input() efectivoRecibido: number | null = null;
+  /** H5-5: método con el que arranca el primer pago, si está en el catálogo. */
+  @Input() metodoPredeterminadoId: number | null = null;
   @Output() cambio = new EventEmitter<LineasPagoCambio>();
 
   protected readonly metodosPago = signal<MetodoPago[]>([]);
@@ -71,11 +75,18 @@ export class LineasPagoComponent implements OnInit, OnChanges {
     aCentavos(sumarDinero(...this.pagos().map(pago => pago.monto ?? 0))) / 100,
   );
   protected readonly pagoCuadra = computed(() => aCentavos(this.sumaPagos()) === aCentavos(this.montoObjetivoSignal()));
+  readonly montoEfectivo = computed(() => this.pagos().reduce((total, pago) => {
+    const metodo = this.metodosPago().find((m) => m.id === pago.metodo_pago_id);
+    return total + (metodo?.tipo === 'efectivo' ? aCentavos(pago.monto ?? 0) : 0);
+  }, 0) / 100);
 
   ngOnInit(): void {
-    this.metodoPagoService.listar().subscribe((metodos) =>
-      this.metodosPago.set(metodos.filter((m) => !METODOS_EXCLUIDOS_DE_PAGO_GENERICO.includes(m.nombre))),
-    );
+    this.metodoPagoService.listar().subscribe((metodos) => {
+      this.metodosPago.set(metodos.filter((m) => !METODOS_EXCLUIDOS_DE_PAGO_GENERICO.includes(m.nombre)));
+      this.aplicarMetodoPredeterminado();
+      // Con los métodos ya cargados se sabe cuáles pagos son en efectivo.
+      this.emitirCambio();
+    });
   }
 
   ngOnChanges(): void {
@@ -106,14 +117,40 @@ export class LineasPagoComponent implements OnInit, OnChanges {
   /** Limpia las lineas de pago -- lo llama el padre (via ViewChild) tras registrar con exito. */
   reiniciar(): void {
     this.pagos.set([{ metodo_pago_id: null, monto: null }]);
+    this.aplicarMetodoPredeterminado();
     this.emitirCambio();
   }
 
+  /** Solo toca un primer pago todavía vacío: nunca cambia lo que el cajero ya eligió. */
+  private aplicarMetodoPredeterminado(): void {
+    const id = this.metodoPredeterminadoId;
+    if (id === null || !this.metodosPago().some((m) => m.id === id)) return;
+    this.pagos.update((actuales) =>
+      actuales.length === 1 && actuales[0].metodo_pago_id === null ? [{ ...actuales[0], metodo_pago_id: id }] : actuales,
+    );
+  }
+
+  private esEfectivo(metodoPagoId: number | null): boolean {
+    return this.metodosPago().find((m) => m.id === metodoPagoId)?.tipo === 'efectivo';
+  }
+
   private emitirCambio(): void {
+    const completos = this.pagos().filter(
+      (p): p is { metodo_pago_id: number; monto: number } => p.metodo_pago_id !== null && p.monto !== null,
+    );
+    // El recibido es uno solo para todo el efectivo: va en el primer pago en efectivo, menos lo que
+    // cubren los demás pagos en efectivo. Así el cambio que calcula el servidor no se duplica.
+    const primeroEnEfectivo = completos.findIndex((p) => this.esEfectivo(p.metodo_pago_id));
+    const recibidoDelPrimero =
+      this.efectivoRecibido === null || primeroEnEfectivo < 0
+        ? null
+        : (aCentavos(this.efectivoRecibido) - aCentavos(this.montoEfectivo()) + aCentavos(completos[primeroEnEfectivo].monto)) / 100;
     this.cambio.emit({
-      pagos: this.pagos()
-        .filter((p): p is { metodo_pago_id: number; monto: number } => p.metodo_pago_id !== null && p.monto !== null)
-        .map((p) => ({ metodo_pago_id: p.metodo_pago_id, monto: p.monto })),
+      pagos: completos.map((p, indice) => ({
+        metodo_pago_id: p.metodo_pago_id,
+        monto: p.monto,
+        ...(indice === primeroEnEfectivo && recibidoDelPrimero !== null ? { efectivo_recibido: recibidoDelPrimero } : {}),
+      })),
       cuadra: this.pagoCuadra(),
       suma: this.sumaPagos(),
     });

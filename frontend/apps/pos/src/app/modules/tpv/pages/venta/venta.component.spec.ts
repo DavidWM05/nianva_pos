@@ -70,6 +70,9 @@ describe('VentaComponent', () => {
 
     fixture = TestBed.createComponent(VentaComponent);
     fixture.detectChanges();
+    fixture.componentInstance['abrirCobro']();
+    fixture.detectChanges();
+    await fixture.whenStable();
   }
 
   it('sin caja abierta, bloquea la captura y no muestra el formulario de venta', async () => {
@@ -101,8 +104,7 @@ describe('VentaComponent', () => {
     fixture.componentInstance.onLineasCambio({ items: [{ variante_id: 5, cantidad: 2 }], subtotal: 200 });
     fixture.detectChanges();
 
-    const { By } = await import('@angular/platform-browser');
-    const lineasPago: LineasPagoComponent = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance;
+    const lineasPago: LineasPagoComponent = fixture.componentInstance['lineasPagoRef'];
 
     lineasPago.actualizarMetodoPago(0, 1);
     lineasPago.actualizarMontoPago(0, 120);
@@ -120,8 +122,7 @@ describe('VentaComponent', () => {
     fixture.componentInstance.onLineasCambio({ items: [{ variante_id: 5, cantidad: 2 }], subtotal: 200 });
     fixture.detectChanges();
 
-    const { By } = await import('@angular/platform-browser');
-    const lineasPago: LineasPagoComponent = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance;
+    const lineasPago: LineasPagoComponent = fixture.componentInstance['lineasPagoRef'];
 
     lineasPago.actualizarMetodoPago(0, 1);
     lineasPago.actualizarMontoPago(0, 50);
@@ -145,8 +146,7 @@ describe('VentaComponent', () => {
     fixture.componentInstance['clienteId'].set(null);
     fixture.detectChanges();
 
-    const { By } = await import('@angular/platform-browser');
-    const lineasPago: LineasPagoComponent = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance;
+    const lineasPago: LineasPagoComponent = fixture.componentInstance['lineasPagoRef'];
     lineasPago.actualizarMetodoPago(0, 1);
     lineasPago.actualizarMontoPago(0, 200);
     fixture.detectChanges();
@@ -189,8 +189,7 @@ describe('VentaComponent', () => {
     fixture.componentInstance.onLineasCambio({ items: [{ variante_id: 5, cantidad: 2 }], subtotal: 200 });
     fixture.detectChanges();
 
-    const { By } = await import('@angular/platform-browser');
-    const lineasPago: LineasPagoComponent = fixture.debugElement.query(By.directive(LineasPagoComponent)).componentInstance;
+    const lineasPago: LineasPagoComponent = fixture.componentInstance['lineasPagoRef'];
     lineasPago.actualizarMetodoPago(0, 1);
     lineasPago.actualizarMontoPago(0, 200);
     fixture.detectChanges();
