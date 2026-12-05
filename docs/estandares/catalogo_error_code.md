@@ -63,6 +63,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `lista_precio_no_disponible` | 422 | `App\Modules\Precios\Exceptions\ListaPrecioNoDisponibleException` | Precios | lista_precio_id |
 | `metodo_efectivo_no_existe` | 422 | `App\Modules\Nucleo\Exceptions\MetodoEfectivoNoExisteException` | Nucleo | — |
 | `metodo_no_permitido` | 405 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
+| `metodo_pago_inactivo` | 422 | `App\Modules\Nucleo\Exceptions\MetodoPagoInactivoException` | Nucleo | — |
 | `modulo_no_activo` | 403 | `App\Modules\Nucleo\Exceptions\ModuloNoActivoException` | Nucleo | — |
 | `monto_invalido` | 422 | `App\Modules\GiftCards\Exceptions\MontoInvalidoException` | GiftCards | — |
 | `no_autenticado` | 401 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
@@ -82,6 +83,8 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `pin_caja_no_configurado` | 409 | `App\Modules\Nucleo\Exceptions\PinCajaNoConfiguradoException` | Nucleo | — |
 | `plan_pago_ya_activo` | 422 | `App\Modules\VentasPlazos\Exceptions\PlanPagoYaActivoException` | VentasPlazos | venta_id, plan_pago_id |
 | `prestamo_ya_pagado` | 422 | `App\Modules\Prestamos\Exceptions\PrestamoPagadoException` | Prestamos | — |
+| `producto_inactivo` | 422 | `App\Modules\Inventario\Exceptions\ProductoInactivoException` | Inventario | — |
+| `proveedor_inactivo` | 422 | `App\Modules\Inventario\Exceptions\ProveedorInactivoException` | Inventario | — |
 | `proyeccion_no_actualizada` | 409 | `App\Modules\Nucleo\Exceptions\ProyeccionNoActualizadaException` | Nucleo | proyeccion, id |
 | `puntos_insuficientes` | 422 | `App\Modules\CrmAvanzado\Exceptions\PuntosInsuficientesException` | CrmAvanzado | — |
 | `puntos_no_generados` | 422 | `App\Modules\CrmAvanzado\Exceptions\PuntosNoGeneradosException` | CrmAvanzado | — |
@@ -113,5 +116,6 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `ultimo_admin` | 422 | `App\Modules\Nucleo\Exceptions\UltimoAdminException` | Nucleo | usuario_id |
 | `unidad_en_uso` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadEnUsoException` | UnidadesMedida | — |
 | `unidad_pieza_no_existe` | 409 | `App\Modules\Inventario\Exceptions\UnidadPiezaNoExisteException` | Inventario | variante_id |
+| `variante_inactiva` | 422 | `App\Modules\Inventario\Exceptions\VarianteInactivaException` | Inventario | — |
 | `venta_total_negativo` | 422 | `App\Modules\Tpv\Exceptions\VentaTotalNegativoException` | Tpv | subtotal, descuento_manual, descuento_cupon |
 | `venta_ya_anulada` | 422 | `App\Modules\Tpv\Exceptions\VentaYaAnuladaException` | Tpv | venta_id |

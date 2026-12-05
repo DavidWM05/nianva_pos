@@ -8,8 +8,11 @@ use App\Aplicacion\Folios\Folios;
 use App\Modules\Inventario\Dtos\CompraDto;
 use App\Modules\Inventario\Dtos\LineaCompraDto;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
+use App\Modules\Inventario\Exceptions\ProveedorInactivoException;
 use App\Modules\Inventario\Models\Compra;
+use App\Modules\Inventario\Models\Proveedor;
 use App\Modules\Inventario\Services\InventarioService;
+use App\Modules\Inventario\Support\ReglasVariante;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Support\SucursalOperacion;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +27,12 @@ final class RegistrarCompra
         $operacion = function () use ($dto, $usuario): Compra {
             $sucursalId = SucursalOperacion::paraEscritura($usuario, $dto->sucursalId);
             $items = array_map(static fn (LineaCompraDto $linea): array => ['variante_id' => $linea->varianteId, 'cantidad' => $linea->cantidad, 'precio_compra' => $linea->precioCompra], $dto->items);
+            $tenantId = (int) $usuario->getAttribute('tenant_id');
+            ReglasVariante::exigirActivas($tenantId, array_column($items, 'variante_id'));
+            $proveedor = Proveedor::sinTenant()->where('tenant_id', $tenantId)->whereKey($dto->proveedorId)->firstOrFail();
+            if (! $proveedor->getAttribute('activo')) {
+                throw new ProveedorInactivoException;
+            }
             $variantes = array_values(array_unique(array_column($items, 'variante_id')));
             sort($variantes);
             $stocks = [];

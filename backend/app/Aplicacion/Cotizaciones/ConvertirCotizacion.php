@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace App\Aplicacion\Cotizaciones;
 
 use App\Aplicacion\Caja\CajaDeTerminal;
+use App\Aplicacion\Clientes\ExigirClienteActivo;
 use App\Aplicacion\Folios\Folios;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Modules\Cotizaciones\Dtos\ConvertirCotizacionDto;
 use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Cotizaciones\Services\CotizacionService;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
+use App\Modules\Inventario\Support\ReglasVariante;
 use App\Modules\Nucleo\Models\Terminal;
 use App\Modules\Nucleo\Models\Usuario;
+use App\Modules\Nucleo\Support\ReglasMetodoPago;
 use App\Modules\Tpv\Models\Venta;
 use Illuminate\Support\Facades\DB;
 
@@ -30,6 +33,13 @@ final class ConvertirCotizacion
             }
             $cotizacion->load('detalles');
             $variantes = array_values(array_unique($cotizacion->detalles->pluck('variante_id')->map(static fn ($id): int => (int) $id)->all()));
+            $tenantId = (int) $cotizacion->getAttribute('tenant_id');
+            $clienteId = $cotizacion->getAttribute('cliente_id');
+            if ($clienteId !== null) {
+                ExigirClienteActivo::ejecutar($tenantId, (int) $clienteId);
+            }
+            ReglasVariante::exigirActivas($tenantId, $variantes);
+            ReglasMetodoPago::exigirActivos($tenantId, [$dto->metodoPagoId]);
             sort($variantes);
             $stocks = [];
             if ($caja !== null) {

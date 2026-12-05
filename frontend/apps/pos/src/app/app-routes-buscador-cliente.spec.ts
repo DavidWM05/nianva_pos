@@ -52,8 +52,24 @@ describe('Buscador de clientes por ruta', () => {
     },
   );
 
-  it('conserva el buscador de todos los clientes en cotizaciones', () => {
+  it('resuelve solo clientes activos al crear una cotización', () => {
     const { buscador, global } = resolverBuscador('cotizaciones', 'nuevo');
+    expect(buscador).toBeInstanceOf(ClienteActivoBuscadorService);
+    expect(buscador).not.toBe(global);
+  });
+
+  it('resuelve solo clientes activos al emitir una gift card', () => {
+    const { buscador } = resolverBuscador('gift-cards', 'nuevo');
+    expect(buscador).toBeInstanceOf(ClienteActivoBuscadorService);
+  });
+
+  it('conserva el buscador global al editar una cotización', () => {
+    const { buscador, global } = resolverBuscador('cotizaciones', ':id');
+    expect(buscador).toBe(global);
+  });
+
+  it('conserva el buscador de todos los clientes en el listado de cotizaciones', () => {
+    const { buscador, global } = resolverBuscador('cotizaciones', '');
     expect(buscador).toBeInstanceOf(ClienteBuscadorService);
     expect(buscador).not.toBeInstanceOf(ClienteActivoBuscadorService);
     expect(buscador).toBe(global);

@@ -247,6 +247,19 @@ describe('ProductosRegistroComponent', () => {
     expect(otroFixture.componentInstance['codigoBarrasAutomatico']()).toBe(true);
   });
 
+  it('muestra el error de negocio si el proveedor se desactivó antes de registrar la compra', () => {
+    compraService.registrar.mockReturnValue(throwError(() => ({
+      status: 422,
+      error: { error_code: 'proveedor_inactivo', message: 'El proveedor está inactivo.' },
+    })));
+    fixture.componentInstance.abrirModalCompra(producto.variantes![0]);
+    fixture.detectChanges();
+
+    fixture.componentInstance.onGuardarCompra({ proveedor_id: 1, cantidad: 1, precio_compra: 80 });
+
+    expect(toastService.error).toHaveBeenCalledWith('El proveedor está inactivo.');
+  });
+
   it('un 422 de precio_compra/cantidad se remapea de items.0.* a los campos planos del formulario', () => {
     compraService.registrar.mockReturnValue(
       throwError(() => ({
