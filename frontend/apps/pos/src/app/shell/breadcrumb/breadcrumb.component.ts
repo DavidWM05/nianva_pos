@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { Miga, MigasComponent } from '@nianva/ui-layout';
+import { Miga, MigasComponent, PantallaService } from '@nianva/ui-layout';
 import { filter, startWith } from 'rxjs';
 
 /**
@@ -14,10 +14,11 @@ import { filter, startWith } from 'rxjs';
   selector: 'nucleo-breadcrumb',
   standalone: true,
   imports: [MigasComponent],
-  template: `<ui-migas [migas]="migas()" />`,
+  template: `<ui-migas [migas]="migas()" [unaLinea]="angosta()" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BreadcrumbComponent {
+  protected readonly angosta = inject(PantallaService).angosta;
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
 

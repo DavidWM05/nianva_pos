@@ -15,6 +15,7 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
  *
  * El marco responsivo (menu fijo en pantalla ancha, panel en angosta) lo
  * resuelve ui-shell de ui/layout (UI-04): este componente no tiene CSS.
+ * UI19-I2: los avisos se proyectan debajo del encabezado, antes del contenido.
  */
 @Component({
   selector: 'nucleo-pos-layout',

@@ -60,6 +60,12 @@ export class MenuUsuarioComponent {
     return usuario ? [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') : '';
   });
 
+  /** UI19-I2: el botón recorta un nombre largo para no empujar la barra; el nombre accesible lo lleva completo. */
+  protected readonly nombreVisible = computed(() => {
+    const nombre = this.nombre();
+    return nombre.length > 20 ? nombre.slice(0, 19).trimEnd() + '…' : nombre;
+  });
+
   protected elegirTema(valor: TemaPreferido): void {
     this.tema.establecer(valor);
   }

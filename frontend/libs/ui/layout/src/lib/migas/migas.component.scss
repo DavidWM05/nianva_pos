@@ -54,3 +54,19 @@
   color: var(--nv-texto-suave);
   font-size: var(--nv-font-size-xs);
 }
+
+.ui-migas--una-linea {
+  .ui-migas__lista { flex-wrap: nowrap; }
+
+  .ui-migas__item,
+  .ui-migas__enlace,
+  .ui-migas__actual {
+    min-inline-size: 0;
+  }
+
+  .ui-migas__etiqueta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -1,5 +1,5 @@
 @if (migas().length > 0) {
-  <nav class="ui-migas" aria-label="Ruta de navegación">
+  <nav class="ui-migas" [class.ui-migas--una-linea]="unaLinea()" aria-label="Ruta de navegación">
     <ol class="ui-migas__lista">
       @for (miga of migas(); track $index; let ultima = $last; let primera = $first) {
         <li class="ui-migas__item">
@@ -11,14 +11,14 @@
               @if (miga.icono) {
                 <i [class]="miga.icono" aria-hidden="true"></i>
               }
-              {{ miga.etiqueta }}
+              <span class="ui-migas__etiqueta">{{ miga.etiqueta }}</span>
             </span>
           } @else {
             <a class="ui-migas__enlace" [routerLink]="miga.ruta">
               @if (miga.icono) {
                 <i [class]="miga.icono" aria-hidden="true"></i>
               }
-              {{ miga.etiqueta }}
+              <span class="ui-migas__etiqueta">{{ miga.etiqueta }}</span>
             </a>
           }
         </li>

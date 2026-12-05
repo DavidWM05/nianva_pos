@@ -15,23 +15,30 @@
 
   <div class="ui-shell__principal">
     <header class="ui-shell__encabezado">
-      @if (angosta()) {
-        <button
-          type="button"
-          class="ui-shell__abrir"
-          aria-label="Abrir menú"
-          aria-controls="ui-shell-menu"
-          [attr.aria-expanded]="menuAbierto()"
-          (click)="abrirMenu()"
-        >
-          <i class="pi pi-bars" aria-hidden="true"></i>
-        </button>
-      }
-      <ng-content select="[encabezado]" />
+      <div class="ui-shell__ubicacion">
+        @if (angosta()) {
+          <button
+            type="button"
+            class="ui-shell__abrir"
+            aria-label="Abrir menú"
+            aria-controls="ui-shell-menu"
+            [attr.aria-expanded]="menuAbierto()"
+            (click)="abrirMenu()"
+          >
+            <i class="pi pi-bars" aria-hidden="true"></i>
+          </button>
+        }
+        <ng-content select="[encabezado]" />
+      </div>
+      <div class="ui-shell__buscador" aria-hidden="true"></div>
       <div class="ui-shell__acciones">
         <ng-content select="[acciones]" />
       </div>
     </header>
+
+    <div class="ui-shell__avisos">
+      <ng-content select="[avisos]" />
+    </div>
 
     <main class="ui-shell__contenido" tabindex="0">
       <ng-content />

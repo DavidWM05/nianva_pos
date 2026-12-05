@@ -24,5 +24,6 @@ export interface Miga {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MigasComponent {
+  readonly unaLinea = input(false);
   readonly migas = input<readonly Miga[]>([]);
 }
