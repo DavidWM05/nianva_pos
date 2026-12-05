@@ -9,6 +9,7 @@ import { MetodoPago, MetodoPagoService, VentaPagoPayload } from '@nianva/domain-
 interface LineaPagoForm {
   metodo_pago_id: number | null;
   monto: number | null;
+  propuesto?: true;
 }
 
 /**
@@ -91,7 +92,10 @@ export class LineasPagoComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(): void {
-    this.montoObjetivoSignal.set(this.montoObjetivo ?? 0);
+    const anterior = this.montoObjetivoSignal();
+    const objetivo = this.montoObjetivo ?? 0;
+    this.montoObjetivoSignal.set(objetivo);
+    if (this.proponerMontoEfectivo && objetivo !== anterior) this.reproponerEfectivo();
     this.emitirCambio();
   }
 
@@ -111,7 +115,12 @@ export class LineasPagoComponent implements OnInit, OnChanges {
   }
 
   actualizarMontoPago(indice: number, monto: number): void {
-    this.pagos.update((actuales) => actuales.map((p, i) => (i === indice ? { ...p, monto } : p)));
+    this.pagos.update((actuales) => actuales.map((pago, i) => {
+      if (i !== indice) return pago;
+      const capturado = { ...pago, monto };
+      delete capturado.propuesto;
+      return capturado;
+    }));
     this.emitirCambio();
   }
 
@@ -135,6 +144,7 @@ export class LineasPagoComponent implements OnInit, OnChanges {
       if (posicion !== indice) return pago;
 
       const actualizar = { ...pago, metodo_pago_id: metodoPagoId };
+      if (!this.esEfectivo(metodoPagoId)) delete actualizar.propuesto;
       if (!this.proponerMontoEfectivo || pago.monto !== null || !this.esEfectivo(metodoPagoId)) {
         return actualizar;
       }
@@ -142,9 +152,24 @@ export class LineasPagoComponent implements OnInit, OnChanges {
       const otrosCentavos = actuales.reduce((suma, otro, i) =>
         i !== indice && otro.metodo_pago_id !== null ? suma + aCentavos(otro.monto ?? 0) : suma, 0);
       const faltante = aCentavos(this.montoObjetivoSignal()) - otrosCentavos;
+      actualizar.propuesto = true;
       if (faltante > 0) actualizar.monto = faltante / 100;
       return actualizar;
     }));
+  }
+
+  private reproponerEfectivo(): void {
+    this.pagos.update((pagos) => {
+      const capturado = pagos.reduce((suma, pago) =>
+        !pago.propuesto && pago.metodo_pago_id !== null ? suma + aCentavos(pago.monto ?? 0) : suma, 0);
+      let faltante = aCentavos(this.montoObjetivoSignal()) - capturado;
+      return pagos.map((pago) => {
+        if (!pago.propuesto) return pago;
+        const monto = faltante > 0 ? faltante / 100 : null;
+        faltante = 0;
+        return { ...pago, monto };
+      });
+    });
   }
 
   private esEfectivo(metodoPagoId: number | null): boolean {

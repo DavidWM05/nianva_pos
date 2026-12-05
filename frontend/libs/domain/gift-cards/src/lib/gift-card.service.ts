@@ -1,6 +1,6 @@
 import { RespuestaDe, CuerpoDe, operations } from '@nianva/api-contrato';
-import { ConsultaPagina, urlApi, opcionesIdempotencia } from '@nianva/core-http';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { ConsultaPagina, ERROR_EN_PANTALLA, urlApi, opcionesIdempotencia } from '@nianva/core-http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -58,6 +58,13 @@ export class GiftCardService {
     return this.http
       .get<RespuestaDe<'/gift-cards', 'get'>>(urlApi('/gift-cards'), { params })
       .pipe(map((r) => ({ data: r.data, total: r.meta.total, filtrosAplicados: r.meta.filtros_aplicados, permisos: r.meta.permisos })));
+  }
+
+  consultarSaldo(codigo: string): Observable<RespuestaDe<'/gift-cards/saldo', 'get'>['data']> {
+    return this.http.get<RespuestaDe<'/gift-cards/saldo', 'get'>>(urlApi('/gift-cards/saldo'), {
+      params: { codigo },
+      context: new HttpContext().set(ERROR_EN_PANTALLA, true),
+    }).pipe(map(({ data }) => data));
   }
 
   obtener(id: string): Observable<GiftCard> {

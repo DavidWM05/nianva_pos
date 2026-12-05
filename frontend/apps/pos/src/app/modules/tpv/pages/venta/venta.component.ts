@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
   Injector,
@@ -37,7 +38,8 @@ import {
   mensajeError,
 } from '@nianva/ui-shared';
 
-import { finalize } from 'rxjs';
+import { finalize, type Subscription } from 'rxjs';
+import { CONSULTA_SALDO_GIFT_CARD } from '../../consulta-saldo-gift-card.token';
 import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
 import { esErrorNegocio } from '@nianva/ui-shared';
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
@@ -150,6 +152,12 @@ export class VentaComponent implements OnInit {
   protected readonly vistaCatalogoElegida = this.ventaEnCurso.vistaCatalogoElegida;
   protected readonly clientesConcedidos = computed(() => this.featureDisponible('clientes'));
   protected readonly ofertasConcedidas = computed(() => this.featureDisponible('cupones_promociones_mayoreo'));
+  private readonly consultaSaldoGiftCard = inject(CONSULTA_SALDO_GIFT_CARD, { optional: true });
+  private readonly destruir = inject(DestroyRef);
+  private consultaGiftCardEnCurso?: Subscription;
+  protected readonly consultandoGiftCard = signal(false);
+  protected readonly errorGiftCard = signal<string | null>(null);
+  private readonly giftCardVerificada = signal<{ codigo: string; saldo: string } | null>(null);
   protected readonly giftCardsConcedidas = computed(() => this.moduloDisponible('gift_cards'));
   protected readonly puedeElegirLista = computed(
     () =>
@@ -187,8 +195,29 @@ export class VentaComponent implements OnInit {
   // card cubra) para calcular cuanto falta en metodos de pago tradicionales
   // -- si la estimacion no coincide con el saldo real, el backend rechaza
   // con pago_no_cuadra y el cajero ajusta.
+  // UI19-H5-9b: cuando hay acceso al endpoint B6 se consulta el saldo real; el estimado queda para el flujo anterior.
   protected get giftCardCodigo() { return this.ventaEnCurso.giftCardCodigo; }
   protected get giftCardMontoEstimado() { return this.ventaEnCurso.giftCardMontoEstimado; }
+  protected readonly puedeConsultarGiftCard = computed(() => this.consultaSaldoGiftCard !== null
+    && this.sesionActual.sesion() !== null
+    && this.sesionActual.visible('gift_cards.consultar_saldo', 'gift_cards', 'gift_cards'));
+  protected readonly saldoGiftCard = computed(() => {
+    const verificada = this.giftCardVerificada();
+    return verificada?.codigo === this.giftCardCodigo().trim() ? verificada.saldo : null;
+  });
+  private readonly giftCardPendienteDeVerificar = computed(() => this.puedeConsultarGiftCard()
+    && this.giftCardCodigo().trim() !== ''
+    && this.saldoGiftCard() === null);
+  protected readonly montoGiftCard = computed(() => {
+    if (!this.giftCardCodigo().trim()) return 0;
+    if (!this.puedeConsultarGiftCard()) return this.giftCardMontoEstimado() ?? 0;
+    return Math.min(aCentavos(this.saldoGiftCard() ?? 0), aCentavos(this.total())) / 100;
+  });
+  private readonly excedeTotalConCreditos = computed(() => {
+    const gift = aCentavos(this.montoGiftCard());
+    const nota = aCentavos(this.montoNotaCredito());
+    return gift > 0 && nota > 0 && gift + nota > aCentavos(this.total());
+  });
   // -- Nota de Credito --
   // A diferencia de la gift card, aqui si se conoce el saldo real de
   // antemano (NotaCreditoService.activasPorCliente ya lo trae), asi que el
@@ -204,8 +233,7 @@ export class VentaComponent implements OnInit {
   // despues de restar lo que se espera cubrir con gift card + nota de
   // credito.
   protected readonly montoObjetivoPago = computed(() => {
-    const giftCard = this.giftCardCodigo().trim() ? (this.giftCardMontoEstimado() ?? 0) : 0;
-    return Math.max(0, aCentavos(this.total()) - aCentavos(giftCard) - aCentavos(this.montoNotaCredito())) / 100;
+    return Math.max(0, aCentavos(this.total()) - aCentavos(this.montoGiftCard()) - aCentavos(this.montoNotaCredito())) / 100;
   });
   // -- Pagos (delegado a LineasPagoComponent) --
   protected readonly pagosActuales = signal<VentaPagoPayload[]>([]);
@@ -231,6 +259,7 @@ export class VentaComponent implements OnInit {
   // solo computed() centraliza la condicion real, y mensajeBloqueo()
   // explica cual falta mientras el usuario captura (regla de "feedback en
   // caliente", no solo al someter).
+  protected readonly impuestoCotizado = this.ventaEnCurso.impuestoCotizado;
   protected readonly estadoCotizacion = this.ventaEnCurso.estadoCotizacion;
   protected readonly descuentosDeLineas = this.ventaEnCurso.descuentosDeLineas;
   protected readonly avisoRecotizacion = this.ventaEnCurso.avisoRecotizacion;
@@ -241,7 +270,7 @@ export class VentaComponent implements OnInit {
     return estado === 'cotizando' || estado === 'error' || estado === 'existencia_insuficiente';
   });
 
-  protected readonly puedeRegistrar = computed(() => !this.cajaBloqueada() && !this.cotizacionBloqueada() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
+  protected readonly puedeRegistrar = computed(() => !this.cajaBloqueada() && !this.cotizacionBloqueada() && !this.excedeTotalConCreditos() && !this.consultandoGiftCard() && !this.giftCardPendienteDeVerificar() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
   protected readonly mensajeBloqueo = computed<string | null>(() => {
     if (this.cajaBloqueada()) return 'La caja se cerró o no está disponible.';
     if (this.itemsActuales().length === 0)
@@ -252,6 +281,8 @@ export class VentaComponent implements OnInit {
       return 'El descuento debe estar entre $0 y el subtotal.';
     if (this.estadoCotizacion() === 'cotizando') return 'Actualizando la cotización.';
     if (this.cotizacionBloqueada()) return this.errorCotizacion() ?? 'Revisa la cotización para continuar.';
+    if (this.excedeTotalConCreditos()) return 'La gift card y la nota de crédito juntas superan el total; quita una de las dos.';
+    if (this.giftCardPendienteDeVerificar()) return 'Consulta el saldo de la gift card o borra el código.';
     if (!this.pagoCuadra()) return 'El pago todavía no cuadra con el total.';
     if (this.recibidoEfectivo() !== null && this.cambioEfectivo() < 0) return 'El efectivo recibido es menor que el monto en efectivo.';
     return null;
@@ -456,6 +487,37 @@ export class VentaComponent implements OnInit {
     this.cuponAplicado.set(null);
     this.cuponCodigo.set('');
   }
+  cambiarCodigoGiftCard(codigo: string): void {
+    this.consultaGiftCardEnCurso?.unsubscribe();
+    this.giftCardVerificada.set(null);
+    this.errorGiftCard.set(null);
+    this.giftCardCodigo.set(codigo);
+  }
+
+  consultarGiftCard(): void {
+    const codigo = this.giftCardCodigo().trim();
+    if (!codigo || !this.consultaSaldoGiftCard || !this.puedeConsultarGiftCard() || this.consultandoGiftCard()) return;
+
+    this.giftCardVerificada.set(null);
+    this.errorGiftCard.set(null);
+    this.consultandoGiftCard.set(true);
+    this.consultaGiftCardEnCurso = this.consultaSaldoGiftCard.consultarSaldo(codigo)
+      .pipe(takeUntilDestroyed(this.destruir), finalize(() => this.consultandoGiftCard.set(false)))
+      .subscribe({
+        next: ({ saldo, utilizable }) => {
+          if (this.giftCardCodigo().trim() !== codigo) return;
+          if (utilizable) this.giftCardVerificada.set({ codigo, saldo });
+          else this.errorGiftCard.set('La gift card no se puede usar. Revisa el saldo o elige otro medio de pago.');
+        },
+        error: (error: unknown) => {
+          if (this.giftCardCodigo().trim() !== codigo) return;
+          this.errorGiftCard.set(esErrorNegocio(error, 'gift_card_saldo_no_disponible')
+            ? 'Gift card no disponible. Verifica el código o elige otro medio de pago.'
+            : mensajeError(error, 'No se pudo consultar el saldo de la gift card.'));
+        },
+      });
+  }
+
   registrarVenta(): void {
     const clienteId = this.clienteId();
     if (!this.puedeRegistrar() || this.registrando()) return;
@@ -468,7 +530,9 @@ export class VentaComponent implements OnInit {
       items: this.itemsActuales(),
       pagos: this.pagosActuales(),
       cupon_codigo: this.cuponAplicado()?.cupon.codigo ?? null,
-      gift_card_codigo: this.giftCardCodigo().trim() || null,
+      gift_card_codigo: this.puedeConsultarGiftCard() && this.montoGiftCard() <= 0
+        ? null
+        : this.giftCardCodigo().trim() || null,
       nota_credito_id: this.notaCreditoSeleccionadaId(),
       // Solo si hay descuento: sin el, el cuerpo es el mismo de siempre.
       ...(this.descuentoManual() ? { descuento_manual: this.descuentoManual() } : {}),
