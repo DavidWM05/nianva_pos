@@ -4,11 +4,18 @@ import { SesionActualService } from '@nianva/domain-sesion';
 import { Route, Router, UrlSegment, UrlSegmentGroup, UrlTree } from '@angular/router';
 
 import { authGuard, capacidadGuard, requiereSesionGuard } from './auth/auth.guard';
-import { BUSCADOR_CLIENTE } from './core/buscadores-entidad.tokens';
+import { BUSCADOR_CLIENTE, BUSCADOR_VARIANTE_DE_PRODUCTO } from './core/buscadores-entidad.tokens';
 import { ClienteActivoBuscadorService } from './modules/crm/cliente-activo-buscador.service';
 import { CONSULTA_SALDO_GIFT_CARD } from './modules/tpv/consulta-saldo-gift-card.token';
 import { ITEM_FUNCION_NO_INCLUIDA } from './modules/modules.config';
 import { atributosDeVarianteResolver } from './modules/inventario/atributos-de-variante.resolver';
+
+import { VariantesActivasDeProductoBuscadorService } from './modules/inventario/variantes-de-producto-buscador.service';
+
+const proveedorVariantesActivas = {
+  provide: BUSCADOR_VARIANTE_DE_PRODUCTO,
+  useExisting: VariantesActivasDeProductoBuscadorService,
+};
 
 const proveedorSaldoGiftCard = {
   provide: CONSULTA_SALDO_GIFT_CARD,
@@ -65,7 +72,7 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     canActivateChild: [capacidadGuard],
     // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
-    providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }, proveedorSaldoGiftCard],
+    providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }, proveedorSaldoGiftCard, proveedorVariantesActivas],
     loadComponent: () =>
       import('./modules/tpv/espacio-venta/espacio-venta-layout.component').then((m) => m.EspacioVentaLayoutComponent),
     children: [
@@ -494,7 +501,7 @@ export const appRoutes: Route[] = [
             // titulos. El primer nivel gana al navegar.
             path: 'venta',
             // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
-            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }, proveedorSaldoGiftCard],
+            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }, proveedorSaldoGiftCard, proveedorVariantesActivas],
             data: { breadcrumb: 'Venta' },
             loadComponent: () => import('./modules/tpv/pages/venta/venta.component').then((m) => m.VentaComponent),
           },
@@ -543,7 +550,7 @@ export const appRoutes: Route[] = [
           {
             path: 'nuevo',
             // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
-            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
+            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }, proveedorVariantesActivas],
             title: 'Nuevo apartado',
             data: { breadcrumb: 'Nuevo apartado' },
             loadComponent: () =>
@@ -655,6 +662,7 @@ export const appRoutes: Route[] = [
             path: 'nuevo',
             title: 'Nueva gift card',
             data: { breadcrumb: 'Nueva gift card' },
+            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
             loadComponent: () =>
               import('./modules/gift-cards/pages/gift-cards-registro/gift-cards-registro.component').then(
                 (m) => m.GiftCardsRegistroComponent,
@@ -954,6 +962,7 @@ export const appRoutes: Route[] = [
             path: 'nuevo',
             title: 'Nueva cotización',
             data: { breadcrumb: 'Nueva cotización' },
+            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }, proveedorVariantesActivas],
             loadComponent: () =>
               import('./modules/cotizaciones/pages/cotizacion-registro/cotizacion-registro.component').then(
                 (m) => m.CotizacionRegistroComponent,

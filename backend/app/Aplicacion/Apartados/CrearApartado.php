@@ -12,7 +12,9 @@ use App\Modules\Apartados\Dtos\LineaApartadoDto;
 use App\Modules\Apartados\Models\Apartado;
 use App\Modules\Apartados\Services\ApartadoService;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
+use App\Modules\Inventario\Support\ReglasVariante;
 use App\Modules\Nucleo\Models\Usuario;
+use App\Modules\Precios\Support\ReglasListaPrecio;
 use Illuminate\Support\Facades\DB;
 
 final class CrearApartado
@@ -25,6 +27,8 @@ final class CrearApartado
         $operacion = function () use ($dto, $usuario): Apartado {
             ExigirClienteActivo::ejecutar((int) $usuario->getAttribute('tenant_id'), $dto->clienteId);
             $items = array_map(static fn (LineaApartadoDto $linea): array => ['variante_id' => $linea->varianteId, 'cantidad' => $linea->cantidad], $dto->items);
+            ReglasVariante::exigirActivas((int) $usuario->getAttribute('tenant_id'), array_column($items, 'variante_id'));
+            ReglasListaPrecio::exigirActiva((int) $usuario->getAttribute('tenant_id'), $dto->listaPrecioId);
             $sucursalId = (int) $usuario->getAttribute('sucursal_id');
             $stocks = [];
             $variantes = array_values(array_unique(array_column($items, 'variante_id')));

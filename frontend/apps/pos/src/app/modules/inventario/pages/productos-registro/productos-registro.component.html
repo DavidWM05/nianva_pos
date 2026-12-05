@@ -76,7 +76,7 @@
           [variantes]="actual.variantes ?? []"
           [puedeEditar]="puedeEditar()"
           [puedeDesactivar]="puedeEliminar()"
-          [puedeRegistrarCompra]="puedeRegistrarCompra()"
+          [puedeRegistrarCompra]="puedeRegistrarCompra() && actual.activo !== false"
           (editar)="abrirEdicionVariante($event)"
           (desactivar)="onDesactivarVariante($event)"
           (presentaciones)="variantePresentaciones.set($event)"

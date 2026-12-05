@@ -115,4 +115,14 @@ describe('VariantesListComponent', () => {
 
     expect(emitida?.id).toBe(1);
   });
+
+  it('conserva visible la variante inactiva y solo ofrece comprar la activa', () => {
+    fixture.componentRef.setInput('puedeRegistrarCompra', true);
+    fixture.componentRef.setInput('variantes', [variantes[0], { ...variantes[1], activo: false }]);
+    fixture.detectChanges();
+
+    const vista = fixture.nativeElement as HTMLElement;
+    expect(vista.textContent).toContain('L / Azul');
+    expect([...vista.querySelectorAll('button')].filter((boton) => boton.textContent?.includes('Registrar compra'))).toHaveLength(1);
+  });
 });

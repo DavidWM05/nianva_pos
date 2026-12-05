@@ -7,6 +7,7 @@ namespace App\Modules\Tpv\Http\Controllers;
 use App\Aplicacion\Reportes\ExportarReporteCsv;
 use App\Aplicacion\Sesion\TerminalDeSesion;
 use App\Aplicacion\Ventas\AnularVenta;
+use App\Aplicacion\Ventas\CotizarVenta;
 use App\Aplicacion\Ventas\ObtenerReporteVentas;
 use App\Aplicacion\Ventas\RegistrarVenta;
 use App\Http\Controllers\Controller;
@@ -20,16 +21,12 @@ use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Nucleo\Support\DecimalApi;
 use App\Modules\Nucleo\Support\Listado;
 use App\Modules\Nucleo\Support\SucursalOperacion;
-use App\Modules\Precios\Support\ContextoPrecio;
-use App\Modules\Tpv\Dtos\LineaVentaDto;
 use App\Modules\Tpv\Http\Requests\AnularVentaRequest;
 use App\Modules\Tpv\Http\Requests\CotizarVentaRequest;
 use App\Modules\Tpv\Http\Requests\CrearVentaRequest;
 use App\Modules\Tpv\Http\Resources\CotizacionVentaLineaResource;
 use App\Modules\Tpv\Http\Resources\VentaResource;
 use App\Modules\Tpv\Models\Venta;
-use App\Modules\Tpv\Services\VentaService;
-use Carbon\CarbonImmutable;
 use Dedoc\Scramble\Attributes\HeaderParameter;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Dedoc\Scramble\Attributes\Response;
@@ -49,6 +46,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * App\Aplicacion\Ventas\RegistrarVenta. anular() usa AnularVenta y cotizar()
  * sigue llamando a VentaService; los errores de negocio se mapean a JSON 422 en
  * bootstrap/app.php.
+ * API-10: cotizar delega a CotizarVenta para validar maestros antes de llamar a VentaService.
  */
 class VentaController extends Controller
 {
@@ -184,7 +182,7 @@ class VentaController extends Controller
         return new VentaResource($venta);
     }
 
-    public function cotizar(CotizarVentaRequest $request, VentaService $ventaService)
+    public function cotizar(CotizarVentaRequest $request, CotizarVenta $cotizarVenta)
     {
         $usuario = $request->user();
 
@@ -193,22 +191,14 @@ class VentaController extends Controller
         }
 
         $dto = $request->toDto();
-        $items = array_map(
-            fn (LineaVentaDto $item) => [
-                'variante_id' => $item->varianteId,
-                ...($item->presentacionId === null ? [] : ['presentacion_id' => $item->presentacionId]),
-                'cantidad' => $item->cantidad,
-            ],
-            $dto->items,
-        );
-
         $tenantId = app(TenantContext::class)->id();
 
         if ($tenantId === null) {
             abort(500);
         }
 
-        [$lineas, $subtotal, $impuesto] = $ventaService->cotizarItemsConImpuestos($tenantId, $items, new ContextoPrecio($tenantId, $usuario->getAttribute('sucursal_id') === null ? null : (int) $usuario->getAttribute('sucursal_id'), $dto->clienteId, CarbonImmutable::now(), $dto->listaPrecioId));
+        $sucursal = $usuario->getAttribute('sucursal_id');
+        [$lineas, $subtotal, $impuesto] = $cotizarVenta->ejecutar($dto, $tenantId, $sucursal === null ? null : (int) $sucursal);
 
         $itemsCotizados = [];
         foreach ($lineas as $linea) {

@@ -27,6 +27,7 @@ import {
   RecordTabConfig,
   RecordTabsComponent,
   ToastService,
+  leerErrorNegocio,
 } from '@nianva/ui-shared';
 import { FormsModule } from '@angular/forms';
 
@@ -392,7 +393,7 @@ export class ProductosRegistroComponent implements OnInit {
             this.remapearErroresDeItems(error.error.errors),
           );
         } else {
-          this.toast.error('No se pudo registrar la compra.');
+          this.toast.error(leerErrorNegocio(error)?.mensaje || 'No se pudo registrar la compra.');
         }
       },
     });

@@ -23,7 +23,7 @@ class CrearApartadoRequest extends SolicitudNegocio
         $tenantId = $this->tenantId();
 
         return [
-            'lista_precio_id' => ['nullable', 'integer', ReglasTenant::existe('listas_precio', $tenantId)->where('activo', true)],
+            'lista_precio_id' => ['nullable', 'integer', ReglasTenant::existe('listas_precio', $tenantId)],
             'cliente_id' => ['required', 'string', 'ulid', ReglasTenant::existeUlid('clientes', $tenantId)],
             'items' => ['required', 'array', 'min:1'],
             'items.*.variante_id' => ['required', 'integer', ReglasVariante::delTenant($tenantId)],

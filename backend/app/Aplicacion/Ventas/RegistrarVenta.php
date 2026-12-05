@@ -14,6 +14,7 @@ use App\Modules\Crm\Models\Cliente;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\GiftCards\Services\GiftCardService;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
+use App\Modules\Inventario\Support\ReglasVariante;
 use App\Modules\NotasCredito\Models\NotaCredito;
 use App\Modules\NotasCredito\Services\NotaCreditoService;
 use App\Modules\Nucleo\Dtos\OperacionSupervisorDto;
@@ -23,6 +24,7 @@ use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\Planes;
 use App\Modules\Nucleo\Support\AccionSupervisor;
 use App\Modules\Nucleo\Support\Dinero;
+use App\Modules\Nucleo\Support\ReglasMetodoPago;
 use App\Modules\Precios\Exceptions\CuponInvalidoException;
 use App\Modules\Precios\Models\Cupon;
 use App\Modules\Precios\Services\PricingService;
@@ -139,6 +141,10 @@ class RegistrarVenta
         ) {
             ExigirClienteActivo::ejecutar($tenantId, $clienteId);
             $caja = CajaDeTerminal::bloquearAbierta($usuario, $terminal);
+            // Después del bloqueo de la caja: en MySQL (REPEATABLE READ) la primera lectura simple
+            // fija la foto de la transacción, y antes del bloqueo dejaría viejo el saldo de la caja.
+            ReglasVariante::exigirActivas($tenantId, array_column($items, 'variante_id'));
+            ReglasMetodoPago::exigirActivos($tenantId, array_column($pagos, 'metodo_pago_id'));
             $notaCredito = null;
             $totalEstimado = round($subtotal - $descuentoManual - $descuentoCupon, 2);
             if ($caja !== null && $totalEstimado < 0) {
