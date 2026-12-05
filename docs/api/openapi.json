@@ -8198,6 +8198,124 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "comparaciones": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ventas_hoy": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "anterior": {
+                                                                    "type": "string",
+                                                                    "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                                                                },
+                                                                "variacion_porcentaje": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "desde": {
+                                                                    "type": "string"
+                                                                },
+                                                                "hasta": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "anterior",
+                                                                "variacion_porcentaje",
+                                                                "desde",
+                                                                "hasta"
+                                                            ]
+                                                        },
+                                                        "tickets_hoy": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "anterior": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "variacion_porcentaje": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "desde": {
+                                                                    "type": "string"
+                                                                },
+                                                                "hasta": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "anterior",
+                                                                "variacion_porcentaje",
+                                                                "desde",
+                                                                "hasta"
+                                                            ]
+                                                        },
+                                                        "gastos_hoy": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "anterior": {
+                                                                    "type": "string",
+                                                                    "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                                                                },
+                                                                "variacion_porcentaje": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "desde": {
+                                                                    "type": "string"
+                                                                },
+                                                                "hasta": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "anterior",
+                                                                "variacion_porcentaje",
+                                                                "desde",
+                                                                "hasta"
+                                                            ]
+                                                        },
+                                                        "ventas_netas_comerciales_mes": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "anterior": {
+                                                                    "type": "string",
+                                                                    "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                                                                },
+                                                                "variacion_porcentaje": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "desde": {
+                                                                    "type": "string"
+                                                                },
+                                                                "hasta": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "anterior",
+                                                                "variacion_porcentaje",
+                                                                "desde",
+                                                                "hasta"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ventas_hoy",
+                                                        "tickets_hoy",
+                                                        "gastos_hoy",
+                                                        "ventas_netas_comerciales_mes"
+                                                    ]
+                                                },
                                                 "ventas_ultimos_siete_dias": {
                                                     "type": "array",
                                                     "items": {
@@ -8357,10 +8475,69 @@
                                                 "ventas_netas_comerciales_mes",
                                                 "productos_activos",
                                                 "alertas_stock_bajo",
+                                                "comparaciones",
                                                 "ventas_ultimos_siete_dias",
                                                 "ranking_variantes",
                                                 "apartados_por_vencer"
                                             ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inicio/serie": {
+            "get": {
+                "operationId": "inicio.serie",
+                "summary": "UI-22: serie de ventas de 7 d\u00edas, 30 d\u00edas o 12 meses para la gr\u00e1fica del Inicio",
+                "tags": [
+                    "Inicio"
+                ],
+                "parameters": [
+                    {
+                        "name": "periodo",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "7d",
+                                "30d",
+                                "12m"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sucursal_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SerieInicioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SerieInicioResource"
                                         }
                                     },
                                     "required": [
@@ -24149,6 +24326,62 @@
                     "es_sistema"
                 ],
                 "title": "RolResource"
+            },
+            "SerieInicioResource": {
+                "type": "object",
+                "properties": {
+                    "periodo": {
+                        "type": "string",
+                        "enum": [
+                            "7d",
+                            "30d",
+                            "12m"
+                        ]
+                    },
+                    "agrupacion": {
+                        "type": "string",
+                        "enum": [
+                            "dia",
+                            "mes"
+                        ]
+                    },
+                    "desde": {
+                        "type": "string"
+                    },
+                    "hasta": {
+                        "type": "string"
+                    },
+                    "puntos": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "fecha": {
+                                    "type": "string"
+                                },
+                                "vendido": {
+                                    "type": "string"
+                                },
+                                "ventas_netas_comerciales": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "fecha",
+                                "vendido",
+                                "ventas_netas_comerciales"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "periodo",
+                    "agrupacion",
+                    "desde",
+                    "hasta",
+                    "puntos"
+                ],
+                "title": "SerieInicioResource"
             },
             "SesionResource": {
                 "type": "object",

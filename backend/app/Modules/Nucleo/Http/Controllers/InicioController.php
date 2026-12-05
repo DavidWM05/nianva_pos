@@ -3,14 +3,18 @@
 namespace App\Modules\Nucleo\Http\Controllers;
 
 use App\Aplicacion\Inicio\ObtenerResumenInicio;
+use App\Aplicacion\Inicio\ObtenerSerieInicio;
 use App\Http\Controllers\Controller;
 use App\Modules\Nucleo\Http\Requests\ConsultarInicioRequest;
+use App\Modules\Nucleo\Http\Requests\ConsultarSerieInicioRequest;
+use App\Modules\Nucleo\Http\Resources\SerieInicioResource;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Support\DecimalApi;
 use Illuminate\Http\JsonResponse;
 
 /**
  * Orquestacion: App\Aplicacion\Inicio\ObtenerResumenInicio.
+ * Orquestacion de la serie (UI19-I4): App\Aplicacion\Inicio\ObtenerSerieInicio.
  * Permiso: reportes.ver.
  */
 class InicioController extends Controller
@@ -36,5 +40,11 @@ class InicioController extends Controller
                 'total_abonado' => DecimalApi::dinero($apartado['total_abonado']),
             ]),
         ]]);
+    }
+
+    /** UI-22: serie de ventas de 7 días, 30 días o 12 meses para la gráfica del Inicio. */
+    public function serie(ConsultarSerieInicioRequest $request, ObtenerSerieInicio $obtenerSerieInicio): SerieInicioResource
+    {
+        return new SerieInicioResource($obtenerSerieInicio->ejecutar($request->toDto()));
     }
 }

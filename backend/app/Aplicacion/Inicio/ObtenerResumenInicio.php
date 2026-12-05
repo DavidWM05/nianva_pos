@@ -9,9 +9,12 @@ use App\Modules\Metricas\Services\CrearContextoMetricas;
 use App\Modules\Metricas\Services\ExistenciasMetricas;
 use App\Modules\Metricas\Services\RentabilidadComercial;
 use App\Modules\Metricas\Services\VentasComerciales;
+use App\Modules\Metricas\Valores\ContextoMetricas;
 use App\Modules\Nucleo\Dtos\ConsultarInicioDto;
 use App\Modules\Nucleo\Support\DecimalApi;
+use App\Modules\Nucleo\Support\Dinero;
 use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Support\Collection;
 
 /**
@@ -34,7 +37,7 @@ class ObtenerResumenInicio
      * un apartado sin cliente lo deja en null. fecha_vencimiento nunca es null aqui (la consulta
      * filtra whereNotNull); el `?? throw` se lo dice al contrato (ARQ-12b).
      *
-     * @return array{fecha_corte: string, zona_horaria: string, sucursal_id: ?int, ventas_hoy: array{cantidad: int, total: string}, gastos_hoy: string, ventas_netas_comerciales_mes: string, rentabilidad_mes?: array{ingreso_sin_iva: string, costo_neto_ventas: string, utilidad_bruta: string, margen_porcentaje: ?string, merma: string, resultado_despues_merma: string, lineas_sin_costo: int}, productos_activos: int, alertas_stock_bajo: int, ventas_ultimos_siete_dias: list<array{fecha: string, vendido: string, ventas_netas_comerciales: string}>, ranking_variantes: list<array{unidad: array{id: int, nombre: ?string}, variantes: list<array{variante_id: int, producto_nombre: ?string, cantidad_base: string}>}>, apartados_por_vencer: Collection<int, array{id: string, folio: ?string, cliente_nombre: ?string, fecha_vencimiento: string, dias_para_vencer: int, total: string, total_abonado: string}>}
+     * @return array{fecha_corte: string, zona_horaria: string, sucursal_id: ?int, ventas_hoy: array{cantidad: int, total: string}, gastos_hoy: string, ventas_netas_comerciales_mes: string, rentabilidad_mes?: array{ingreso_sin_iva: string, costo_neto_ventas: string, utilidad_bruta: string, margen_porcentaje: ?string, merma: string, resultado_despues_merma: string, lineas_sin_costo: int}, productos_activos: int, alertas_stock_bajo: int, comparaciones: array{ventas_hoy: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}, tickets_hoy: array{anterior: int, variacion_porcentaje: ?string, desde: string, hasta: string}, gastos_hoy: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}, ventas_netas_comerciales_mes: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}}, ventas_ultimos_siete_dias: list<array{fecha: string, vendido: string, ventas_netas_comerciales: string}>, ranking_variantes: list<array{unidad: array{id: int, nombre: ?string}, variantes: list<array{variante_id: int, producto_nombre: ?string, cantidad_base: string}>}>, apartados_por_vencer: Collection<int, array{id: string, folio: ?string, cliente_nombre: ?string, fecha_vencimiento: string, dias_para_vencer: int, total: string, total_abonado: string}>}
      */
     public function ejecutar(ConsultarInicioDto $consulta, bool $puedeVerCostos = false): array
     {
@@ -45,16 +48,35 @@ class ObtenerResumenInicio
         $fechaInicioSerie = (new DateTimeImmutable($mes->fechaCorte, $mes->zona))->modify('-6 days')->format('Y-m-d');
         $serie = $mes->enPeriodo($fechaInicioSerie, $mes->fechaCorte);
         $apartadosPorVencer = $this->actividad->apartadosPorVencer($dia);
+        // UI-22: el día se compara con el mismo día de la semana anterior y el mes con el mismo tramo
+        // del mes anterior, para no comparar un sábado con un viernes ni unos días con un mes completo.
+        $fechaSemanaPasada = (new DateTimeImmutable($mes->fechaCorte, $mes->zona))->modify('-7 days')->format('Y-m-d');
+        $semanaPasada = $mes->enPeriodo($fechaSemanaPasada, $fechaSemanaPasada);
+        $ventasSemanaPasada = $this->ventas->totales($semanaPasada);
+        [$desdeTramo, $hastaTramo] = $this->tramoDelMesAnterior($mes->fechaCorte, $mes->zona);
+        $tramoAnterior = $mes->enPeriodo($desdeTramo, $hastaTramo);
+        $gastosHoy = $this->actividad->gastos($dia);
 
         $resumen = [
             'fecha_corte' => $mes->fechaCorte,
             'zona_horaria' => $mes->zona->getName(),
             'sucursal_id' => $mes->sucursalId,
             'ventas_hoy' => ['cantidad' => $ventasHoy->tickets, 'total' => $ventasHoy->vendido->aCadena()],
-            'gastos_hoy' => $this->actividad->gastos($dia),
+            'gastos_hoy' => $gastosHoy,
             'ventas_netas_comerciales_mes' => $netoMes->aCadena(),
             'productos_activos' => $this->existencias->productosActivos($dia),
             'alertas_stock_bajo' => $this->existencias->alertasStockBajo($dia),
+            'comparaciones' => [
+                'ventas_hoy' => $this->compararDinero($ventasHoy->vendido, $ventasSemanaPasada->vendido, $semanaPasada),
+                'tickets_hoy' => [
+                    'anterior' => $ventasSemanaPasada->tickets,
+                    'variacion_porcentaje' => $this->variacion($ventasHoy->tickets, $ventasSemanaPasada->tickets),
+                    'desde' => $semanaPasada->periodo->desde,
+                    'hasta' => $semanaPasada->periodo->hasta,
+                ],
+                'gastos_hoy' => $this->compararDinero(Dinero::desde($gastosHoy), Dinero::desde($this->actividad->gastos($semanaPasada)), $semanaPasada),
+                'ventas_netas_comerciales_mes' => $this->compararDinero($netoMes, $this->ventas->totales($tramoAnterior)->neto(), $tramoAnterior),
+            ],
             'ventas_ultimos_siete_dias' => $this->ventas->porDia($serie),
             'ranking_variantes' => $this->ranking->ejecutar($mes),
             'apartados_por_vencer' => $apartadosPorVencer->map(function (Apartado $apartado) use ($dia) {
@@ -78,5 +100,40 @@ class ObtenerResumenInicio
         }
 
         return $resumen;
+    }
+
+    /**
+     * Del día 1 al mismo número de día del mes anterior; si ese mes es más corto, hasta su último día.
+     *
+     * @return array{string, string}
+     */
+    private function tramoDelMesAnterior(string $fechaCorte, DateTimeZone $zona): array
+    {
+        $corte = new DateTimeImmutable($fechaCorte, $zona);
+        $primero = $corte->modify('first day of previous month');
+        $dia = min((int) $corte->format('j'), (int) $primero->format('t'));
+
+        return [$primero->format('Y-m-d'), $primero->setDate((int) $primero->format('Y'), (int) $primero->format('n'), $dia)->format('Y-m-d')];
+    }
+
+    /** @return array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string} */
+    private function compararDinero(Dinero $actual, Dinero $anterior, ContextoMetricas $periodoAnterior): array
+    {
+        return [
+            'anterior' => DecimalApi::dinero($anterior->aCadena()),
+            'variacion_porcentaje' => $this->variacion($actual->centavos, $anterior->centavos),
+            'desde' => $periodoAnterior->periodo->desde,
+            'hasta' => $periodoAnterior->periodo->hasta,
+        ];
+    }
+
+    /** Variación en porcentaje con dos decimales; con base 0 no hay porcentaje (UI-22). */
+    private function variacion(int $actual, int $anterior): ?string
+    {
+        if ($anterior === 0) {
+            return null;
+        }
+
+        return sprintf('%.2F', round(($actual - $anterior) * 100 / abs($anterior), 2));
     }
 }
