@@ -23,8 +23,8 @@ describe('Estado de cotización del carrito', () => {
     almacen.agregarLinea(linea);
     expect(almacen.estadoCotizacion()).toBe('cotizando');
     almacen.establecerContexto(null, 18);
-    actual.next({ items: [], subtotal: '8.75' });
-    anterior.next({ items: [], subtotal: '4.50' });
+    actual.next({ items: [], subtotal: '8.75', impuesto: '0.00' });
+    anterior.next({ items: [], subtotal: '4.50', impuesto: '0.00' });
 
     expect(almacen.estadoCotizacion()).toBe('vigente');
     expect(almacen.subtotal()).toBe(8.75);
@@ -33,9 +33,9 @@ describe('Estado de cotización del carrito', () => {
   it('avisa del cambio de precio al recotizar por lista, sin sustituir el resultado por un error viejo', () => {
     const { almacen, anterior, actual } = montar();
     almacen.agregarLinea(linea);
-    anterior.next({ items: [], subtotal: '4.50' });
+    anterior.next({ items: [], subtotal: '4.50', impuesto: '0.00' });
     almacen.establecerContexto(null, 18);
-    actual.next({ items: [], subtotal: '8.75' });
+    actual.next({ items: [], subtotal: '8.75', impuesto: '0.00' });
     anterior.error(new HttpErrorResponse({ status: 500 }));
 
     expect(almacen.estadoCotizacion()).toBe('cambio_precio');
