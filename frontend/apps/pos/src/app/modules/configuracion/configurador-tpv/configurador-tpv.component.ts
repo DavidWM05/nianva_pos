@@ -208,6 +208,15 @@ export class ConfiguradorTpvComponent implements OnInit {
     if (this.terminal() !== null) this.cambiar(campo, null);
   }
 
+  // UI19-H5-10: heredar solo tiene sentido si la terminal tiene (o va a guardar) un valor propio.
+  protected puedeHeredar(campo: Campo): boolean {
+    if (this.terminal() === null) return false;
+    const cambios = this.cambios();
+    if (Object.hasOwn(cambios, campo)) return cambios[campo] !== null;
+    const origen = this.actual()?.origen[campo];
+    return origen === undefined || origen === 'terminal';
+  }
+
   protected nombreAtributo(id: number): string {
     return this.atributos()?.find((atributo) => atributo.id === id)?.nombre ?? 'Atributo ' + id;
   }

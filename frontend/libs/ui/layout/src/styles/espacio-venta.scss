@@ -437,17 +437,13 @@
   display: none;
 }
 
+// UI19-H5-10: el modal es el marco del cobro (borde, fondo y alto con cuerpo desplazable); el panel
+// solo ordena su contenido.
 .venta__cobro-panel {
   display: flex;
   flex-direction: column;
   gap: var(--nv-spacing-3);
   inline-size: min(42rem, 100%);
-  max-block-size: calc(100dvh - var(--nv-spacing-8));
-  overflow: auto;
-  padding: var(--nv-spacing-4);
-  border: 1px solid var(--nv-borde);
-  border-radius: var(--nv-radius-lg);
-  background: var(--nv-superficie);
   color: var(--nv-texto);
 }
 
@@ -462,7 +458,38 @@
   margin: 0;
 }
 
-.venta__cobro-resumen,
-.venta__cambio {
+.venta__cobro-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nv-spacing-3) var(--nv-spacing-6);
   margin: 0;
+  padding-block-end: var(--nv-spacing-3);
+  border-block-end: 1px solid var(--nv-borde);
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nv-spacing-1);
+  }
+
+  dt {
+    color: var(--nv-texto-suave);
+    font-size: var(--nv-font-size-sm);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--nv-font-size-lg);
+    font-weight: var(--nv-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.venta__cobro-cambio dd {
+  font-size: var(--nv-font-size-2xl);
+  color: var(--nv-exito-texto);
+}
+
+.venta__cobro-cambio--insuficiente dd {
+  color: var(--nv-peligro-texto);
 }

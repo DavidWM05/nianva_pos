@@ -33,7 +33,7 @@
           @for (campo of seccion.campos; track campo.clave) {
             <ui-campo #editor [enlazarSinNgControl]="true" [etiqueta]="campo.etiqueta">
               <ui-badge juntoEtiqueta [etiquetaInformativa]="'Origen: ' + origen(campo.clave)" />
-              @if (terminal() !== null) {
+              @if (puedeHeredar(campo.clave)) {
                 <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="heredar(campo.clave)">Heredar {{ campo.etiqueta }}</button>
               }
               <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -105,7 +105,7 @@
       </dl>
       @if (editando() && puedeVerAtributos() && atributos() !== null) {
         <ui-campo #campoAgregar [enlazarSinNgControl]="true" etiqueta="Agregar atributo">
-          @if (terminal() !== null) {
+          @if (puedeHeredar('atributos_visibles')) {
             <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="heredar('atributos_visibles')">Heredar Atributos visibles</button>
           }
           <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="cambiar('atributos_visibles', [])">Usar lista vacía</button>
@@ -163,7 +163,7 @@
       </dl>
       @if (editando()) {
         <ui-campo #campoAgregar [enlazarSinNgControl]="true" etiqueta="Agregar herramienta">
-          @if (terminal() !== null) {
+          @if (puedeHeredar('herramientas')) {
             <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="heredar('herramientas')">Heredar Herramientas</button>
           }
           <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="cambiar('herramientas', [])">Usar lista vacía</button>
@@ -185,7 +185,7 @@
       @if (editando() && puedeVerMetodos() && metodos() !== null) {
         <ui-campo #campoMetodo etiqueta="Método de pago predeterminado">
           <ui-badge juntoEtiqueta [etiquetaInformativa]="'Origen: ' + origen('metodo_pago_predeterminado_id')" />
-          @if (terminal() !== null) {
+          @if (puedeHeredar('metodo_pago_predeterminado_id')) {
             <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="heredar('metodo_pago_predeterminado_id')">
               Heredar Método de pago predeterminado
             </button>

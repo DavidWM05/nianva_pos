@@ -28,13 +28,18 @@ import { DrawerComponent } from '@nianva/ui-overlays';
             @if (caja.sesion) { <dt>Total ventas</dt><dd>{{ (caja.resumen?.total_ventas ?? 0) | dinero }}</dd> }
             @if (caja.sesion) { <dt>Gastos</dt><dd>{{ (caja.resumen?.total_gastos ?? 0) | dinero }}</dd> }
           </dl>
-          @if (caja.permisos.gastos_ver) {
-            <h3>Gastos de la sesión</h3>
-            @if (gastos().length === 0) { <p>No hay gastos registrados.</p> }
-            @else { <ul>@for (gasto of gastos(); track gasto.id) { <li>{{ gasto.descripcion }}: {{ gasto.monto | dinero }}</li> }</ul> }
-            @if (caja.permisos.gastos_crear) { <a matButton="text" routerLink="/tpv/caja">Registrar gasto en Caja</a> }
+          <!-- UI19-H5-10: gastos y cierre solo existen con una sesión abierta; sin ella, ir a abrirla. -->
+          @if (caja.sesion) {
+            @if (caja.permisos.gastos_ver) {
+              <h3>Gastos de la sesión</h3>
+              @if (gastos().length === 0) { <p>No hay gastos registrados.</p> }
+              @else { <ul>@for (gasto of gastos(); track gasto.id) { <li>{{ gasto.descripcion }}: {{ gasto.monto | dinero }}</li> }</ul> }
+              @if (caja.permisos.gastos_crear) { <a matButton="text" routerLink="/tpv/caja">Registrar gasto en Caja</a> }
+            }
+            @if (caja.permisos.cerrar) { <a matButton="text" routerLink="/tpv/caja">Ir al cierre de caja</a> }
+          } @else if (caja.permisos.abrir) {
+            <a matButton="outlined" routerLink="/tpv/caja">Ir a Caja</a>
           }
-          @if (caja.permisos.cerrar) { <a matButton="text" routerLink="/tpv/caja">Ir al cierre de caja</a> }
         }
       </div>
     </ui-drawer>

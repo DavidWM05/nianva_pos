@@ -292,3 +292,39 @@ test('tpv a 375 px: cada acción de la barra se puede pulsar con el total fijo a
     await accion.click({ trial: true, timeout: 5000 });
   }
 });
+
+// UI19-H5-10: a 375 px las herramientas configuradas van en «Más acciones», que se usa con teclado y
+// no deja la barra con desplazamiento horizontal.
+test('tpv a 375 px: «Más acciones» agrupa las herramientas y se usa con teclado', async ({ page }) => {
+  await page.route('**/api/v1/sesion', async (ruta) => {
+    const respuesta = await ruta.fetch();
+    // Antes del login la sesión responde 401: se deja pasar sin tocarla.
+    if (!respuesta.ok()) return ruta.fulfill({ response: respuesta });
+    const cuerpo = await respuesta.json();
+    cuerpo.data.tpv = { ...cuerpo.data.tpv, herramientas: ['devoluciones', 'historial', 'bloqueo'] };
+    await ruta.fulfill({ response: respuesta, json: cuerpo });
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await iniciarSesion(page, VENDEDOR);
+  await asegurarCajaAbierta(page);
+  await abrirPantalla(page, '/tpv/venta');
+  await expect(page.getByRole('heading', { name: 'Nueva venta', exact: true })).toBeVisible();
+
+  const barra = page.locator('nav[aria-label="Acciones de venta"]');
+  const mas = barra.getByRole('button', { name: 'Más acciones' });
+  await expect(mas).toBeVisible();
+  await expect(barra.getByRole('link', { name: 'Devoluciones' })).toHaveCount(0);
+  expect(await barra.evaluate((nav) => nav.scrollWidth <= nav.clientWidth)).toBe(true);
+
+  await mas.focus();
+  await page.keyboard.press('Enter');
+  const opciones = page.getByRole('menuitem');
+  await expect(opciones).toHaveText(['Devoluciones', 'Historial', 'Bloqueo']);
+  await expect(opciones.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(opciones.nth(1)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(mas).toBeFocused();
+  await sinViolacionesSerias(page);
+});
