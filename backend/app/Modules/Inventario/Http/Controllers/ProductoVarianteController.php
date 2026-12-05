@@ -10,6 +10,7 @@ use App\Modules\Inventario\Http\Resources\ProductoVarianteResource;
 use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
+use App\Modules\Inventario\Support\ReglasProducto;
 
 /**
  * Anidado bajo un Producto (POST) -- producto_id nunca viene del payload,
@@ -30,6 +31,7 @@ class ProductoVarianteController extends Controller
 
     public function store(GuardarProductoVarianteRequest $request, Producto $producto, AsignarAtributosVariante $asignarAtributos)
     {
+        ReglasProducto::exigirActivo($producto);
         $tenantId = $producto->tenant_id;
         $dto = $request->toDto();
         $datos = $dto->datosPresentes();

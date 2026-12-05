@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Inventario\Http\Requests;
 
 use App\Modules\Inventario\Dtos\ProductoDto;
+use App\Modules\Inventario\Exceptions\CategoriaInactivaException;
+use App\Modules\Inventario\Exceptions\DepartamentoInactivoException;
+use App\Modules\Inventario\Models\Categoria;
+use App\Modules\Inventario\Models\Departamento;
 use App\Modules\Nucleo\Http\Requests\SolicitudNegocio;
 use App\Modules\Nucleo\Support\ReglasTenant;
 
@@ -42,6 +46,15 @@ class GuardarProductoRequest extends SolicitudNegocio
     public function toDto(): ProductoDto
     {
         $v = $this->validated();
+        if ($this->isMethod('post')) {
+            $tenantId = $this->tenantId();
+            if (isset($v['categoria_id']) && Categoria::sinTenant()->where('tenant_id', $tenantId)->whereKey((int) $v['categoria_id'])->where('activo', false)->exists()) {
+                throw new CategoriaInactivaException;
+            }
+            if (isset($v['departamento_id']) && Departamento::sinTenant()->where('tenant_id', $tenantId)->whereKey((int) $v['departamento_id'])->where('activo', false)->exists()) {
+                throw new DepartamentoInactivoException;
+            }
+        }
 
         return new ProductoDto(
             nombre: (string) $v['nombre'],

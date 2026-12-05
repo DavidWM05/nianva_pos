@@ -9,6 +9,7 @@ use App\Modules\Cotizaciones\Support\ResolverPreciosCotizacion;
 use App\Modules\Inventario\Support\ReglasCantidad;
 use App\Modules\Inventario\Support\ReglasVariante;
 use App\Modules\Nucleo\Http\Requests\SolicitudNegocio;
+use App\Modules\Nucleo\Support\ReglasSucursal;
 use App\Modules\Nucleo\Support\ReglasTenant;
 use App\Modules\Nucleo\Support\SucursalOperacion;
 use App\Modules\Nucleo\Support\UlidPublico;
@@ -50,6 +51,9 @@ class CrearCotizacionRequest extends SolicitudNegocio
         }
 
         $sucursalId = SucursalOperacion::paraEscritura($usuario, isset($v['sucursal_id']) ? (int) $v['sucursal_id'] : null);
+        if (isset($v['sucursal_id'])) {
+            ReglasSucursal::exigirActiva($this->tenantId(), $sucursalId);
+        }
         $precioManual = $usuario->tienePermiso('cotizaciones.precio_manual');
 
         $items = app(ResolverPreciosCotizacion::class)->resolver(

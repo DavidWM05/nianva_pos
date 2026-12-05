@@ -6,6 +6,7 @@ use App\Modules\Inventario\Support\ReglasCantidad;
 use App\Modules\Nucleo\Http\Requests\SolicitudNegocio;
 use App\Modules\Nucleo\Support\ReglasTenant;
 use App\Modules\Produccion\Dtos\InsumoDto;
+use App\Modules\UnidadesMedida\Support\ReglasUnidadMedida;
 use Illuminate\Validation\Rule;
 
 class CrearInsumoRequest extends SolicitudNegocio
@@ -29,6 +30,7 @@ class CrearInsumoRequest extends SolicitudNegocio
     public function toDto(): InsumoDto
     {
         $v = $this->validated();
+        ReglasUnidadMedida::exigirActivas($this->tenantId(), [(int) $v['unidad_medida_id']]);
 
         return new InsumoDto(
             nombre: (string) $v['nombre'],

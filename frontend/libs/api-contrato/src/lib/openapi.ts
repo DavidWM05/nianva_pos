@@ -10378,6 +10378,8 @@ export interface operations {
         parameters: {
             query?: {
                 sort_field?: string;
+                /** @description Restringe el selector de insumos a los activos. */
+                solo_activos?: boolean;
             };
             header?: never;
             path?: never;

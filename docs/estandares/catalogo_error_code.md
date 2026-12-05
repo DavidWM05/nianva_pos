@@ -15,6 +15,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `caja_no_abierta` | 422 | `App\Modules\Tpv\Exceptions\CajaSesionNoAbiertaException` | Tpv | sucursal_id |
 | `caja_ya_abierta` | 422 | `App\Modules\Tpv\Exceptions\CajaYaAbiertaException` | Tpv | sucursal_id, terminal_id |
 | `caja_ya_cerrada` | 422 | `App\Modules\Tpv\Exceptions\CajaYaCerradaException` | Tpv | caja_sesion_id |
+| `categoria_inactiva` | 422 | `App\Modules\Inventario\Exceptions\CategoriaInactivaException` | Inventario | — |
 | `cliente_inactivo` | 422 | `App\Modules\Crm\Exceptions\ClienteInactivoException` | Crm | — |
 | `cliente_sistema` | 403 | `App\Modules\Crm\Exceptions\ClienteSistemaException` | Crm | cliente_id |
 | `conflicto` | 409 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
@@ -36,6 +37,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `cupon_no_combinable` | 422 | `App\Modules\Precios\Exceptions\CuponNoCombinableException` | Precios | codigo |
 | `datos_invalidos` | 422 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `demasiadas_solicitudes` | 429 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
+| `departamento_inactivo` | 422 | `App\Modules\Inventario\Exceptions\DepartamentoInactivoException` | Inventario | — |
 | `desactivar_propio_usuario` | 403 | `App\Modules\Nucleo\Exceptions\DesactivarPropioUsuarioException` | Nucleo | usuario_id |
 | `devolucion_excede_cantidad_vendida` | 422 | `App\Modules\Devoluciones\Exceptions\DevolucionExcedeCantidadVendidaException` | Devoluciones | venta_id, variante_id, solicitado, vendido |
 | `devolucion_pago_no_cuadra` | 422 | `App\Modules\Devoluciones\Exceptions\DevolucionPagoNoCuadraException` | Devoluciones | diferencia, suma_pagos |
@@ -55,6 +57,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `gift_card_ya_cancelada` | 422 | `App\Modules\GiftCards\Exceptions\GiftCardYaCanceladaException` | GiftCards | — |
 | `idempotencia_clave_invalida` | 422 | `App\Modules\Nucleo\Exceptions\ClaveIdempotenciaInvalidaException` | Nucleo | — |
 | `idempotencia_conflicto` | 409 | `App\Modules\Nucleo\Exceptions\ConflictoIdempotenciaException` | Nucleo | — |
+| `insumo_inactivo` | 422 | `App\Modules\Produccion\Exceptions\InsumoInactivoException` | Produccion | — |
 | `libro_inmutable` | 409 | `App\Modules\Nucleo\Exceptions\LibroInmutableException` | Nucleo | libro, operacion |
 | `licencia_activacion_fallida` | 422 | `App\Modules\Nucleo\Exceptions\LicenciaActivacionHttpException` | Nucleo | motivo |
 | `licencia_servidor_no_disponible` | 503 | `App\Modules\Nucleo\Exceptions\LicenciaServidorNoDisponibleException` | Nucleo | reintentar |
@@ -102,6 +105,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `stock_insumos_insuficiente` | 422 | `App\Modules\Produccion\Exceptions\StockInsumosInsuficienteException` | Produccion | — |
 | `sucursal_con_caja_abierta` | 422 | `App\Modules\Nucleo\Exceptions\SucursalConCajaAbiertaException` | Nucleo | sucursal_id |
 | `sucursal_con_usuarios_activos` | 422 | `App\Modules\Nucleo\Exceptions\SucursalConUsuariosActivosException` | Nucleo | sucursal_id, usuarios |
+| `sucursal_inactiva` | 422 | `App\Modules\Nucleo\Exceptions\SucursalInactivaException` | Nucleo | — |
 | `sucursal_no_permitida` | 422 | `App\Modules\Nucleo\Exceptions\SucursalNoPermitidaException` | Nucleo | sucursal_id |
 | `sucursal_requerida` | 422 | `App\Modules\Nucleo\Exceptions\SucursalRequeridaException` | Nucleo | — |
 | `sucursal_ultima_activa` | 422 | `App\Modules\Nucleo\Exceptions\SucursalUltimaActivaException` | Nucleo | sucursal_id |
@@ -115,6 +119,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `transicion_estado_invalida` | 422 | `App\Modules\Delivery\Exceptions\TransicionEstadoInvalidaException` | Delivery | — |
 | `ultimo_admin` | 422 | `App\Modules\Nucleo\Exceptions\UltimoAdminException` | Nucleo | usuario_id |
 | `unidad_en_uso` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadEnUsoException` | UnidadesMedida | — |
+| `unidad_medida_inactiva` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadMedidaInactivaException` | UnidadesMedida | — |
 | `unidad_pieza_no_existe` | 409 | `App\Modules\Inventario\Exceptions\UnidadPiezaNoExisteException` | Inventario | variante_id |
 | `variante_inactiva` | 422 | `App\Modules\Inventario\Exceptions\VarianteInactivaException` | Inventario | — |
 | `venta_total_negativo` | 422 | `App\Modules\Tpv\Exceptions\VentaTotalNegativoException` | Tpv | subtotal, descuento_manual, descuento_cupon |

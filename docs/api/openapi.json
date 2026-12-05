@@ -11957,6 +11957,14 @@
                         "schema": {
                             "type": "string"
                         }
+                    },
+                    {
+                        "name": "solo_activos",
+                        "in": "query",
+                        "description": "Restringe el selector de insumos a los activos.",
+                        "schema": {
+                            "type": "boolean"
+                        }
                     }
                 ],
                 "responses": {

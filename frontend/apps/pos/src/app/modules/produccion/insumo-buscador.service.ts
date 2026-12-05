@@ -12,11 +12,12 @@ import { Insumo, InsumoService } from '@nianva/domain-produccion';
  */
 @Injectable({ providedIn: 'root' })
 export class InsumoBuscadorService extends BuscadorEntidad<Insumo> {
+  protected readonly soloActivos: boolean = false;
   private readonly insumoService = inject(InsumoService);
 
   buscar(texto: string): Observable<Insumo[]> {
     return this.insumoService
-      .listar({ first: 0, rows: 10, sortField: null, sortOrder: null, filters: {} }, { nombre: texto })
+      .listar({ first: 0, rows: 10, sortField: null, sortOrder: null, filters: {} }, { nombre: texto, ...(this.soloActivos ? { soloActivos: true } : {}) })
       .pipe(map((respuesta) => respuesta.data));
   }
 
@@ -37,4 +38,9 @@ export class InsumoBuscadorService extends BuscadorEntidad<Insumo> {
       }),
     );
   }
+}
+
+@Injectable({ providedIn: 'root' })
+export class InsumoActivoBuscadorService extends InsumoBuscadorService {
+  protected override readonly soloActivos = true;
 }
