@@ -26,6 +26,7 @@ export class LineasVentaAlmacen {
   readonly cambios = new Subject<void>();
   readonly lineas = signal<LineaProductoEnCarrito[]>([]);
   readonly subtotal = signal(0);
+  readonly impuestoCotizado = signal(0);
   readonly cotizando = signal(false);
   readonly estadoCotizacion = signal<EstadoCotizacion>('vacia');
   readonly errorCotizacion = signal<string | null>(null);
@@ -76,6 +77,7 @@ export class LineasVentaAlmacen {
     this.cotizando.set(false);
     this.lineas.set([]);
     this.subtotal.set(0);
+    this.impuestoCotizado.set(0);
     this.cambios.next();
   }
 
@@ -90,6 +92,7 @@ export class LineasVentaAlmacen {
       this.estadoCotizacion.set('vacia');
       this.descuentosDeLineas.set(0);
       this.subtotal.set(0);
+      this.impuestoCotizado.set(0);
       this.cotizando.set(false);
       this.cambios.next();
 
@@ -120,6 +123,7 @@ export class LineasVentaAlmacen {
         const descuentos = cotizacion.items.reduce((total, linea) => total + aCentavos(linea.descuento_aplicado), 0);
         this.descuentosDeLineas.set(descuentos / 100);
         this.subtotal.set(subtotal);
+        this.impuestoCotizado.set(aCentavos(cotizacion.impuesto ?? 0) / 100);
         const teniaCotizacion = ultimoEstado === 'vigente' || ultimoEstado === 'cambio_precio';
         this.estadoCotizacion.set(cambioContexto && teniaCotizacion && subtotal !== subtotalAnterior ? 'cambio_precio' : 'vigente');
         this.cotizando.set(false);

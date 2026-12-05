@@ -136,6 +136,9 @@
             <ui-campo etiqueta="Descuento" ayuda="Importe en pesos, de 0 al subtotal.">
               <ui-input-dinero [min]="0" [ngModel]="descuentoManual()" (ngModelChange)="descuentoManual.set($event)" />
             </ui-campo>
+            @if (impuestoCotizado() > 0) {
+              <p>IVA incluido {{ impuestoCotizado() | dinero }}</p>
+            }
             <p class="venta__total">Total: {{ total() | dinero }}</p>
             @if (avisoRecotizacion(); as aviso) {
               <p role="status">{{ aviso }}</p>
@@ -171,6 +174,9 @@
         <!-- UI19-H5-10: Total, Pendiente y Cambio en un solo resumen; el cambio destaca y, si el efectivo no alcanza, dice cuánto falta. -->
         <dl class="venta__cobro-resumen" aria-live="polite">
           <div><dt>Total</dt><dd>{{ total() | dinero }}</dd></div>
+          @if (impuestoCotizado() > 0) {
+            <div><dt>IVA incluido</dt><dd>{{ impuestoCotizado() | dinero }}</dd></div>
+          }
           <div><dt>Pendiente</dt><dd>{{ pendientePago() | dinero }}</dd></div>
           @if (recibidoEfectivo() !== null && montoEfectivo() > 0) {
             @if (cambioEfectivo() < 0) {
@@ -194,9 +200,18 @@
         }
         @if (giftCardsConcedidas()) {
           <ui-campo etiqueta="Código de la gift card">
-            <input type="text" [maxlength]="limitesVenta.gift_card_codigo.maxLength" [ngModel]="giftCardCodigo()" (ngModelChange)="giftCardCodigo.set($event)" placeholder="Código de la gift card" />
+            <input type="text" [maxlength]="limitesVenta.gift_card_codigo.maxLength" [ngModel]="giftCardCodigo()" (ngModelChange)="cambiarCodigoGiftCard($event)" placeholder="Código de la gift card" />
           </ui-campo>
-          @if (giftCardCodigo().trim()) {
+          @if (puedeConsultarGiftCard()) {
+            <ui-btn-enviar etiqueta="Consultar" [enviando]="consultandoGiftCard()"
+              [deshabilitado]="!giftCardCodigo().trim()" (click)="consultarGiftCard()" />
+            @if (saldoGiftCard() !== null) {
+              <p role="status">Saldo: {{ saldoGiftCard() | dinero }}. Aplica: {{ montoGiftCard() | dinero }}.</p>
+            }
+            @if (errorGiftCard(); as error) {
+              <p role="alert">{{ error }}</p>
+            }
+          } @else if (giftCardCodigo().trim()) {
             <ui-campo etiqueta="Monto que esperas cubrir">
               <input type="number" min="0.01" step="0.01" [ngModel]="giftCardMontoEstimado()" (ngModelChange)="giftCardMontoEstimado.set($event)" />
             </ui-campo>

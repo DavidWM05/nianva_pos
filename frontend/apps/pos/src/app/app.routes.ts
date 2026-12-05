@@ -1,12 +1,19 @@
 import { inject } from '@angular/core';
+import { GiftCardService } from '@nianva/domain-gift-cards';
 import { SesionActualService } from '@nianva/domain-sesion';
 import { Route, Router, UrlSegment, UrlSegmentGroup, UrlTree } from '@angular/router';
 
 import { authGuard, capacidadGuard, requiereSesionGuard } from './auth/auth.guard';
 import { BUSCADOR_CLIENTE } from './core/buscadores-entidad.tokens';
 import { ClienteActivoBuscadorService } from './modules/crm/cliente-activo-buscador.service';
+import { CONSULTA_SALDO_GIFT_CARD } from './modules/tpv/consulta-saldo-gift-card.token';
 import { ITEM_FUNCION_NO_INCLUIDA } from './modules/modules.config';
 import { atributosDeVarianteResolver } from './modules/inventario/atributos-de-variante.resolver';
+
+const proveedorSaldoGiftCard = {
+  provide: CONSULTA_SALDO_GIFT_CARD,
+  useExisting: GiftCardService,
+};
 
 /**
  * Cada modulo se carga con loadComponent (import() dinamico con ruta
@@ -58,7 +65,7 @@ export const appRoutes: Route[] = [
     canActivate: [authGuard],
     canActivateChild: [capacidadGuard],
     // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
-    providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
+    providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }, proveedorSaldoGiftCard],
     loadComponent: () =>
       import('./modules/tpv/espacio-venta/espacio-venta-layout.component').then((m) => m.EspacioVentaLayoutComponent),
     children: [
@@ -487,7 +494,7 @@ export const appRoutes: Route[] = [
             // titulos. El primer nivel gana al navegar.
             path: 'venta',
             // Las operaciones nuevas solo ofrecen clientes activos. El buscador global incluye el historial.
-            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
+            providers: [{ provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }, proveedorSaldoGiftCard],
             data: { breadcrumb: 'Venta' },
             loadComponent: () => import('./modules/tpv/pages/venta/venta.component').then((m) => m.VentaComponent),
           },
