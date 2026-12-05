@@ -141,6 +141,8 @@ Route::middleware('auth:sanctum')->group(function () {
         // Inicio (Fase C, punto 4): resumen de ventas del dia + apartados
         // por vencer. reportes.ver, sembrado sin usarse hasta ahora.
         Route::get('/inicio/resumen', [InicioController::class, 'resumen'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
+        // UI19-I4: serie de ventas por periodo para la gráfica del Inicio (UI-22).
+        Route::get('/inicio/serie', [InicioController::class, 'serie'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
 
         // Administracion (Fase C): Usuarios/Roles/Permisos.
         Route::get('/usuarios', [UsuarioController::class, 'index'])->middleware('permiso:usuarios.ver')->middleware('feature:administracion');

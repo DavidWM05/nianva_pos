@@ -1312,6 +1312,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inicio/serie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** UI-22: serie de ventas de 7 días, 30 días o 12 meses para la gráfica del Inicio */
+        get: operations["inicio.serie"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/producto-variantes/{variante}/kardex": {
         parameters: {
             query?: never;
@@ -4489,6 +4506,20 @@ export interface components {
             usuarios_count?: number;
             permisos?: number[];
         };
+        /** SerieInicioResource */
+        SerieInicioResource: {
+            /** @enum {string} */
+            periodo: "7d" | "30d" | "12m";
+            /** @enum {string} */
+            agrupacion: "dia" | "mes";
+            desde: string;
+            hasta: string;
+            puntos: {
+                fecha: string;
+                vendido: string;
+                ventas_netas_comerciales: string;
+            }[];
+        };
         /** SesionResource */
         SesionResource: {
             usuario: components["schemas"]["UsuarioResource"];
@@ -4912,6 +4943,7 @@ export type RegistrarPagoPrestamoRequest = components['schemas']['RegistrarPagoP
 export type RegistrarPagoRequest = components['schemas']['RegistrarPagoRequest'];
 export type ReglaPrecioResource = components['schemas']['ReglaPrecioResource'];
 export type RolResource = components['schemas']['RolResource'];
+export type SerieInicioResource = components['schemas']['SerieInicioResource'];
 export type SesionResource = components['schemas']['SesionResource'];
 export type Sucursal = components['schemas']['Sucursal'];
 export type SucursalResource = components['schemas']['SucursalResource'];
@@ -8589,6 +8621,32 @@ export interface operations {
                             ventas_netas_comerciales_mes: string;
                             productos_activos: number;
                             alertas_stock_bajo: number;
+                            comparaciones: {
+                                ventas_hoy: {
+                                    anterior: string;
+                                    variacion_porcentaje: string | null;
+                                    desde: string;
+                                    hasta: string;
+                                };
+                                tickets_hoy: {
+                                    anterior: number;
+                                    variacion_porcentaje: string | null;
+                                    desde: string;
+                                    hasta: string;
+                                };
+                                gastos_hoy: {
+                                    anterior: string;
+                                    variacion_porcentaje: string | null;
+                                    desde: string;
+                                    hasta: string;
+                                };
+                                ventas_netas_comerciales_mes: {
+                                    anterior: string;
+                                    variacion_porcentaje: string | null;
+                                    desde: string;
+                                    hasta: string;
+                                };
+                            };
                             ventas_ultimos_siete_dias: {
                                 fecha: string;
                                 vendido: string;
@@ -8620,6 +8678,33 @@ export interface operations {
                                 lineas_sin_costo: number;
                             } | null;
                         };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inicio.serie": {
+        parameters: {
+            query: {
+                periodo: "7d" | "30d" | "12m";
+                sucursal_id?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `SerieInicioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SerieInicioResource"];
                     };
                 };
             };
