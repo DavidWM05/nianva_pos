@@ -2,18 +2,52 @@
 
 <ui-page [estado]="estadoResumen()" forma="detalle" [mensajeError]="errorResumen() ?? ''" (reintentar)="cargarResumen()">
   @if (resumen(); as datos) {
-    <ui-section titulo="Resumen del día">
-      <ul uiTarjetas disposicion="resumen" role="list">
-        <li uiTarjeta><ui-kpi etiqueta="Ventas de hoy" [valor]="datos.ventas_hoy.total" formato="dinero" /></li>
-        <li uiTarjeta>
-          <ui-kpi etiqueta="Tickets de hoy" [valor]="datos.ventas_hoy.cantidad" formato="cantidad" unidad="ticket" unidadPlural="tickets" />
-        </li>
-        <li uiTarjeta><ui-kpi etiqueta="Gastos de hoy" [valor]="datos.gastos_hoy" formato="dinero" /></li>
-        <li uiTarjeta><ui-kpi etiqueta="Ingresos del mes" [valor]="datos.ventas_netas_comerciales_mes" formato="dinero" /></li>
-        <li uiTarjeta><ui-kpi etiqueta="Catálogo activo" [valor]="datos.productos_activos" formato="cantidad" /></li>
-        <li uiTarjeta><ui-kpi etiqueta="Stock bajo" [valor]="datos.alertas_stock_bajo" formato="cantidad" /></li>
-      </ul>
-    </ui-section>
+    @let hayIngresos = datos.ventas_netas_comerciales_mes !== null && datos.ventas_netas_comerciales_mes !== undefined;
+    @let hayProductos = datos.productos_activos !== null && datos.productos_activos !== undefined;
+    @let hayAlertas = datos.alertas_stock_bajo !== null && datos.alertas_stock_bajo !== undefined;
+    @let hayGastos = datos.gastos_hoy !== null && datos.gastos_hoy !== undefined;
+
+    @if (datos.ventas_hoy || hayIngresos ||
+      hayProductos || hayAlertas || hayGastos) {
+      <ui-section titulo="Resumen del día">
+        @if (datos.ventas_hoy || hayIngresos) {
+          <ui-section titulo="Ventas" [nivel]="3">
+            <ul uiTarjetas disposicion="resumen" role="list">
+              @if (datos.ventas_hoy; as ventas) {
+                <li uiTarjeta><ui-kpi etiqueta="Ventas de hoy" [valor]="ventas.total" formato="dinero" /></li>
+                <li uiTarjeta>
+                  <ui-kpi etiqueta="Tickets de hoy" [valor]="ventas.cantidad" formato="cantidad" unidad="ticket" unidadPlural="tickets" />
+                </li>
+              }
+              @if (hayIngresos) {
+                <li uiTarjeta><ui-kpi etiqueta="Ingresos del mes" [valor]="datos.ventas_netas_comerciales_mes" formato="dinero" /></li>
+              }
+            </ul>
+          </ui-section>
+        }
+
+        @if (hayProductos || hayAlertas) {
+          <ui-section titulo="Inventario" [nivel]="3">
+            <ul uiTarjetas disposicion="resumen" role="list">
+              @if (hayProductos) {
+                <li uiTarjeta><ui-kpi etiqueta="Catálogo activo" [valor]="datos.productos_activos" formato="cantidad" /></li>
+              }
+              @if (hayAlertas) {
+                <li uiTarjeta><ui-kpi etiqueta="Stock bajo" [valor]="datos.alertas_stock_bajo" formato="cantidad" /></li>
+              }
+            </ul>
+          </ui-section>
+        }
+
+        @if (hayGastos) {
+          <ui-section titulo="Gastos" [nivel]="3">
+            <ul uiTarjetas disposicion="resumen" role="list">
+              <li uiTarjeta><ui-kpi etiqueta="Gastos de hoy" [valor]="datos.gastos_hoy" formato="dinero" /></li>
+            </ul>
+          </ui-section>
+        }
+      </ui-section>
+    }
 
     @if (datos.rentabilidad_mes; as rentabilidad) {
       <nucleo-rentabilidad [datos]="rentabilidad" titulo="Rentabilidad del mes" />

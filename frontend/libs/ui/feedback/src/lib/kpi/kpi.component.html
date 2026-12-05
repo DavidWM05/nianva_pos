@@ -28,7 +28,18 @@
       }
     </strong>
 
-    @if (textoVariacion(); as texto) {
+    @if (detalleComparacion(); as detalle) {
+      <span
+        class="ui-kpi__variacion ui-kpi__comparacion"
+        [class.ui-kpi__variacion--exito]="detalle.tono === 'exito'"
+        [class.ui-kpi__variacion--peligro]="detalle.tono === 'peligro'"
+        [class.ui-kpi__variacion--neutro]="detalle.tono === 'neutro'"
+      >
+        <i [class]="detalle.icono" aria-hidden="true"></i>
+        <span>{{ detalle.texto }}</span>
+        <span class="ui-kpi__comparacion-etiqueta">{{ detalle.etiqueta }}</span>
+      </span>
+    } @else if (!comparacion() && textoVariacion(); as texto) {
       <span
         class="ui-kpi__variacion"
         [class.ui-kpi__variacion--exito]="tonoVariacion() === 'exito'"
@@ -40,6 +51,16 @@
         <i [class]="iconoVariacion()" aria-hidden="true"></i>
         <span aria-hidden="true">{{ texto }}</span>
       </span>
+    }
+
+    @if (minigrafica(); as grafica) {
+      <svg class="ui-kpi__serie" viewBox="0 0 100 28" role="img" [attr.aria-label]="grafica.descripcion">
+        @if (grafica.puntoUnico; as punto) {
+          <circle [attr.cx]="punto.x" [attr.cy]="punto.y" r="2" />
+        } @else {
+          <polyline [attr.points]="grafica.linea" />
+        }
+      </svg>
     }
   }
 </div>

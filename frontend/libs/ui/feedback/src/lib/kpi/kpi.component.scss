@@ -42,3 +42,28 @@
 .ui-kpi__variacion--neutro {
   color: var(--nv-texto-suave);
 }
+
+.ui-kpi__comparacion {
+  flex-wrap: wrap;
+}
+
+.ui-kpi__comparacion-etiqueta {
+  color: var(--nv-texto-suave);
+}
+
+.ui-kpi__serie {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 10rem;
+  color: var(--nv-acento);
+
+  polyline {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  circle { fill: currentcolor; }
+}
