@@ -90,6 +90,7 @@
             "gastos.crear",
             "gastos.ver",
             "gift_cards.cancelar",
+            "gift_cards.consultar_saldo",
             "gift_cards.emitir",
             "gift_cards.recargar",
             "gift_cards.ver",

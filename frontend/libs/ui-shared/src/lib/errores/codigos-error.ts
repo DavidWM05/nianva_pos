@@ -47,6 +47,7 @@ export const CODIGOS_ERROR = [
   'gift_card_cancelada',
   'gift_card_expirada',
   'gift_card_saldo_insuficiente',
+  'gift_card_saldo_no_disponible',
   'gift_card_sin_saldo',
   'gift_card_ya_cancelada',
   'idempotencia_clave_invalida',
