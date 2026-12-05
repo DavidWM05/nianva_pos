@@ -7,6 +7,13 @@
   background: var(--nv-superficie);
 }
 
+.ui-kpi__encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nv-spacing-2);
+}
+
 .ui-kpi__etiqueta {
   color: var(--nv-texto-suave);
   font-size: var(--nv-font-size-sm);
