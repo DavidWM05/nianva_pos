@@ -25,15 +25,20 @@ use App\Modules\Produccion\Models\InsumoStock;
 use App\Modules\Produccion\Models\OrdenProduccion;
 use App\Modules\Produccion\Models\Receta;
 use App\Modules\Produccion\Models\TransformacionProducto;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 class ProduccionController extends Controller
 {
     private const CAMPOS_ORDENABLES = ['id', 'nombre', 'costo', 'created_at'];
 
+    #[QueryParameter('solo_activos', type: 'boolean', description: 'Restringe el selector de insumos a los activos.')]
     public function insumosIndex(Request $request)
     {
         $query = Insumo::query();
+        if ($request->boolean('solo_activos')) {
+            $query->where('activo', true);
+        }
 
         if ($nombre = $request->query('filtro_nombre')) {
             $query->where('nombre', 'like', "%{$nombre}%");

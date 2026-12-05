@@ -6,6 +6,7 @@ namespace App\Aplicacion\Produccion;
 
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
+use App\Modules\Inventario\Support\ReglasVariante;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Produccion\Dtos\CrearTransformacionDto;
 use App\Modules\Produccion\Models\TransformacionProducto;
@@ -21,6 +22,7 @@ final class RegistrarTransformacion
         $operacion = function () use ($dto, $usuario) {
             $sucursalId = (int) $usuario->getAttribute('sucursal_id');
             $variantes = array_values(array_unique([$dto->varianteOrigenId, $dto->varianteDestinoId]));
+            ReglasVariante::exigirActivas((int) $usuario->getAttribute('tenant_id'), $variantes);
             sort($variantes);
             $stocks = [];
             foreach ($variantes as $id) {

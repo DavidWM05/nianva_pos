@@ -28,7 +28,7 @@ export class InsumoService {
 
   listar(
     evento: ConsultaPagina,
-    filtros: { nombre?: string; sku?: string; stockBajo?: boolean } = {},
+    filtros: { nombre?: string; sku?: string; stockBajo?: boolean; soloActivos?: boolean } = {},
   ): Observable<InsumosPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
@@ -45,6 +45,9 @@ export class InsumoService {
     }
     if (filtros.sku?.trim()) {
       params = params.set('filtro_sku', filtros.sku.trim());
+    }
+    if (filtros.soloActivos) {
+      params = params.set('solo_activos', 1);
     }
     if (filtros.stockBajo) {
       params = params.set('stock_bajo', '1');

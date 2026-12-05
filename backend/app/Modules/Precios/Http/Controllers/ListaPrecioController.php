@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\Precios\Http\Controllers;
 
+use App\Aplicacion\Precios\AsignarClienteALista;
 use App\Http\Controllers\Controller;
+use App\Modules\Inventario\Support\ReglasProducto;
+use App\Modules\Inventario\Support\ReglasVariante;
 use App\Modules\Precios\Http\Requests\AsignarListaPrecioClienteRequest;
 use App\Modules\Precios\Http\Requests\GuardarListaPrecioItemRequest;
 use App\Modules\Precios\Http\Requests\GuardarListaPrecioRequest;
@@ -16,6 +19,7 @@ use App\Modules\Precios\Models\ListaPrecio;
 use App\Modules\Precios\Models\ListaPrecioCliente;
 use App\Modules\Precios\Models\ListaPrecioItem;
 use App\Modules\Precios\Services\ListaPrecioService;
+use App\Modules\Precios\Support\ReglasListaPrecio;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -60,7 +64,17 @@ class ListaPrecioController extends Controller
 
     public function guardarItem(GuardarListaPrecioItemRequest $request, ListaPrecio $lista): JsonResponse
     {
-        return (new ListaPrecioItemResource($this->servicio->guardarItem($lista, $request->toDto())))->response()->setStatusCode(201);
+        $dto = $request->toDto();
+        $tenantId = (int) $lista->getAttribute('tenant_id');
+        ReglasListaPrecio::exigirActiva($tenantId, (int) $lista->getKey());
+        if ($dto->productoId !== null) {
+            ReglasProducto::exigirActivoPorId($tenantId, $dto->productoId);
+        }
+        if ($dto->varianteId !== null) {
+            ReglasVariante::exigirActivas($tenantId, [$dto->varianteId]);
+        }
+
+        return (new ListaPrecioItemResource($this->servicio->guardarItem($lista, $dto)))->response()->setStatusCode(201);
     }
 
     public function actualizarItem(GuardarListaPrecioItemRequest $request, ListaPrecio $lista, ListaPrecioItem $item): ListaPrecioItemResource
@@ -75,9 +89,9 @@ class ListaPrecioController extends Controller
         return response()->noContent();
     }
 
-    public function asignarCliente(AsignarListaPrecioClienteRequest $request, ListaPrecio $lista): JsonResponse
+    public function asignarCliente(AsignarListaPrecioClienteRequest $request, ListaPrecio $lista, AsignarClienteALista $asignar): JsonResponse
     {
-        return (new ListaPrecioClienteResource($this->servicio->asignarCliente($lista, $request->toDto())))->response()->setStatusCode(201);
+        return (new ListaPrecioClienteResource($asignar->ejecutar($lista, $request->toDto())))->response()->setStatusCode(201);
     }
 
     public function quitarCliente(ListaPrecio $lista, ListaPrecioCliente $asignacion): Response

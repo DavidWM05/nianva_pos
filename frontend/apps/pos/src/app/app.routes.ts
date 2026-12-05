@@ -4,13 +4,15 @@ import { SesionActualService } from '@nianva/domain-sesion';
 import { Route, Router, UrlSegment, UrlSegmentGroup, UrlTree } from '@angular/router';
 
 import { authGuard, capacidadGuard, requiereSesionGuard } from './auth/auth.guard';
-import { BUSCADOR_CLIENTE, BUSCADOR_VARIANTE_DE_PRODUCTO } from './core/buscadores-entidad.tokens';
+import { BUSCADOR_CLIENTE, BUSCADOR_INSUMO, BUSCADOR_VARIANTE_DE_PRODUCTO } from './core/buscadores-entidad.tokens';
 import { ClienteActivoBuscadorService } from './modules/crm/cliente-activo-buscador.service';
 import { CONSULTA_SALDO_GIFT_CARD } from './modules/tpv/consulta-saldo-gift-card.token';
 import { ITEM_FUNCION_NO_INCLUIDA } from './modules/modules.config';
 import { atributosDeVarianteResolver } from './modules/inventario/atributos-de-variante.resolver';
 
 import { VariantesActivasDeProductoBuscadorService } from './modules/inventario/variantes-de-producto-buscador.service';
+
+import { InsumoActivoBuscadorService } from './modules/produccion/insumo-buscador.service';
 
 const proveedorVariantesActivas = {
   provide: BUSCADOR_VARIANTE_DE_PRODUCTO,
@@ -372,6 +374,7 @@ export const appRoutes: Route[] = [
               {
                 path: ':id',
                 title: 'Lista de precio',
+                providers: [proveedorVariantesActivas, { provide: BUSCADOR_CLIENTE, useExisting: ClienteActivoBuscadorService }],
                 data: { breadcrumb: 'Detalle' },
                 loadComponent: () =>
                   import('./modules/precios/pages/lista-precio-registro/lista-precio-registro.component').then(
@@ -868,6 +871,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'recetas/nuevo',
+            providers: [proveedorVariantesActivas, { provide: BUSCADOR_INSUMO, useExisting: InsumoActivoBuscadorService }],
             title: 'Nueva receta',
             data: { breadcrumb: 'Nueva receta' },
             loadComponent: () =>
@@ -896,6 +900,7 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'transformaciones/nuevo',
+            providers: [proveedorVariantesActivas],
             title: 'Nueva transformación',
             data: { breadcrumb: 'Nueva transformación' },
             loadComponent: () =>

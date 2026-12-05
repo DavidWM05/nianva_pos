@@ -2,7 +2,6 @@
 
 namespace App\Modules\Inventario\Support;
 
-use App\Modules\Inventario\Exceptions\ProductoInactivoException;
 use App\Modules\Inventario\Exceptions\VarianteInactivaException;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
@@ -27,8 +26,8 @@ final class ReglasVariante
 
         foreach ($variantes as $variante) {
             $producto = $variante->getRelation('producto');
-            if ($producto instanceof Producto && ! $producto->getAttribute('activo')) {
-                throw new ProductoInactivoException;
+            if ($producto instanceof Producto) {
+                ReglasProducto::exigirActivo($producto);
             }
 
             if (! $variante->getAttribute('activo')) {

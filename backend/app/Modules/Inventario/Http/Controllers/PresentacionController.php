@@ -10,6 +10,7 @@ use App\Modules\Inventario\Http\Resources\PresentacionResource;
 use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\ProductoVariante;
 use App\Modules\Inventario\Services\PresentacionService;
+use App\Modules\Inventario\Support\ReglasVariante;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -25,6 +26,8 @@ class PresentacionController extends Controller
 
     public function store(GuardarPresentacionRequest $request, ProductoVariante $variante): JsonResponse
     {
+        ReglasVariante::exigirActivas((int) $variante->getAttribute('tenant_id'), [(int) $variante->getKey()]);
+
         return (new PresentacionResource($this->servicio->crear($variante, $request->toDto())))->response()->setStatusCode(201);
     }
 

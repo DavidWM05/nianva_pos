@@ -4,6 +4,7 @@ namespace App\Modules\Nucleo\Http\Requests;
 
 use App\Modules\Nucleo\Dtos\UsuarioDto;
 use App\Modules\Nucleo\Models\Usuario;
+use App\Modules\Nucleo\Support\ReglasSucursal;
 use App\Modules\Nucleo\Support\ReglasTenant;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -63,6 +64,9 @@ class GuardarUsuarioRequest extends SolicitudNegocio
     public function toDto(): UsuarioDto
     {
         $v = $this->validated();
+        if ($this->isMethod('post') && isset($v['sucursal_id'])) {
+            ReglasSucursal::exigirActiva($this->tenantId(), (int) $v['sucursal_id']);
+        }
         $roles = array_values(array_map(
             fn (mixed $rol): int => (int) $rol,
             (array) ($v['roles'] ?? []),
