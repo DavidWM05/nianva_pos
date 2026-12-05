@@ -35,6 +35,8 @@ async function venderAgua(page: Page): Promise<{ id: string; folio: string }> {
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();
+  // UI19-H5-9a: el monto en efectivo se propone solo; se espera a que llegue antes de escribir.
+  await expect(pagos.getByPlaceholder('Monto', { exact: true }).first()).not.toHaveValue('');
   await pagos.getByPlaceholder('Monto', { exact: true }).first().fill(total);
   await expect(page.getByRole('button', { name: /Registrar venta$/ })).toBeEnabled({ timeout: 20000 });
   const registro = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/v1/ventas');

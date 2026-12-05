@@ -209,6 +209,10 @@ export class VentaComponent implements OnInit {
   });
   // -- Pagos (delegado a LineasPagoComponent) --
   protected readonly pagosActuales = signal<VentaPagoPayload[]>([]);
+  protected readonly pendientePago = computed(() => {
+    const pagado = this.pagosActuales().reduce((suma, pago) => suma + aCentavos(pago.monto), 0);
+    return Math.max(0, aCentavos(this.montoObjetivoPago()) - pagado) / 100;
+  });
   protected readonly pagoCuadra = signal(false);
   protected readonly registrando = signal(false);
   protected readonly ventaRegistrada = signal<Venta | null>(null);

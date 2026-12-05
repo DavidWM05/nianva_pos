@@ -52,6 +52,8 @@ async function cobrar(page: Page): Promise<number> {
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();
+  // UI19-H5-9a: el monto en efectivo se propone solo; se espera a que llegue antes de escribir.
+  await expect(pagos.getByPlaceholder('Monto', { exact: true }).first()).not.toHaveValue('');
   await pagos.getByPlaceholder('Monto', { exact: true }).first().fill(importe.toFixed(2));
   await page.getByRole('button', { name: /Registrar venta$/ }).click();
   await expect(page.getByRole('heading', { name: /Venta .* registrada/ })).toBeVisible();

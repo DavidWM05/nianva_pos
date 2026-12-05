@@ -106,6 +106,8 @@ test('tpv a 375 px: venta completa con nombre largo y montos de cinco cifras, si
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();
+  // UI19-H5-9a: el monto en efectivo se propone solo; se espera a que llegue antes de escribir.
+  await expect(pagos.getByLabel('Monto', { exact: true })).not.toHaveValue('');
   await pagos.getByLabel('Monto', { exact: true }).fill(await totalVisible(page));
   const registrar = page.getByRole('button', { name: /Registrar venta$/ });
   await expect(registrar).toBeEnabled();
@@ -267,6 +269,8 @@ for (const tema of ['claro', 'oscuro'] as const) {
     const pagos = page.locator('nucleo-lineas-pago');
     await pagos.getByRole('combobox').first().click();
     await page.getByRole('option', { name: 'Efectivo', exact: true }).click();
+    // UI19-H5-9a: el monto en efectivo se propone solo; se espera a que llegue antes de escribir.
+    await expect(pagos.getByLabel('Monto', { exact: true })).not.toHaveValue('');
     await pagos.getByLabel('Monto', { exact: true }).fill(await totalVisible(page));
     await expect(page.getByRole('button', { name: /Registrar venta$/ })).toBeEnabled();
     await enDosAnchos();
