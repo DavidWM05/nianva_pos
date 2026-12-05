@@ -12,6 +12,13 @@ form > ui-campo + ui-campo {
   gap: var(--nv-spacing-1);
 }
 
+.ui-campo__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nv-spacing-2);
+}
+
 .ui-campo label {
   color: var(--nv-texto);
   font-size: var(--nv-font-size-sm);

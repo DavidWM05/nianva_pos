@@ -157,7 +157,8 @@ export const NUCLEO_NAV_GROUPS: NucleoNavGroup[] = [
       { key: 'roles', concesion: 'administracion', admiteSesionCentral: true, label: 'Roles', path: 'roles', icon: 'pi pi-key', permiso: 'roles.ver' },
       // Ruta 'configuracion': la pantalla en si ahora tiene tabs Empresa/
       // Licencia (RecordTabsComponent) -- ver ConfiguracionComponent.
-      { key: 'empresa', label: 'Empresa', path: 'configuracion', icon: 'pi pi-briefcase', permiso: 'configuracion.editar' },
+      { key: 'empresa', label: 'Empresa', path: 'configuracion', rutaExacta: true, icon: 'pi pi-briefcase', permiso: 'configuracion.editar' },
+      { key: 'configuracion-tpv', concesion: 'tpv', label: 'TPV', path: 'configuracion/tpv', icon: 'pi pi-shopping-cart', permiso: 'configuracion.ver' },
       { key: 'sucursales', concesion: 'multisucursal', label: 'Sucursales', path: 'sucursales', icon: 'pi pi-building', permiso: 'sucursales.ver' },
       { key: 'terminales', label: 'Terminales', path: 'terminales', icon: 'pi pi-desktop', permiso: 'terminales.administrar' },
       { key: 'metodos-pago', label: 'Métodos de pago', path: 'metodos-pago', icon: 'pi pi-wallet', permiso: 'metodos_pago.ver' },

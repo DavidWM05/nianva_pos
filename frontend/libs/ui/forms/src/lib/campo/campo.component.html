@@ -1,10 +1,13 @@
 <div class="ui-campo">
-  <label [id]="etiquetaId()" [for]="controlId()">
-    {{ etiqueta() }}
-    @if (requerido()) {
-      <span class="ui-campo__requerido" aria-hidden="true">*</span>
-    }
-  </label>
+  <div class="ui-campo__encabezado">
+    <label [id]="etiquetaId()" [for]="controlId()">
+      {{ etiqueta() }}
+      @if (requerido()) {
+        <span class="ui-campo__requerido" aria-hidden="true">*</span>
+      }
+    </label>
+    <ng-content select="[juntoEtiqueta]" />
+  </div>
 
   <ng-content />
 

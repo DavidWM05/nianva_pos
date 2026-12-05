@@ -77,8 +77,15 @@ ui-lineas {
 }
 
 // En tabla la columna ya tiene encabezado: la etiqueta del input queda solo para lectores.
-.ui-lineas__tabla .ui-campo > label,
-.ui-lineas__tarjetas .ui-campo > label {
+// UI19-H5-7: la etiqueta va dentro de .ui-campo__encabezado; el encabezado no genera caja para que
+// no sume el espacio entre etiqueta y control, y la etiqueta se oculta como antes.
+.ui-lineas__tabla .ui-campo > .ui-campo__encabezado,
+.ui-lineas__tarjetas .ui-campo > .ui-campo__encabezado {
+  display: contents;
+}
+
+.ui-lineas__tabla .ui-campo__encabezado > label,
+.ui-lineas__tarjetas .ui-campo__encabezado > label {
   position: absolute;
   width: 1px;
   height: 1px;

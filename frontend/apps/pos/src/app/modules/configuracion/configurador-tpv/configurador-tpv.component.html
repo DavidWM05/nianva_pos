@@ -1,0 +1,253 @@
+@if (!puedeVer()) {
+  <p>No tienes permiso para ver la configuración del TPV.</p>
+} @else if (terminal() === null) {
+  <ui-registro variante="maestro" [nuevo]="false" [modo]="editando() ? 'edicion' : 'lectura'"
+    [estado]="estado()" [puedeEditar]="puedeEditar()" [enviando]="enviando()"
+    [guardarDeshabilitado]="!anchoValido()" (editar)="editar()" (cancelar)="cancelar()"
+    (guardar)="guardar()" (reintentar)="cargar()">
+    <ng-container cuerpo [ngTemplateOutlet]="contenido" />
+  </ui-registro>
+} @else {
+  <ui-page [estado]="estado()" forma="detalle" (reintentar)="cargar()">
+    <ng-container [ngTemplateOutlet]="contenido" />
+    @if (actual() && puedeEditar() && !editando()) {
+      <button matButton="outlined" type="button" (click)="editar()">Editar</button>
+    } @else if (editando()) {
+      <button matButton="outlined" type="button" [disabled]="enviando()" (click)="cancelar()">Cancelar</button>
+      <ui-btn-enviar etiqueta="Guardar" [enviando]="enviando()" [deshabilitado]="!anchoValido()" (click)="guardar()" />
+    }
+  </ui-page>
+}
+
+<ng-template #contenido>
+  @if (actual()) {
+    @if (guardado()) {
+      <p role="status">Configuración guardada. Para aplicarla en una caja, termina la venta en curso y recarga la página.</p>
+    }
+    @if (errorCatalogos()) {
+      <p role="alert">{{ errorCatalogos() }}</p>
+    }
+    @for (seccion of secciones; track seccion.titulo) {
+      <ui-section [titulo]="seccion.titulo">
+        @if (editando()) {
+          @for (campo of seccion.campos; track campo.clave) {
+            <ui-campo #editor [enlazarSinNgControl]="true" [etiqueta]="campo.etiqueta">
+              <ui-badge juntoEtiqueta [etiquetaInformativa]="'Origen: ' + origen(campo.clave)" />
+              @if (terminal() !== null) {
+                <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="heredar(campo.clave)">Heredar {{ campo.etiqueta }}</button>
+              }
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                @if (campo.clave === 'ancho_carrito') {
+                  <input matInput [id]="editor.controlId() ?? ''" type="number" [min]="ancho.minimum" [max]="ancho.maximum"
+                    [ngModel]="valor(campo.clave)" (ngModelChange)="$event !== null && cambiar(campo.clave, $event)" [disabled]="enviando()" />
+                } @else {
+                  <mat-select [id]="editor.controlId() ?? ''" [aria-labelledby]="editor.etiquetaId() ?? ''"
+                    [value]="valor(campo.clave)" (selectionChange)="cambiar(campo.clave, $event.value)" [disabled]="enviando()"
+                    [canSelectNullableOptions]="true">
+                    @if (valor(campo.clave) === null) { <mat-option [value]="null">Heredar</mat-option> }
+                    @if (campo.opciones) {
+                      @for (opcion of opciones(campo); track opcion[0]) {
+                        <mat-option [value]="opcion[0]">{{ opcion[1] }}</mat-option>
+                      }
+                    } @else {
+                      <mat-option [value]="true">Sí</mat-option>
+                      <mat-option [value]="false">No</mat-option>
+                    }
+                  </mat-select>
+                }
+              </mat-form-field>
+            </ui-campo>
+          }
+        } @else {
+          <dl uiDatos>
+            @for (campo of seccion.campos; track campo.clave) {
+              <dt>{{ campo.etiqueta }} <ui-badge [etiquetaInformativa]="'Origen: ' + origen(campo.clave)" /></dt>
+              <dd>{{ texto(campo) }}</dd>
+            }
+          </dl>
+        }
+      </ui-section>
+    }
+    <ui-section titulo="Atributos visibles">
+      <dl uiDatos>
+        <dt>Selección <ui-badge [etiquetaInformativa]="'Origen: ' + origen('atributos_visibles')" /></dt>
+        <dd>
+          @if (valor('atributos_visibles') === null) {
+            Heredar
+          } @else if (valor('atributos_visibles'); as lista) {
+            @if (lista.length === 0) {
+              Lista vacía
+            } @else {
+              <ol>
+                @for (id of lista; track id; let primero = $first; let ultimo = $last) {
+                  <li>
+                    {{ nombreAtributo(id) }}
+                    @if (editando() && puedeVerAtributos() && atributos() !== null) {
+                      <button matIconButton type="button" [disabled]="primero || enviando()" [attr.aria-label]="'Subir ' + nombreAtributo(id)"
+                        (click)="cambiar('atributos_visibles', editarLista(lista, id, 'subir'))">
+                        <i class="pi pi-arrow-up" aria-hidden="true"></i>
+                      </button>
+                      <button matIconButton type="button" [disabled]="ultimo || enviando()" [attr.aria-label]="'Bajar ' + nombreAtributo(id)"
+                        (click)="cambiar('atributos_visibles', editarLista(lista, id, 'bajar'))">
+                        <i class="pi pi-arrow-down" aria-hidden="true"></i>
+                      </button>
+                      <button matIconButton type="button" [disabled]="enviando()" [attr.aria-label]="'Quitar ' + nombreAtributo(id)"
+                        (click)="cambiar('atributos_visibles', editarLista(lista, id, 'quitar'))">
+                        <i class="pi pi-times" aria-hidden="true"></i>
+                      </button>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+          }
+        </dd>
+      </dl>
+      @if (editando() && puedeVerAtributos() && atributos() !== null) {
+        <ui-campo #campoAgregar [enlazarSinNgControl]="true" etiqueta="Agregar atributo">
+          @if (terminal() !== null) {
+            <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="heredar('atributos_visibles')">Heredar Atributos visibles</button>
+          }
+          <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="cambiar('atributos_visibles', [])">Usar lista vacía</button>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <select matNativeControl [id]="campoAgregar.controlId() ?? ''" #agregar [disabled]="enviando()"
+              (change)="agregar.value && cambiar('atributos_visibles', editarLista(valor('atributos_visibles') ?? [], numero(agregar.value), 'agregar')); agregar.value = ''">
+              <option value="">Selecciona una opción</option>
+              @for (opcion of atributos() ?? []; track opcion.id) {
+                @if (!valor('atributos_visibles')?.includes(opcion.id)) {
+                  <option [value]="opcion.id">{{ opcion.nombre }}</option>
+                }
+              }
+            </select>
+          </mat-form-field>
+        </ui-campo>
+      }
+      @if (!puedeVerAtributos()) {
+        <p>Requiere permiso para ver atributos o acceso al catálogo.</p>
+      }
+    </ui-section>
+    <ui-section titulo="Herramientas">
+      <dl uiDatos>
+        <dt>Selección <ui-badge [etiquetaInformativa]="'Origen: ' + origen('herramientas')" /></dt>
+        <dd>
+          @if (valor('herramientas') === null) {
+            Heredar
+          } @else if (valor('herramientas'); as lista) {
+            @if (lista.length === 0) {
+              Lista vacía
+            } @else {
+              <ol>
+                @for (id of lista; track id; let primero = $first; let ultimo = $last) {
+                  <li>
+                    {{ herramientas[id] }}
+                    @if (editando()) {
+                      <button matIconButton type="button" [disabled]="primero || enviando()" [attr.aria-label]="'Subir ' + herramientas[id]"
+                        (click)="cambiar('herramientas', editarLista(lista, id, 'subir'))">
+                        <i class="pi pi-arrow-up" aria-hidden="true"></i>
+                      </button>
+                      <button matIconButton type="button" [disabled]="ultimo || enviando()" [attr.aria-label]="'Bajar ' + herramientas[id]"
+                        (click)="cambiar('herramientas', editarLista(lista, id, 'bajar'))">
+                        <i class="pi pi-arrow-down" aria-hidden="true"></i>
+                      </button>
+                      <button matIconButton type="button" [disabled]="enviando()" [attr.aria-label]="'Quitar ' + herramientas[id]"
+                        (click)="cambiar('herramientas', editarLista(lista, id, 'quitar'))">
+                        <i class="pi pi-times" aria-hidden="true"></i>
+                      </button>
+                    }
+                  </li>
+                }
+              </ol>
+            }
+          }
+        </dd>
+      </dl>
+      @if (editando()) {
+        <ui-campo #campoAgregar [enlazarSinNgControl]="true" etiqueta="Agregar herramienta">
+          @if (terminal() !== null) {
+            <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="heredar('herramientas')">Heredar Herramientas</button>
+          }
+          <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="cambiar('herramientas', [])">Usar lista vacía</button>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <select matNativeControl [id]="campoAgregar.controlId() ?? ''" #agregar [disabled]="enviando()"
+              (change)="agregar.value && cambiar('herramientas', editarLista(valor('herramientas') ?? [], claveHerramienta(agregar.value), 'agregar')); agregar.value = ''">
+              <option value="">Selecciona una opción</option>
+              @for (opcion of opcionesHerramientas; track opcion.id) {
+                @if (!valor('herramientas')?.includes(opcion.id)) {
+                  <option [value]="opcion.id">{{ opcion.nombre }}</option>
+                }
+              }
+            </select>
+          </mat-form-field>
+        </ui-campo>
+      }
+    </ui-section>
+    <ui-section titulo="Cobro">
+      @if (editando() && puedeVerMetodos() && metodos() !== null) {
+        <ui-campo #campoMetodo etiqueta="Método de pago predeterminado">
+          <ui-badge juntoEtiqueta [etiquetaInformativa]="'Origen: ' + origen('metodo_pago_predeterminado_id')" />
+          @if (terminal() !== null) {
+            <button juntoEtiqueta matButton type="button" [disabled]="enviando()" (click)="heredar('metodo_pago_predeterminado_id')">
+              Heredar Método de pago predeterminado
+            </button>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <select matNativeControl [id]="campoMetodo.controlId() ?? ''" [ngModel]="valor('metodo_pago_predeterminado_id')"
+              (ngModelChange)="cambiar('metodo_pago_predeterminado_id', $event)" [disabled]="enviando()">
+              <option [ngValue]="null">{{ terminal() === null ? 'Sin método predeterminado' : 'Heredar' }}</option>
+              @for (metodo of metodos() ?? []; track metodo.id) {
+                <option [ngValue]="metodo.id">{{ metodo.nombre }}</option>
+              }
+            </select>
+          </mat-form-field>
+        </ui-campo>
+      } @else {
+        <dl uiDatos>
+          <dt>Método de pago predeterminado <ui-badge [etiquetaInformativa]="'Origen: ' + origen('metodo_pago_predeterminado_id')" /></dt>
+          <dd>{{ metodoActual() }}</dd>
+        </dl>
+        @if (!puedeVerMetodos()) {
+          <p>Requiere permiso para ver métodos de pago.</p>
+        }
+      }
+    </ui-section>
+
+    @if (editando() && terminal() !== null) {
+      <ui-section titulo="Configuración de la terminal">
+        <button matButton type="button" [disabled]="enviando()" (click)="confirmar.set('restaurar')">Restaurar toda la herencia</button>
+        @if (terminales().length > 0) {
+          <ui-campo #campoOrigen [enlazarSinNgControl]="true" etiqueta="Terminal de origen">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <select matNativeControl [id]="campoOrigen.controlId() ?? ''" #origen aria-label="Terminal de origen" [disabled]="enviando()"
+                (change)="origenCopia.set(origen.value ? numero(origen.value) : null)">
+                <option value="">Selecciona una terminal</option>
+                @for (opcion of terminales(); track opcion.id) {
+                  <option [value]="opcion.id">{{ opcion.nombre }}</option>
+                }
+              </select>
+            </mat-form-field>
+          </ui-campo>
+          <button matButton type="button" [disabled]="enviando() || !origenCopia()" (click)="confirmar.set('copiar')">Copiar configuración</button>
+        }
+        @if (confirmar(); as operacion) {
+          <p role="status">Esta operación reemplaza toda la personalización de la terminal, incluidos los campos heredados y las listas.</p>
+          <button matButton type="button" [disabled]="enviando()" (click)="confirmarOperacion()">{{ operacion === 'copiar' ? 'Confirmar copia' : 'Confirmar restauración' }}</button>
+          <button matButton type="button" [disabled]="enviando()" (click)="confirmar.set(null)">Volver</button>
+        }
+      </ui-section>
+    }
+
+    <button matButton type="button" [attr.aria-expanded]="vistaPrevia()" (click)="vistaPrevia.set(!vistaPrevia())">Vista previa</button>
+    @if (vistaPrevia()) {
+      <ui-section titulo="Vista previa del TPV">
+        <p>Ejemplo de catálogo: {{ etiquetaVista() }} · {{ etiquetaDensidad() }}</p>
+        <p>Producto de ejemplo
+          @if (valor('mostrar_sku')) { · SKU 001 }
+          @if (valor('mostrar_existencias')) { · 5 disponibles }
+          @if (valor('mostrar_imagenes')) { · Con imagen }
+        </p>
+        <p>Ancho del carrito: {{ valor('ancho_carrito') ?? 'Heredado al guardar' }}</p>
+        <p>Herramientas: {{ herramientasPrevias() }}</p>
+      </ui-section>
+    }
+  }
+</ng-template>

@@ -125,4 +125,14 @@ describe('TerminalRegistroComponent', () => {
 
     expect(el.querySelector('button[type="submit"]')?.hasAttribute('disabled')).toBe(true);
   });
+
+  it('proyecta la pestaña Configuración del TPV dentro del registro real', () => {
+    const { fixture, respuesta, el } = montar('9', ['terminales.administrar']);
+    respuesta.next(terminal);
+    fixture.detectChanges();
+
+    const pestaña = el.querySelector('ui-registro [pestanas] [role="tab"]');
+    expect(pestaña?.textContent?.trim()).toBe('Configuración del TPV');
+    expect(el.querySelector('nucleo-configurador-tpv')).toBeNull();
+  });
 });
