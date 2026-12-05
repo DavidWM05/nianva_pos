@@ -74,3 +74,53 @@ describe('tokens superficie-navegacion-*', () => {
     }
   });
 });
+
+describe('superficie de la barra lateral administrativa', () => {
+  // UI19-I1: color, hover, activo y foco de los elementos de navegación viven en la hoja de ui-layout.
+  const scss = readFileSync(new URL('../../../../../apps/pos/src/app/shell/sidebar/sidebar.component.scss', import.meta.url), 'utf8')
+    + '\n' + readFileSync(new URL('../../../layout/src/styles/navegacion.scss', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+
+  function token(selector: string, propiedad: string): string {
+    const bloque = scss.split(`\n${selector} {`)[1]?.split('\n}')[0] ?? '';
+    const declaracion = bloque.match(new RegExp(`^  ${propiedad}: var\\(--nv-([\\w-]+)\\);`, 'm'));
+    return declaracion?.[1] ?? '';
+  }
+
+  it('aplica los tokens de navegación y retira los fondos anteriores', () => {
+    expect(scss).not.toMatch(/var\(--nv-(?:superficie|acento-suave)\)/);
+    expect(token('.sidebar', 'background')).toBe('superficie-navegacion-fondo');
+    expect(token('.ui-navegacion-item--activo', 'background')).toBe('superficie-navegacion-activo-fondo');
+    expect(scss).toContain('var(--nv-superficie-navegacion-hover-fondo)');
+    expect(scss).toContain('var(--nv-superficie-navegacion-foco)');
+  });
+
+  it.each(['nianva', ...paletas.map(({ clave }) => clave)].flatMap((clave) => ['light', 'dark'].map((tema) => ({ clave, tema }))))(
+    'mantiene contraste AA en $clave $tema con los tokens aplicados',
+    ({ clave, tema }) => {
+      function bloque(selector: string): string {
+        return css.split(`\n${selector} {\n`)[1]?.split('\n}')[0] ?? '';
+      }
+      const oscuro = tema === 'dark' ? '.nv-tema-oscuro' : '';
+      const colores = Object.fromEntries(
+        [...[bloque(':root'), bloque(oscuro), bloque(`${oscuro}[data-nv-paleta="${clave}"]`)]
+          .join('\n').matchAll(/--nv-([\w-]+):\s*([^;]+);/g)].map(([, nombre, valor]) => [nombre, valor]),
+      );
+      function resolver(claveToken: string): string {
+        const valor = colores[claveToken];
+        const alias = valor?.match(/^var\(--nv-([\w-]+)\)$/)?.[1];
+        return (alias ? colores[alias] : valor) ?? '';
+      }
+
+      const texto = resolver(token('.ui-navegacion-item', 'color'));
+      const fondo = resolver(token('.sidebar', 'background'));
+      const foco = resolver(scss.match(/--nv-foco: var\(--nv-([\w-]+)\)/)?.[1] ?? '');
+      expect(contraste(fondo, foco), 'foco visible').toBeGreaterThanOrEqual(3);
+      const activo = resolver(token('.ui-navegacion-item--activo', 'background'));
+      const textoActivo = resolver(token('.ui-navegacion-item--activo', 'color'));
+      expect(contraste(fondo, texto), 'texto normal').toBeGreaterThanOrEqual(4.5);
+      expect(contraste(activo, textoActivo), 'enlace activo').toBeGreaterThanOrEqual(4.5);
+      expect(contraste(resolver('superficie-navegacion-hover-fondo'), texto), 'texto con hover').toBeGreaterThanOrEqual(4.5);
+    },
+  );
+});
