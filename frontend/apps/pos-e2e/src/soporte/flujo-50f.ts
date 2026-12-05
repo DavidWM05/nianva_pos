@@ -53,6 +53,10 @@ export async function pagarMixto50f(
   const pagos = page.locator('nucleo-lineas-pago');
   await pagos.getByRole('combobox').first().click();
   await page.getByRole('option', { name: 'Efectivo', exact: true }).click();
+  // UI19-H5-9a: en el cobro de la venta el monto en efectivo se propone solo; se espera a que llegue antes de escribir.
+  if ((await page.getByRole('dialog', { name: 'Cobro' }).count()) > 0) {
+    await expect(pagos.getByPlaceholder('Monto', { exact: true }).first()).not.toHaveValue('');
+  }
   await pagos
     .getByPlaceholder('Monto', { exact: true })
     .first()

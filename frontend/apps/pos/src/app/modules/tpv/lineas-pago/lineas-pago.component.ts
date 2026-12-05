@@ -53,6 +53,7 @@ export class LineasPagoComponent implements OnInit, OnChanges {
   @Input() efectivoRecibido: number | null = null;
   /** H5-5: método con el que arranca el primer pago, si está en el catálogo. */
   @Input() metodoPredeterminadoId: number | null = null;
+  @Input() proponerMontoEfectivo = false;
   @Output() cambio = new EventEmitter<LineasPagoCambio>();
 
   protected readonly metodosPago = signal<MetodoPago[]>([]);
@@ -105,7 +106,7 @@ export class LineasPagoComponent implements OnInit, OnChanges {
   }
 
   actualizarMetodoPago(indice: number, metodoPagoId: number): void {
-    this.pagos.update((actuales) => actuales.map((p, i) => (i === indice ? { ...p, metodo_pago_id: metodoPagoId } : p)));
+    this.asignarMetodo(indice, metodoPagoId);
     this.emitirCambio();
   }
 
@@ -125,9 +126,25 @@ export class LineasPagoComponent implements OnInit, OnChanges {
   private aplicarMetodoPredeterminado(): void {
     const id = this.metodoPredeterminadoId;
     if (id === null || !this.metodosPago().some((m) => m.id === id)) return;
-    this.pagos.update((actuales) =>
-      actuales.length === 1 && actuales[0].metodo_pago_id === null ? [{ ...actuales[0], metodo_pago_id: id }] : actuales,
-    );
+    const pagos = this.pagos();
+    if (pagos.length === 1 && pagos[0].metodo_pago_id === null) this.asignarMetodo(0, id);
+  }
+
+  private asignarMetodo(indice: number, metodoPagoId: number): void {
+    this.pagos.update((actuales) => actuales.map((pago, posicion) => {
+      if (posicion !== indice) return pago;
+
+      const actualizar = { ...pago, metodo_pago_id: metodoPagoId };
+      if (!this.proponerMontoEfectivo || pago.monto !== null || !this.esEfectivo(metodoPagoId)) {
+        return actualizar;
+      }
+
+      const otrosCentavos = actuales.reduce((suma, otro, i) =>
+        i !== indice && otro.metodo_pago_id !== null ? suma + aCentavos(otro.monto ?? 0) : suma, 0);
+      const faltante = aCentavos(this.montoObjetivoSignal()) - otrosCentavos;
+      if (faltante > 0) actualizar.monto = faltante / 100;
+      return actualizar;
+    }));
   }
 
   private esEfectivo(metodoPagoId: number | null): boolean {
