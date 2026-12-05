@@ -51,6 +51,9 @@
       </section>
 
       <aside class="venta__carrito" [class.venta__carrito--abierto]="carritoAbierto()" [attr.aria-hidden]="ventaAngosta() && !carritoAbierto() ? 'true' : null">
+        @if (cajaBloqueada()) {
+          <p class="venta__bloqueo-mensaje" role="alert">La caja se cerró o no está disponible. <a routerLink="/tpv/caja">Ir a Caja</a></p>
+        }
         <header class="venta__cabecera-carrito">
           @if (ventaAngosta()) {
             <button matButton="text" type="button" class="venta__cerrar-carrito" aria-label="Cerrar carrito" #cerrarCarritoBoton (click)="cerrarCarrito()">
@@ -196,6 +199,9 @@
         }
         @if (mensajeBloqueo(); as mensaje) {
           <p class="venta__bloqueo-mensaje" role="status">{{ mensaje }}</p>
+        }
+        @if (cajaBloqueada()) {
+          <a matButton="outlined" routerLink="/tpv/caja"><i class="pi pi-arrow-right" aria-hidden="true"></i> Ir a Caja</a>
         }
       </div>
       <div acciones uiTactil>

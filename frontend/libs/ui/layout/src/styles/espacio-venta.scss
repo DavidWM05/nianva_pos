@@ -84,6 +84,8 @@
   background: var(--nv-superficie-navegacion-fondo);
   border-right: 1px solid var(--nv-superficie-navegacion-borde);
 
+  // UI19-H5-6: Devoluciones e Historial son enlaces; llevan el mismo color de navegación que los botones.
+  a,
   button {
     display: flex;
     flex-direction: column;
@@ -152,7 +154,11 @@
     overflow-x: auto;
     border-top: 1px solid var(--nv-superficie-navegacion-borde);
     border-right: 0;
+    // UI19-H5-6: deja libre el alto del total fijo de la venta (el mismo 5rem de .venta--angosta),
+    // que si no tapa la barra y no deja pulsar sus acciones.
+    margin-block-end: 5rem;
 
+    a,
     button {
       flex: 1 1 0;
     }

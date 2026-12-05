@@ -164,6 +164,7 @@ export class VentaComponent implements OnInit {
   protected readonly subtotal = signal(0);
   protected readonly carritoAbierto = signal(false);
   protected readonly cobroAbierto = signal(false);
+  protected readonly cajaBloqueada = signal(false);
   protected readonly ventaAngosta = computed(() => this.pantalla.ventaAngosta?.() ?? false);
   // -- Cupon --
   protected get cuponCodigo() { return this.ventaEnCurso.cuponCodigo; }
@@ -236,8 +237,9 @@ export class VentaComponent implements OnInit {
     return estado === 'cotizando' || estado === 'error' || estado === 'existencia_insuficiente';
   });
 
-  protected readonly puedeRegistrar = computed(() => !this.cotizacionBloqueada() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
+  protected readonly puedeRegistrar = computed(() => !this.cajaBloqueada() && !this.cotizacionBloqueada() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
   protected readonly mensajeBloqueo = computed<string | null>(() => {
+    if (this.cajaBloqueada()) return 'La caja se cerró o no está disponible.';
     if (this.itemsActuales().length === 0)
       return 'Agrega al menos un producto al carrito.';
     if (this.clientesConcedidos() && this.clienteId() === null)
@@ -271,6 +273,7 @@ export class VentaComponent implements OnInit {
     this.accionesEspacio.cobrar$.pipe(takeUntilDestroyed()).subscribe(() => this.intentarCobrar());
     this.accionesEspacio.cancelarLinea$.pipe(takeUntilDestroyed()).subscribe(() => this.cancelarLinea());
     this.accionesEspacio.cancelarVenta$.pipe(takeUntilDestroyed()).subscribe(() => this.cancelarVenta());
+    this.accionesEspacio.agregarLinea$.pipe(takeUntilDestroyed()).subscribe((linea) => this.onLineaAgregada(linea));
   }
   ngOnInit(): void {
     this.cajaService.actual().subscribe({
@@ -378,7 +381,16 @@ export class VentaComponent implements OnInit {
   }
 
   protected abrirCobro(): void {
-    this.cobroAbierto.set(true);
+    this.cajaService.actual().subscribe({
+      next: (estado) => {
+        this.cajaBloqueada.set(estado.sesion === null);
+        this.cobroAbierto.set(true);
+      },
+      error: () => {
+        this.cajaBloqueada.set(true);
+        this.cobroAbierto.set(true);
+      },
+    });
   }
 
   // Cerrar no descarta nada: los pagos y el recibido siguen ahí al volver a abrir el cobro.
@@ -483,6 +495,9 @@ export class VentaComponent implements OnInit {
         },
         error: (error: HttpErrorResponse) => {
           this.registrando.set(false);
+          if (esErrorNegocio(error, 'caja_no_abierta')) {
+            this.cajaBloqueada.set(true);
+          }
           this.toast.error(esErrorNegocio(error, 'nota_credito_expirada') ? 'La nota de crédito está vencida. Elige otra o retírala.' : mensajeError(error, 'No se pudo registrar la venta.'));
         },
       });
