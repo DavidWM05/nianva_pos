@@ -31,18 +31,28 @@
         <i class="pi pi-trash espacio-venta__accion-icono" aria-hidden="true"></i>
         <span class="espacio-venta__accion-texto">Cancelar venta</span>
       </button>
-      @for (herramienta of herramientas(); track herramienta) {
-        @if (herramienta === 'consulta_precio') {
-          <button matButton="text" type="button" aria-label="Consulta de precio" (click)="abrirConsulta()"><i class="pi pi-search espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Consulta de precio</span></button>
-        } @else if (herramienta === 'devoluciones') {
-          <a matButton="text" routerLink="/devoluciones" aria-label="Devoluciones"><i class="pi pi-replay espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Devoluciones</span></a>
-        } @else if (herramienta === 'historial') {
-          <a matButton="text" routerLink="/tpv/ventas" aria-label="Historial"><i class="pi pi-receipt espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Historial</span></a>
-        } @else if (herramienta === 'caja') {
-          <button matButton="text" type="button" aria-label="Caja" (click)="abrirPanelCaja()"><i class="pi pi-wallet espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Caja</span></button>
-        } @else if (herramienta === 'bloqueo') {
-          <button matButton="text" type="button" aria-label="Bloqueo" (click)="bloquear()"><i class="pi pi-lock espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Bloqueo</span></button>
+      @if (!angosta()) {
+        @for (herramienta of herramientas(); track herramienta.clave) {
+          @if (herramienta.ruta) {
+            <a matButton="text" [routerLink]="herramienta.ruta" [attr.aria-label]="herramienta.etiqueta"><i class="pi {{ herramienta.icono }} espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">{{ herramienta.etiqueta }}</span></a>
+          } @else {
+            <button matButton="text" type="button" [attr.aria-label]="herramienta.etiqueta" (click)="usarHerramienta(herramienta.clave)"><i class="pi {{ herramienta.icono }} espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">{{ herramienta.etiqueta }}</span></button>
+          }
         }
+      } @else if (herramientas().length > 0) {
+        <button matButton="text" type="button" aria-label="Más acciones" [matMenuTriggerFor]="menuHerramientas">
+          <i class="pi pi-ellipsis-h espacio-venta__accion-icono" aria-hidden="true"></i>
+          <span class="espacio-venta__accion-texto">Más acciones</span>
+        </button>
+        <mat-menu #menuHerramientas="matMenu" xPosition="before" yPosition="above">
+          @for (herramienta of herramientas(); track herramienta.clave) {
+            @if (herramienta.ruta) {
+              <a mat-menu-item [routerLink]="herramienta.ruta"><i class="pi {{ herramienta.icono }}" aria-hidden="true"></i> {{ herramienta.etiqueta }}</a>
+            } @else {
+              <button mat-menu-item type="button" (click)="usarHerramienta(herramienta.clave)"><i class="pi {{ herramienta.icono }}" aria-hidden="true"></i> {{ herramienta.etiqueta }}</button>
+            }
+          }
+        </mat-menu>
       }
     </nav>
 

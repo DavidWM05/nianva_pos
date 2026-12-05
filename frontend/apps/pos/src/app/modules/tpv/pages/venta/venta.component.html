@@ -168,17 +168,22 @@
     <!-- UI-04: el modal se dibuja fuera de .venta; sus controles repiten el contenedor táctil. -->
     <ui-modal titulo="Cobro" [(visible)]="cobroAbierto">
       <div class="venta__cobro-panel" uiTactil>
-        <div class="venta__cobro-resumen">
-          <p>Total: <strong>{{ total() | dinero }}</strong></p>
-          <p>Pendiente: <strong>{{ montoObjetivoPago() | dinero }}</strong></p>
-        </div>
+        <!-- UI19-H5-10: Total, Pendiente y Cambio en un solo resumen; el cambio destaca y, si el efectivo no alcanza, dice cuánto falta. -->
+        <dl class="venta__cobro-resumen" aria-live="polite">
+          <div><dt>Total</dt><dd>{{ total() | dinero }}</dd></div>
+          <div><dt>Pendiente</dt><dd>{{ montoObjetivoPago() | dinero }}</dd></div>
+          @if (recibidoEfectivo() !== null) {
+            @if (cambioEfectivo() < 0) {
+              <div class="venta__cobro-cambio venta__cobro-cambio--insuficiente"><dt>Falta</dt><dd>{{ -cambioEfectivo() | dinero }}</dd></div>
+            } @else {
+              <div class="venta__cobro-cambio"><dt>Cambio</dt><dd>{{ cambioEfectivo() | dinero }}</dd></div>
+            }
+          }
+        </dl>
         <nucleo-lineas-pago [montoObjetivo]="montoObjetivoPago()" [efectivoRecibido]="recibidoEfectivo()" [metodoPredeterminadoId]="metodoPagoPredeterminadoId()" (cambio)="onPagosCambio($event)" />
         <ui-campo etiqueta="Efectivo recibido" ayuda="Solo aplica al pago en efectivo.">
           <ui-input-dinero [min]="0" [ngModel]="recibidoEfectivo()" (ngModelChange)="recibidoEfectivo.set($event)" />
         </ui-campo>
-        @if (recibidoEfectivo() !== null) {
-          <p class="venta__cambio" [class.venta__cambio--insuficiente]="cambioEfectivo() < 0">Cambio: {{ cambioEfectivo() | dinero }}</p>
-        }
         @if (notasCreditoDisponibles().length > 0) {
           <ui-campo etiqueta="Nota de crédito">
             <ui-select-filtro [opciones]="opcionesNotaCredito()" [todas]="false" [ngModel]="notaCreditoSeleccionadaId()" (ngModelChange)="notaCreditoSeleccionadaId.set($event)" />
