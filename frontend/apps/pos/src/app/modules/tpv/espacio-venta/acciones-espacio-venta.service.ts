@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
+import { LineaProductoEnCarrito } from '../lineas-producto/lineas-producto.types';
 
 /**
  * Puente entre la barra de acciones del espacio de venta (fuera del
@@ -12,6 +13,7 @@ export class AccionesEspacioVentaService {
   readonly cobrar$ = new Subject<void>();
   readonly cancelarLinea$ = new Subject<void>();
   readonly cancelarVenta$ = new Subject<void>();
+  readonly agregarLinea$ = new Subject<LineaProductoEnCarrito>();
 
   buscar(): void {
     this.buscar$.next();
@@ -27,5 +29,9 @@ export class AccionesEspacioVentaService {
 
   cancelarVenta(): void {
     this.cancelarVenta$.next();
+  }
+
+  agregarLinea(linea: LineaProductoEnCarrito): void {
+    this.agregarLinea$.next(linea);
   }
 }

@@ -3,11 +3,9 @@ import { MatButton } from '@angular/material/button';
 import { MatDivider } from '@angular/material/divider';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { Router, RouterLink } from '@angular/router';
-import { ToastService, esErrorNegocio } from '@nianva/ui-shared';
-
 import { AuthService } from '../../auth/auth.service';
 import { AuthStateService } from '../../auth/auth-state.service';
-import { BloqueoSesionService } from '../../auth/bloqueo-sesion.service';
+import { BloqueoSesionAccionService } from '../../auth/bloqueo-sesion-accion.service';
 import { TemaPreferido, TemaService } from '../../core/tema.service';
 import { TamanoTexto, TamanoTextoService } from '../../core/tamano-texto.service';
 
@@ -40,8 +38,7 @@ export class MenuUsuarioComponent {
   private readonly auth = inject(AuthService);
   private readonly authState = inject(AuthStateService);
   private readonly router = inject(Router);
-  private readonly bloqueo = inject(BloqueoSesionService);
-  private readonly toast = inject(ToastService);
+  private readonly bloqueoAccion = inject(BloqueoSesionAccionService);
   protected readonly tema = inject(TemaService);
   protected readonly tamanoTexto = inject(TamanoTextoService);
 
@@ -76,14 +73,7 @@ export class MenuUsuarioComponent {
    * usuario. Sin PIN configurado el servidor responde 409 y se dice donde configurarlo.
    */
   protected bloquearSesion(): void {
-    this.auth.bloquearSesion().subscribe({
-      next: () => this.bloqueo.activar(),
-      error: (error: unknown) => {
-        if (esErrorNegocio(error, 'pin_caja_no_configurado')) {
-          this.toast.error('Configura tu PIN de caja en Preferencias antes de bloquear la sesión.', 'Sin PIN de caja');
-        }
-      },
-    });
+    this.bloqueoAccion.bloquear();
   }
 
   /**

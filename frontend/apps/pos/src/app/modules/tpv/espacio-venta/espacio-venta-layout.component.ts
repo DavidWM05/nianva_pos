@@ -4,10 +4,14 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 import { SesionActualService } from '@nianva/domain-sesion';
 import { PantallaService, TactilComponent } from '@nianva/ui-layout';
 import { CajaService } from '@nianva/domain-tpv';
+import { BloqueoSesionAccionService } from '../../../auth/bloqueo-sesion-accion.service';
 
 import { AvisosLicenciaComponent } from '../../../shell/avisos-licencia/avisos-licencia.component';
 import { MenuUsuarioComponent } from '../../../shell/menu-usuario/menu-usuario.component';
 import { AccionesEspacioVentaService } from './acciones-espacio-venta.service';
+import { ConsultaPrecioVentaComponent } from '../complementarios/consulta-precio-venta.component';
+import { PanelCajaVentaComponent } from '../complementarios/panel-caja-venta.component';
+import { LineaProductoEnCarrito } from '../lineas-producto/lineas-producto.types';
 
 /**
  * Marco propio de /tpv/venta (UI-21): barra de contexto, barra de acciones
@@ -17,23 +21,54 @@ import { AccionesEspacioVentaService } from './acciones-espacio-venta.service';
 @Component({
   selector: 'nucleo-espacio-venta',
   standalone: true,
-  imports: [AvisosLicenciaComponent, MatButton, MenuUsuarioComponent, RouterLink, RouterOutlet, TactilComponent],
+  imports: [AvisosLicenciaComponent, MatButton, MenuUsuarioComponent, RouterLink, RouterOutlet, TactilComponent, ConsultaPrecioVentaComponent, PanelCajaVentaComponent],
   templateUrl: './espacio-venta-layout.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EspacioVentaLayoutComponent {
   private readonly sesionActual = inject(SesionActualService);
   private readonly cajaService = inject(CajaService);
+  private readonly bloqueoAccion = inject(BloqueoSesionAccionService);
   protected readonly acciones = inject(AccionesEspacioVentaService);
   protected readonly angosta = inject(PantallaService).ventaAngosta;
 
   protected readonly cajaAbierta = signal(false);
+  protected readonly consultaAbierta = signal(false);
+  protected readonly panelCajaAbierto = signal(false);
+  protected readonly herramientas = computed(() => {
+    const configuradas = this.sesionActual.sesion()?.tpv?.herramientas ?? [];
+    return configuradas
+      .filter((herramienta) => herramienta === 'consulta_precio' || herramienta === 'devoluciones' || herramienta === 'historial' || herramienta === 'caja' || herramienta === 'bloqueo')
+      .filter((herramienta) => {
+        if (herramienta === 'consulta_precio') return this.sesionActual.visible('ventas.crear');
+        if (herramienta === 'historial') return this.sesionActual.visible('ventas.ver');
+        if (herramienta === 'devoluciones') return this.sesionActual.visible('devoluciones.ver');
+        if (herramienta === 'caja') return this.sesionActual.visible('caja.ver');
+        return true;
+      });
+  });
   protected readonly sucursal = computed(() => this.sesionActual.sesion()?.sucursal?.nombre ?? 'Sin sucursal');
   protected readonly terminal = computed(() => this.sesionActual.sesion()?.terminal?.nombre ?? 'Sin terminal');
   protected readonly cajero = computed(() => {
     const usuario = this.sesionActual.sesion()?.usuario;
     return usuario ? [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') : 'Sin usuario';
   });
+
+  protected bloquear(): void {
+    this.bloqueoAccion.bloquear();
+  }
+
+  protected abrirConsulta(): void {
+    this.consultaAbierta.set(true);
+  }
+
+  protected abrirPanelCaja(): void {
+    this.panelCajaAbierto.set(true);
+  }
+
+  protected agregarDesdeConsulta(linea: LineaProductoEnCarrito): void {
+    this.acciones.agregarLinea(linea);
+  }
 
   constructor() {
     this.cajaService.actual().subscribe({

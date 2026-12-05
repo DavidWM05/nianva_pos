@@ -31,6 +31,19 @@
         <i class="pi pi-trash espacio-venta__accion-icono" aria-hidden="true"></i>
         <span class="espacio-venta__accion-texto">Cancelar venta</span>
       </button>
+      @for (herramienta of herramientas(); track herramienta) {
+        @if (herramienta === 'consulta_precio') {
+          <button matButton="text" type="button" aria-label="Consulta de precio" (click)="abrirConsulta()"><i class="pi pi-search espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Consulta de precio</span></button>
+        } @else if (herramienta === 'devoluciones') {
+          <a matButton="text" routerLink="/devoluciones" aria-label="Devoluciones"><i class="pi pi-replay espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Devoluciones</span></a>
+        } @else if (herramienta === 'historial') {
+          <a matButton="text" routerLink="/tpv/ventas" aria-label="Historial"><i class="pi pi-receipt espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Historial</span></a>
+        } @else if (herramienta === 'caja') {
+          <button matButton="text" type="button" aria-label="Caja" (click)="abrirPanelCaja()"><i class="pi pi-wallet espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Caja</span></button>
+        } @else if (herramienta === 'bloqueo') {
+          <button matButton="text" type="button" aria-label="Bloqueo" (click)="bloquear()"><i class="pi pi-lock espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">Bloqueo</span></button>
+        }
+      }
     </nav>
 
     <main class="espacio-venta__contenido">
@@ -38,4 +51,10 @@
       <router-outlet />
     </main>
   </div>
+  @if (consultaAbierta()) {
+    <nucleo-consulta-precio-venta [(visible)]="consultaAbierta" (lineaAgregada)="agregarDesdeConsulta($event)" />
+  }
+  @if (panelCajaAbierto()) {
+    <nucleo-panel-caja-venta [(visible)]="panelCajaAbierto" />
+  }
 </div>

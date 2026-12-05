@@ -276,3 +276,19 @@ for (const tema of ['claro', 'oscuro'] as const) {
     await enDosAnchos();
   });
 }
+
+// UI19-H5-6: a 375 px el total fijo de la venta no puede tapar la barra de acciones del espacio de venta.
+test('tpv a 375 px: cada acción de la barra se puede pulsar con el total fijo a la vista', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await iniciarSesion(page, VENDEDOR);
+  await asegurarCajaAbierta(page);
+  await abrirPantalla(page, '/tpv/venta');
+  await expect(page.getByRole('heading', { name: 'Nueva venta', exact: true })).toBeVisible();
+  await expect(page.locator('.venta__resumen-fijo')).toBeVisible();
+
+  const acciones = page.locator('nav[aria-label="Acciones de venta"]').getByRole('button');
+  expect(await acciones.count()).toBeGreaterThan(0);
+  for (const accion of await acciones.all()) {
+    await accion.click({ trial: true, timeout: 5000 });
+  }
+});
