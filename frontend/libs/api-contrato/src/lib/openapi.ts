@@ -3185,6 +3185,8 @@ export interface components {
             precio_unitario: string;
             descuento_aplicado: string;
             subtotal: string;
+            tasa_impuesto: string;
+            impuesto: string;
             presentacion_id?: number;
             presentacion_nombre?: string;
             factor?: string;
@@ -12309,6 +12311,7 @@ export interface operations {
                         data: {
                             items: components["schemas"]["CotizacionVentaLineaResource"][];
                             subtotal: string;
+                            impuesto: string;
                         };
                     };
                 };

@@ -208,14 +208,14 @@ class VentaController extends Controller
             abort(500);
         }
 
-        [$lineas, $subtotal] = $ventaService->cotizarItems($tenantId, $items, new ContextoPrecio($tenantId, $usuario->getAttribute('sucursal_id') === null ? null : (int) $usuario->getAttribute('sucursal_id'), $dto->clienteId, CarbonImmutable::now(), $dto->listaPrecioId));
+        [$lineas, $subtotal, $impuesto] = $ventaService->cotizarItemsConImpuestos($tenantId, $items, new ContextoPrecio($tenantId, $usuario->getAttribute('sucursal_id') === null ? null : (int) $usuario->getAttribute('sucursal_id'), $dto->clienteId, CarbonImmutable::now(), $dto->listaPrecioId));
 
         $itemsCotizados = [];
         foreach ($lineas as $linea) {
             $itemsCotizados[] = new CotizacionVentaLineaResource($linea);
         }
 
-        return response()->json(['data' => ['items' => $itemsCotizados, 'subtotal' => DecimalApi::dinero($subtotal)]]);
+        return response()->json(['data' => ['items' => $itemsCotizados, 'subtotal' => DecimalApi::dinero($subtotal), 'impuesto' => DecimalApi::dinero($impuesto)]]);
     }
 
     public function reporte(ConsultarMetricasSucursalRequest $request, ObtenerReporteVentas $obtenerReporteVentas): JsonResponse

@@ -264,8 +264,21 @@ class VentaService
     }
 
     /**
+     * Devuelve la misma foto de precio que usa el registro, incluido el impuesto calculado por PricingService.
+     *
      * @param  array<int|string, array{variante_id:int|string, cantidad:int|float, presentacion_id?:int|null}>  $items
-     * @return array{0: list<array{variante_id:int, regla_precio_id:?int, cantidad:int|float, precio_unitario:float, descuento_aplicado:float, subtotal:float}|array{variante_id:int, regla_precio_id:?int, cantidad:int|float, precio_unitario:float, descuento_aplicado:float, subtotal:float, presentacion_id:int, presentacion_nombre:string, factor:string}>, 1: float, 2: float}
+     * @return array{0: list<array<string, mixed>>, 1: float, 2: float}
+     */
+    public function cotizarItemsConImpuestos(int $tenantId, array $items, ContextoPrecio $contexto): array
+    {
+        [$lineas, $subtotal, , $impuesto] = $this->resolverLineas($tenantId, $items, $contexto);
+
+        return [$lineas, $subtotal, $impuesto];
+    }
+
+    /**
+     * @param  array<int|string, array{variante_id:int|string, cantidad:int|float, presentacion_id?:int|null}>  $items
+     * @return array{0: list<array{variante_id:int, regla_precio_id:?int, cantidad:int|float, precio_unitario:float, descuento_aplicado:float, subtotal:float, tasa_impuesto:string, impuesto:float}|array{variante_id:int, regla_precio_id:?int, cantidad:int|float, precio_unitario:float, descuento_aplicado:float, subtotal:float, tasa_impuesto:string, impuesto:float, presentacion_id:int, presentacion_nombre:string, factor:string}>, 1: float, 2: float, 3: float}
      */
     private function resolverLineas(int $tenantId, array $items, ?ContextoPrecio $contexto = null, ?int $cuponId = null): array
     {
@@ -312,7 +325,7 @@ class VentaService
             ];
         }
 
-        return [$lineas, $cotizacion->subtotal, $cotizacion->cupon->descuento ?? 0.0];
+        return [$lineas, $cotizacion->subtotal, $cotizacion->cupon->descuento ?? 0.0, $cotizacion->totalImpuestos];
     }
 
     /**
