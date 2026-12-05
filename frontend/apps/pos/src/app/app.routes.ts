@@ -1,4 +1,6 @@
-import { Route, UrlSegment, UrlSegmentGroup, UrlTree } from '@angular/router';
+import { inject } from '@angular/core';
+import { SesionActualService } from '@nianva/domain-sesion';
+import { Route, Router, UrlSegment, UrlSegmentGroup, UrlTree } from '@angular/router';
 
 import { authGuard, capacidadGuard, requiereSesionGuard } from './auth/auth.guard';
 import { BUSCADOR_CLIENTE } from './core/buscadores-entidad.tokens';
@@ -1057,6 +1059,16 @@ export const appRoutes: Route[] = [
         path: 'sucursales/:id',
         data: { breadcrumb: 'Sucursal' },
         loadComponent: () => import('./modules/administracion/pages/sucursal-registro/sucursal-registro.component').then((m) => m.SucursalRegistroComponent),
+      },
+      {
+        path: 'configuracion/tpv',
+        data: { breadcrumb: 'Configuración del TPV' },
+        canActivate: [() => inject(SesionActualService).visible('configuracion.ver', undefined, 'tpv')
+          || inject(Router).createUrlTree(['/configuracion'])],
+        loadComponent: () =>
+          import('./modules/configuracion/pages/configuracion-tpv/configuracion-tpv.component').then(
+            (m) => m.ConfiguracionTpvComponent,
+          ),
       },
       {
         path: 'configuracion',

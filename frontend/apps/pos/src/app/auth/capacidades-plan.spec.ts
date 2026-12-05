@@ -27,7 +27,7 @@ const pro = conTpv(proJson);
 const MENU_BASICO = [
   'inventario', 'categorias', 'departamentos', 'atributos', 'unidades-medida', 'listas-precio',
   'tpv-venta', 'tpv-caja', 'tpv-ventas', 'devoluciones', 'reporte-ventas',
-  'usuarios', 'roles', 'empresa', 'terminales', 'metodos-pago', 'auditoria', 'preferencias',
+  'usuarios', 'roles', 'empresa', 'configuracion-tpv', 'terminales', 'metodos-pago', 'auditoria', 'preferencias',
 ];
 const MENU_AVANZADO = [
   'precios', 'crm', 'tpv-caja-remota', 'tpv-caja-consolidado', 'cotizaciones', 'cuentas-cobrar',

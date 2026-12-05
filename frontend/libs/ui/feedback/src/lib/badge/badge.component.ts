@@ -17,8 +17,14 @@ import { EntidadConEstado, estadoVisual } from '../estados/registro-estados';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BadgeComponent {
-  readonly entidad = input.required<EntidadConEstado>();
-  readonly estado = input.required<string>();
+  readonly entidad = input<EntidadConEstado>();
+  readonly estado = input('');
+  readonly etiquetaInformativa = input<string>();
 
-  protected readonly visual = computed(() => estadoVisual(this.entidad(), this.estado()));
+  protected readonly visual = computed(() => {
+    const entidad = this.entidad();
+    if (entidad !== undefined) return estadoVisual(entidad, this.estado());
+    const etiqueta = this.etiquetaInformativa();
+    return etiqueta ? { etiqueta, tono: 'neutro', icono: '' } : null;
+  });
 }

@@ -37,6 +37,7 @@ let siguienteCampo = 0;
 export class CampoComponent implements AfterContentInit, AfterViewChecked, OnDestroy, UiCampoContexto {
   readonly etiqueta = input.required<string>();
   readonly requerido = input(false);
+  readonly enlazarSinNgControl = input(false);
   readonly ayuda = input<string | null>(null);
 
   readonly invalido = signal(false);
@@ -62,9 +63,7 @@ export class CampoComponent implements AfterContentInit, AfterViewChecked, OnDes
   ngAfterContentInit(): void {
     const control = this.controlNg?.control;
 
-    if (! control) {
-      return;
-    }
+    if (!control && !this.enlazarSinNgControl()) return;
 
     const nombre = this.controlNg?.name;
     const sufijo = `${nombre === undefined || nombre === null ? 'campo' : String(nombre)}-${++siguienteCampo}`;
@@ -73,6 +72,10 @@ export class CampoComponent implements AfterContentInit, AfterViewChecked, OnDes
     this.errorId.set(`ui-campo-error-${sufijo}`);
     this.etiquetaId.set(`ui-campo-etiqueta-${sufijo}`);
     this.sufijo.set(sufijo);
+    if (! control) {
+      return;
+    }
+
     this.suscripciones.push(control.events.subscribe(() => this.actualizar(control)));
     this.suscripciones.push(
       control.valueChanges.subscribe(() => {

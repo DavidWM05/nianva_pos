@@ -3,20 +3,21 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { limitesDe } from '@nianva/api-contrato';
 import { SesionActualService } from '@nianva/domain-sesion';
-import { ConfirmDialogService, ToastService } from '@nianva/ui-feedback';
+import { ConfirmDialogService, SkeletonComponent, ToastService } from '@nianva/ui-feedback';
 import { CampoComponent } from '@nianva/ui-forms';
 import { RegistroCabeceraComponent, SectionComponent } from '@nianva/ui-layout';
-import { EntidadSelectorComponent, mensajeError } from '@nianva/ui-shared';
+import { EntidadSelectorComponent, RecordTabsComponent, mensajeError } from '@nianva/ui-shared';
 import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
 import { MatButton } from '@angular/material/button';
 import { finalize } from 'rxjs';
 
+import { ConfiguradorTpvComponent } from '../../../configuracion/configurador-tpv/configurador-tpv.component';
 import { BUSCADOR_SUCURSAL } from '../../../../core/buscadores-entidad.tokens';
 import { TerminalListadoService, type Terminal } from '@nianva/domain-nucleo';
 
 @Component({
   selector: 'nucleo-terminal-registro',
-  imports: [ CampoComponent, EntidadSelectorComponent, MatButton, RegistroComponent, RegistroCabeceraComponent, ReactiveFormsModule, SectionComponent],
+  imports: [ CampoComponent, EntidadSelectorComponent, MatButton, RegistroComponent, RegistroCabeceraComponent, ReactiveFormsModule, SectionComponent, RecordTabsComponent, ConfiguradorTpvComponent, SkeletonComponent],
   templateUrl: './terminal-registro.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -46,6 +47,8 @@ export class TerminalRegistroComponent {
     const limite = this.limite();
     return this.id === null && limite !== undefined && limite.uso >= limite.maximo;
   });
+  protected readonly tpvConcedido = computed(() => this.sesion.concedida('tpv'));
+  protected readonly pestanasTpv = [{ label: 'Configuración del TPV', icon: 'pi pi-shopping-cart' }];
   protected readonly activo = new FormControl(true, { nonNullable: true });
   protected readonly nombre = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(this.maxNombre)] });
   protected readonly sucursalId = linkedSignal(() => this.registro()?.sucursal_id ?? this.sesion.sesion()?.sucursal?.id ?? null);

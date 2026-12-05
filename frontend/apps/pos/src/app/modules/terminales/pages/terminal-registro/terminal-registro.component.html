@@ -34,6 +34,18 @@
       <p>Estado: {{ actual.activo ? 'Activa' : 'Inactiva' }}</p>
     }
   </ui-section>
+  <!-- UI19-H5-7: un solo @if con el elemento como raíz; si no, ui-registro no lo proyecta en [pestanas]. -->
+  @if (puedeEditar() && tpvConcedido() && modo() === 'lectura' ? registro() : null; as terminal) {
+    <nucleo-record-tabs pestanas [tabs]="pestanasTpv" [iniciarCerrada]="true">
+      <ng-template>
+        @defer (on viewport) {
+          <nucleo-configurador-tpv [terminal]="terminal.id" />
+        } @placeholder {
+          <ui-skeleton forma="bloque" />
+        }
+      </ng-template>
+    </nucleo-record-tabs>
+  }
   @if (registro() && modo() === 'lectura' && puedeEditar()) {
     <button acciones-extra matButton="outlined" type="button" [disabled]="enviando() || eliminando()" (click)="eliminar()">
       Eliminar terminal
