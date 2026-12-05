@@ -14,15 +14,39 @@
           <ui-section titulo="Ventas" [nivel]="3">
             <ul uiTarjetas disposicion="resumen" role="list">
               @if (datos.ventas_hoy; as ventas) {
-                <li uiTarjeta><ui-kpi etiqueta="Ventas de hoy" [valor]="ventas.total" formato="dinero" /></li>
                 <li uiTarjeta>
-                  <ui-kpi etiqueta="Tickets de hoy" [valor]="ventas.cantidad" formato="cantidad" unidad="ticket" unidadPlural="tickets" />
+                  <ui-kpi etiqueta="Ventas de hoy" [valor]="ventas.total" formato="dinero"
+                    [comparacion]="comparaciones().ventas" [serie]="serieMinigrafica()">
+                    <ng-container ngProjectAs="[uiKpiAcciones]" *ngTemplateOutlet="accionesVentas; context: { $implicit: 'Ventas de hoy' }" />
+                  </ui-kpi>
+                </li>
+                <li uiTarjeta>
+                  <ui-kpi etiqueta="Tickets de hoy" [valor]="ventas.cantidad" formato="cantidad" unidad="ticket" unidadPlural="tickets"
+                    [comparacion]="comparaciones().tickets">
+                    <ng-container ngProjectAs="[uiKpiAcciones]" *ngTemplateOutlet="accionesVentas; context: { $implicit: 'Tickets de hoy' }" />
+                  </ui-kpi>
                 </li>
               }
               @if (hayIngresos) {
-                <li uiTarjeta><ui-kpi etiqueta="Ingresos del mes" [valor]="datos.ventas_netas_comerciales_mes" formato="dinero" /></li>
+                <li uiTarjeta>
+                  <ui-kpi etiqueta="Ingresos del mes" [valor]="datos.ventas_netas_comerciales_mes" formato="dinero"
+                    [comparacion]="comparaciones().ingresos">
+                    <ng-container ngProjectAs="[uiKpiAcciones]" *ngTemplateOutlet="accionesVentas; context: { $implicit: 'Ingresos del mes' }" />
+                  </ui-kpi>
+                </li>
               }
             </ul>
+            <!-- UI19-I5: «⋮» solo con una acción que funciona (UI-22): el reporte de ventas, si el usuario lo puede ver. -->
+            <ng-template #accionesVentas let-etiqueta>
+              @if (puedeVerReporteVentas()) {
+                <button type="button" matIconButton [matMenuTriggerFor]="menuReporteVentas" [attr.aria-label]="'Acciones de ' + etiqueta">
+                  <i class="pi pi-ellipsis-v" aria-hidden="true"></i>
+                </button>
+              }
+            </ng-template>
+            <mat-menu #menuReporteVentas="matMenu" xPosition="before">
+              <a mat-menu-item routerLink="/reportes/ventas">Ver detalle</a>
+            </mat-menu>
           </ui-section>
         }
 
@@ -42,7 +66,7 @@
         @if (hayGastos) {
           <ui-section titulo="Gastos" [nivel]="3">
             <ul uiTarjetas disposicion="resumen" role="list">
-              <li uiTarjeta><ui-kpi etiqueta="Gastos de hoy" [valor]="datos.gastos_hoy" formato="dinero" /></li>
+              <li uiTarjeta><ui-kpi etiqueta="Gastos de hoy" [valor]="datos.gastos_hoy" formato="dinero" [comparacion]="comparaciones().gastos" /></li>
             </ul>
           </ui-section>
         }
@@ -56,7 +80,21 @@
     <ui-section titulo="Rendimiento de ventas">
       <ul uiTarjetas disposicion="paneles" role="list">
         <li uiTarjeta>
-          <ui-grafica-serie titulo="Ventas de los últimos 7 días" [puntos]="serie()" />
+          <div class="ui-tarjeta__acciones" role="group" aria-label="Periodo de la gráfica">
+            @for (opcion of periodos; track opcion.valor) {
+              <button type="button" [matButton]="periodo() === opcion.valor ? 'filled' : 'outlined'"
+                [attr.aria-pressed]="periodo() === opcion.valor" [disabled]="cargandoSerie()"
+                (click)="cambiarPeriodo(opcion.valor)">{{ opcion.etiqueta }}</button>
+            }
+          </div>
+          @if (errorSerie(); as error) {
+            <p role="alert">{{ error }}</p>
+          }
+          @if (cargandoSerie()) {
+            <ui-skeleton forma="bloque" alto="12rem" />
+          } @else {
+            <ui-grafica-serie [titulo]="tituloGrafica()" [puntos]="puntosGrafica()" [agrupacion]="agrupacionGrafica()" />
+          }
         </li>
         <li uiTarjeta>
           <ui-section titulo="Productos más vendidos por variante">

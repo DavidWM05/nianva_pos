@@ -39,6 +39,13 @@
   }
 }
 
+// UI-22: un grupo de botones dentro de la tarjeta (el periodo de una gráfica) en una fila que se parte.
+.ui-tarjeta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nv-spacing-2);
+}
+
 .ui-tarjetas--resumen {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--nv-spacing-16) * 2)), 1fr));
 }

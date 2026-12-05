@@ -4,7 +4,7 @@ import { urlApi } from '@nianva/core-http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
-import type { InicioResumenMetricas, VarianteRankingInicio } from './inicio.types';
+import type { InicioResumenMetricas, PeriodoSerieInicio, SerieInicio, VarianteRankingInicio } from './inicio.types';
 
 function esVariante(valor: unknown): valor is VarianteRankingInicio {
   return typeof valor === 'object' && valor !== null
@@ -35,6 +35,14 @@ export class InicioService {
           unidad, variantes: variantesDelRanking(variantes),
         })),
       })),
+    );
+  }
+
+  /** UI-22 (UI19-I5): serie de ventas de 7 días, 30 días o 12 meses para la gráfica del Inicio. */
+  serie(periodo: PeriodoSerieInicio, sucursalId?: number): Observable<SerieInicio> {
+    const params: Record<string, string | number> = sucursalId === undefined ? { periodo } : { periodo, sucursal_id: sucursalId };
+    return this.http.get<RespuestaDe<'/inicio/serie', 'get'>>(urlApi('/inicio/serie'), { params }).pipe(
+      map(({ data }) => data),
     );
   }
 }

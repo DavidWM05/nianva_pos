@@ -1,5 +1,9 @@
 <div class="ui-kpi">
-  <span class="ui-kpi__etiqueta">{{ etiqueta() }}</span>
+  <!-- UI-22: una acción del indicador (el menú «⋮») va en la fila de la etiqueta. -->
+  <div class="ui-kpi__encabezado">
+    <span class="ui-kpi__etiqueta">{{ etiqueta() }}</span>
+    <ng-content select="[uiKpiAcciones]" />
+  </div>
 
   @if (cargando()) {
     <div class="ui-kpi__carga">

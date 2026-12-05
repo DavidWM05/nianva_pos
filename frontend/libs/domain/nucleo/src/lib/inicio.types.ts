@@ -20,6 +20,16 @@ export interface RankingInicio {
   variantes: VarianteRankingInicio[];
 }
 
-export type InicioResumenMetricas = Omit<InicioContrato, 'ranking_variantes'> & {
+export type InicioResumenMetricas = Omit<InicioContrato, 'ranking_variantes' | 'comparaciones'> & {
   ranking_variantes: RankingInicio[];
+  /** UI-22 (UI19-I4): opcional para que la pantalla tolere un servidor sin comparaciones. */
+  comparaciones?: ComparacionesInicio;
 };
+
+/** UI-22: comparaciones del resumen; la variación llega como texto decimal o null con base 0. */
+export type ComparacionesInicio = InicioContrato['comparaciones'];
+
+export type PeriodoSerieInicio = '7d' | '30d' | '12m';
+
+/** UI-22 (UI19-I4): serie de ventas por día (7 y 30 días) o por mes (12 meses). */
+export type SerieInicio = RespuestaDe<'/inicio/serie', 'get'>['data'];

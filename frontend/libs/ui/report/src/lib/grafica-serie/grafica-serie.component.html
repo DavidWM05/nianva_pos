@@ -3,7 +3,7 @@
   <ul role="list">
     @for (barra of barras(); track barra.fecha) {
       <li>
-        <time [attr.datetime]="barra.fecha">{{ barra.fecha | fecha }}</time>
+        <time [attr.datetime]="barra.fecha">{{ barra.etiquetaMes ?? (barra.fecha | fecha) }}</time>
         <span class="ui-grafica-serie__guia" aria-hidden="true">
           <meter
             class="ui-grafica-serie__barra"
