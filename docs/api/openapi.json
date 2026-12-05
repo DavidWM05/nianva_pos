@@ -7555,6 +7555,97 @@
                 }
             }
         },
+        "/gift-cards/saldo": {
+            "get": {
+                "operationId": "giftCard.saldo",
+                "tags": [
+                    "GiftCard"
+                ],
+                "parameters": [
+                    {
+                        "name": "codigo",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 50
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`GiftCardSaldoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/GiftCardSaldoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "description": "Saldo no disponible para el c\u00f3digo indicado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "const": "gift_card_saldo_no_disponible"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "error_code"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "L\u00edmite de 10 consultas de saldo por minuto y usuario.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "error_code": {
+                                            "type": "string",
+                                            "const": "demasiadas_solicitudes"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "error_code"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/gift-cards/{giftCard}": {
             "get": {
                 "operationId": "giftCard.show",
@@ -20696,6 +20787,34 @@
                     "created_at"
                 ],
                 "title": "GiftCardResource"
+            },
+            "GiftCardSaldoResource": {
+                "type": "object",
+                "properties": {
+                    "saldo": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "estado": {
+                        "type": "string"
+                    },
+                    "fecha_vencimiento": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "utilizable": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "saldo",
+                    "estado",
+                    "fecha_vencimiento",
+                    "utilizable"
+                ],
+                "title": "GiftCardSaldoResource"
             },
             "GuardarAtributoRequest": {
                 "type": "object",

@@ -436,6 +436,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::middleware('modulo:gift_cards')->group(function () {
             Route::get('/gift-cards', [GiftCardController::class, 'index'])->middleware('permiso:gift_cards.ver');
             Route::post('/gift-cards', [GiftCardController::class, 'store'])->middleware('permiso:gift_cards.emitir')->middleware(Idempotencia::class);
+            Route::get('/gift-cards/saldo', [GiftCardController::class, 'saldo'])
+                ->middleware(['permiso:gift_cards.consultar_saldo', 'throttle:gift-card-saldo']);
             Route::get('/gift-cards/{giftCard}', [GiftCardController::class, 'show'])->middleware('permiso:gift_cards.ver');
             Route::post('/gift-cards/{giftCard}/recargar', [GiftCardController::class, 'recargar'])->middleware('permiso:gift_cards.recargar')->middleware(Idempotencia::class);
             Route::post('/gift-cards/{giftCard}/cancelar', [GiftCardController::class, 'cancelar'])->middleware('permiso:gift_cards.cancelar')->middleware(Idempotencia::class);

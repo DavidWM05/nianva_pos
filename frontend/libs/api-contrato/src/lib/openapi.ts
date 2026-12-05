@@ -1148,6 +1148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gift-cards/saldo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["giftCard.saldo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/gift-cards/{giftCard}": {
         parameters: {
             query?: never;
@@ -3662,6 +3678,13 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        /** GiftCardSaldoResource */
+        GiftCardSaldoResource: {
+            saldo: string;
+            estado: string;
+            fecha_vencimiento: string | null;
+            utilizable: boolean;
+        };
         /** GuardarAtributoRequest */
         GuardarAtributoRequest: {
             nombre: string;
@@ -4825,6 +4848,7 @@ export type FormatoImpresionTpv = components['schemas']['FormatoImpresionTpv'];
 export type GastoResource = components['schemas']['GastoResource'];
 export type GenerarNominaRequest = components['schemas']['GenerarNominaRequest'];
 export type GiftCardResource = components['schemas']['GiftCardResource'];
+export type GiftCardSaldoResource = components['schemas']['GiftCardSaldoResource'];
 export type GuardarAtributoRequest = components['schemas']['GuardarAtributoRequest'];
 export type GuardarAtributoValorRequest = components['schemas']['GuardarAtributoValorRequest'];
 export type GuardarCategoriaRequest = components['schemas']['GuardarCategoriaRequest'];
@@ -8223,6 +8247,58 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "giftCard.saldo": {
+        parameters: {
+            query: {
+                codigo: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `GiftCardSaldoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GiftCardSaldoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description Saldo no disponible para el código indicado. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        /** @constant */
+                        error_code: "gift_card_saldo_no_disponible";
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Límite de 10 consultas de saldo por minuto y usuario. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                        /** @constant */
+                        error_code: "demasiadas_solicitudes";
+                    };
+                };
+            };
         };
     };
     "giftCard.show": {

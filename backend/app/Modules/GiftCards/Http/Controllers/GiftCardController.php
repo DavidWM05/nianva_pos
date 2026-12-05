@@ -7,13 +7,17 @@ use App\Aplicacion\GiftCards\EmitirGiftCard;
 use App\Aplicacion\GiftCards\RecargarGiftCard;
 use App\Aplicacion\Sesion\TerminalDeSesion;
 use App\Http\Controllers\Controller;
+use App\Modules\GiftCards\Http\Requests\ConsultarSaldoGiftCardRequest;
 use App\Modules\GiftCards\Http\Requests\EmitirGiftCardRequest;
 use App\Modules\GiftCards\Http\Requests\RecargarGiftCardRequest;
 use App\Modules\GiftCards\Http\Resources\GiftCardResource;
+use App\Modules\GiftCards\Http\Resources\GiftCardSaldoResource;
 use App\Modules\GiftCards\Models\GiftCard;
+use App\Modules\GiftCards\Services\GiftCardService;
 use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Nucleo\Support\Listado;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -92,6 +96,14 @@ class GiftCardController extends Controller
         $giftCard = $action->ejecutar($dto, (int) app(TenantContext::class)->id());
 
         return (new GiftCardResource($giftCard))->response()->setStatusCode(201);
+    }
+
+    #[QueryParameter('codigo', description: 'Código de la Gift Card.', required: true)]
+    #[Response(status: 404, description: 'Saldo no disponible para el código indicado.', type: "array{message: string, error_code: 'gift_card_saldo_no_disponible'}")]
+    #[Response(status: 429, description: 'Límite de 10 consultas de saldo por minuto y usuario.', type: "array{message: string, error_code: 'demasiadas_solicitudes'}")]
+    public function saldo(ConsultarSaldoGiftCardRequest $request, GiftCardService $giftCards): GiftCardSaldoResource
+    {
+        return new GiftCardSaldoResource($giftCards->consultarSaldo($request->toDto()));
     }
 
     public function show(GiftCard $giftCard)
