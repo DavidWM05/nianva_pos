@@ -9,7 +9,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   standalone: true,
   template: `
     <section class="ui-section">
-      <h2>{{ titulo() }}</h2>
+      @if (nivel() === 3) {
+        <h3>{{ titulo() }}</h3>
+      } @else {
+        <h2>{{ titulo() }}</h2>
+      }
       <ng-content />
     </section>
   `,
@@ -17,5 +21,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SectionComponent {
+  readonly nivel = input<2 | 3>(2);
   readonly titulo = input.required<string>();
 }

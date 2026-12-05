@@ -53,6 +53,20 @@ import { PageHeaderComponent, SectionComponent } from '@nianva/ui-layout';
       <ui-kpi etiqueta="Cargando KPI" [valor]="0" formato="dinero" [cargando]="true" />
     </ui-section>
 
+    <ui-section titulo="Indicadores con comparación y serie">
+      <ui-kpi etiqueta="Ventas con serie" [valor]="112" formato="dinero"
+        [comparacion]="{ variacion: 12, etiqueta: 'vs. martes 1 dic', subirEsBueno: true }" [serie]="[74, 88, 80, 101, 112]" />
+      <ui-kpi etiqueta="Gastos sin serie" [valor]="112" formato="dinero"
+        [comparacion]="{ variacion: 12, etiqueta: 'vs. martes 1 dic', subirEsBueno: false }" />
+      <ui-kpi etiqueta="Tickets a la baja" [valor]="97" formato="cantidad"
+        [comparacion]="{ variacion: -3, etiqueta: 'vs. martes 1 dic', subirEsBueno: true }" />
+      <ui-kpi etiqueta="Tickets sin cambio" [valor]="100" formato="cantidad"
+        [comparacion]="{ variacion: 0, etiqueta: 'vs. martes 1 dic', subirEsBueno: true }" />
+      <ui-kpi etiqueta="Inventario sin comparación" [valor]="14" formato="cantidad" />
+      <ui-kpi etiqueta="Ventas con base cero" [valor]="18" formato="dinero"
+        [comparacion]="{ variacion: null, etiqueta: 'vs. martes 1 dic', subirEsBueno: true }" />
+    </ui-section>
+
     <ui-section titulo="Toasts y confirmaciones">
       <p>
         <button matButton="filled" type="button" (click)="toast.success('Venta registrada.')">Toast éxito</button>
