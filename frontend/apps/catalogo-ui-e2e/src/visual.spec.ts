@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const rutas = ['tokens', 'format', 'feedback', 'actions', 'layout', 'data', 'forms', 'overlays', 'report'];
+const rutas = ['tokens', 'format', 'feedback', 'actions', 'layout', 'data', 'forms', 'overlays', 'report', 'espacio-venta'];
 const temas = ['claro', 'oscuro'] as const;
 const anchos = [375, 768, 1280] as const;
 
