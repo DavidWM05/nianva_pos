@@ -24,6 +24,8 @@
       "type": "string",
       "description": "Ruta del listado en la API, con barra inicial: /clientes."
     },
+    "dominio": { "type": "string", "description": "Biblioteca de dominio existente. Por defecto usa modulo." },
+    "tipo": { "type": "string", "enum": ["maestro", "documento"], "default": "maestro", "description": "Variante de filtros y orden inicial." },
     "genero": {
       "type": "string",
       "enum": ["m", "f"],
