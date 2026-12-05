@@ -23,7 +23,12 @@ export const LOGO_MARCA = new InjectionToken<string>('LOGO_MARCA', {
       [attr.height]="tamanoPx()"
     />
     @if (nombreVisible()) {
-      <span class="ui-marca__nombre">{{ marca }}</span>
+      <span class="ui-marca__texto">
+        <span class="ui-marca__nombre">{{ marca }}</span>
+        @if (detalle(); as texto) {
+          <span class="ui-marca__detalle">{{ texto }}</span>
+        }
+      </span>
     }
   `,
   styles: [
@@ -46,6 +51,18 @@ export const LOGO_MARCA = new InjectionToken<string>('LOGO_MARCA', {
       .ui-marca__nombre {
         white-space: nowrap;
       }
+
+      /* UI-22: el detalle (el plan en la barra lateral) queda debajo del nombre, alineado con él. */
+      .ui-marca__texto {
+        display: grid;
+        gap: var(--nv-spacing-1);
+      }
+
+      .ui-marca__detalle {
+        color: var(--ui-marca-detalle-color, var(--nv-texto-suave));
+        font-size: var(--nv-font-size-sm);
+        font-weight: var(--nv-font-weight-normal);
+      }
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,6 +70,8 @@ export const LOGO_MARCA = new InjectionToken<string>('LOGO_MARCA', {
 export class MarcaComponent {
   readonly nombreVisible = input(true);
   readonly tamano = input<'sm' | 'md'>('sm');
+  /** Texto corto debajo del nombre, por ejemplo el plan concedido; solo con el nombre visible. */
+  readonly detalle = input<string | null>(null);
 
   protected readonly marca = MARCA_PRODUCTO;
   protected readonly logo = inject(LOGO_MARCA);

@@ -1,7 +1,7 @@
 <aside class="sidebar" [class.sidebar--collapsed]="colapsado()">
   <div class="sidebar__header">
     @if (!colapsado()) {
-      <span class="sidebar__brand"><ui-marca tamano="sm" /></span>
+      <span class="sidebar__brand"><ui-marca tamano="sm" [detalle]="nombrePlan() ?? null" /></span>
     } @else {
       <ui-marca tamano="sm" [nombreVisible]="false" />
     }
@@ -22,13 +22,15 @@
   <nav class="sidebar__nav sidebar__nav--inicio">
     @for (item of itemsPrincipales(); track item.key) {
       <a
-        class="sidebar__link"
+        class="sidebar__link ui-navegacion-item"
         [routerLink]="'/' + item.path"
-        routerLinkActive="sidebar__link--active"
+        routerLinkActive="sidebar__link--active ui-navegacion-item--activo"
         [routerLinkActiveOptions]="{ exact: item.rutaExacta ?? false }"
         [title]="item.label"
+        [attr.aria-label]="colapsado() ? item.label : null"
+        ariaCurrentWhenActive="page"
       >
-        <i [class]="item.icon"></i>
+        <i [class]="item.icon" aria-hidden="true"></i>
         @if (!colapsado()) {
           <span>{{ item.label }}</span>
         }
@@ -41,9 +43,10 @@
       <div class="sidebar__grupo">
         <button
           type="button"
-          class="sidebar__grupo-header"
+          class="sidebar__grupo-header ui-navegacion-item"
           (click)="toggleGroup(grupo.key)"
           [attr.aria-expanded]="grupoExpandido(grupo.key)"
+          [attr.aria-label]="colapsado() ? grupo.label : null"
         >
           @if (!colapsado()) {
             <span>{{ grupo.label }}</span>
@@ -59,13 +62,15 @@
               <div class="sidebar__separador"></div>
             }
             <a
-              class="sidebar__link"
+              class="sidebar__link ui-navegacion-item"
               [routerLink]="'/' + item.path"
-              routerLinkActive="sidebar__link--active"
+              routerLinkActive="sidebar__link--active ui-navegacion-item--activo"
               [routerLinkActiveOptions]="{ exact: item.rutaExacta ?? false }"
               [title]="item.label"
+              [attr.aria-label]="colapsado() ? item.label : null"
+              ariaCurrentWhenActive="page"
             >
-              <i [class]="item.icon"></i>
+              <i [class]="item.icon" aria-hidden="true"></i>
               @if (!colapsado()) {
                 <span>{{ item.label }}</span>
               }

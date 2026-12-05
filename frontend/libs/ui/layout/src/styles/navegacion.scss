@@ -1,0 +1,20 @@
+/*
+ * Elementos de navegación sobre la superficie oscura (UI-21, UI-22): la barra lateral del shell
+ * administrativo. Color, hover y estado activo salen de los tokens superficie-navegacion-*; el foco
+ * visible global (foco.css) toma el color de navegación al redefinir --nv-foco.
+ */
+.ui-navegacion-item {
+  --nv-foco: var(--nv-superficie-navegacion-foco);
+
+  background: transparent;
+  color: var(--nv-superficie-navegacion-texto);
+
+  &:hover:not(.ui-navegacion-item--activo) {
+    background: var(--nv-superficie-navegacion-hover-fondo);
+  }
+}
+
+.ui-navegacion-item--activo {
+  background: var(--nv-superficie-navegacion-activo-fondo);
+  color: var(--nv-superficie-navegacion-activo-texto);
+}

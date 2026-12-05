@@ -25,6 +25,8 @@ export class SidebarComponent {
 
   private readonly sesionActual = inject(SesionActualService);
 
+  protected readonly nombrePlan = computed(() => this.sesionActual.sesion()?.plan?.nombre);
+
   protected readonly itemInicio = NUCLEO_ITEM_INICIO;
   protected readonly groups = NUCLEO_NAV_GROUPS;
   /** Filtro comun de visibilidad (permiso, modulo y concesion). */

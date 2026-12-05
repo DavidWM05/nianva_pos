@@ -1,5 +1,5 @@
 {
-  "total": 556,
+  "total": 552,
   "archivos": {
     "apps/pos/src/app/app.scss": 4,
     "apps/pos/src/app/auth/auth-page.scss": 45,
@@ -56,7 +56,7 @@
     "apps/pos/src/app/perfil/cambiar-password-form/cambiar-password-form.component.scss": 8,
     "apps/pos/src/app/perfil/dispositivos-confiables-list/dispositivos-confiables-list.component.scss": 58,
     "apps/pos/src/app/perfil/pages/preferencias/preferencias.component.scss": 19,
-    "apps/pos/src/app/shell/sidebar/sidebar.component.scss": 85,
+    "apps/pos/src/app/shell/sidebar/sidebar.component.scss": 81,
     "apps/pos/src/styles.scss": 13
   }
 }
