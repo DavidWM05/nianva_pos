@@ -5,7 +5,7 @@
   [attr.aria-label]="'Menú de usuario: ' + nombre()"
 >
   <i class="pi pi-user" matButtonIcon aria-hidden="true"></i>
-  {{ nombre() }}
+  <span>{{ nombreVisible() }}</span>
 </button>
 
 <mat-menu #menu="matMenu" xPosition="before">
