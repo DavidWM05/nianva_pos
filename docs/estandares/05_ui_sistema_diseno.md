@@ -432,6 +432,39 @@ mueven a la lib nueva que corresponda.
   - stylelint: sin colores literales en la barra lateral ni en el espacio de venta.
 - **Desde:** UI19-H5 (H5-2, espacio de venta) y la ronda del shell administrativo (I1 a I7).
 
+### UI-22 · Indicadores y tablero
+- **Regla:**
+  - un indicador (`ui-kpi`) muestra un valor del servidor con su formato (UI-05) y, si el
+    servidor los da, su comparación y su serie. El frontend no calcula comparaciones ni inventa
+    series;
+  - **comparación:**
+    - los indicadores del día se comparan con el mismo día de la semana anterior; los del mes,
+      con el mismo tramo del mes anterior (del día 1 al mismo número de día). La etiqueta dice
+      contra qué se compara («vs. martes 1 dic», «vs. 1–5 nov»);
+    - la flecha y el color salen del signo y de si subir es bueno para ese indicador (ventas sí,
+      gastos no). El color nunca es el único medio: el texto dice «+12 %», «−3 %» o «sin cambio»;
+    - con base 0 (0 frente a 0, o un valor frente a 0) no se muestra un porcentaje: se muestra
+      «sin cambio» o «nuevo», o nada;
+  - **minigráfica:** solo con datos reales del periodo. Sin datos no se dibuja una línea de
+    relleno. Tiene texto alternativo con el rango (mínimo y máximo);
+  - **gráfica con selector de periodo** (7 días, 30 días, 12 meses): los ejes y las etiquetas
+    corresponden al periodo elegido y el selector refleja el periodo de los datos mostrados;
+  - **menú «⋮» de una tarjeta:** solo si tiene acciones que funcionan (por ejemplo «Ver
+    detalle» hacia su reporte); si no, no se muestra, como el buscador y la campana de UI-21;
+  - **agrupación:** los indicadores se agrupan por tema con un encabezado (Ventas, Inventario,
+    Rentabilidad). Un grupo sin permiso, módulo o concesión no se muestra.
+- **Por qué:** la propuesta del Inicio (I4 a I7) muestra comparaciones, minigráficas y menús que
+  hoy no tienen datos ni acciones. Un «↑ 0 %» en verde o una gráfica de relleno dicen algo falso, y
+  el dueño decide con eso. Comparar un sábado con el viernes, o los primeros días del mes con el
+  mes completo anterior, muestra caídas que no existen.
+- **Verifica:**
+  - specs de `ui-kpi`: base 0, sin serie, sin comparación, color y texto según el signo y el
+    sentido del indicador;
+  - página del catálogo visual (UI-14) con esos estados en claro y oscuro;
+  - tests de Métricas que fijan los periodos comparados (mismo día de la semana anterior y mismo
+    tramo del mes anterior) y las series de 7 días, 30 días y 12 meses.
+- **Desde:** la ronda del shell administrativo y del Inicio (I1 a I7).
+
 ## De las 28 reglas de `estandar_ui.md` de Lite a componentes
 
 | # | Regla de Lite (sección) | En la nueva base |
