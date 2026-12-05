@@ -62,5 +62,9 @@ export const appRoutes: Routes = [
     data: { serie: true },
     loadComponent: () => import('./paginas/report.page').then((m) => m.ReportPage),
   },
+  {
+    path: 'espacio-venta',
+    loadComponent: () => import('./paginas/espacio-venta.page').then((m) => m.EspacioVentaPage),
+  },
   { path: '**', redirectTo: '' },
 ];
