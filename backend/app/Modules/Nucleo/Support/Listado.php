@@ -26,6 +26,30 @@ final class Listado
      *     'filtros_por_defecto' => ['activo' => true],
      * ]
      *
+     * Ejemplo con filtros relacionados, rangos y alcances:
+     * [
+     *     'filtros' => [
+     *         'saldo_pendiente' => ['operador' => 'rango'],
+     *         'cliente_id' => [
+     *             'operador' => 'relacion',
+     *             'tabla' => 'clientes',
+     *             'columna_validacion' => 'ulid',
+     *             'relacion' => 'cliente',
+     *             'columna' => 'ulid',
+     *         ],
+     *     ],
+     *     'busqueda' => ['folio', ['relacion' => 'cliente', 'columna' => 'nombre']],
+     *     'alcances' => [
+     *         'vencidas' => ['aplicar' => fn (Builder $q) => $q->whereDate('fecha_vencimiento', '<', today())],
+     *         'con_saldo' => [
+     *             'valor' => true,
+     *             'aplicar' => fn (Builder $q) => $q->where('saldo_pendiente', '>', 0),
+     *         ],
+     *     ],
+     * ]
+     * Sin valor, el alcance requiere un parámetro verdadero. Con 'valor' => true
+     * se aplica con cualquier parámetro no vacío, sin pasar ese valor al callback.
+     *
      * @param  Builder<*>  $consulta
      * @param  array<string, mixed>  $declaracion
      * @param  array<string, mixed>  $permisos
