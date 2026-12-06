@@ -30,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'variante_id', 'sucursal_id', 'tipo', 'cantidad', 'motivo',
-    'referencia_tabla', 'referencia_id', 'stock_antes', 'stock_despues', 'usuario_id',
+    'referencia_tabla', 'referencia_id', 'stock_antes', 'stock_despues', 'usuario_id', 'lote_id',
 ])]
 class Kardex extends Model
 {

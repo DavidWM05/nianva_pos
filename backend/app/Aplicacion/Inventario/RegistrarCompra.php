@@ -19,14 +19,14 @@ use Illuminate\Support\Facades\DB;
 
 final class RegistrarCompra
 {
-    public function __construct(private readonly InventarioService $inventarioService, private readonly RegistrarMovimiento $movimiento) {}
+    public function __construct(private readonly InventarioService $inventarioService, private readonly RegistrarMovimiento $movimiento, private readonly BloqueosLotes $bloqueos) {}
 
     /** Reutiliza la transacción de la Action llamadora cuando exista. */
     public function ejecutar(CompraDto $dto, Usuario $usuario): Compra
     {
         $operacion = function () use ($dto, $usuario): Compra {
             $sucursalId = SucursalOperacion::paraEscritura($usuario, $dto->sucursalId);
-            $items = array_map(static fn (LineaCompraDto $linea): array => ['variante_id' => $linea->varianteId, 'cantidad' => $linea->cantidad, 'precio_compra' => $linea->precioCompra], $dto->items);
+            $items = array_map(static fn (LineaCompraDto $linea): array => ['variante_id' => $linea->varianteId, 'cantidad' => $linea->cantidad, 'precio_compra' => $linea->precioCompra, 'lote' => $linea->lote], $dto->items);
             $tenantId = (int) $usuario->getAttribute('tenant_id');
             ReglasVariante::exigirActivas($tenantId, array_column($items, 'variante_id'));
             $proveedor = Proveedor::sinTenant()->where('tenant_id', $tenantId)->whereKey($dto->proveedorId)->firstOrFail();
@@ -40,13 +40,21 @@ final class RegistrarCompra
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'compra', $usuario->id));
             }
 
+            $lotes = [];
+            foreach ($stocks as $varianteId => $stock) {
+                $producto = $this->bloqueos->productoDe($stock);
+                if ($producto->getAttribute('maneja_lotes')) {
+                    $lotes[$varianteId] = $this->bloqueos->paraStock($stock, $tenantId);
+                }
+            }
+
             return $this->inventarioService->registrarCompraConStocks([
                 'tenant_id' => (int) $usuario->getAttribute('tenant_id'),
                 'sucursal_id' => $sucursalId,
                 'usuario_id' => $usuario->id,
                 'proveedor_id' => $dto->proveedorId,
                 'numero_comprobante' => $dto->numeroComprobante,
-            ], $items, $stocks, Folios::asignar((int) $usuario->getAttribute('tenant_id'), $sucursalId, 'CO'));
+            ], $items, $stocks, Folios::asignar((int) $usuario->getAttribute('tenant_id'), $sucursalId, 'CO'), $lotes);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

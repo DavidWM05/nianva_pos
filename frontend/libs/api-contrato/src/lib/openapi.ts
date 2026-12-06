@@ -1345,6 +1345,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventario/lotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inventarioLote.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/producto-variantes/{variante}/kardex": {
         parameters: {
             query?: never;
@@ -1567,6 +1583,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["metodoPago.desactivar"];
+        trace?: never;
+    };
+    "/inventario/movimientos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["movimientoInventario.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/notas-credito": {
@@ -2855,6 +2887,7 @@ export interface components {
             paleta?: "nianva" | "oceano" | "bosque" | "terracota" | "grafito";
             moneda: string;
             margen_descuento_supervisor?: number;
+            dias_aviso_caducidad?: number;
             umbral_descuadre_supervisor?: number;
             zona_horaria?: string;
             mensaje_ticket?: string | null;
@@ -3161,6 +3194,7 @@ export interface components {
             /** Format: date-time */
             backup_ultimo: string | null;
             codigo_barras_automatico: boolean;
+            dias_aviso_caducidad: number;
             perfil_giro: string | null;
         };
         /** ConfiguracionTpvResource */
@@ -4105,6 +4139,18 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         };
+        /** InventarioLoteResource */
+        InventarioLoteResource: {
+            id: string;
+            codigo: string | null;
+            fecha_caducidad: string | null;
+            caducidad_precision: string | null;
+            cantidad: string;
+            sucursal_id: number;
+            variante_id: number;
+            producto_id: number;
+            producto_nombre: string;
+        };
         /** LicenciaLocalResource */
         LicenciaLocalResource: {
             /** @enum {string} */
@@ -4177,6 +4223,13 @@ export interface components {
              *     Transferencia) -- ver MetodoPagoController::rechazarSiEsGlobal().
              */
             es_global: boolean;
+        };
+        /** MovimientoInventarioResource */
+        MovimientoInventarioResource: {
+            id: number;
+            cantidad: string;
+            stock_antes: string;
+            stock_despues: string;
         };
         /** NominaDetalleResource */
         NominaDetalleResource: {
@@ -4439,6 +4492,8 @@ export interface components {
             no_resurtible: boolean;
             sin_descuento: boolean;
             activo: boolean;
+            maneja_lotes: boolean;
+            dias_aviso_caducidad: number | null;
             /**
              * @description Solo presente en index() (via selectSub) -- show() no lo
              *     necesita, ahi se ven las variantes con su stock por sucursal
@@ -4540,8 +4595,25 @@ export interface components {
             items: {
                 variante_id: number;
                 cantidad: number;
+                lote_codigo?: string | null;
+                /** Format: date */
+                fecha_caducidad?: string | null;
                 precio_compra: number;
             }[];
+        };
+        /** RegistrarMovimientoRequest */
+        RegistrarMovimientoRequest: {
+            variante_id: number;
+            sucursal_id?: number | null;
+            /** @enum {string} */
+            tipo: "entrada" | "salida";
+            cantidad: number;
+            /** @enum {string} */
+            motivo: "ajuste" | "merma";
+            lote_id?: string | null;
+            lote_codigo?: string | null;
+            /** Format: date */
+            fecha_caducidad?: string | null;
         };
         /** RegistrarPagoPrestamoRequest */
         RegistrarPagoPrestamoRequest: {
@@ -5038,6 +5110,7 @@ export type ImpresoVentaLineaResource = components['schemas']['ImpresoVentaLinea
 export type ImpresoVentaResource = components['schemas']['ImpresoVentaResource'];
 export type InsumoResource = components['schemas']['InsumoResource'];
 export type InsumoStock = components['schemas']['InsumoStock'];
+export type InventarioLoteResource = components['schemas']['InventarioLoteResource'];
 export type LicenciaLocalResource = components['schemas']['LicenciaLocalResource'];
 export type ListaPrecioClienteResource = components['schemas']['ListaPrecioClienteResource'];
 export type ListaPrecioItemResource = components['schemas']['ListaPrecioItemResource'];
@@ -5045,6 +5118,7 @@ export type ListaPrecioResource = components['schemas']['ListaPrecioResource'];
 export type LoyaltyTransaccion = components['schemas']['LoyaltyTransaccion'];
 export type MetodoCajaRemotaResource = components['schemas']['MetodoCajaRemotaResource'];
 export type MetodoPagoResource = components['schemas']['MetodoPagoResource'];
+export type MovimientoInventarioResource = components['schemas']['MovimientoInventarioResource'];
 export type NominaDetalleResource = components['schemas']['NominaDetalleResource'];
 export type NominaResource = components['schemas']['NominaResource'];
 export type NotaCreditoResource = components['schemas']['NotaCreditoResource'];
@@ -5070,6 +5144,7 @@ export type RecetaIngrediente = components['schemas']['RecetaIngrediente'];
 export type RecetaResource = components['schemas']['RecetaResource'];
 export type RegistrarAbonoRequest = components['schemas']['RegistrarAbonoRequest'];
 export type RegistrarCompraRequest = components['schemas']['RegistrarCompraRequest'];
+export type RegistrarMovimientoRequest = components['schemas']['RegistrarMovimientoRequest'];
 export type RegistrarPagoPrestamoRequest = components['schemas']['RegistrarPagoPrestamoRequest'];
 export type RegistrarPagoRequest = components['schemas']['RegistrarPagoRequest'];
 export type ReglaPrecioResource = components['schemas']['ReglaPrecioResource'];
@@ -8874,6 +8949,51 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "inventarioLote.index": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                /** @description Busca por código de lote. */
+                q?: string;
+                sort_field?: string;
+                sort_order?: string;
+                filtro_sucursal_id?: number;
+                filtro_variante_id?: number;
+                filtro_producto_id?: number;
+                filtro_por_caducar?: boolean;
+                filtro_caducados?: boolean;
+                filtro_incluir_agotados?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `InventarioLoteResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InventarioLoteResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: {
+                                ver: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
     "kardex.porVariante": {
         parameters: {
             query?: never;
@@ -9476,6 +9596,37 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "movimientoInventario.store": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrarMovimientoRequest"];
+            };
+        };
+        responses: {
+            /** @description `MovimientoInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MovimientoInventarioResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "notaCredito.index": {
@@ -11003,6 +11154,8 @@ export interface operations {
                     imagen_url?: string | null;
                     no_resurtible?: boolean | null;
                     sin_descuento?: boolean | null;
+                    maneja_lotes?: boolean;
+                    dias_aviso_caducidad?: number | null;
                 };
             };
         };
@@ -11085,6 +11238,8 @@ export interface operations {
                     imagen_url?: string | null;
                     no_resurtible?: boolean | null;
                     sin_descuento?: boolean | null;
+                    maneja_lotes?: boolean;
+                    dias_aviso_caducidad?: number | null;
                 };
             };
         };

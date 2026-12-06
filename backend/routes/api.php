@@ -25,7 +25,9 @@ use App\Modules\Inventario\Http\Controllers\CategoriaController;
 use App\Modules\Inventario\Http\Controllers\CompraController;
 use App\Modules\Inventario\Http\Controllers\DepartamentoController;
 use App\Modules\Inventario\Http\Controllers\ImagenProductoController;
+use App\Modules\Inventario\Http\Controllers\InventarioLoteController;
 use App\Modules\Inventario\Http\Controllers\KardexController;
+use App\Modules\Inventario\Http\Controllers\MovimientoInventarioController;
 use App\Modules\Inventario\Http\Controllers\PresentacionController;
 use App\Modules\Inventario\Http\Controllers\ProductoController;
 use App\Modules\Inventario\Http\Controllers\ProductoVarianteController;
@@ -258,6 +260,12 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('permiso:inventario.editar')->middleware('feature:inventario');
         Route::patch('/producto-variantes/{variante}/desactivar', [ProductoVarianteController::class, 'desactivar'])
             ->middleware('permiso:inventario.eliminar')->middleware('feature:inventario');
+
+        Route::get('/inventario/lotes', [InventarioLoteController::class, 'index'])
+            ->middleware('permiso:inventario.ver')->middleware('feature:inventario');
+
+        Route::post('/inventario/movimientos', [MovimientoInventarioController::class, 'store'])
+            ->middleware('permiso:inventario.editar')->middleware(Idempotencia::class)->middleware('feature:inventario');
 
         Route::get('/producto-variantes/{variante}/kardex', [KardexController::class, 'porVariante'])
             ->middleware('permiso:inventario.ver')->middleware('feature:inventario');

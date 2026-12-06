@@ -30,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $unidad_medida_id
  * @property string $factor
  */
-#[Fillable(['compra_id', 'variante_id', 'cantidad', 'precio_unitario', 'descuento', 'lista_precio_id', 'lista_precio_nombre', 'regla_precio_id', 'regla_nombre', 'costo_unitario', 'tasa_impuesto', 'exento', 'impuesto', 'unidad_medida_id', 'factor', 'subtotal'])]
+#[Fillable(['compra_id', 'lote_codigo', 'fecha_caducidad', 'caducidad_precision', 'variante_id', 'cantidad', 'precio_unitario', 'descuento', 'lista_precio_id', 'lista_precio_nombre', 'regla_precio_id', 'regla_nombre', 'costo_unitario', 'tasa_impuesto', 'exento', 'impuesto', 'unidad_medida_id', 'factor', 'subtotal'])]
 class CompraDetalle extends Model
 {
     use BelongsToTenantViaRelacion;

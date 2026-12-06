@@ -2381,6 +2381,12 @@
     "compra_detalles": {
         "columnas": [
             {
+                "nombre": "caducidad_precision",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "cantidad",
                 "tipo": "numeric",
                 "nullable": false,
@@ -2417,6 +2423,12 @@
                 "default": null
             },
             {
+                "nombre": "fecha_caducidad",
+                "tipo": "date",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "id",
                 "tipo": "integer",
                 "nullable": false,
@@ -2436,6 +2448,12 @@
             },
             {
                 "nombre": "lista_precio_nombre",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "lote_codigo",
                 "tipo": "varchar",
                 "nullable": true,
                 "default": null
@@ -2784,6 +2802,12 @@
                 "tipo": "tinyint",
                 "nullable": false,
                 "default": "'1'"
+            },
+            {
+                "nombre": "dias_aviso_caducidad",
+                "tipo": "integer",
+                "nullable": false,
+                "default": "'30'"
             },
             {
                 "nombre": "id",
@@ -6459,6 +6483,163 @@
             }
         ]
     },
+    "inventario_lotes": {
+        "columnas": [
+            {
+                "nombre": "caducidad_precision",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "cantidad",
+                "tipo": "numeric",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "codigo",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "codigo_clave",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "created_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "fecha_caducidad",
+                "tipo": "date",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "fecha_clave",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "sucursal_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "ulid",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "updated_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "variante_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "inventario_lotes_fefo_index",
+                "columnas": [
+                    "sucursal_id",
+                    "variante_id",
+                    "fecha_caducidad"
+                ],
+                "unico": false
+            },
+            {
+                "nombre": "inventario_lotes_identidad_unique",
+                "columnas": [
+                    "tenant_id",
+                    "sucursal_id",
+                    "variante_id",
+                    "codigo_clave",
+                    "fecha_clave"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "inventario_lotes_tenant_id_ulid_unique",
+                "columnas": [
+                    "tenant_id",
+                    "ulid"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "sucursal_id"
+                ],
+                "tabla_foranea": "sucursales",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "no action"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "no action"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "variante_id"
+                ],
+                "tabla_foranea": "producto_variantes",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "no action"
+            }
+        ]
+    },
     "inventario_stock": {
         "columnas": [
             {
@@ -6712,6 +6893,12 @@
                 "default": null
             },
             {
+                "nombre": "lote_id",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "motivo",
                 "tipo": "varchar",
                 "nullable": false,
@@ -6805,6 +6992,18 @@
             }
         ],
         "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "lote_id"
+                ],
+                "tabla_foranea": "inventario_lotes",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "no action"
+            },
             {
                 "nombre": null,
                 "columnas": [
@@ -9817,6 +10016,12 @@
                 "default": null
             },
             {
+                "nombre": "dias_aviso_caducidad",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "exento_iva",
                 "tipo": "tinyint",
                 "nullable": false,
@@ -9839,6 +10044,12 @@
                 "tipo": "varchar",
                 "nullable": true,
                 "default": null
+            },
+            {
+                "nombre": "maneja_lotes",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": "'0'"
             },
             {
                 "nombre": "no_resurtible",

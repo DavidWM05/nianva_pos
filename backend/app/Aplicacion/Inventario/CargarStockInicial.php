@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 final class CargarStockInicial
 {
-    public function __construct(private readonly RegistrarMovimiento $movimiento, private readonly InventarioService $inventario) {}
+    public function __construct(private readonly RegistrarMovimiento $movimiento, private readonly InventarioService $inventario, private readonly BloqueosLotes $bloqueos) {}
 
     public function ejecutar(CargaInicialInventarioDto $dto): Kardex
     {
@@ -24,14 +24,20 @@ final class CargarStockInicial
             $creada = $this->inventario->asegurarStock($dto->varianteId, $dto->sucursalId, $dto->usuarioId, escribirSaldoInicial: false);
             $stock = $this->movimiento->bloquearStock(new MovimientoInventarioDto($dto->varianteId, $dto->sucursalId, 'entrada', $dto->cantidad, 'ajuste', $dto->usuarioId));
             $variante = ProductoVariante::query()->withoutGlobalScope(TenantScopeViaRelacion::class)->findOrFail($dto->varianteId);
-            $producto = $variante->producto()->firstOrFail();
+            $producto = $this->bloqueos->productoDe($stock);
             $costo = $variante->getAttribute('costo') ?? $producto->getAttribute('precio_compra');
 
-            if ($creada) {
-                return $this->inventario->registrarSaldoInicial($stock, $dto->cantidad, (string) $costo, $dto->usuarioId);
+            $lote = null;
+            if ($dto->cantidad > 0 && $producto->getAttribute('maneja_lotes')) {
+                $lotes = $this->bloqueos->paraStock($stock, $producto->tenant_id);
+                $lote = $this->inventario->agregarAlLote($stock, $producto->tenant_id, $lotes, $dto->cantidad, $dto->lote);
             }
 
-            return $this->inventario->registrarMovimientoConStock($stock, 'entrada', $dto->cantidad, 'ajuste', $dto->usuarioId, costoUnitario: (string) $costo);
+            if ($creada) {
+                return $this->inventario->registrarSaldoInicial($stock, $dto->cantidad, (string) $costo, $dto->usuarioId, $lote);
+            }
+
+            return $this->inventario->registrarMovimientoConStock($stock, 'entrada', $dto->cantidad, 'ajuste', $dto->usuarioId, costoUnitario: (string) $costo, lote: $lote);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

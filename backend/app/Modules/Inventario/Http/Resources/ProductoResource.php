@@ -37,6 +37,8 @@ class ProductoResource extends JsonResource
             'no_resurtible' => $this->no_resurtible,
             'sin_descuento' => $this->sin_descuento,
             'activo' => $this->activo,
+            'maneja_lotes' => $this->maneja_lotes,
+            'dias_aviso_caducidad' => $this->dias_aviso_caducidad,
             // Solo presente en index() (via selectSub) -- show() no lo
             // necesita, ahi se ven las variantes con su stock por sucursal
             // directamente. Se consulta getAttributes() (no el atributo)

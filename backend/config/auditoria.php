@@ -22,6 +22,7 @@ use App\Modules\GiftCards\Models\GiftCardRecargaPago;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\AtributoValor;
 use App\Modules\Inventario\Models\Compra;
+use App\Modules\Inventario\Models\InventarioLote;
 use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
@@ -170,6 +171,7 @@ return [
         Rol::class,
         Sucursal::class,
         Producto::class,
+        InventarioLote::class,
         ProductoVariante::class,
         Atributo::class,
         AtributoValor::class,

@@ -274,6 +274,13 @@ export const LIMITES = {
             "maximum": 99999999999.999,
             "decimales": 3
           },
+          "lote_codigo": {
+            "requerido": false,
+            "maxLength": 60
+          },
+          "fecha_caducidad": {
+            "requerido": false
+          },
           "precio_compra": {
             "requerido": true,
             "minimum": 0,
@@ -304,6 +311,11 @@ export const LIMITES = {
         "minimum": 0,
         "maximum": 9999999999.99,
         "decimales": 2
+      },
+      "dias_aviso_caducidad": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 65535
       },
       "umbral_descuadre_supervisor": {
         "requerido": false,
@@ -1001,6 +1013,38 @@ export const LIMITES = {
       }
     }
   },
+  "/inventario/movimientos": {
+    "post": {
+      "variante_id": {
+        "requerido": true
+      },
+      "sucursal_id": {
+        "requerido": false
+      },
+      "tipo": {
+        "requerido": true
+      },
+      "cantidad": {
+        "requerido": true,
+        "minimum": 0.001,
+        "maximum": 99999999999.999,
+        "decimales": 3
+      },
+      "motivo": {
+        "requerido": true
+      },
+      "lote_id": {
+        "requerido": false
+      },
+      "lote_codigo": {
+        "requerido": false,
+        "maxLength": 60
+      },
+      "fecha_caducidad": {
+        "requerido": false
+      }
+    }
+  },
   "/password/change": {
     "post": {
       "password_actual": {
@@ -1468,6 +1512,14 @@ export const LIMITES = {
       },
       "sin_descuento": {
         "requerido": false
+      },
+      "maneja_lotes": {
+        "requerido": false
+      },
+      "dias_aviso_caducidad": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 65535
       }
     }
   },
@@ -1512,6 +1564,14 @@ export const LIMITES = {
       },
       "sin_descuento": {
         "requerido": false
+      },
+      "maneja_lotes": {
+        "requerido": false
+      },
+      "dias_aviso_caducidad": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 65535
       }
     }
   },

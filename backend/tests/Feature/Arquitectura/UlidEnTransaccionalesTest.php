@@ -33,6 +33,8 @@ class UlidEnTransaccionalesTest extends TestCase
      * @var list<string>
      */
     private const CON_ULID = [
+        // El listado publica el identificador del lote para seleccionarlo en la salida manual.
+        'inventario_lotes',
         'caja_consolidados',
         // Documentos
         'ventas', 'caja_sesiones', 'apartados', 'devoluciones', 'cotizaciones', 'compras',

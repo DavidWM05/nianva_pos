@@ -27,6 +27,7 @@ final readonly class ConfiguracionTenantDto
         public ?bool $cuponCombinableConPromociones = null,
         public ?string $margenDescuentoSupervisor = null,
         public ?string $umbralDescuadreSupervisor = null,
+        public ?int $diasAvisoCaducidad = null,
         public ?Paleta $paleta = null,
     ) {}
 
@@ -93,6 +94,10 @@ final readonly class ConfiguracionTenantDto
 
         if ($this->paleta !== null) {
             $datos['paleta'] = $this->paleta->value;
+        }
+
+        if (in_array('dias_aviso_caducidad', $this->presentes, true)) {
+            $datos['dias_aviso_caducidad'] = $this->diasAvisoCaducidad;
         }
 
         return $datos;
