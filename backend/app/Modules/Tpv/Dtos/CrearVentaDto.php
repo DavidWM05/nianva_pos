@@ -20,5 +20,6 @@ final readonly class CrearVentaDto
         public ?int $notaCreditoId,
         public ?int $listaPrecioId = null,
         public ?string $ventaSuspendidaUlid = null,
+        public float $montoCredito = 0.0,
     ) {}
 }

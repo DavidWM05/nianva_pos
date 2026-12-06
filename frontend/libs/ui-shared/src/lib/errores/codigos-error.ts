@@ -23,6 +23,8 @@ export const CODIGOS_ERROR = [
   'cotizacion_total_negativo',
   'cotizacion_vencida',
   'cotizacion_ya_convertida',
+  'credito_no_disponible',
+  'credito_requiere_cliente',
   'cuenta_anulada',
   'cuenta_con_abonos',
   'cuenta_pagar_anulada',

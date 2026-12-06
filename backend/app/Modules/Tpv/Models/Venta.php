@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['folio',
     'lista_precio_id',
     'tenant_id', 'sucursal_id', 'caja_sesion_id', 'usuario_id', 'cliente_id', 'cupon_id',
-    'total', 'descuento_cupon', 'descuento_manual', 'abono_previo', 'es_venta_sombra',
+    'total', 'monto_credito', 'descuento_cupon', 'descuento_manual', 'abono_previo', 'es_venta_sombra',
     'estado', 'motivo_anulacion', 'fecha_anulacion', 'usuario_anulacion_id',
 ])]
 class Venta extends Model
@@ -52,6 +52,7 @@ class Venta extends Model
         return [
             'lista_precio_id' => 'integer',
             'total' => 'decimal:2',
+            'monto_credito' => 'decimal:2',
             'descuento_cupon' => 'decimal:2',
             'descuento_manual' => 'decimal:2',
             'abono_previo' => 'decimal:2',

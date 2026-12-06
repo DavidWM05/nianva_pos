@@ -65,6 +65,7 @@ class DevolucionService
         array $stocks = [],
         ?string $folio = null,
         ?string $folioVentaSombra = null,
+        float $saldoCredito = 0.0,
     ): Devolucion {
         $this->exigirTransaccion();
         if (! in_array($tipo, ['devolucion', 'cambio'], true)) {
@@ -131,6 +132,9 @@ class DevolucionService
         }
 
         $diferencia = round($montoCambio - $montoDevolucion, 2);
+        if ($diferencia < 0 && $saldoCredito > 0) {
+            $diferencia = round($diferencia + min(-$diferencia, $saldoCredito), 2);
+        }
         if ($tipo === 'cambio' && $caja === null && Dinero::desde((string) $diferencia)->comparar(Dinero::desde('0')) !== 0) {
             throw new CajaSesionNoAbiertaException($sucursalId);
         }

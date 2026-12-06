@@ -6,6 +6,8 @@ namespace App\Aplicacion\Ventas;
 
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Aplicacion\Supervisor\Supervisor;
+use App\Modules\CuentasCobrar\Models\CuentaCobrar;
+use App\Modules\CuentasCobrar\Services\CuentasCobrarService;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
 use App\Modules\Nucleo\Dtos\OperacionSupervisorDto;
 use App\Modules\Nucleo\Models\Usuario;
@@ -31,9 +33,14 @@ final class AnularVenta
                 throw new AnulacionRequiereDevolucionException((int) $caja->id);
             }
             $venta = Venta::query()->whereKey($venta->id)->lockForUpdate()->firstOrFail();
-            if ($autorizacion?->token !== null || $venta->getAttribute('estado') !== 'anulada') {
+            if (($autorizacion->tokens ?? []) !== [] || $venta->getAttribute('estado') !== 'anulada') {
                 Supervisor::consumir($autorizacion, AccionSupervisor::AnularVenta, (string) $venta->getAttribute('ulid'), (int) $venta->getAttribute('sucursal_id'));
             }
+            if ((float) $venta->getAttribute('monto_credito') > 0) {
+                $cuenta = CuentaCobrar::query()->where('venta_id', $venta->id)->lockForUpdate()->firstOrFail();
+                app(CuentasCobrarService::class)->anularConCuenta($cuenta);
+            }
+
             $variantes = $venta->detalles->pluck('variante_id')->unique()->sort()->values()->all();
             $stocks = [];
             foreach ($variantes as $varianteId) {

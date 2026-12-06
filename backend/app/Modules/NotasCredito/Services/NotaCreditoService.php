@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 
 class NotaCreditoService
 {
-    public function crearDesdeDevolucion(Devolucion $devolucion): NotaCredito
+    public function crearDesdeDevolucion(Devolucion $devolucion, ?string $importe = null): NotaCredito
     {
         $this->exigirTransaccion();
 
@@ -25,8 +25,8 @@ class NotaCreditoService
             'tenant_id' => $devolucion->tenant_id,
             'cliente_id' => $devolucion->venta->cliente_id,
             'devolucion_id' => $devolucion->id,
-            'monto_original' => $devolucion->monto_devolucion,
-            'saldo_disponible' => $devolucion->monto_devolucion,
+            'monto_original' => $importe ?? $devolucion->monto_devolucion,
+            'saldo_disponible' => $importe ?? $devolucion->monto_devolucion,
             'estado' => 'activa',
         ]);
 

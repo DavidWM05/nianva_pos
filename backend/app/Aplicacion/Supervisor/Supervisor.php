@@ -102,10 +102,10 @@ final class Supervisor
         });
     }
 
-    public static function consumir(?OperacionSupervisorDto $operacion, AccionSupervisor $accion, ?string $recurso = null, ?int $sucursalId = null): int
+    public static function consumir(?OperacionSupervisorDto $operacion, AccionSupervisor $accion, ?string $recurso = null, ?int $sucursalId = null, ?string $motivo = null): int
     {
-        if ($operacion?->token === null) {
-            throw new SupervisorRequeridoException;
+        if ($operacion === null || $operacion->tokens === []) {
+            throw new SupervisorRequeridoException(accion: $accion, motivo: $motivo);
         }
 
         if (DB::transactionLevel() === 0) {
@@ -113,25 +113,38 @@ final class Supervisor
         }
 
         $usuario = $operacion->usuario;
-        $hash = hash('sha256', $operacion->token);
+        $hashes = array_map(static fn (string $token): string => hash('sha256', $token), $operacion->tokens);
         $tabla = DB::table('autorizaciones_supervisor')
-            ->where('tenant_id', $usuario->getAttribute('tenant_id'))
-            ->where('token_hash', $hash);
-        $fila = $tabla->lockForUpdate()->first();
-
-        $coincide = hash_equals($fila->token_hash ?? str_repeat('0', 64), $hash);
-        if (! $coincide || $fila === null || $fila->consumida_en !== null
-            || $fila->vence_en <= now()->toDateTimeString()
-            || (int) $fila->solicitante_id !== $usuario->id
-            || (int) $fila->sucursal_id !== ($sucursalId ?? (int) $usuario->getAttribute('sucursal_id'))
-            || $fila->accion !== $accion->value
-            || $fila->recurso !== ($recurso === null ? null : strtolower($recurso))
-            || ! hash_equals($fila->huella, $operacion->huella)
-            || $fila->sesion_hash !== $operacion->sesionHash) {
+            ->where('tenant_id', $usuario->getAttribute('tenant_id'));
+        $filas = (clone $tabla)->whereIn('token_hash', $hashes)->orderBy('token_hash')->lockForUpdate()->get();
+        if ($filas->count() !== count($hashes) || $filas->pluck('accion')->unique()->count() !== $filas->count()) {
             throw new SupervisorInvalidoException;
         }
 
-        $tabla->update(['consumida_en' => now()]);
+        foreach ($filas as $autorizacion) {
+            if ((int) $autorizacion->solicitante_id !== $usuario->id
+                || (int) $autorizacion->sucursal_id !== ($sucursalId ?? (int) $usuario->getAttribute('sucursal_id'))
+                || $autorizacion->recurso !== ($recurso === null ? null : strtolower($recurso))
+                || ! hash_equals($autorizacion->huella, $operacion->huella)
+                || $autorizacion->sesion_hash !== $operacion->sesionHash) {
+                throw new SupervisorInvalidoException;
+            }
+        }
+
+        $fila = $filas->firstWhere('accion', $accion->value);
+        if ($fila === null) {
+            if (count($hashes) === 1 && $accion !== AccionSupervisor::CreditoExcedido) {
+                throw new SupervisorInvalidoException;
+            }
+
+            throw new SupervisorRequeridoException(accion: $accion, motivo: $motivo);
+        }
+
+        if ($fila->consumida_en !== null || $fila->vence_en <= now()->toDateTimeString()) {
+            throw new SupervisorInvalidoException;
+        }
+
+        $tabla->where('token_hash', $fila->token_hash)->update(['consumida_en' => now()]);
 
         return (int) $fila->supervisor_id;
     }
@@ -143,7 +156,7 @@ final class Supervisor
             AccionSupervisor::CancelarApartado => Apartado::query(),
             AccionSupervisor::CerrarCaja, AccionSupervisor::CerrarCajaRemota => CajaSesion::query(),
             AccionSupervisor::AbrirCajaTardia => CajaConsolidado::query()->whereNull('original_id'),
-            AccionSupervisor::DescuentoVenta => null,
+            AccionSupervisor::DescuentoVenta, AccionSupervisor::CreditoExcedido => null,
         };
         $documento = $consulta?->where('ulid', $recurso)->firstOrFail();
 

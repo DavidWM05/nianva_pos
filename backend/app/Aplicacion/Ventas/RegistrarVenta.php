@@ -11,6 +11,7 @@ use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
 use App\Modules\Crm\Models\Cliente;
+use App\Modules\CuentasCobrar\Services\CuentasCobrarService;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\GiftCards\Services\GiftCardService;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
@@ -34,9 +35,11 @@ use App\Modules\Precios\Support\LineaCarrito;
 use App\Modules\Tpv\Dtos\CrearVentaDto;
 use App\Modules\Tpv\Dtos\LineaVentaDto;
 use App\Modules\Tpv\Dtos\PagoDto;
+use App\Modules\Tpv\Exceptions\CreditoNoDisponibleException;
+use App\Modules\Tpv\Exceptions\CreditoRequiereClienteException;
+use App\Modules\Tpv\Exceptions\VentaSuspendidaNoDisponibleException;
 use App\Modules\Tpv\Exceptions\VentaTotalNegativoException;
 use App\Modules\Tpv\Models\Venta;
-use App\Modules\Tpv\Exceptions\VentaSuspendidaNoDisponibleException;
 use App\Modules\Tpv\Models\VentaSuspendida;
 use App\Modules\Tpv\Services\VentaService;
 use Carbon\CarbonImmutable;
@@ -151,7 +154,7 @@ class RegistrarVenta
                     ->lockForUpdate()
                     ->first() ?? throw new VentaSuspendidaNoDisponibleException;
             }
-            ExigirClienteActivo::ejecutar($tenantId, $clienteId);
+            $cliente = ExigirClienteActivo::ejecutar($tenantId, $clienteId);
             // Después del bloqueo de la caja: en MySQL (REPEATABLE READ) la primera lectura simple
             // fija la foto de la transacción, y antes del bloqueo dejaría viejo el saldo de la caja.
             ReglasVariante::exigirActivas($tenantId, array_column($items, 'variante_id'));
@@ -197,6 +200,28 @@ class RegistrarVenta
                 }
             }
 
+            $cuentas = $dto->montoCredito > 0 ? app(CuentasCobrarService::class) : null;
+            if ($cuentas !== null) {
+                app(Planes::class)->exigir($tenantId, 'credito_clientes');
+                abort_unless($usuario->tienePermiso('ventas.credito'), 403, 'No tienes el permiso requerido: ventas.credito');
+                if ($cliente->getAttribute('es_sistema')) {
+                    throw new CreditoRequiereClienteException;
+                }
+                $limite = $cliente->getAttribute('limite_credito');
+                if ($limite === null) {
+                    throw new CreditoNoDisponibleException;
+                }
+                $situacion = $cuentas->situacionDeCredito($cliente);
+                $monto = Dinero::desde(sprintf('%.2F', $dto->montoCredito));
+                if ($situacion['tiene_vencidas'] || $monto->sumar(Dinero::desde($situacion['saldo_pendiente']))->comparar(Dinero::desde((string) $limite)) > 0) {
+                    Supervisor::consumir(
+                        $autorizacion,
+                        AccionSupervisor::CreditoExcedido,
+                        motivo: $situacion['tiene_vencidas'] ? 'cliente_con_cuentas_vencidas' : 'limite_credito_excedido',
+                    );
+                }
+            }
+
             $venta = $this->ventaService->registrarVentaConBloqueos(
                 [
                     'tenant_id' => $tenantId,
@@ -212,10 +237,15 @@ class RegistrarVenta
                 $caja,
                 $stocks,
                 folio: Folios::asignar($tenantId, (int) $usuario->getAttribute('sucursal_id'), 'V'),
+                montoCredito: $dto->montoCredito,
             );
 
             if ($montoNC > 0 && $notaCredito !== null) {
                 $this->notaCreditoService->usarEnVentaConNota($notaCredito, $venta->id, $montoNC);
+            }
+
+            if ($cuentas !== null) {
+                $cuentas->crearDesdeVenta($venta, (int) ($cliente->getAttribute('dias_credito') ?? 30), sprintf('%.2F', $dto->montoCredito));
             }
 
             $suspendida?->delete();

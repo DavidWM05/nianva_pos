@@ -35,6 +35,7 @@ class VentaResource extends JsonResource
                 fn () => $this->cliente ? ['id' => (string) $this->cliente->getAttribute('ulid'), 'nombre' => $this->cliente->nombre] : null,
             ),
             'total' => DecimalApi::dinero($this->total),
+            'monto_credito' => DecimalApi::dinero((string) ($this->getAttribute('monto_credito') ?? '0.00')),
             'descuento_cupon' => DecimalApi::dinero($this->descuento_cupon),
             'descuento_manual' => DecimalApi::dinero($this->descuento_manual),
             'abono_previo' => DecimalApi::dinero($this->abono_previo),

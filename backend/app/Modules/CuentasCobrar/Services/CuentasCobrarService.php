@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\CuentasCobrar\Services;
 
+use App\Modules\Crm\Models\Cliente;
 use App\Modules\CuentasCobrar\Exceptions\AbonoExcedeSaldoException;
 use App\Modules\CuentasCobrar\Exceptions\CuentaAnuladaException;
 use App\Modules\CuentasCobrar\Exceptions\CuentaConAbonosException;
@@ -11,6 +12,7 @@ use App\Modules\CuentasCobrar\Exceptions\CuentaYaPagadaException;
 use App\Modules\CuentasCobrar\Models\AbonoCuenta;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasCobrar\Models\CuentaCobrarMovimiento;
+use App\Modules\Nucleo\Scopes\SucursalScope;
 use App\Modules\Nucleo\Support\Dinero;
 use App\Modules\Nucleo\Support\Proyeccion;
 use App\Modules\Tpv\Exceptions\CajaSesionNoAbiertaException;
@@ -24,10 +26,22 @@ use Illuminate\Support\Facades\DB;
  */
 class CuentasCobrarService
 {
+    /** @return array{saldo_pendiente: string, tiene_vencidas: bool} */
+    public function situacionDeCredito(Cliente $cliente): array
+    {
+        $cuentas = CuentaCobrar::query()->withoutGlobalScope(SucursalScope::class)
+            ->where('tenant_id', $cliente->tenant_id)->where('cliente_id', $cliente->id)
+            ->where('saldo_pendiente', '>', 0)->whereNotIn('estado', ['pagada', 'anulada']);
+        $saldo = $cuentas->sum('saldo_pendiente');
+        $vencidas = $cuentas->whereDate('fecha_vencimiento', '<', today()->toDateString())->exists();
+
+        return ['saldo_pendiente' => number_format((float) $saldo, 2, '.', ''), 'tiene_vencidas' => $vencidas];
+    }
+
     /**
      * Crea una CxC automaticamente al marcar venta como credito.
      */
-    public function crearDesdeVenta(Venta $venta, int $diasCredito = 30): CuentaCobrar
+    public function crearDesdeVenta(Venta $venta, int $diasCredito = 30, ?string $montoCredito = null): CuentaCobrar
     {
         $this->exigirTransaccion();
 
@@ -37,8 +51,8 @@ class CuentasCobrarService
             'tenant_id' => $venta->tenant_id,
             'venta_id' => $venta->id,
             'cliente_id' => $venta->cliente_id,
-            'monto_total' => $venta->total,
-            'saldo_pendiente' => $venta->total,
+            'monto_total' => $montoCredito ?? $venta->total,
+            'saldo_pendiente' => $montoCredito ?? $venta->total,
             'fecha_vencimiento' => $fechaVencimiento,
             'estado' => 'pendiente',
         ]);
@@ -144,6 +158,28 @@ class CuentasCobrarService
 
         $cuenta->update(['estado' => 'anulada']);
 
+    }
+
+    public function aplicarDevolucion(CuentaCobrar $cuenta, Dinero $importe, int $devolucionId, int $usuarioId): void
+    {
+        $this->exigirTransaccion();
+
+        $antes = Dinero::desde((string) $cuenta->getAttribute('saldo_pendiente'));
+        $despues = $antes->restar($importe);
+        Proyeccion::actualizar($cuenta, 'saldo_pendiente', $antes->aCadena(), [
+            'saldo_pendiente' => $despues->aCadena(),
+            'estado' => $despues->centavos === 0 ? 'pagada' : 'pendiente',
+        ]);
+        CuentaCobrarMovimiento::query()->create([
+            'cuenta_cobrar_id' => $cuenta->id,
+            'tipo' => 'devolucion',
+            'referencia_tabla' => 'devoluciones',
+            'referencia_id' => $devolucionId,
+            'monto' => Dinero::desde(0)->restar($importe)->aCadena(),
+            'saldo_antes' => $antes->aCadena(),
+            'saldo_despues' => $despues->aCadena(),
+            'usuario_id' => $usuarioId,
+        ]);
     }
 
     public function obtenerResumenPorCliente(int $clienteId): array

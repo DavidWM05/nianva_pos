@@ -2226,6 +2226,12 @@
                 "default": null
             },
             {
+                "nombre": "dias_credito",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "direccion",
                 "tipo": "text",
                 "nullable": true,
@@ -2259,6 +2265,12 @@
                 "nombre": "id",
                 "tipo": "integer",
                 "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "limite_credito",
+                "tipo": "numeric",
+                "nullable": true,
                 "default": null
             },
             {
@@ -11920,6 +11932,12 @@
                 "tipo": "varchar",
                 "nullable": true,
                 "default": null
+            },
+            {
+                "nombre": "monto_credito",
+                "tipo": "numeric",
+                "nullable": false,
+                "default": "'0'"
             },
             {
                 "nombre": "motivo_anulacion",

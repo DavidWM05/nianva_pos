@@ -18,6 +18,8 @@ class GuardarClienteRequest extends SolicitudNegocio
             'telefono' => ['nullable', 'string', 'max:20'],
             'correo' => ['nullable', 'email', 'max:150'],
             'direccion' => ['nullable', 'string'],
+            'limite_credito' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
+            'dias_credito' => ['nullable', 'integer', 'between:1,65535'],
         ];
     }
 
@@ -32,6 +34,8 @@ class GuardarClienteRequest extends SolicitudNegocio
             correo: isset($v['correo']) ? (string) $v['correo'] : null,
             direccion: isset($v['direccion']) ? (string) $v['direccion'] : null,
             presentes: array_keys($v),
+            limiteCredito: isset($v['limite_credito']) ? (string) $v['limite_credito'] : null,
+            diasCredito: isset($v['dias_credito']) ? (int) $v['dias_credito'] : null,
         );
     }
 }

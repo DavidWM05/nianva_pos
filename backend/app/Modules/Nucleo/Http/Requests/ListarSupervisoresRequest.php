@@ -15,7 +15,7 @@ final class ListarSupervisoresRequest extends SolicitudNegocio
     {
         return [
             'accion' => ['required', Rule::enum(AccionSupervisor::class)],
-            'recurso' => ['nullable', 'required_unless:accion,ventas.descuento', 'prohibited_if:accion,ventas.descuento', 'ulid'],
+            'recurso' => ['nullable', 'required_unless:accion,ventas.descuento,ventas.credito_excedido', 'prohibited_if:accion,ventas.descuento,ventas.credito_excedido', 'ulid'],
         ];
     }
 

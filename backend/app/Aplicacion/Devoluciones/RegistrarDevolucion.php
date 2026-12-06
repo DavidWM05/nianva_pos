@@ -8,6 +8,8 @@ use App\Aplicacion\Caja\CajaDeTerminal;
 use App\Aplicacion\Folios\Folios;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Aplicacion\Supervisor\Supervisor;
+use App\Modules\CuentasCobrar\Models\CuentaCobrar;
+use App\Modules\CuentasCobrar\Services\CuentasCobrarService;
 use App\Modules\Devoluciones\Dtos\CrearDevolucionDto;
 use App\Modules\Devoluciones\Dtos\ItemDevueltoDto;
 use App\Modules\Devoluciones\Dtos\ItemNuevoDto;
@@ -91,6 +93,10 @@ class RegistrarDevolucion
             $sucursalId = (int) $usuario->getAttribute('sucursal_id');
             $caja = CajaDeTerminal::bloquearAbierta($usuario, $terminal);
             $ventaOrigen = Venta::query()->whereKey($ventaId)->lockForUpdate()->firstOrFail();
+            $cuenta = (float) $ventaOrigen->getAttribute('monto_credito') > 0
+                ? CuentaCobrar::query()->where('venta_id', $ventaId)->lockForUpdate()->firstOrFail()
+                : null;
+            $saldoCredito = $cuenta === null || $cuenta->getAttribute('estado') === 'anulada' ? 0.0 : (float) $cuenta->getAttribute('saldo_pendiente');
             $variantes = array_values(array_unique(array_merge(
                 array_column(array_filter($itemsDevueltos, static fn (array $item): bool => ! $item['va_a_merma']), 'variante_id'),
                 array_column($itemsNuevos, 'variante_id'),
@@ -115,9 +121,18 @@ class RegistrarDevolucion
                 stocks: $stocks,
                 folio: Folios::asignar((int) $ventaOrigen->getAttribute('tenant_id'), $sucursalId, 'D'),
                 folioVentaSombra: $tipo === 'cambio' ? Folios::asignar((int) $ventaOrigen->getAttribute('tenant_id'), $sucursalId, 'V') : null,
+                saldoCredito: $saldoCredito,
             );
 
             $diferencia = Dinero::desde((string) $devolucion->getAttribute('diferencia'));
+            if ($cuenta !== null && $saldoCredito > 0) {
+                $diferenciaBruta = Dinero::desde((string) $devolucion->getAttribute('monto_cambio'))
+                    ->restar(Dinero::desde((string) $devolucion->getAttribute('monto_devolucion')));
+                $aplicado = $diferencia->restar($diferenciaBruta);
+                if ($aplicado->centavos > 0) {
+                    app(CuentasCobrarService::class)->aplicarDevolucion($cuenta, $aplicado, (int) $devolucion->id, (int) $usuario->id);
+                }
+            }
             $esReembolso = $diferencia->comparar(Dinero::desde('0')) < 0;
             $monetarios = [];
             if ($diferencia->aCadena() !== '0.00' && ! ($esReembolso && $tipoReembolso === 'nota_credito')) {
@@ -142,8 +157,11 @@ class RegistrarDevolucion
             }
             $nota = null;
 
-            if ($tipoReembolso === 'nota_credito' && $devolucion->monto_devolucion > 0) {
-                $nota = $this->notaCreditoService->crearDesdeDevolucion($devolucion);
+            if ($tipoReembolso === 'nota_credito' && ($cuenta === null ? $devolucion->monto_devolucion > 0 : $esReembolso)) {
+                $nota = $this->notaCreditoService->crearDesdeDevolucion(
+                    $devolucion,
+                    $cuenta === null ? null : Dinero::desde(0)->restar($diferencia)->aCadena(),
+                );
                 $devolucion->update(['nota_credito_id' => $nota->id]);
             }
 

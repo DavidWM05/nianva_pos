@@ -8,6 +8,7 @@ enum AccionSupervisor: string
 {
     case AnularVenta = 'ventas.anular';
     case DescuentoVenta = 'ventas.descuento';
+    case CreditoExcedido = 'ventas.credito_excedido';
     case CancelarApartado = 'apartados.cancelar';
     case CerrarCaja = 'caja.cerrar';
     case CerrarCajaRemota = 'caja.cerrar_remota';
@@ -18,6 +19,7 @@ enum AccionSupervisor: string
     {
         return match ($this) {
             self::DescuentoVenta => 'ventas.autorizar_descuento',
+            self::CreditoExcedido => 'ventas.credito',
             self::Reembolsar => 'devoluciones.crear',
             self::AbrirCajaTardia => 'caja.abrir',
             default => $this->value,

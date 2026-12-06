@@ -8,10 +8,13 @@ use App\Aplicacion\Reportes\ExportarReporteCsv;
 use App\Aplicacion\Reportes\ObtenerReporteCuentasCobrar;
 use App\Aplicacion\Sesion\TerminalDeSesion;
 use App\Http\Controllers\Controller;
+use App\Modules\Crm\Models\Cliente;
 use App\Modules\CuentasCobrar\Http\Requests\RegistrarAbonoRequest;
 use App\Modules\CuentasCobrar\Http\Resources\AbonoCuentaResource;
+use App\Modules\CuentasCobrar\Http\Resources\CreditoClienteResource;
 use App\Modules\CuentasCobrar\Http\Resources\CuentaCobrarResource;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
+use App\Modules\CuentasCobrar\Services\CuentasCobrarService;
 use App\Modules\Nucleo\Dtos\ConsultarReporteTenantDto;
 use App\Modules\Nucleo\Http\Requests\ConsultarReporteTenantRequest;
 use App\Modules\Nucleo\Models\Usuario;
@@ -34,6 +37,11 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class CuentaCobrarController extends Controller
 {
     private const CAMPOS_ORDENABLES = ['id', 'monto_total', 'saldo_pendiente', 'fecha_vencimiento', 'created_at'];
+
+    public function creditoCliente(Cliente $cliente, CuentasCobrarService $cuentas): CreditoClienteResource
+    {
+        return new CreditoClienteResource($cliente, $cuentas->situacionDeCredito($cliente));
+    }
 
     #[QueryParameter('page', type: 'integer', description: 'Pagina solicitada.')]
     #[QueryParameter('rows', type: 'integer', description: 'Filas por pagina (1 a 100).')]

@@ -777,6 +777,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cuentas-cobrar/clientes/{cliente}/credito": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["cuentaCobrar.creditoCliente"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cuentas-cobrar/{cuentaCobrar}": {
         parameters: {
             query?: never;
@@ -2810,7 +2826,7 @@ export interface components {
          * AccionSupervisor
          * @enum {string}
          */
-        AccionSupervisor: "ventas.anular" | "ventas.descuento" | "apartados.cancelar" | "caja.cerrar" | "caja.cerrar_remota" | "caja.abrir_tardia" | "devoluciones.reembolsar";
+        AccionSupervisor: "ventas.anular" | "ventas.descuento" | "ventas.credito_excedido" | "apartados.cancelar" | "caja.cerrar" | "caja.cerrar_remota" | "caja.abrir_tardia" | "devoluciones.reembolsar";
         /** ActivarLicenciaRequest */
         ActivarLicenciaRequest: {
             codigo: string;
@@ -3088,6 +3104,8 @@ export interface components {
             correo: string | null;
             direccion: string | null;
             activo: boolean;
+            limite_credito: string | null;
+            dias_credito: number | null;
             es_sistema: boolean;
             /** Format: date-time */
             fecha_registro: string;
@@ -3438,11 +3456,17 @@ export interface components {
                 monto: number;
                 efectivo_recibido?: number | null;
             }[];
+            monto_credito?: number | null;
             cupon_codigo?: string | null;
             descuento_manual?: number | null;
             gift_card_codigo?: string | null;
             /** @description DAT-08: la nota llega por su ulid publicado; toDto() la traduce al id. */
             nota_credito_id?: string | null;
+        };
+        /** CreditoClienteResource */
+        CreditoClienteResource: {
+            credito_disponible: string;
+            tiene_cuentas_vencidas: boolean;
         };
         /** CrmCampana */
         CrmCampana: {
@@ -3763,6 +3787,8 @@ export interface components {
             /** Format: email */
             correo?: string | null;
             direccion?: string | null;
+            limite_credito?: number | null;
+            dias_credito?: number | null;
         };
         /** GuardarConfiguracionTpvRequest */
         GuardarConfiguracionTpvRequest: {
@@ -4775,6 +4801,7 @@ export interface components {
                 nombre: string;
             } | null;
             total: string;
+            monto_credito: string;
             descuento_cupon: string;
             descuento_manual: string;
             abono_previo: string;
@@ -4924,6 +4951,7 @@ export type CrearProveedorRequest = components['schemas']['CrearProveedorRequest
 export type CrearRecetaRequest = components['schemas']['CrearRecetaRequest'];
 export type CrearTransformacionRequest = components['schemas']['CrearTransformacionRequest'];
 export type CrearVentaRequest = components['schemas']['CrearVentaRequest'];
+export type CreditoClienteResource = components['schemas']['CreditoClienteResource'];
 export type CrmCampana = components['schemas']['CrmCampana'];
 export type CrmCampanaResource = components['schemas']['CrmCampanaResource'];
 export type CrmInteraccionResource = components['schemas']['CrmInteraccionResource'];
@@ -7231,6 +7259,33 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "cuentaCobrar.creditoCliente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The cliente ulid */
+                cliente: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CreditoClienteResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CreditoClienteResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "cuentaCobrar.show": {
@@ -12493,7 +12548,7 @@ export interface operations {
         parameters: {
             query?: never;
             header: {
-                /** @description Token opaco de supervisor para la operación autorizada. */
+                /** @description Hasta dos tokens opacos de supervisor, separados por coma y emitidos para acciones distintas. */
                 "X-Autorizacion-Supervisor"?: string;
                 /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
                 "Idempotency-Key": string;

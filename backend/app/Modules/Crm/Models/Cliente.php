@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property int $tenant_id
  */
-#[Fillable(['tenant_id', 'nombre', 'documento_fiscal', 'telefono', 'correo', 'direccion', 'activo', 'es_sistema', 'segmento'])]
+#[Fillable(['tenant_id', 'nombre', 'documento_fiscal', 'telefono', 'correo', 'direccion', 'activo', 'es_sistema', 'segmento', 'limite_credito', 'dias_credito'])]
 class Cliente extends Model
 {
     use BelongsToTenant;
@@ -36,6 +36,8 @@ class Cliente extends Model
     {
         return [
             'activo' => 'boolean',
+            'limite_credito' => 'decimal:2',
+            'dias_credito' => 'integer',
             'es_sistema' => 'boolean',
             'fecha_registro' => 'datetime',
         ];
