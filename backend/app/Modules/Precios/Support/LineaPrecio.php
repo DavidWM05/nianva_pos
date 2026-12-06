@@ -28,7 +28,13 @@ final readonly class LineaPrecio
         public string $factor = '1.000',
         private ?string $listaNombre = null,
         private ?string $importeConCupon = null,
+        private ?string $mayoreoDesde = null,
     ) {}
+
+    public function mayoreoDesde(): ?string
+    {
+        return $this->mayoreoDesde;
+    }
 
     public function importeConCupon(): string
     {

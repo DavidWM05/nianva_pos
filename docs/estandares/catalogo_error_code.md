@@ -49,6 +49,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `efectivo_insuficiente` | 422 | `App\Modules\Tpv\Exceptions\EfectivoInsuficienteException` | Tpv | — |
 | `empleado_ya_existe` | 422 | `App\Modules\Payroll\Exceptions\EmpleadoYaExisteException` | Payroll | — |
 | `error_interno` | 500 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
+| `escalones_invalidos` | 422 | `App\Modules\Precios\Exceptions\EscalonesInvalidosException` | Precios | indice |
 | `feature_no_concedida` | 403 | `App\Modules\Nucleo\Exceptions\FeatureNoConcedidaException` | Nucleo | feature |
 | `foto_incompleta` | 422 | `App\Modules\Nucleo\Exceptions\FotoIncompletaException` | Nucleo | campo, variante_id |
 | `gift_card_cancelada` | 422 | `App\Modules\GiftCards\Exceptions\GiftCardCanceladaException` | GiftCards | — |

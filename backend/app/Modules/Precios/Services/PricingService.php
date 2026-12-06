@@ -21,6 +21,7 @@ use App\Modules\Precios\Models\Cupon;
 use App\Modules\Precios\Models\ListaPrecio;
 use App\Modules\Precios\Models\ListaPrecioCliente;
 use App\Modules\Precios\Models\ListaPrecioItem;
+use App\Modules\Precios\Models\PrecioEscalon;
 use App\Modules\Precios\Models\ReglaPrecio;
 use App\Modules\Precios\Support\Carrito;
 use App\Modules\Precios\Support\ContextoPrecio;
@@ -58,6 +59,8 @@ final class PricingService
         $lista = null;
         $listaConsultada = false;
         $configuracion = ConfiguracionTenant::sinTenant()->where('tenant_id', $contexto->tenantId)->firstOrFail();
+        $resueltas = [];
+        $cantidades = [];
         foreach ($carrito->lineas as $linea) {
             $variante = ProductoVariante::query()->withoutGlobalScope(TenantScopeViaRelacion::class)->findOrFail($linea->varianteId);
             $producto = Producto::query()->withoutGlobalScope(TenantScope::class)->findOrFail((int) $variante->getAttribute('producto_id'));
@@ -89,6 +92,41 @@ final class PricingService
                     $precioBase = $precioBase->multiplicar((string) $presentacion->getAttribute('factor'));
                 }
             }
+            $elegible = $ofertas && $listaAplicada === null && ($presentacion === null || $precioHeredado);
+            if ($elegible) {
+                $milesimas = Cantidad::milesimas($cantidadBase);
+                $cantidades[$linea->varianteId] = isset($cantidades[$linea->varianteId])
+                    ? $cantidades[$linea->varianteId] + $milesimas
+                    : $milesimas;
+            }
+            $resueltas[] = [$linea, $variante, $producto, $precioBase, $precioUnitarioResuelto,
+                $listaAplicada, $listaNombre, $precioHeredado, $cantidadBase, $presentacion, $elegible];
+        }
+
+        $escalones = [];
+        if ($cantidades !== []) {
+            $precios = PrecioEscalon::sinTenant()->where('tenant_id', $contexto->tenantId)
+                ->whereIn('variante_id', array_keys($cantidades))->orderByDesc('cantidad_minima')->get();
+            foreach ($precios as $escalon) {
+                $id = (int) $escalon->getAttribute('variante_id');
+                if (! isset($escalones[$id]) && Cantidad::milesimas((string) $escalon->getAttribute('cantidad_minima')) <= $cantidades[$id]) {
+                    $escalones[$id] = $escalon;
+                }
+            }
+        }
+
+        foreach ($resueltas as [$linea, $variante, $producto, $precioBase, $precioUnitarioResuelto,
+            $listaAplicada, $listaNombre, $precioHeredado, $cantidadBase, $presentacion, $elegible]) {
+            $factor = $presentacion === null ? '1.000' : (string) $presentacion->getAttribute('factor');
+            $escalon = $elegible ? ($escalones[$linea->varianteId] ?? null) : null;
+            $mayoreoDesde = null;
+            if ($escalon !== null) {
+                $mayoreoDesde = (string) $escalon->getAttribute('cantidad_minima');
+                $precioUnitarioResuelto = Dinero::desde((string) $escalon->getAttribute('precio'));
+                $precioBase = $precioHeredado
+                    ? $precioUnitarioResuelto->multiplicar($factor)
+                    : $precioUnitarioResuelto;
+            }
             $tasas[] = ImpuestoDeProducto::de($producto, $configuracion->getAttribute('tasa_iva_default'));
             $aplicables = $ofertas ? $this->reglasAplicables($variante, $producto, $contexto) : [];
             $descuento = Dinero::desde(0);
@@ -101,13 +139,13 @@ final class PricingService
                     continue;
                 }
                 $descuentoRegla = $this->menor($indice === 0
-                    ? ($precioHeredado ? $this->descuentoDePresentacion($regla, $precioUnitarioResuelto, $linea->cantidad, (string) $presentacion->getAttribute('factor'), $totalLinea) : $this->calcularDescuentoPorTipo($regla, $precioBase, $linea->cantidad))
+                    ? ($precioHeredado ? $this->descuentoDePresentacion($regla, $precioUnitarioResuelto, $linea->cantidad, $factor, $totalLinea) : $this->calcularDescuentoPorTipo($regla, $precioBase, $linea->cantidad))
                     : $this->descuentoSecuencial($regla, $totalLinea, $linea->cantidad), $totalLinea);
                 $totalLinea = $totalLinea->restar($descuentoRegla);
                 $descuento = $descuento->sumar($descuentoRegla);
                 $reglas[] = new ReglaAplicada((int) $regla->getKey(), (string) $regla->getAttribute('tipo'), (int) $regla->getAttribute('prioridad'), $combinable, (float) $descuentoRegla->aCadena(), (string) $regla->getAttribute('nombre'));
             }
-            $lineas[] = new LineaPrecio($linea->varianteId, $linea->cantidad, (float) ($precioHeredado ? $precioUnitarioResuelto->precioPorFactor((string) $presentacion->getAttribute('factor')) : $precioBase->aCadena()), $listaAplicada, $reglas, (float) $descuento->aCadena(), 0.0, (float) $totalLinea->aCadena(), presentacionId: $presentacion === null ? null : (int) $presentacion->getKey(), presentacionNombre: $presentacion?->getAttribute('nombre'), factor: $presentacion === null ? '1.000' : (string) $presentacion->getAttribute('factor'), listaNombre: $listaNombre);
+            $lineas[] = new LineaPrecio($linea->varianteId, $linea->cantidad, (float) ($precioHeredado ? $precioUnitarioResuelto->precioPorFactor($factor) : $precioBase->aCadena()), $listaAplicada, $reglas, (float) $descuento->aCadena(), 0.0, (float) $totalLinea->aCadena(), presentacionId: $presentacion === null ? null : (int) $presentacion->getKey(), presentacionNombre: $presentacion?->getAttribute('nombre'), factor: $factor, listaNombre: $listaNombre, mayoreoDesde: $mayoreoDesde);
             $subtotal = $subtotal->sumar($totalLinea);
         }
         $importeSubtotal = $carrito->subtotalReferencia === null ? $subtotal->aCadena() : $this->referenciaDecimal($carrito->subtotalReferencia);
@@ -139,7 +177,7 @@ final class PricingService
                 $importeConCupon = Dinero::desde((string) $linea->total)->restar($reparto[$indice]);
                 $impuesto = $exento ? Dinero::desde(0) : $importeConCupon->impuestoIncluido($tasa);
                 $impuestos = $impuestos->sumar($impuesto);
-                $lineas[$indice] = new LineaPrecio($linea->varianteId, $linea->cantidad, $linea->precioBase, $linea->listaAplicada, $linea->reglas, $linea->descuento, (float) $impuesto->aCadena(), $linea->total, $tasa, $exento, $linea->presentacionId, $linea->presentacionNombre, $linea->factor, $linea->listaNombre(), $importeConCupon->aCadena());
+                $lineas[$indice] = new LineaPrecio($linea->varianteId, $linea->cantidad, $linea->precioBase, $linea->listaAplicada, $linea->reglas, $linea->descuento, (float) $impuesto->aCadena(), $linea->total, $tasa, $exento, $linea->presentacionId, $linea->presentacionNombre, $linea->factor, $linea->listaNombre(), $importeConCupon->aCadena(), $linea->mayoreoDesde());
             }
         }
 

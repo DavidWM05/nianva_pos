@@ -282,7 +282,7 @@ class VentaService
 
     /**
      * @param  array<int|string, array{variante_id:int|string, cantidad:int|float, presentacion_id?:int|null}>  $items
-     * @return array{0: list<array{variante_id:int, regla_precio_id:?int, cantidad:int|float, precio_unitario:float, descuento_aplicado:float, subtotal:float, tasa_impuesto:string, impuesto:float}|array{variante_id:int, regla_precio_id:?int, cantidad:int|float, precio_unitario:float, descuento_aplicado:float, subtotal:float, tasa_impuesto:string, impuesto:float, presentacion_id:int, presentacion_nombre:string, factor:string}>, 1: float, 2: float, 3: float}
+     * @return array{0: list<array{variante_id:int, regla_precio_id:?int, cantidad:int|float, precio_unitario:float, descuento_aplicado:float, subtotal:float, tasa_impuesto:string, impuesto:float, mayoreo_desde:?string}|array{variante_id:int, regla_precio_id:?int, cantidad:int|float, precio_unitario:float, descuento_aplicado:float, subtotal:float, tasa_impuesto:string, impuesto:float, presentacion_id:int, presentacion_nombre:string, factor:string}>, 1: float, 2: float, 3: float}
      */
     private function resolverLineas(int $tenantId, array $items, ?ContextoPrecio $contexto = null, ?int $cuponId = null): array
     {
@@ -370,6 +370,7 @@ class VentaService
             'descuento_aplicado' => $linea['descuento_aplicado'],
             'lista_precio_id' => $linea['lista_precio_id'],
             'lista_precio_nombre' => $linea['lista_precio_nombre'],
+            'mayoreo_desde' => $linea['mayoreo_desde'] ?? null,
             'regla_precio_id' => $linea['regla_precio_id'],
             'regla_nombre' => $linea['regla_nombre'],
             'costo_unitario' => $stock->getAttribute('costo_promedio'),

@@ -21,10 +21,11 @@ final readonly class LineaCotizacionDto
         public ?int $reglaPrecioId = null,
         public ?string $reglaNombre = null,
         public array $reglas = [],
+        public ?string $mayoreoDesde = null,
     ) {}
 
     /**
-     * @return array{variante_id: int, cantidad: int|float, precio_unitario: float, descuento: float, lista_precio_id: int|null, lista_precio_nombre: string|null, regla_precio_id: int|null, regla_nombre: string|null, reglas: list<array{regla_precio_id: int, regla_nombre: string, descuento: float}>}
+     * @return array{variante_id: int, cantidad: int|float, precio_unitario: float, descuento: float, lista_precio_id: int|null, lista_precio_nombre: string|null, regla_precio_id: int|null, regla_nombre: string|null, mayoreo_desde: string|null, reglas: list<array{regla_precio_id: int, regla_nombre: string, descuento: float}>}
      */
     public function paraServicio(): array
     {
@@ -37,6 +38,7 @@ final readonly class LineaCotizacionDto
             'lista_precio_nombre' => $this->listaPrecioNombre,
             'regla_precio_id' => $this->reglaPrecioId,
             'regla_nombre' => $this->reglaNombre,
+            'mayoreo_desde' => $this->mayoreoDesde,
             'reglas' => $this->reglas,
         ];
     }

@@ -1960,6 +1960,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/producto-variantes/{variante}/escalones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["precioEscalon.listar"];
+        put: operations["precioEscalon.guardar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/producto-variantes/{variante}/presentaciones": {
         parameters: {
             query?: never;
@@ -3271,6 +3287,7 @@ export interface components {
             subtotal: string;
             tasa_impuesto: string;
             impuesto: string;
+            mayoreo_desde: string | null;
             presentacion_id?: number;
             presentacion_nombre?: string;
             factor?: string;
@@ -3848,6 +3865,13 @@ export interface components {
             nombre: string;
             descripcion?: string | null;
         };
+        /** GuardarEscalonesRequest */
+        GuardarEscalonesRequest: {
+            escalones: {
+                cantidad_minima: number;
+                precio: number;
+            }[];
+        };
         /** GuardarImagenProductoRequest */
         GuardarImagenProductoRequest: {
             /**
@@ -4027,6 +4051,7 @@ export interface components {
             presentacion_id?: number | null;
             presentacion_nombre?: string;
             factor?: string;
+            mayoreo_desde: string | null;
             unidad_medida_nombre: string | null;
         };
         /** ImpresoVentaResource */
@@ -4350,6 +4375,11 @@ export interface components {
             }[];
             /** Format: date-time */
             created_at: string;
+        };
+        /** PrecioEscalonResource */
+        PrecioEscalonResource: {
+            cantidad_minima: string;
+            precio: string;
         };
         /** PresentacionResource */
         PresentacionResource: {
@@ -4987,6 +5017,7 @@ export type GuardarConfiguracionTpvRequest = components['schemas']['GuardarConfi
 export type GuardarConfiguracionTpvTerminalRequest = components['schemas']['GuardarConfiguracionTpvTerminalRequest'];
 export type GuardarCuponRequest = components['schemas']['GuardarCuponRequest'];
 export type GuardarDepartamentoRequest = components['schemas']['GuardarDepartamentoRequest'];
+export type GuardarEscalonesRequest = components['schemas']['GuardarEscalonesRequest'];
 export type GuardarImagenProductoRequest = components['schemas']['GuardarImagenProductoRequest'];
 export type GuardarInsumoStockRequest = components['schemas']['GuardarInsumoStockRequest'];
 export type GuardarListaPrecioItemRequest = components['schemas']['GuardarListaPrecioItemRequest'];
@@ -5027,6 +5058,7 @@ export type PerfilGiroResource = components['schemas']['PerfilGiroResource'];
 export type PerfilOperativoTpv = components['schemas']['PerfilOperativoTpv'];
 export type Permiso = components['schemas']['Permiso'];
 export type PlanPagoResource = components['schemas']['PlanPagoResource'];
+export type PrecioEscalonResource = components['schemas']['PrecioEscalonResource'];
 export type PresentacionResource = components['schemas']['PresentacionResource'];
 export type PrestamoPago = components['schemas']['PrestamoPago'];
 export type PrestamoResource = components['schemas']['PrestamoResource'];
@@ -10248,6 +10280,65 @@ export interface operations {
                             /** @enum {string} */
                             estado: "pendiente" | "pagada" | "vencida";
                         };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "precioEscalon.listar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The variante ID */
+                variante: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `PrecioEscalonResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrecioEscalonResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "precioEscalon.guardar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The variante ID */
+                variante: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarEscalonesRequest"];
+            };
+        };
+        responses: {
+            /** @description Array of `PrecioEscalonResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PrecioEscalonResource"][];
                     };
                 };
             };

@@ -34,6 +34,8 @@ final class ResolverPreciosCotizacion
     public function resolver(array $items, bool $precioManual, ?ContextoPrecio $contexto = null): array
     {
         $lineas = [];
+        $grupos = [];
+        $entradas = [];
 
         foreach ($items as $item) {
             if (! is_array($item)) {
@@ -57,7 +59,19 @@ final class ResolverPreciosCotizacion
             }
 
             $cantidad = Cantidad::numero($item['cantidad']);
-            $sugerido = $this->pricingService->cotizar(new Carrito([new LineaCarrito($variante->id, $cantidad)]), $contexto ?? new ContextoPrecio((int) $variante->producto?->getAttribute('tenant_id'), null, null, CarbonImmutable::now()))->lineas[0];
+            $tenantId = $contexto->tenantId ?? (int) $variante->producto?->getAttribute('tenant_id');
+            $grupos[$tenantId][] = new LineaCarrito($variante->id, $cantidad);
+            $entradas[] = [$tenantId, count($grupos[$tenantId]) - 1, $item, $variante->id, $cantidad];
+        }
+
+        $precios = [];
+        foreach ($grupos as $tenantId => $carrito) {
+            $precios[$tenantId] = $this->pricingService->cotizar(new Carrito($carrito), $contexto
+                ?? new ContextoPrecio($tenantId, null, null, CarbonImmutable::now()))->lineas;
+        }
+
+        foreach ($entradas as [$tenantId, $indice, $item, $varianteId, $cantidad]) {
+            $sugerido = $precios[$tenantId][$indice];
 
             $precio = $precioManual && isset($item['precio_unitario'])
                 ? round((float) $item['precio_unitario'], 2)
@@ -73,7 +87,7 @@ final class ResolverPreciosCotizacion
             $foto = FotoDePrecio::de($sugerido);
 
             $lineas[] = new LineaCotizacionDto(
-                varianteId: $variante->id,
+                varianteId: $varianteId,
                 cantidad: $cantidad,
                 precioUnitario: $precio,
                 descuento: $descuento,
@@ -82,6 +96,7 @@ final class ResolverPreciosCotizacion
                 reglaPrecioId: $manual ? null : $foto['regla_precio_id'],
                 reglaNombre: $manual ? null : $foto['regla_nombre'],
                 reglas: $manual ? [] : $foto['reglas'],
+                mayoreoDesde: $precioManual && isset($item['precio_unitario']) ? null : $foto['mayoreo_desde'],
             );
         }
 
