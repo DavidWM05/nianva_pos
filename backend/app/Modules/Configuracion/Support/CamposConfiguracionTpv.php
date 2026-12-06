@@ -34,6 +34,7 @@ final class CamposConfiguracionTpv
         'mostrar_imagenes', 'mostrar_sku', 'mostrar_existencias', 'modo_tactil',
         'impresion_automatica', 'mostrar_confirmacion', 'sonidos_activos',
         'ancho_carrito', self::METODO, 'atributos_visibles', 'herramientas',
+        'minutos_bloqueo',
     ];
 
     public static function bit(string $campo): int
@@ -46,7 +47,7 @@ final class CamposConfiguracionTpv
     /** @return list<string> */
     public static function escalares(): array
     {
-        return [...array_keys(self::ENUMS), ...self::BOOLEANOS, 'ancho_carrito', self::METODO];
+        return [...array_keys(self::ENUMS), ...self::BOOLEANOS, 'ancho_carrito', self::METODO, 'minutos_bloqueo'];
     }
 
     /** @return array<string, bool|int|string|list<string>|list<int>|null> */
@@ -63,6 +64,7 @@ final class CamposConfiguracionTpv
             'mostrar_existencias' => true,
             'modo_tactil' => false,
             'ancho_carrito' => 34,
+            'minutos_bloqueo' => null,
             'impresion_automatica' => false,
             'mostrar_confirmacion' => true,
             'sonidos_activos' => false,

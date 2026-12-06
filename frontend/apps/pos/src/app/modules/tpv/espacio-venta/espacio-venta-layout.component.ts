@@ -10,6 +10,7 @@ import { BloqueoSesionAccionService } from '../../../auth/bloqueo-sesion-accion.
 import { AvisosLicenciaComponent } from '../../../shell/avisos-licencia/avisos-licencia.component';
 import { MenuUsuarioComponent } from '../../../shell/menu-usuario/menu-usuario.component';
 import { AccionesEspacioVentaService } from './acciones-espacio-venta.service';
+import { BloqueoAutomaticoService } from './bloqueo-automatico.service';
 import { ConsultaPrecioVentaComponent } from '../complementarios/consulta-precio-venta.component';
 import { PanelCajaVentaComponent } from '../complementarios/panel-caja-venta.component';
 import { LineaProductoEnCarrito } from '../lineas-producto/lineas-producto.types';
@@ -45,6 +46,7 @@ function esHerramienta(clave: string): clave is ClaveHerramienta {
   selector: 'nucleo-espacio-venta',
   standalone: true,
   imports: [AvisosLicenciaComponent, MatButton, MatMenu, MatMenuItem, MatMenuTrigger, MenuUsuarioComponent, RouterLink, RouterOutlet, TactilComponent, ConsultaPrecioVentaComponent, PanelCajaVentaComponent],
+  providers: [BloqueoAutomaticoService],
   templateUrl: './espacio-venta-layout.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -101,6 +103,7 @@ export class EspacioVentaLayoutComponent {
   }
 
   constructor() {
+    inject(BloqueoAutomaticoService);
     this.cajaService.actual().subscribe({
       next: (estado) => this.cajaAbierta.set(estado.sesion !== null),
       error: () => this.cajaAbierta.set(false),

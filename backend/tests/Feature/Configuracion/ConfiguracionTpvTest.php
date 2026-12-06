@@ -52,6 +52,33 @@ class ConfiguracionTpvTest extends TestCase
         return "/api/v1/terminales/{$terminal->id}/configuracion-tpv";
     }
 
+    public function test_el_bloqueo_automatico_hereda_y_cero_lo_apaga_en_terminal(): void
+    {
+        $terminal = $this->terminal();
+        $ruta = $this->ruta($terminal);
+        $this->getJson($ruta)->assertOk()
+            ->assertJsonPath('data.minutos_bloqueo', null)
+            ->assertJsonPath('data.origen.minutos_bloqueo', 'giro');
+        $this->putJson(self::NEGOCIO, ['minutos_bloqueo' => 5])->assertOk();
+        $this->getJson($ruta)->assertOk()
+            ->assertJsonPath('data.minutos_bloqueo', 5)
+            ->assertJsonPath('data.origen.minutos_bloqueo', 'negocio');
+        $this->putJson($ruta, ['minutos_bloqueo' => 0])->assertOk()
+            ->assertJsonPath('data.minutos_bloqueo', 0)
+            ->assertJsonPath('data.origen.minutos_bloqueo', 'terminal');
+        $this->putJson($ruta, ['minutos_bloqueo' => null])->assertOk()
+            ->assertJsonPath('data.minutos_bloqueo', 5);
+    }
+
+    public function test_el_bloqueo_automatico_debe_ser_menor_que_la_expiracion_y_no_superar_60(): void
+    {
+        foreach ([-1, 30, 61] as $minutos) {
+            $this->putJson(self::NEGOCIO, ['minutos_bloqueo' => $minutos])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('minutos_bloqueo');
+        }
+    }
+
     public function test_resuelve_origenes_false_explicito_y_null_heredado(): void
     {
         $ruta = $this->ruta($this->terminal());

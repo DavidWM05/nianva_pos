@@ -182,6 +182,7 @@
             "mostrar_existencias": true,
             "modo_tactil": false,
             "ancho_carrito": 34,
+            "minutos_bloqueo": null,
             "impresion_automatica": false,
             "mostrar_confirmacion": true,
             "sonidos_activos": false,

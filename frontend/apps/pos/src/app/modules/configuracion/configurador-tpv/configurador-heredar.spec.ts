@@ -70,4 +70,13 @@ describe('ConfiguradorTpvComponent: heredar solo con valor propio', () => {
     vista.clic('Editar');
     expect(vista.heredables()).toEqual([]);
   });
+  it('propone cinco minutos al activar el bloqueo automático', async () => {
+    const vista = await crear(null);
+    const guardar = TestBed.inject(ConfiguracionTpvService).guardar;
+    vista.clic('Editar');
+    expect(vista.boton('Activar bloqueo automático')).toBeDefined();
+    vista.clic('Activar bloqueo automático');
+    vista.clic('Guardar');
+    expect(guardar).toHaveBeenLastCalledWith(null, { minutos_bloqueo: 5 });
+  });
 });

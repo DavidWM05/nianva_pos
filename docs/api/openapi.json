@@ -18466,6 +18466,12 @@
                     "ancho_carrito": {
                         "type": "integer"
                     },
+                    "minutos_bloqueo": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "formato_impresion": {
                         "type": "string",
                         "enum": [
@@ -18530,6 +18536,7 @@
                     "mostrar_existencias",
                     "modo_tactil",
                     "ancho_carrito",
+                    "minutos_bloqueo",
                     "formato_impresion",
                     "impresion_automatica",
                     "mostrar_confirmacion",
@@ -21108,6 +21115,14 @@
             "GuardarConfiguracionTpvRequest": {
                 "type": "object",
                 "properties": {
+                    "minutos_bloqueo": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 60
+                    },
                     "ancho_carrito": {
                         "type": "integer",
                         "minimum": 28,
@@ -21172,6 +21187,14 @@
             "GuardarConfiguracionTpvTerminalRequest": {
                 "type": "object",
                 "properties": {
+                    "minutos_bloqueo": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 60
+                    },
                     "ancho_carrito": {
                         "type": [
                             "integer",
@@ -24584,6 +24607,12 @@
                             "ancho_carrito": {
                                 "type": "integer"
                             },
+                            "minutos_bloqueo": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
                             "formato_impresion": {
                                 "type": "string",
                                 "enum": [
@@ -24637,6 +24666,7 @@
                             "mostrar_existencias",
                             "modo_tactil",
                             "ancho_carrito",
+                            "minutos_bloqueo",
                             "formato_impresion",
                             "impresion_automatica",
                             "mostrar_confirmacion",

@@ -18,7 +18,7 @@ use Illuminate\Support\Arr;
 
 final class ConfiguracionTpvEfectiva
 {
-    /** @return array{perfil_operativo: 'retail'|'tecnico'|'rapida'|'medida'|'general', vista_catalogo: 'cuadricula'|'lista'|'express', densidad: 'comoda'|'compacta', mostrar_imagenes: bool, mostrar_sku: bool, mostrar_existencias: bool, modo_tactil: bool, ancho_carrito: int, formato_impresion: '58mm'|'80mm'|'carta', impresion_automatica: bool, mostrar_confirmacion: bool, sonidos_activos: bool, metodo_pago_predeterminado_id: int|null, atributos_visibles: list<int>, herramientas: list<'consulta_precio'|'descuentos'|'devoluciones'|'historial'|'caja'|'bloqueo'>, origen: array<string, 'giro'|'negocio'|'terminal'>} */
+    /** @return array{perfil_operativo: 'retail'|'tecnico'|'rapida'|'medida'|'general', vista_catalogo: 'cuadricula'|'lista'|'express', densidad: 'comoda'|'compacta', mostrar_imagenes: bool, mostrar_sku: bool, mostrar_existencias: bool, modo_tactil: bool, ancho_carrito: int, minutos_bloqueo: int|null, formato_impresion: '58mm'|'80mm'|'carta', impresion_automatica: bool, mostrar_confirmacion: bool, sonidos_activos: bool, metodo_pago_predeterminado_id: int|null, atributos_visibles: list<int>, herramientas: list<'consulta_precio'|'descuentos'|'devoluciones'|'historial'|'caja'|'bloqueo'>, origen: array<string, 'giro'|'negocio'|'terminal'>} */
     public function resolver(int $tenantId, ?int $terminalId = null): array
     {
         $giro = $this->valoresDelGiro($tenantId);
@@ -42,7 +42,7 @@ final class ConfiguracionTpvEfectiva
         return [...$this->serializar($valores), 'origen' => $origen];
     }
 
-    /** @return array{perfil_operativo: 'retail'|'tecnico'|'rapida'|'medida'|'general', vista_catalogo: 'cuadricula'|'lista'|'express', densidad: 'comoda'|'compacta', mostrar_imagenes: bool, mostrar_sku: bool, mostrar_existencias: bool, modo_tactil: bool, ancho_carrito: int, formato_impresion: '58mm'|'80mm'|'carta', impresion_automatica: bool, mostrar_confirmacion: bool, sonidos_activos: bool, metodo_pago_predeterminado_id: int|null, atributos_visibles: list<int>, herramientas: list<'consulta_precio'|'descuentos'|'devoluciones'|'historial'|'caja'|'bloqueo'>} */
+    /** @return array{perfil_operativo: 'retail'|'tecnico'|'rapida'|'medida'|'general', vista_catalogo: 'cuadricula'|'lista'|'express', densidad: 'comoda'|'compacta', mostrar_imagenes: bool, mostrar_sku: bool, mostrar_existencias: bool, modo_tactil: bool, ancho_carrito: int, minutos_bloqueo: int|null, formato_impresion: '58mm'|'80mm'|'carta', impresion_automatica: bool, mostrar_confirmacion: bool, sonidos_activos: bool, metodo_pago_predeterminado_id: int|null, atributos_visibles: list<int>, herramientas: list<'consulta_precio'|'descuentos'|'devoluciones'|'historial'|'caja'|'bloqueo'>} */
     public function paraSesion(int $tenantId, ?int $terminalId): array
     {
         $resultado = $this->resolver($tenantId, $terminalId);
@@ -53,7 +53,7 @@ final class ConfiguracionTpvEfectiva
 
     /**
      * @param  array<string, bool|int|string|list<string>|list<int>|null>  $valores
-     * @return array{perfil_operativo: 'retail'|'tecnico'|'rapida'|'medida'|'general', vista_catalogo: 'cuadricula'|'lista'|'express', densidad: 'comoda'|'compacta', mostrar_imagenes: bool, mostrar_sku: bool, mostrar_existencias: bool, modo_tactil: bool, ancho_carrito: int, formato_impresion: '58mm'|'80mm'|'carta', impresion_automatica: bool, mostrar_confirmacion: bool, sonidos_activos: bool, metodo_pago_predeterminado_id: int|null, atributos_visibles: list<int>, herramientas: list<'consulta_precio'|'descuentos'|'devoluciones'|'historial'|'caja'|'bloqueo'>}
+     * @return array{perfil_operativo: 'retail'|'tecnico'|'rapida'|'medida'|'general', vista_catalogo: 'cuadricula'|'lista'|'express', densidad: 'comoda'|'compacta', mostrar_imagenes: bool, mostrar_sku: bool, mostrar_existencias: bool, modo_tactil: bool, ancho_carrito: int, minutos_bloqueo: int|null, formato_impresion: '58mm'|'80mm'|'carta', impresion_automatica: bool, mostrar_confirmacion: bool, sonidos_activos: bool, metodo_pago_predeterminado_id: int|null, atributos_visibles: list<int>, herramientas: list<'consulta_precio'|'descuentos'|'devoluciones'|'historial'|'caja'|'bloqueo'>}
      */
     private function serializar(array $valores): array
     {
@@ -67,6 +67,7 @@ final class ConfiguracionTpvEfectiva
             'mostrar_existencias' => (bool) $valores['mostrar_existencias'],
             'modo_tactil' => (bool) $valores['modo_tactil'],
             'ancho_carrito' => (int) $valores['ancho_carrito'],
+            'minutos_bloqueo' => $valores['minutos_bloqueo'] === null ? null : (int) $valores['minutos_bloqueo'],
             'impresion_automatica' => (bool) $valores['impresion_automatica'],
             'mostrar_confirmacion' => (bool) $valores['mostrar_confirmacion'],
             'sonidos_activos' => (bool) $valores['sonidos_activos'],

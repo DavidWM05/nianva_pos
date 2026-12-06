@@ -3276,6 +3276,12 @@
                 "default": null
             },
             {
+                "nombre": "minutos_bloqueo",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "modo_tactil",
                 "tipo": "tinyint",
                 "nullable": false,
@@ -3431,6 +3437,12 @@
             },
             {
                 "nombre": "metodo_pago_predeterminado_id",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "minutos_bloqueo",
                 "tipo": "integer",
                 "nullable": true,
                 "default": null
