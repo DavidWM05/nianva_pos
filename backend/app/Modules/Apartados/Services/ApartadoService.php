@@ -115,6 +115,7 @@ class ApartadoService
                 'descuento' => $linea['descuento'],
                 'lista_precio_id' => $linea['lista_precio_id'],
                 'lista_precio_nombre' => $linea['lista_precio_nombre'],
+                'mayoreo_desde' => $linea['mayoreo_desde'],
                 'regla_precio_id' => $linea['regla_precio_id'],
                 'regla_nombre' => $linea['regla_nombre'],
                 'costo_unitario' => $stocks[$linea['variante_id']]->getAttribute('costo_promedio'),
@@ -257,6 +258,7 @@ class ApartadoService
             'descuento_aplicado' => (string) $detalle->getAttribute('descuento'),
             'lista_precio_id' => $detalle->getAttribute('lista_precio_id'),
             'lista_precio_nombre' => $detalle->getAttribute('lista_precio_nombre'),
+            'mayoreo_desde' => $detalle->getAttribute('mayoreo_desde'),
             'regla_precio_id' => $detalle->getAttribute('regla_precio_id'),
             'regla_nombre' => $detalle->getAttribute('regla_nombre'),
             'reglas' => array_values($detalle->getRelationValue('reglas')->map(fn (Model $regla): array => [

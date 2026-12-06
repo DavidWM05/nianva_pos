@@ -46,6 +46,7 @@ export const CODIGOS_ERROR = [
   'efectivo_insuficiente',
   'empleado_ya_existe',
   'error_interno',
+  'escalones_invalidos',
   'feature_no_concedida',
   'foto_incompleta',
   'gift_card_cancelada',

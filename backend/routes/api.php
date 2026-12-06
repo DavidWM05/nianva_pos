@@ -51,6 +51,7 @@ use App\Modules\Nucleo\Http\Resources\UsuarioResource;
 use App\Modules\Payroll\Http\Controllers\PayrollController;
 use App\Modules\Precios\Http\Controllers\CuponController;
 use App\Modules\Precios\Http\Controllers\ListaPrecioController;
+use App\Modules\Precios\Http\Controllers\PrecioEscalonController;
 use App\Modules\Precios\Http\Controllers\ReglaPrecioController;
 use App\Modules\Precios\Http\Middleware\SeleccionarListaPrecio;
 use App\Modules\Prestamos\Http\Controllers\PrestamoController;
@@ -242,6 +243,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/productos/{producto}/desactivar', [ProductoController::class, 'desactivar'])
             ->middleware('permiso:inventario.eliminar')->middleware('feature:catalogo');
 
+        Route::get('/producto-variantes/{variante}/escalones', [PrecioEscalonController::class, 'listar'])
+            ->middleware(['permiso:reglas_precio.ver', 'feature:cupones_promociones_mayoreo']);
+        Route::put('/producto-variantes/{variante}/escalones', [PrecioEscalonController::class, 'guardar'])
+            ->middleware(['permiso:reglas_precio.editar', 'feature:cupones_promociones_mayoreo']);
         Route::get('/producto-variantes/{variante}/presentaciones', [PresentacionController::class, 'listar'])->middleware('permiso:inventario.ver')->middleware('feature:inventario');
         Route::post('/producto-variantes/{variante}/presentaciones', [PresentacionController::class, 'store'])->middleware('permiso:inventario.editar')->middleware('feature:inventario');
         Route::put('/producto-variantes/{variante}/presentaciones/{presentacion}', [PresentacionController::class, 'update'])->middleware('permiso:inventario.editar')->middleware('feature:inventario');

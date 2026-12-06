@@ -11520,6 +11520,113 @@
                 }
             }
         },
+        "/producto-variantes/{variante}/escalones": {
+            "get": {
+                "operationId": "precioEscalon.listar",
+                "tags": [
+                    "PrecioEscalon"
+                ],
+                "parameters": [
+                    {
+                        "name": "variante",
+                        "in": "path",
+                        "required": true,
+                        "description": "The variante ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `PrecioEscalonResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PrecioEscalonResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "precioEscalon.guardar",
+                "tags": [
+                    "PrecioEscalon"
+                ],
+                "parameters": [
+                    {
+                        "name": "variante",
+                        "in": "path",
+                        "required": true,
+                        "description": "The variante ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardarEscalonesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Array of `PrecioEscalonResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PrecioEscalonResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/producto-variantes/{variante}/presentaciones": {
             "get": {
                 "operationId": "presentacion.listar",
@@ -19184,6 +19291,13 @@
                         "type": "string",
                         "pattern": "^-?[0-9]+\\.[0-9]{2}$"
                     },
+                    "mayoreo_desde": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
                     "presentacion_id": {
                         "type": "integer"
                     },
@@ -19203,7 +19317,8 @@
                     "descuento_aplicado",
                     "subtotal",
                     "tasa_impuesto",
-                    "impuesto"
+                    "impuesto",
+                    "mayoreo_desde"
                 ],
                 "title": "CotizacionVentaLineaResource"
             },
@@ -21689,6 +21804,40 @@
                 ],
                 "title": "GuardarDepartamentoRequest"
             },
+            "GuardarEscalonesRequest": {
+                "type": "object",
+                "properties": {
+                    "escalones": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "cantidad_minima": {
+                                    "type": "number",
+                                    "minimum": 1.001,
+                                    "maximum": 99999999999.999,
+                                    "multipleOf": 0.001
+                                },
+                                "precio": {
+                                    "type": "number",
+                                    "minimum": 0.01,
+                                    "maximum": 9999999999.99,
+                                    "multipleOf": 0.01
+                                }
+                            },
+                            "required": [
+                                "cantidad_minima",
+                                "precio"
+                            ]
+                        },
+                        "maxItems": 5
+                    }
+                },
+                "required": [
+                    "escalones"
+                ],
+                "title": "GuardarEscalonesRequest"
+            },
             "GuardarImagenProductoRequest": {
                 "type": "object",
                 "properties": {
@@ -22470,6 +22619,13 @@
                         "type": "string",
                         "pattern": "^-?[0-9]+\\.[0-9]{3}$"
                     },
+                    "mayoreo_desde": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
                     "unidad_medida_nombre": {
                         "type": [
                             "string",
@@ -22492,6 +22648,7 @@
                     "exento",
                     "impuesto",
                     "unidad_medida_id",
+                    "mayoreo_desde",
                     "unidad_medida_nombre"
                 ],
                 "title": "ImpresoVentaLineaResource"
@@ -23792,6 +23949,24 @@
                     "created_at"
                 ],
                 "title": "PlanPagoResource"
+            },
+            "PrecioEscalonResource": {
+                "type": "object",
+                "properties": {
+                    "cantidad_minima": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "precio": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    }
+                },
+                "required": [
+                    "cantidad_minima",
+                    "precio"
+                ],
+                "title": "PrecioEscalonResource"
             },
             "PresentacionResource": {
                 "type": "object",

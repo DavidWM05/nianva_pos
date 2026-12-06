@@ -343,6 +343,7 @@ class CotizacionService
             'descuento' => $descuentoLinea,
             'lista_precio_id' => $item['lista_precio_id'] ?? null,
             'lista_precio_nombre' => $item['lista_precio_nombre'] ?? null,
+            'mayoreo_desde' => $item['mayoreo_desde'] ?? null,
             'regla_precio_id' => $item['regla_precio_id'] ?? null,
             'regla_nombre' => $item['regla_nombre'] ?? null,
             'reglas' => $item['reglas'] ?? [],

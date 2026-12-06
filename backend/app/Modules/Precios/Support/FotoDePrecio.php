@@ -15,7 +15,7 @@ namespace App\Modules\Precios\Support;
 final class FotoDePrecio
 {
     /**
-     * @return array{precio_unitario: float, descuento: float, lista_precio_id: int|null, lista_precio_nombre: string|null, regla_precio_id: int|null, regla_nombre: string|null, reglas: list<array{regla_precio_id: int, regla_nombre: string, descuento: float}>, tasa_impuesto: string, exento: bool, impuesto: float, factor: string}
+     * @return array{precio_unitario: float, descuento: float, lista_precio_id: int|null, lista_precio_nombre: string|null, regla_precio_id: int|null, regla_nombre: string|null, reglas: list<array{regla_precio_id: int, regla_nombre: string, descuento: float}>, tasa_impuesto: string, exento: bool, impuesto: float, factor: string, mayoreo_desde: string|null}
      */
     public static function de(LineaPrecio $linea): array
     {
@@ -35,6 +35,7 @@ final class FotoDePrecio
             'exento' => $linea->exento,
             'impuesto' => $linea->impuesto,
             'factor' => $linea->factor,
+            'mayoreo_desde' => $linea->mayoreoDesde(),
         ];
     }
 }

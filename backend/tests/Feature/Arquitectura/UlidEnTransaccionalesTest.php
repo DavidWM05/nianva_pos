@@ -100,6 +100,8 @@ class UlidEnTransaccionalesTest extends TestCase
             'proveedores', 'receta_ingredientes', 'recetas', 'reglas_precio', 'rol_permisos', 'roles',
             'sucursales', 'tenants', 'unidades_medida', 'usuario_roles', 'usuarios',
             'variante_atributo_valores',
+            // B1: filas de configuración reemplazadas por variante, sin identificador público propio.
+            'precio_escalones',
         ],
         'Infraestructura de Laravel y de la instalación' => [
             'cache', 'cache_locks', 'failed_jobs', 'instalacion_nucleo', 'job_batches', 'jobs',

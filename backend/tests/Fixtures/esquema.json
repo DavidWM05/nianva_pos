@@ -546,6 +546,12 @@
                 "default": null
             },
             {
+                "nombre": "mayoreo_desde",
+                "tipo": "numeric",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "precio_unitario",
                 "tipo": "numeric",
                 "nullable": false,
@@ -3643,6 +3649,12 @@
             {
                 "nombre": "lista_precio_nombre",
                 "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "mayoreo_desde",
+                "tipo": "numeric",
                 "nullable": true,
                 "default": null
             },
@@ -9230,6 +9242,96 @@
         ],
         "llaves_foraneas": []
     },
+    "precio_escalones": {
+        "columnas": [
+            {
+                "nombre": "cantidad_minima",
+                "tipo": "numeric",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "created_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "precio",
+                "tipo": "numeric",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "updated_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "variante_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "precio_escalones_tenant_id_variante_id_cantidad_minima_unique",
+                "columnas": [
+                    "tenant_id",
+                    "variante_id",
+                    "cantidad_minima"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "no action"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "variante_id"
+                ],
+                "tabla_foranea": "producto_variantes",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
     "presentaciones": {
         "columnas": [
             {
@@ -11459,6 +11561,12 @@
             {
                 "nombre": "lista_precio_nombre",
                 "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "mayoreo_desde",
+                "tipo": "numeric",
                 "nullable": true,
                 "default": null
             },

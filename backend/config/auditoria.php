@@ -40,6 +40,7 @@ use App\Modules\Precios\Models\Cupon;
 use App\Modules\Precios\Models\ListaPrecio;
 use App\Modules\Precios\Models\ListaPrecioCliente;
 use App\Modules\Precios\Models\ListaPrecioItem;
+use App\Modules\Precios\Models\PrecioEscalon;
 use App\Modules\Precios\Models\ReglaPrecio;
 use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Produccion\Models\Insumo;
@@ -173,6 +174,7 @@ return [
         Atributo::class,
         AtributoValor::class,
         Compra::class,
+        PrecioEscalon::class,
         ReglaPrecio::class,
         ListaPrecio::class,
         ListaPrecioItem::class,

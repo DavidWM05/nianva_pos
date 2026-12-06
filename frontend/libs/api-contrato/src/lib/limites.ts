@@ -1169,6 +1169,27 @@ export const LIMITES = {
       }
     }
   },
+  "/producto-variantes/{variante}/escalones": {
+    "put": {
+      "escalones": {
+        "requerido": true,
+        "elemento": {
+          "cantidad_minima": {
+            "requerido": true,
+            "minimum": 1.001,
+            "maximum": 99999999999.999,
+            "decimales": 3
+          },
+          "precio": {
+            "requerido": true,
+            "minimum": 0.01,
+            "maximum": 9999999999.99,
+            "decimales": 2
+          }
+        }
+      }
+    }
+  },
   "/producto-variantes/{variante}/presentaciones": {
     "post": {
       "nombre": {
