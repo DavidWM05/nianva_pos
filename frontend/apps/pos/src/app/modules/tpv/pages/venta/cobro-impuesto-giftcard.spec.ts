@@ -250,14 +250,21 @@ describe('IVA, saldo de gift card y objetivo de efectivo', () => {
     expect(vista.venta['pagosActuales']().map(({ monto }) => monto)).toEqual([30, 30]);
   });
 
-  it('bloquea el registro y pide quitar un medio cuando gift card y nota superan el total', async () => {
+  // pro-01-autorizado: A2 aplica la gift card primero y la nota solo al faltante.
+  it('combina gift card y nota para cubrir toda la venta sin pagos ordinarios', async () => {
     const vista = await abrirCobro();
+    vista.consultarSaldo.mockReturnValue(of({ saldo: '70.00', utilizable: true }));
     await vista.elegirNota('40.00');
     await vista.consultar();
 
-    expect(vista.dialogo()?.textContent).toContain('La gift card y la nota de crédito juntas superan el total; quita una de las dos.');
-    expect(vista.venta['puedeRegistrar']()).toBe(false);
+    expect(vista.dialogo()?.textContent).toContain('Aplica $30.00 de esta nota; saldo restante: $10.00.');
+    expect(vista.venta['montoGiftCard']()).toBe(70);
+    expect(vista.venta['puedeRegistrar']()).toBe(true);
     vista.venta.registrarVenta();
-    expect(vista.registrar).not.toHaveBeenCalled();
+    expect(vista.registrar).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      pagos: [],
+      gift_card_codigo: 'GC-PRUEBA',
+      nota_credito_id: '01J00000000000000000000103',
+    }), expect.any(String), undefined);
   });
 });

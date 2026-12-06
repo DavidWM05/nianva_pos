@@ -213,11 +213,6 @@ export class VentaComponent implements OnInit {
     if (!this.puedeConsultarGiftCard()) return this.giftCardMontoEstimado() ?? 0;
     return Math.min(aCentavos(this.saldoGiftCard() ?? 0), aCentavos(this.total())) / 100;
   });
-  private readonly excedeTotalConCreditos = computed(() => {
-    const gift = aCentavos(this.montoGiftCard());
-    const nota = aCentavos(this.montoNotaCredito());
-    return gift > 0 && nota > 0 && gift + nota > aCentavos(this.total());
-  });
   // -- Nota de Credito --
   // A diferencia de la gift card, aqui si se conoce el saldo real de
   // antemano (NotaCreditoService.activasPorCliente ya lo trae), asi que el
@@ -228,7 +223,10 @@ export class VentaComponent implements OnInit {
   protected get notasCreditoOpciones() { return this.ventaEnCurso.notasCreditoOpciones; }
   // Sin nota de credito es una opcion mas: el select de libs/ui no tiene boton de limpiar.
   protected get opcionesNotaCredito() { return this.ventaEnCurso.opcionesNotaCredito; }
-  protected get montoNotaCredito() { return this.ventaEnCurso.montoNotaCredito; }
+  protected readonly montoNotaCredito = computed(() => {
+    const faltante = Math.max(0, aCentavos(this.total()) - aCentavos(this.montoGiftCard()));
+    return Math.min(aCentavos(this.ventaEnCurso.montoNotaCredito()), faltante) / 100;
+  });
   // Lo que le queda por cubrir a LineasPagoComponent (efectivo/tarjeta/etc)
   // despues de restar lo que se espera cubrir con gift card + nota de
   // credito.
@@ -270,7 +268,7 @@ export class VentaComponent implements OnInit {
     return estado === 'cotizando' || estado === 'error' || estado === 'existencia_insuficiente';
   });
 
-  protected readonly puedeRegistrar = computed(() => !this.cajaBloqueada() && !this.cotizacionBloqueada() && !this.excedeTotalConCreditos() && !this.consultandoGiftCard() && !this.giftCardPendienteDeVerificar() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
+  protected readonly puedeRegistrar = computed(() => !this.cajaBloqueada() && !this.cotizacionBloqueada() && !this.consultandoGiftCard() && !this.giftCardPendienteDeVerificar() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
   protected readonly mensajeBloqueo = computed<string | null>(() => {
     if (this.cajaBloqueada()) return 'La caja se cerró o no está disponible.';
     if (this.itemsActuales().length === 0)
@@ -281,7 +279,6 @@ export class VentaComponent implements OnInit {
       return 'El descuento debe estar entre $0 y el subtotal.';
     if (this.estadoCotizacion() === 'cotizando') return 'Actualizando la cotización.';
     if (this.cotizacionBloqueada()) return this.errorCotizacion() ?? 'Revisa la cotización para continuar.';
-    if (this.excedeTotalConCreditos()) return 'La gift card y la nota de crédito juntas superan el total; quita una de las dos.';
     if (this.giftCardPendienteDeVerificar()) return 'Consulta el saldo de la gift card o borra el código.';
     if (!this.pagoCuadra()) return 'El pago todavía no cuadra con el total.';
     if (this.recibidoEfectivo() !== null && this.cambioEfectivo() < 0) return 'El efectivo recibido es menor que el monto en efectivo.';

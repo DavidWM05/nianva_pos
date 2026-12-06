@@ -19830,8 +19830,7 @@
                                 "metodo_pago_id",
                                 "monto"
                             ]
-                        },
-                        "minItems": 1
+                        }
                     },
                     "cupon_codigo": {
                         "type": [
