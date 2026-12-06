@@ -17,6 +17,7 @@ use App\Modules\Tpv\Dtos\CrearVentaDto;
 use App\Modules\Tpv\Dtos\LineaVentaDto;
 use App\Modules\Tpv\Dtos\PagoDto;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class CrearVentaRequest extends SolicitudNegocio
 {
@@ -34,7 +35,7 @@ class CrearVentaRequest extends SolicitudNegocio
             'items.*.presentacion_id' => ['nullable', 'integer', new PresentacionDeVariante($tenantId)],
             'items.*.variante_id' => ['required', 'integer', ReglasVariante::delTenant($tenantId)],
             'items.*.cantidad' => ['required', ...ReglasCantidad::paraVariante($tenantId)],
-            'pagos' => ['required', 'array', 'min:1'],
+            'pagos' => ['present', 'array'],
             'pagos.*.metodo_pago_id' => ['required', 'integer', ReglasTenant::existeGlobalODelTenant('metodos_pago', $tenantId)],
             'pagos.*.monto' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
             'pagos.*.efectivo_recibido' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
@@ -43,6 +44,18 @@ class CrearVentaRequest extends SolicitudNegocio
             'gift_card_codigo' => ['nullable', 'string', 'max:50'],
             // DAT-08: la nota llega por su ulid publicado; toDto() la traduce al id.
             'nota_credito_id' => ['nullable', 'string', 'ulid', ReglasTenant::existeUlid('notas_credito', $tenantId)],
+        ];
+    }
+
+    /** @return list<\Closure(Validator): void> */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($this->input('pagos') === [] && ! $this->filled('gift_card_codigo') && ! $this->filled('nota_credito_id')) {
+                    $validator->errors()->add('pagos', 'Agrega un pago, una gift card o una nota de crédito.');
+                }
+            },
         ];
     }
 

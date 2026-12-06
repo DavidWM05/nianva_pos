@@ -20,7 +20,7 @@ class SinCeroPorDefectoTest extends TestCase
     /** @var array<string, array{0: int, 1: string}> */
     private const PENDIENTES = [
         'app/Aplicacion/Produccion/CambiarEstadoOrden.php' => [1, 'cantidad producida opcional de la orden; no es foto de línea.'],
-        'app/Aplicacion/Ventas/RegistrarVenta.php' => [2, 'descuento de cupón del encabezado y monto de nota de crédito entre los pagos; no son foto de línea.'],
+        'app/Aplicacion/Ventas/RegistrarVenta.php' => [1, 'descuento de cupón del encabezado; no es foto de línea. TPV-A2 quitó la búsqueda del monto de la nota entre los pagos.'],
         'app/Modules/Cotizaciones/Services/CotizacionService.php' => [1, 'descuento global opcional del encabezado; no es foto de línea.'],
         'app/Modules/Delivery/Services/PedidoService.php' => [2, 'congelado, cambio mínimo.'],
         'app/Modules/GiftCards/Services/GiftCardService.php' => [1, 'validación del monto de una recarga; no es foto de línea.'],

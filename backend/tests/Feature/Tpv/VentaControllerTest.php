@@ -3,12 +3,15 @@
 namespace Tests\Feature\Tpv;
 
 use App\Modules\Crm\Models\Cliente;
+use App\Modules\Devoluciones\Models\Devolucion;
+use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\Inventario\Database\Factories\ProductoVarianteFactory;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
 use App\Modules\Inventario\Models\Proveedor;
 use App\Modules\Inventario\Services\InventarioService;
+use App\Modules\NotasCredito\Models\NotaCredito;
 use App\Modules\Nucleo\Models\MetodoPago;
 use App\Modules\Nucleo\Models\Permiso;
 use App\Modules\Nucleo\Models\Rol;
@@ -83,6 +86,93 @@ class VentaControllerTest extends TestCase
         $cliente = Cliente::where('tenant_id', $tenant->id)->where('nombre', 'Publico General')->firstOrFail();
 
         return compact('tenant', 'sucursal', 'usuario', 'cliente', 'efectivo', 'tarjeta', 'varianteA', 'varianteB');
+    }
+
+    public function test_venta_con_pagos_vacios_cubierta_por_gift_card_deja_la_nota_intacta(): void
+    {
+        [$datos, $gift, $nota] = $this->ventaConCreditos(120, 80);
+
+        $this->postJson('/api/v1/ventas', $datos)->assertCreated()
+            ->assertJsonPath('data.total', '100.00')
+            ->assertJsonCount(1, 'data.metodos_pago');
+        $this->assertDatabaseHas('gift_cards', ['id' => $gift->id, 'saldo_actual' => 20]);
+        $this->assertDatabaseHas('notas_credito', ['id' => $nota->id, 'saldo_disponible' => 80, 'estado' => 'activa']);
+        $this->assertDatabaseMissing('nota_credito_usos', ['nota_credito_id' => $nota->id]);
+    }
+
+    public function test_venta_con_pagos_vacios_aplica_gift_card_y_solo_el_faltante_de_la_nota(): void
+    {
+        [$datos, $gift, $nota] = $this->ventaConCreditos(60, 80);
+
+        $this->postJson('/api/v1/ventas', $datos)->assertCreated()
+            ->assertJsonPath('data.total', '100.00')
+            ->assertJsonCount(2, 'data.metodos_pago');
+        $this->assertDatabaseHas('gift_cards', ['id' => $gift->id, 'saldo_actual' => 0]);
+        $this->assertDatabaseHas('notas_credito', ['id' => $nota->id, 'saldo_disponible' => 40, 'estado' => 'usada_parcial']);
+    }
+
+    public function test_venta_con_pagos_vacios_sin_creditos_da_error_de_validacion_en_pagos(): void
+    {
+        [$datos] = $this->ventaConCreditos(60, 80);
+        unset($datos['gift_card_codigo'], $datos['nota_credito_id']);
+
+        $this->postJson('/api/v1/ventas', $datos)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('pagos');
+    }
+
+    public function test_venta_con_pagos_vacios_y_creditos_insuficientes_da_pago_no_cuadra(): void
+    {
+        [$datos, $gift, $nota] = $this->ventaConCreditos(10, 20);
+        $ventas = Venta::query()->count();
+
+        $this->postJson('/api/v1/ventas', $datos)->assertUnprocessable()
+            ->assertJsonPath('error_code', 'pago_no_cuadra');
+        $this->assertDatabaseHas('gift_cards', ['id' => $gift->id, 'saldo_actual' => 10]);
+        $this->assertDatabaseHas('notas_credito', ['id' => $nota->id, 'saldo_disponible' => 20]);
+        $this->assertSame($ventas, Venta::query()->count());
+    }
+
+    /** @return array{array<string, mixed>, GiftCard, NotaCredito} */
+    private function ventaConCreditos(int $saldoGift, int $saldoNota): array
+    {
+        $ctx = $this->prepararTenantConCatalogo();
+        $caja = app(CajaService::class)->abrirCajaConSucursal(Bloqueos04e::sucursal($ctx['sucursal']->id), $ctx['usuario']->id, 500, Bloqueos04e::terminal($ctx['sucursal']->id), now()->setTimezone('America/Mexico_City')->toDateString(), now());
+        $this->seleccionarTerminalParaPrueba((int) $caja->terminal_id);
+        $this->actingAs($ctx['usuario']);
+
+        foreach (['Gift Card', 'Nota de Crédito'] as $nombre) {
+            MetodoPago::factory()->create(['tenant_id' => $ctx['tenant']->id, 'nombre' => $nombre, 'tipo' => 'digital']);
+        }
+        $gift = GiftCard::factory()->create([
+            'tenant_id' => $ctx['tenant']->id,
+            'cliente_id' => $ctx['cliente']->id,
+            'saldo_inicial' => $saldoGift,
+            'saldo_actual' => $saldoGift,
+        ]);
+        $ventaOriginal = Venta::factory()->create([
+            'tenant_id' => $ctx['tenant']->id,
+            'sucursal_id' => $ctx['sucursal']->id,
+            'usuario_id' => $ctx['usuario']->id,
+            'cliente_id' => $ctx['cliente']->id,
+            'caja_sesion_id' => $caja->id,
+        ]);
+        $devolucion = Devolucion::factory()->create(['venta_id' => $ventaOriginal->id]);
+        $nota = NotaCredito::factory()->create([
+            'devolucion_id' => $devolucion->id,
+            'tenant_id' => $ctx['tenant']->id,
+            'cliente_id' => $ctx['cliente']->id,
+            'monto_original' => $saldoNota,
+            'saldo_disponible' => $saldoNota,
+        ]);
+
+        return [[
+            'cliente_id' => $ctx['cliente']->ulid,
+            'items' => [['variante_id' => $ctx['varianteA']->id, 'cantidad' => 1]],
+            'pagos' => [],
+            'gift_card_codigo' => $gift->codigo,
+            'nota_credito_id' => $nota->ulid,
+        ], $gift, $nota];
     }
 
     public function test_store_registra_venta_con_pago_mixto_y_regla_de_precio(): void

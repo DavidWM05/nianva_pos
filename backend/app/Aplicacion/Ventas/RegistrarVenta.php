@@ -156,19 +156,24 @@ class RegistrarVenta
                 Supervisor::consumir($autorizacion, AccionSupervisor::DescuentoVenta);
             }
             $pagosExtra = [];
+            $faltante = max(0.0, $totalEstimado);
+            $montoNC = 0.0;
 
             if (! empty($giftCardCodigo) && $metodoPagoGiftCard) {
                 $giftCard = GiftCard::query()->where('codigo', $giftCardCodigo)->lockForUpdate()->firstOrFail();
                 $this->giftCardService->validarTarjetaParaPago($giftCard);
-                $montoGiftCard = min((float) $giftCard->saldo_actual, $totalEstimado);
-                $this->giftCardService->descontarSaldoConTarjeta($giftCard, $montoGiftCard);
-                $pagosExtra[] = ['metodo_pago_id' => $metodoPagoGiftCard->id, 'monto' => $montoGiftCard];
+                $montoGiftCard = min((float) $giftCard->saldo_actual, $faltante);
+                if ($montoGiftCard > 0) {
+                    $this->giftCardService->descontarSaldoConTarjeta($giftCard, $montoGiftCard);
+                    $pagosExtra[] = ['metodo_pago_id' => $metodoPagoGiftCard->id, 'monto' => $montoGiftCard];
+                    $faltante = round($faltante - $montoGiftCard, 2);
+                }
             }
 
-            if (! empty($notaCreditoId) && $metodoPagoNotaCredito) {
+            if ($faltante > 0 && $notaCreditoId !== null && $metodoPagoNotaCredito) {
                 $notaCredito = NotaCredito::query()->whereKey($notaCreditoId)->lockForUpdate()->firstOrFail();
                 $this->notaCreditoService->validarNotaParaPago($notaCredito);
-                $montoNC = min((float) $notaCredito->saldo_disponible, $totalEstimado);
+                $montoNC = min((float) $notaCredito->saldo_disponible, $faltante);
                 $pagosExtra[] = ['metodo_pago_id' => $metodoPagoNotaCredito->id, 'monto' => $montoNC];
             }
 
@@ -198,12 +203,8 @@ class RegistrarVenta
                 folio: Folios::asignar($tenantId, (int) $usuario->getAttribute('sucursal_id'), 'V'),
             );
 
-            if (! empty($notaCreditoId)) {
-                $montoNC = collect($pagosExtra)->where('metodo_pago_id', $metodoPagoNotaCredito?->id)->first()['monto'] ?? 0;
-
-                if ($montoNC > 0 && $notaCredito !== null) {
-                    $this->notaCreditoService->usarEnVentaConNota($notaCredito, $venta->id, $montoNC);
-                }
+            if ($montoNC > 0 && $notaCredito !== null) {
+                $this->notaCreditoService->usarEnVentaConNota($notaCredito, $venta->id, $montoNC);
             }
 
             return $venta;
