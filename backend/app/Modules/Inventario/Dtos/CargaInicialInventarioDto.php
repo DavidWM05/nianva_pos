@@ -11,5 +11,6 @@ final readonly class CargaInicialInventarioDto
         public int $sucursalId,
         public int|float $cantidad,
         public int $usuarioId,
+        public ?DatosLote $lote = null,
     ) {}
 }

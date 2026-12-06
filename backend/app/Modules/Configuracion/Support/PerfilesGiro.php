@@ -9,7 +9,9 @@ namespace App\Modules\Configuracion\Support;
  * codigo. Cada archivo define atributos con sus valores, unidades, categorias semilla y modulos
  * sugeridos. Configuracion solo los lee: crearlos en el catalogo es de App\Aplicacion.
  *
- * @phpstan-type Perfil array{clave: string, nombre: string, atributos: list<array{nombre: string, valores: list<string>}>, unidades: list<array{nombre: string, abreviatura: string, tipo: string}>, categorias: list<string>, modulos_sugeridos: list<string>, tpv: array{perfil_operativo: string, vista_catalogo: string, densidad: string}}
+ * Fábrica de Inventario: cada perfil también incluye inventario.dias_aviso_caducidad.
+ *
+ * @phpstan-type Perfil array{inventario: array{dias_aviso_caducidad: int}, clave: string, nombre: string, atributos: list<array{nombre: string, valores: list<string>}>, unidades: list<array{nombre: string, abreviatura: string, tipo: string}>, categorias: list<string>, modulos_sugeridos: list<string>, tpv: array{perfil_operativo: string, vista_catalogo: string, densidad: string}}
  */
 final class PerfilesGiro
 {

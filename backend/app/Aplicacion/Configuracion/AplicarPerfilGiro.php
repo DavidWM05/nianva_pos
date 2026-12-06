@@ -68,7 +68,7 @@ final class AplicarPerfilGiro
 
             ConfiguracionTenant::sinTenant()->updateOrCreate(
                 ['tenant_id' => $tenantId],
-                ['perfil_giro' => $perfil['clave']],
+                ['perfil_giro' => $perfil['clave'], ...$perfil['inventario']],
             );
         });
 

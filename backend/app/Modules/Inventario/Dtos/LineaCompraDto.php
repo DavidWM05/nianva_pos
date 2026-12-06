@@ -8,5 +8,6 @@ final readonly class LineaCompraDto
         public int $varianteId,
         public int|float $cantidad,
         public float $precioCompra,
+        public ?DatosLote $lote = null,
     ) {}
 }

@@ -15,6 +15,7 @@ use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Inventario\Models\Compra;
 use App\Modules\Inventario\Models\Departamento;
+use App\Modules\Inventario\Models\InventarioLote;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\Proveedor;
 use App\Modules\NotasCredito\Models\NotaCredito;
@@ -188,6 +189,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         Atributo::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Atributo '.$token]);
         Producto::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Producto '.$token]);
+        InventarioLote::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'codigo' => $token]);
         Categoria::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Categoria '.$token]);
         Departamento::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Departamento '.$token]);
         MetodoPago::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Metodo '.$token]);

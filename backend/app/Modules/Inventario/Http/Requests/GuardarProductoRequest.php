@@ -40,6 +40,8 @@ class GuardarProductoRequest extends SolicitudNegocio
             'imagen_url' => ['nullable', 'string', 'max:500'],
             'no_resurtible' => ['nullable', 'boolean'],
             'sin_descuento' => ['nullable', 'boolean'],
+            'maneja_lotes' => ['sometimes', 'boolean'],
+            'dias_aviso_caducidad' => ['nullable', 'integer', 'min:0', 'max:65535'],
         ];
     }
 
@@ -69,6 +71,8 @@ class GuardarProductoRequest extends SolicitudNegocio
             presentes: array_keys($v),
             tasaIva: isset($v['tasa_iva']) ? (string) $v['tasa_iva'] : null,
             exentoIva: isset($v['exento_iva']) ? (bool) $v['exento_iva'] : null,
+            manejaLotes: isset($v['maneja_lotes']) ? (bool) $v['maneja_lotes'] : null,
+            diasAvisoCaducidad: isset($v['dias_aviso_caducidad']) ? (int) $v['dias_aviso_caducidad'] : null,
         );
     }
 }

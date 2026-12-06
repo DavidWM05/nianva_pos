@@ -2,6 +2,7 @@
 
 namespace App\Modules\Inventario\Http\Controllers;
 
+use App\Aplicacion\Inventario\CambiarManejoLotes;
 use App\Http\Controllers\Controller;
 use App\Modules\Inventario\Http\Requests\GuardarProductoRequest;
 use App\Modules\Inventario\Http\Resources\ProductoResource;
@@ -154,9 +155,9 @@ class ProductoController extends Controller
         return (new ProductoResource($producto))->response()->setStatusCode(201);
     }
 
-    public function update(GuardarProductoRequest $request, Producto $producto)
+    public function update(GuardarProductoRequest $request, Producto $producto, CambiarManejoLotes $cambiarManejoLotes)
     {
-        $producto->update($request->toDto()->datosPresentes());
+        $producto = $cambiarManejoLotes->ejecutar($producto, $request->toDto());
 
         return new ProductoResource($producto);
     }

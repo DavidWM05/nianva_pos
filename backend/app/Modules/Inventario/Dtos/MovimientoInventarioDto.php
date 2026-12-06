@@ -17,5 +17,7 @@ final readonly class MovimientoInventarioDto
         public ?string $referenciaTabla = null,
         public ?int $referenciaId = null,
         public string|int|float|null $costoUnitario = null,
+        public ?DatosLote $lote = null,
+        public ?string $loteUlid = null,
     ) {}
 }

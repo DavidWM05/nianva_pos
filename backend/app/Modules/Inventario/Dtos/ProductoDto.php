@@ -22,6 +22,8 @@ final readonly class ProductoDto
         private array $presentes,
         public ?string $tasaIva = null,
         public ?bool $exentoIva = null,
+        public ?bool $manejaLotes = null,
+        public ?int $diasAvisoCaducidad = null,
     ) {}
 
     /**
@@ -73,6 +75,13 @@ final readonly class ProductoDto
 
         if (in_array('exento_iva', $this->presentes, true)) {
             $datos['exento_iva'] = $this->exentoIva;
+        }
+
+        if (in_array('maneja_lotes', $this->presentes, true)) {
+            $datos['maneja_lotes'] = $this->manejaLotes;
+        }
+        if (in_array('dias_aviso_caducidad', $this->presentes, true)) {
+            $datos['dias_aviso_caducidad'] = $this->diasAvisoCaducidad;
         }
 
         return $datos;

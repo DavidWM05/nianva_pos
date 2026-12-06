@@ -8605,6 +8605,154 @@
                 }
             }
         },
+        "/inventario/lotes": {
+            "get": {
+                "operationId": "inventarioLote.index",
+                "tags": [
+                    "InventarioLote"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por c\u00f3digo de lote.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_sucursal_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_variante_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_producto_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_por_caducar",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "filtro_caducados",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "filtro_incluir_agotados",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `InventarioLoteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/InventarioLoteResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
+                                                "permisos": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ver": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ver"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
+                                                "permisos"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/producto-variantes/{variante}/kardex": {
             "get": {
                 "operationId": "kardex.porVariante",
@@ -9848,6 +9996,61 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventario/movimientos": {
+            "post": {
+                "operationId": "movimientoInventario.store",
+                "tags": [
+                    "MovimientoInventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegistrarMovimientoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MovimientoInventarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MovimientoInventarioResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     }
                 }
             }
@@ -12977,6 +13180,17 @@
                                             "boolean",
                                             "null"
                                         ]
+                                    },
+                                    "maneja_lotes": {
+                                        "type": "boolean"
+                                    },
+                                    "dias_aviso_caducidad": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 65535
                                     }
                                 },
                                 "required": [
@@ -13189,6 +13403,17 @@
                                             "boolean",
                                             "null"
                                         ]
+                                    },
+                                    "maneja_lotes": {
+                                        "type": "boolean"
+                                    },
+                                    "dias_aviso_caducidad": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 65535
                                     }
                                 },
                                 "required": [
@@ -17497,6 +17722,11 @@
                         "maximum": 9999999999.99,
                         "multipleOf": 0.01
                     },
+                    "dias_aviso_caducidad": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535
+                    },
                     "umbral_descuadre_supervisor": {
                         "type": "number",
                         "minimum": 0,
@@ -18739,6 +18969,9 @@
                     "codigo_barras_automatico": {
                         "type": "boolean"
                     },
+                    "dias_aviso_caducidad": {
+                        "type": "integer"
+                    },
                     "perfil_giro": {
                         "type": [
                             "string",
@@ -18763,6 +18996,7 @@
                     "backup_frecuencia",
                     "backup_ultimo",
                     "codigo_barras_automatico",
+                    "dias_aviso_caducidad",
                     "perfil_giro"
                 ],
                 "title": "ConfiguracionTenantResource"
@@ -22893,6 +23127,60 @@
                 ],
                 "title": "InsumoStock"
             },
+            "InventarioLoteResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "codigo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fecha_caducidad": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "caducidad_precision": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cantidad": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "sucursal_id": {
+                        "type": "integer"
+                    },
+                    "variante_id": {
+                        "type": "integer"
+                    },
+                    "producto_id": {
+                        "type": "integer"
+                    },
+                    "producto_nombre": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "codigo",
+                    "fecha_caducidad",
+                    "caducidad_precision",
+                    "cantidad",
+                    "sucursal_id",
+                    "variante_id",
+                    "producto_id",
+                    "producto_nombre"
+                ],
+                "title": "InventarioLoteResource"
+            },
             "LicenciaLocalResource": {
                 "type": "object",
                 "properties": {
@@ -23167,6 +23455,33 @@
                     "es_global"
                 ],
                 "title": "MetodoPagoResource"
+            },
+            "MovimientoInventarioResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "cantidad": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "stock_antes": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "stock_despues": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    }
+                },
+                "required": [
+                    "id",
+                    "cantidad",
+                    "stock_antes",
+                    "stock_despues"
+                ],
+                "title": "MovimientoInventarioResource"
             },
             "NominaDetalleResource": {
                 "type": "object",
@@ -24212,6 +24527,15 @@
                     "activo": {
                         "type": "boolean"
                     },
+                    "maneja_lotes": {
+                        "type": "boolean"
+                    },
+                    "dias_aviso_caducidad": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "stock_total": {
                         "type": "string",
                         "description": "Solo presente en index() (via selectSub) -- show() no lo\nnecesita, ahi se ven las variantes con su stock por sucursal\ndirectamente. Se consulta getAttributes() (no el atributo)\npara no disparar MissingAttributeException cuando la consulta\nno selecciono stock_total.",
@@ -24235,7 +24559,9 @@
                     "imagen_url",
                     "no_resurtible",
                     "sin_descuento",
-                    "activo"
+                    "activo",
+                    "maneja_lotes",
+                    "dias_aviso_caducidad"
                 ],
                 "title": "ProductoResource"
             },
@@ -24571,6 +24897,20 @@
                                     "maximum": 99999999999.999,
                                     "multipleOf": 0.001
                                 },
+                                "lote_codigo": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 60
+                                },
+                                "fecha_caducidad": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date"
+                                },
                                 "precio_compra": {
                                     "type": "number",
                                     "minimum": 0,
@@ -24591,6 +24931,67 @@
                     "items"
                 ],
                 "title": "RegistrarCompraRequest"
+            },
+            "RegistrarMovimientoRequest": {
+                "type": "object",
+                "properties": {
+                    "variante_id": {
+                        "type": "integer"
+                    },
+                    "sucursal_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "entrada",
+                            "salida"
+                        ]
+                    },
+                    "cantidad": {
+                        "type": "number",
+                        "minimum": 0.001,
+                        "maximum": 99999999999.999,
+                        "multipleOf": 0.001
+                    },
+                    "motivo": {
+                        "type": "string",
+                        "enum": [
+                            "ajuste",
+                            "merma"
+                        ]
+                    },
+                    "lote_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lote_codigo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 60
+                    },
+                    "fecha_caducidad": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date"
+                    }
+                },
+                "required": [
+                    "variante_id",
+                    "tipo",
+                    "cantidad",
+                    "motivo"
+                ],
+                "title": "RegistrarMovimientoRequest"
             },
             "RegistrarPagoPrestamoRequest": {
                 "type": "object",

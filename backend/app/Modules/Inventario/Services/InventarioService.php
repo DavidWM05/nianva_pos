@@ -9,6 +9,9 @@ use App\Modules\Inventario\Exceptions\StockInsuficienteException;
 use App\Modules\Inventario\Models\Compra;
 use App\Modules\Inventario\Models\CompraDetalle;
 use App\Modules\Inventario\Models\InventarioStock;
+use App\Modules\Inventario\Models\InventarioLote;
+use App\Modules\Inventario\Dtos\DatosLote;
+use App\Modules\Inventario\Exceptions\LoteRequeridoException;
 use App\Modules\Inventario\Models\Kardex;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
@@ -49,6 +52,7 @@ class InventarioService
         ?string $referenciaTabla = null,
         ?int $referenciaId = null,
         string|int|float|null $costoUnitario = null,
+        ?InventarioLote $lote = null,
     ): Kardex {
         $this->exigirTransaccion();
         $this->validarMovimiento($tipo, $cantidad, $motivo);
@@ -83,6 +87,7 @@ class InventarioService
             'cantidad' => $cantidad,
             'motivo' => $motivo,
             'referencia_tabla' => $referenciaTabla,
+            'lote_id' => $lote?->getKey(),
             'referencia_id' => $referenciaId,
             'stock_antes' => $stockActual,
             'stock_despues' => $stockResultante,
@@ -95,7 +100,7 @@ class InventarioService
      * nacer en cero (asegurarStock con escribirSaldoInicial=false); el saldo inicial la deja en
      * la cantidad dada y, si trae costo, ese costo es el promedio.
      */
-    public function registrarSaldoInicial(InventarioStock $stock, int|float $cantidad, string|int|float|null $costoUnitario, ?int $usuarioId): Kardex
+    public function registrarSaldoInicial(InventarioStock $stock, int|float $cantidad, string|int|float|null $costoUnitario, ?int $usuarioId, ?InventarioLote $lote = null): Kardex
     {
         $this->exigirTransaccion();
         if ($cantidad < 0 || Cantidad::numero($cantidad) != $cantidad) {
@@ -111,15 +116,16 @@ class InventarioService
             $this->actualizarProyeccion($stock, $stockActual, $actualizacion);
         }
 
-        return $this->escribirSaldoInicial((int) $stock->getAttribute('variante_id'), (int) $stock->getAttribute('sucursal_id'), $stockActual, Cantidad::sumar($stockActual, $cantidad), $usuarioId);
+        return $this->escribirSaldoInicial((int) $stock->getAttribute('variante_id'), (int) $stock->getAttribute('sucursal_id'), $stockActual, Cantidad::sumar($stockActual, $cantidad), $usuarioId, $lote);
     }
 
     /**
      * @param  array{tenant_id:int, proveedor_id:int, sucursal_id:int, usuario_id:int, numero_comprobante?:?string, comprobante_url?:?string}  $datosCompra
-     * @param  list<array{variante_id:int, cantidad:int|float, precio_compra:float|string}>  $items
+     * @param  list<array{variante_id:int, cantidad:int|float, precio_compra:float|string, lote?:?DatosLote}>  $items
      * @param  array<int, InventarioStock>  $stocks
+     * @param  array<int, list<InventarioLote>>  $lotes
      */
-    public function registrarCompraConStocks(array $datosCompra, array $items, array $stocks, ?string $folio = null): Compra
+    public function registrarCompraConStocks(array $datosCompra, array $items, array $stocks, ?string $folio = null, array $lotes = []): Compra
     {
         $this->exigirTransaccion();
         if ($items === []) {
@@ -154,6 +160,15 @@ class InventarioService
             }
             [$tasa, $exento] = ImpuestoDeProducto::de($producto, $tasaDefault);
             $subtotal = Dinero::desdeProducto((string) $item['precio_compra'], Cantidad::cadena($item['cantidad']));
+            $lote = null;
+            $datosLote = $item['lote'] ?? null;
+            $varianteId = $item['variante_id'];
+            if (array_key_exists($varianteId, $lotes)) {
+                if ($datosLote === null || $datosLote->estaVacio()) {
+                    throw new LoteRequeridoException;
+                }
+                $lote = $this->agregarAlLote($stocks[$varianteId], $datosCompra['tenant_id'], $lotes[$varianteId], $item['cantidad'], $datosLote);
+            }
             CompraDetalle::create([
                 'compra_id' => $compra->id,
                 'variante_id' => $item['variante_id'],
@@ -170,6 +185,9 @@ class InventarioService
                 'impuesto' => $exento ? '0.00' : $subtotal->impuestoIncluido($tasa)->aCadena(),
                 'unidad_medida_id' => UnidadDeVariante::idPara($variante),
                 'factor' => '1.000',
+                'lote_codigo' => $lote !== null ? $datosLote->codigo : null,
+                'fecha_caducidad' => $lote !== null ? $datosLote->fecha : null,
+                'caducidad_precision' => $lote !== null ? $datosLote->precision : null,
                 'subtotal' => $subtotal->aCadena(),
             ]);
 
@@ -182,10 +200,54 @@ class InventarioService
                 referenciaTabla: 'compras',
                 referenciaId: $compra->id,
                 costoUnitario: $item['precio_compra'],
+                lote: $lote,
             );
         }
 
         return $compra->load('detalles');
+    }
+
+    public function descontarDelLote(InventarioStock $stock, InventarioLote $lote, int|float $cantidad): void
+    {
+        $this->exigirTransaccion();
+        $disponible = Cantidad::numero($lote->getAttribute('cantidad'));
+        if ($cantidad > $disponible) {
+            throw new StockInsuficienteException((int) $stock->getAttribute('variante_id'), (int) $stock->getAttribute('sucursal_id'), $cantidad, $disponible);
+        }
+
+        $lote->update(['cantidad' => Cantidad::restar($disponible, $cantidad)]);
+    }
+
+    /** @param list<InventarioLote> $lotes */
+    public function agregarAlLote(
+        InventarioStock $stock,
+        int $tenantId,
+        array &$lotes,
+        int|float $cantidad,
+        ?DatosLote $datos = null,
+    ): InventarioLote {
+        $this->exigirTransaccion();
+        $datos ??= new DatosLote;
+        foreach ($lotes as $lote) {
+            if ($lote->getAttribute('codigo') === $datos->codigo && $lote->getAttribute('fecha_caducidad') === $datos->fecha) {
+                $lote->update(['cantidad' => Cantidad::sumar($lote->getAttribute('cantidad'), $cantidad)]);
+
+                return $lote;
+            }
+        }
+
+        $lote = InventarioLote::sinTenant()->create([
+            'tenant_id' => $tenantId,
+            'sucursal_id' => $stock->getAttribute('sucursal_id'),
+            'variante_id' => $stock->getAttribute('variante_id'),
+            'codigo' => $datos->codigo,
+            'fecha_caducidad' => $datos->fecha,
+            'caducidad_precision' => $datos->precision,
+            'cantidad' => $cantidad,
+        ]);
+        $lotes[] = $lote;
+
+        return $lote;
     }
 
     /**
@@ -249,7 +311,7 @@ class InventarioService
         $stock->forceFill($actualizacion)->syncOriginal();
     }
 
-    private function escribirSaldoInicial(int $varianteId, int $sucursalId, int|float $saldoAntes, int|float $saldoDespues, ?int $usuarioId): Kardex
+    private function escribirSaldoInicial(int $varianteId, int $sucursalId, int|float $saldoAntes, int|float $saldoDespues, ?int $usuarioId, ?InventarioLote $lote = null): Kardex
     {
         return Kardex::query()->withoutGlobalScope(TenantScopeViaRelacion::class)->create([
             'variante_id' => $varianteId,
@@ -257,6 +319,7 @@ class InventarioService
             'tipo' => 'entrada',
             'cantidad' => Cantidad::restar($saldoDespues, $saldoAntes),
             'motivo' => 'saldo_inicial',
+            'lote_id' => $lote?->getKey(),
             'referencia_tabla' => null,
             'referencia_id' => null,
             'stock_antes' => $saldoAntes,
