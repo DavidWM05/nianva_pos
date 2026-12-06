@@ -13,6 +13,7 @@ import { LineasVentaAlmacen } from './lineas-producto/lineas-venta-almacen';
  * el servidor (decision de la especificacion). Se conserva al salir de
  * /tpv/venta y volver, y se limpia al cobrar, cancelar, cerrar sesion o
  * bloquear la terminal.
+ * A1: el bloqueo automático conserva la venta hasta desbloquear o cerrar sesión.
  */
 @Injectable({ providedIn: 'root' })
 export class VentaEnCursoService extends LineasVentaAlmacen {
@@ -72,7 +73,7 @@ export class VentaEnCursoService extends LineasVentaAlmacen {
       this.ultimoUsuarioId = usuarioId;
     });
     effect(() => {
-      if (this.bloqueo.activa()) this.limpiar();
+      if (this.bloqueo.activa() && this.bloqueo.origen?.() !== 'automatico') this.limpiar();
     });
   }
 

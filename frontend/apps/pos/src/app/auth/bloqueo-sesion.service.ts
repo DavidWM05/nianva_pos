@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Injectable, Injector, afterNextRender, inject, signal } from '@angular/core';
+import { Injectable, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 
 /**
  * Estado del bloqueo de la sesion (SEG-12). Se activa cuando el cajero bloquea la terminal o
@@ -13,14 +13,15 @@ import { Injectable, Injector, afterNextRender, inject, signal } from '@angular/
 export class BloqueoSesionService {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
-  private readonly activaSignal = signal(false);
+  private readonly origenSignal = signal<'manual' | 'automatico' | null>(null);
   private focoPrevio: HTMLElement | null = null;
   private esperas: (() => void)[] = [];
 
-  readonly activa = this.activaSignal.asReadonly();
+  readonly origen = this.origenSignal.asReadonly();
+  readonly activa = computed(() => this.origen() !== null);
 
-  activar(): void {
-    if (this.activaSignal()) {
+  activar(origen: 'manual' | 'automatico' = 'manual'): void {
+    if (this.activa()) {
       return;
     }
 
@@ -28,7 +29,7 @@ export class BloqueoSesionService {
     this.focoPrevio = activo instanceof HTMLElement && activo !== this.document.body ? activo : null;
     // Los dialogos de Material viven fuera del arbol de la app: tambien quedan inertes.
     this.contenedorOverlays()?.setAttribute('inert', '');
-    this.activaSignal.set(true);
+    this.origenSignal.set(origen);
   }
 
   /** Desbloqueada: vuelve el foco a donde estaba, si ese elemento sigue en la pagina. */
@@ -47,12 +48,12 @@ export class BloqueoSesionService {
 
   /** Para el guard: espera a que se desbloquee antes de decidir la navegacion. */
   esperarDesbloqueo(): Promise<void> {
-    return this.activaSignal() ? new Promise((resolver) => this.esperas.push(resolver)) : Promise.resolve();
+    return this.activa() ? new Promise((resolver) => this.esperas.push(resolver)) : Promise.resolve();
   }
 
   private terminar(): void {
     this.contenedorOverlays()?.removeAttribute('inert');
-    this.activaSignal.set(false);
+    this.origenSignal.set(null);
     const esperas = this.esperas;
     this.esperas = [];
     esperas.forEach((resolver) => resolver());

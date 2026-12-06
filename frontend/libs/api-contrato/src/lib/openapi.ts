@@ -3110,6 +3110,7 @@ export interface components {
             mostrar_existencias: boolean;
             modo_tactil: boolean;
             ancho_carrito: number;
+            minutos_bloqueo: number | null;
             /** @enum {string} */
             formato_impresion: "58mm" | "80mm" | "carta";
             impresion_automatica: boolean;
@@ -3732,6 +3733,7 @@ export interface components {
         };
         /** GuardarConfiguracionTpvRequest */
         GuardarConfiguracionTpvRequest: {
+            minutos_bloqueo?: number | null;
             ancho_carrito?: number;
             metodo_pago_predeterminado_id?: number | null;
             atributos_visibles?: number[];
@@ -3750,6 +3752,7 @@ export interface components {
         };
         /** GuardarConfiguracionTpvTerminalRequest */
         GuardarConfiguracionTpvTerminalRequest: {
+            minutos_bloqueo?: number | null;
             ancho_carrito?: number | null;
             metodo_pago_predeterminado_id?: number | null;
             atributos_visibles?: number[] | null;
@@ -4567,6 +4570,7 @@ export interface components {
                 mostrar_existencias: boolean;
                 modo_tactil: boolean;
                 ancho_carrito: number;
+                minutos_bloqueo: number | null;
                 /** @enum {string} */
                 formato_impresion: "58mm" | "80mm" | "carta";
                 impresion_automatica: boolean;

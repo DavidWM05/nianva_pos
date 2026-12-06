@@ -3,7 +3,7 @@
 } @else if (terminal() === null) {
   <ui-registro variante="maestro" [nuevo]="false" [modo]="editando() ? 'edicion' : 'lectura'"
     [estado]="estado()" [puedeEditar]="puedeEditar()" [enviando]="enviando()"
-    [guardarDeshabilitado]="!anchoValido()" (editar)="editar()" (cancelar)="cancelar()"
+    [guardarDeshabilitado]="!anchoValido() || !bloqueoValido()" (editar)="editar()" (cancelar)="cancelar()"
     (guardar)="guardar()" (reintentar)="cargar()">
     <ng-container cuerpo [ngTemplateOutlet]="contenido" />
   </ui-registro>
@@ -14,7 +14,7 @@
       <button matButton="outlined" type="button" (click)="editar()">Editar</button>
     } @else if (editando()) {
       <button matButton="outlined" type="button" [disabled]="enviando()" (click)="cancelar()">Cancelar</button>
-      <ui-btn-enviar etiqueta="Guardar" [enviando]="enviando()" [deshabilitado]="!anchoValido()" (click)="guardar()" />
+      <ui-btn-enviar etiqueta="Guardar" [enviando]="enviando()" [deshabilitado]="!anchoValido() || !bloqueoValido()" (click)="guardar()" />
     }
   </ui-page>
 }
@@ -68,6 +68,37 @@
         }
       </ui-section>
     }
+    <ui-section titulo="Bloqueo automático">
+      <dl uiDatos>
+        <dt>Bloqueo automático <ui-badge [etiquetaInformativa]="'Origen: ' + origen('minutos_bloqueo')" /></dt>
+        <dd>
+          @if (cambios().minutos_bloqueo === null) {
+            Heredado al guardar
+          } @else if (minutosBloqueo() > 0) {
+            Después de {{ minutosBloqueo() }} min sin actividad
+          } @else {
+            Apagado
+          }
+        </dd>
+      </dl>
+      @if (editando()) {
+        @if (minutosBloqueo() > 0) {
+          <ui-campo #bloqueo [enlazarSinNgControl]="true" etiqueta="Minutos hasta bloquear">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <input matInput [id]="bloqueo.controlId() ?? ''" type="number" min="1" max="60"
+                [ngModel]="minutosBloqueo()" (ngModelChange)="cambiar('minutos_bloqueo', $event ?? 0)" [disabled]="enviando()" />
+            </mat-form-field>
+          </ui-campo>
+          <button matButton type="button" [disabled]="enviando()" (click)="cambiar('minutos_bloqueo', 0)">Apagar bloqueo automático</button>
+        } @else {
+          <button matButton type="button" [disabled]="enviando()" (click)="cambiar('minutos_bloqueo', 5)">Activar bloqueo automático</button>
+        }
+        @if (actual()?.origen?.['minutos_bloqueo'] && puedeHeredar('minutos_bloqueo')) {
+          <button matButton type="button" [disabled]="enviando()" (click)="heredar('minutos_bloqueo')">Heredar bloqueo automático</button>
+        }
+        <p>Usa de 1 a 60 minutos y un tiempo menor al de expiración de la sesión.</p>
+      }
+    </ui-section>
     <ui-section titulo="Atributos visibles">
       <dl uiDatos>
         <dt>Selección <ui-badge [etiquetaInformativa]="'Origen: ' + origen('atributos_visibles')" /></dt>

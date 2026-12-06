@@ -340,6 +340,11 @@ export const LIMITES = {
   },
   "/terminales/{terminal}/configuracion-tpv": {
     "put": {
+      "minutos_bloqueo": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 60
+      },
       "ancho_carrito": {
         "requerido": false,
         "minimum": 28,
@@ -398,6 +403,11 @@ export const LIMITES = {
   },
   "/configuracion/tpv": {
     "put": {
+      "minutos_bloqueo": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 60
+      },
       "ancho_carrito": {
         "requerido": false,
         "minimum": 28,

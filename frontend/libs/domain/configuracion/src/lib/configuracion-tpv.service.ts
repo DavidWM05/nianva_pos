@@ -8,8 +8,8 @@ type RutaNegocio = '/configuracion/tpv';
 type RutaTerminal = '/terminales/{terminal}/configuracion-tpv';
 type RutaCopia = '/terminales/{terminal}/configuracion-tpv/copiar';
 
-export type ConfiguracionTpv = RespuestaDe<RutaNegocio, 'get'>['data'];
-export type CambiosTpv = CuerpoDe<RutaTerminal, 'put'>;
+export type ConfiguracionTpv = RespuestaDe<RutaNegocio, 'get'>['data'] & { minutos_bloqueo?: number | null };
+export type CambiosTpv = CuerpoDe<RutaTerminal, 'put'> & { minutos_bloqueo?: number | null };
 
 @Injectable({ providedIn: 'root' })
 export class ConfiguracionTpvService {

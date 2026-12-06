@@ -22,7 +22,7 @@ import { EMPTY, Observable, expand, finalize, reduce, switchMap } from 'rxjs';
 type Herramienta = ConfiguracionTpv['herramientas'][number];
 type Campo = keyof CambiosTpv;
 type Opcion<T> = { id: T; nombre: string };
-type CampoEscalar = Exclude<Campo, 'atributos_visibles' | 'herramientas' | 'metodo_pago_predeterminado_id'>;
+type CampoEscalar = Exclude<Campo, 'atributos_visibles' | 'herramientas' | 'metodo_pago_predeterminado_id' | 'minutos_bloqueo'>;
 type Definicion = { clave: CampoEscalar; etiqueta: string; opciones?: Readonly<Record<string, string>> };
 
 const PERFILES = { retail: 'Retail', tecnico: 'Técnico', rapida: 'Rápida', medida: 'Medida', general: 'General' } satisfies Record<ConfiguracionTpv['perfil_operativo'], string>;
@@ -116,6 +116,12 @@ export class ConfiguradorTpvComponent implements OnInit {
   protected readonly anchoValido = computed(() => {
     const valor = this.cambios().ancho_carrito;
     return valor == null || (Number.isInteger(valor) && valor >= this.ancho.minimum && valor <= this.ancho.maximum);
+  });
+
+  protected readonly minutosBloqueo = computed(() => this.valor('minutos_bloqueo') ?? 0);
+  protected readonly bloqueoValido = computed(() => {
+    const minutos = this.minutosBloqueo();
+    return Number.isInteger(minutos) && minutos >= 0 && minutos <= 60;
   });
 
   ngOnInit(): void {
@@ -238,7 +244,7 @@ export class ConfiguradorTpvComponent implements OnInit {
   }
 
   protected guardar(): void {
-    if (!this.anchoValido()) return;
+    if (!this.anchoValido() || !this.bloqueoValido()) return;
     const cambios = { ...this.cambios() };
     if (!this.puedeVerAtributos()) delete cambios.atributos_visibles;
     if (!this.puedeVerMetodos()) delete cambios.metodo_pago_predeterminado_id;

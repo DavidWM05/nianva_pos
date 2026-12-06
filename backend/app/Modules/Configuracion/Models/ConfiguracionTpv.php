@@ -23,6 +23,7 @@ trait ConfiguracionTpv
             ...CamposConfiguracionTpv::ENUMS,
             ...array_fill_keys(CamposConfiguracionTpv::BOOLEANOS, 'boolean'),
             'ancho_carrito' => 'integer',
+            'minutos_bloqueo' => 'integer',
             'metodo_pago_predeterminado_id' => 'integer',
             'atributos_personalizados' => 'boolean',
             'herramientas_personalizadas' => 'boolean',
