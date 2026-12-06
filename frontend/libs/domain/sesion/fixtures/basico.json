@@ -161,6 +161,7 @@
             "ventas.anular",
             "ventas.autorizar_descuento",
             "ventas.crear",
+            "ventas.credito",
             "ventas.suspender",
             "ventas.ver",
             "ventas_plazos.crear",

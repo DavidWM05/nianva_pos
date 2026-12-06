@@ -64,8 +64,8 @@ final class AbrirCaja
 
             $original = CajaConsolidado::sinTenant()->where('sucursal_id', $sucursal->id)
                 ->where('fecha_operativa', $fechaOperativa)->whereNull('original_id')->first();
-            if ($original !== null && $autorizacion?->token === null) {
-                throw new SupervisorRequeridoException((string) $original->getAttribute('ulid'));
+            if ($original !== null && ($autorizacion->tokens ?? []) === []) {
+                throw new SupervisorRequeridoException((string) $original->getAttribute('ulid'), AccionSupervisor::AbrirCajaTardia);
             }
             $supervisor = $original === null ? null : Supervisor::consumir(
                 $autorizacion, AccionSupervisor::AbrirCajaTardia, (string) $original->getAttribute('ulid'), $sucursal->id,

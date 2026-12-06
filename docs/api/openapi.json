@@ -4956,6 +4956,51 @@
                 }
             }
         },
+        "/cuentas-cobrar/clientes/{cliente}/credito": {
+            "get": {
+                "operationId": "cuentaCobrar.creditoCliente",
+                "tags": [
+                    "CuentaCobrar"
+                ],
+                "parameters": [
+                    {
+                        "name": "cliente",
+                        "in": "path",
+                        "required": true,
+                        "description": "The cliente ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CreditoClienteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CreditoClienteResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/cuentas-cobrar/{cuentaCobrar}": {
             "get": {
                 "operationId": "cuentaCobrar.show",
@@ -16142,7 +16187,7 @@
                     {
                         "name": "X-Autorizacion-Supervisor",
                         "in": "header",
-                        "description": "Token opaco de supervisor para la operaci\u00f3n autorizada.",
+                        "description": "Hasta dos tokens opacos de supervisor, separados por coma y emitidos para acciones distintas.",
                         "schema": {
                             "type": "string"
                         }
@@ -17291,6 +17336,7 @@
                 "enum": [
                     "ventas.anular",
                     "ventas.descuento",
+                    "ventas.credito_excedido",
                     "apartados.cancelar",
                     "caja.cerrar",
                     "caja.cerrar_remota",
@@ -18421,6 +18467,19 @@
                     "activo": {
                         "type": "boolean"
                     },
+                    "limite_credito": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "dias_credito": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "es_sistema": {
                         "type": "boolean"
                     },
@@ -18437,6 +18496,8 @@
                     "correo",
                     "direccion",
                     "activo",
+                    "limite_credito",
+                    "dias_credito",
                     "es_sistema",
                     "fecha_registro"
                 ],
@@ -20014,6 +20075,15 @@
                             ]
                         }
                     },
+                    "monto_credito": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9999999999.99,
+                        "multipleOf": 0.01
+                    },
                     "cupon_codigo": {
                         "type": [
                             "string",
@@ -20048,6 +20118,23 @@
                     "pagos"
                 ],
                 "title": "CrearVentaRequest"
+            },
+            "CreditoClienteResource": {
+                "type": "object",
+                "properties": {
+                    "credito_disponible": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "tiene_cuentas_vencidas": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "credito_disponible",
+                    "tiene_cuentas_vencidas"
+                ],
+                "title": "CreditoClienteResource"
             },
             "CrmCampana": {
                 "type": "object",
@@ -21286,6 +21373,23 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "limite_credito": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9999999999.99,
+                        "multipleOf": 0.01
+                    },
+                    "dias_credito": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 65535
                     }
                 },
                 "required": [
@@ -25550,6 +25654,10 @@
                         "type": "string",
                         "pattern": "^-?[0-9]+\\.[0-9]{2}$"
                     },
+                    "monto_credito": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
                     "descuento_cupon": {
                         "type": "string",
                         "pattern": "^-?[0-9]+\\.[0-9]{2}$"
@@ -25637,6 +25745,7 @@
                     "folio",
                     "fecha",
                     "total",
+                    "monto_credito",
                     "descuento_cupon",
                     "descuento_manual",
                     "abono_previo",

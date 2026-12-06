@@ -26,6 +26,8 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `cotizacion_total_negativo` | 422 | `App\Modules\Cotizaciones\Exceptions\CotizacionTotalNegativoException` | Cotizaciones | subtotal, descuento |
 | `cotizacion_vencida` | 422 | `App\Modules\Cotizaciones\Exceptions\CotizacionVencidaException` | Cotizaciones | — |
 | `cotizacion_ya_convertida` | 422 | `App\Modules\Cotizaciones\Exceptions\CotizacionYaConvertidaException` | Cotizaciones | — |
+| `credito_no_disponible` | 422 | `App\Modules\Tpv\Exceptions\CreditoNoDisponibleException` | Tpv | — |
+| `credito_requiere_cliente` | 422 | `App\Modules\Tpv\Exceptions\CreditoRequiereClienteException` | Tpv | — |
 | `cuenta_anulada` | 422 | `App\Modules\CuentasCobrar\Exceptions\CuentaAnuladaException` | CuentasCobrar | — |
 | `cuenta_con_abonos` | 422 | `App\Modules\CuentasCobrar\Exceptions\CuentaConAbonosException` | CuentasCobrar | — |
 | `cuenta_pagar_anulada` | 422 | `App\Modules\CuentasPagar\Exceptions\CuentaPagarAnuladaException` | CuentasPagar | — |
@@ -111,7 +113,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `sucursal_ultima_activa` | 422 | `App\Modules\Nucleo\Exceptions\SucursalUltimaActivaException` | Nucleo | sucursal_id |
 | `supervisor_intentos_agotados` | 429 | `App\Modules\Nucleo\Exceptions\SupervisorIntentosAgotadosException` | Nucleo | — |
 | `supervisor_invalido` | 403 | `App\Modules\Nucleo\Exceptions\SupervisorInvalidoException` | Nucleo | — |
-| `supervisor_requerido` | 403 | `App\Modules\Nucleo\Exceptions\SupervisorRequeridoException` | Nucleo | consolidado_id |
+| `supervisor_requerido` | 403 | `App\Modules\Nucleo\Exceptions\SupervisorRequeridoException` | Nucleo | consolidado_id, accion, motivo |
 | `terminal_requerida` | 422 | `App\Modules\Tpv\Exceptions\TerminalRequeridaException` | Tpv | — |
 | `tiempo_agotado` | 504 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `tiene_movimientos` | 422 | `App\Modules\Nucleo\Exceptions\TieneMovimientosException` | Nucleo | entidad, id |

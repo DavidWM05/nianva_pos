@@ -151,7 +151,7 @@ class VentaController extends Controller
     /**
      * Orquestacion: App\Aplicacion\Ventas\RegistrarVenta.
      */
-    #[HeaderParameter(OperacionSupervisorHttp::CABECERA, description: 'Token opaco de supervisor para la operación autorizada.', type: 'string')]
+    #[HeaderParameter(OperacionSupervisorHttp::CABECERA, description: 'Hasta dos tokens opacos de supervisor, separados por coma y emitidos para acciones distintas.', type: 'string')]
     public function store(CrearVentaRequest $request, RegistrarVenta $registrarVenta, TerminalDeSesion $terminalDeSesion)
     {
         $usuario = $request->user();

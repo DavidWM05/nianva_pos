@@ -7,6 +7,7 @@ use App\Aplicacion\Ventas\RegistrarVenta;
 use App\Modules\Inventario\Exceptions\StockInsuficienteException;
 use App\Modules\Nucleo\Dtos\GuardarTerminalDto;
 use App\Modules\Nucleo\Exceptions\LimitePlanExcedidoException;
+use App\Modules\Nucleo\Exceptions\SupervisorRequeridoException;
 use App\Modules\Nucleo\Models\Tenant;
 use App\Modules\Nucleo\Models\Terminal;
 use App\Modules\Nucleo\Models\Usuario;
@@ -100,14 +101,15 @@ try {
     $venta = app(RegistrarVenta::class)->ejecutar(new CrearVentaDto(
         clienteId: $datos['cliente'],
         items: [new LineaVentaDto($datos['variante'], 1)],
-        pagos: [new PagoDto($datos['metodo'], 100.0)],
+        pagos: isset($datos['credito']) ? [] : [new PagoDto($datos['metodo'], 100.0)],
         cuponCodigo: null,
         descuentoManual: 0.0,
         giftCardCodigo: null,
         notaCreditoId: null,
+        montoCredito: (float) ($datos['credito'] ?? 0),
         ventaSuspendidaUlid: isset($datos['suspendida']) ? (string) VentaSuspendida::query()->findOrFail($datos['suspendida'])->getAttribute('ulid') : null,
     ), $usuario, terminal: Terminal::sinTenant()->findOrFail($datos['terminal']));
     $emitir(['resultado' => 'venta', 'venta_id' => $venta->id]);
-} catch (StockInsuficienteException|VentaSuspendidaNoDisponibleException $excepcion) {
+} catch (StockInsuficienteException|VentaSuspendidaNoDisponibleException|SupervisorRequeridoException $excepcion) {
     $emitir(['resultado' => $excepcion->errorCode()]);
 }

@@ -14,6 +14,8 @@ final readonly class ClienteDto
         public ?string $correo,
         public ?string $direccion,
         private array $presentes,
+        public ?string $limiteCredito = null,
+        public ?int $diasCredito = null,
     ) {}
 
     /**
@@ -45,6 +47,13 @@ final readonly class ClienteDto
         }
         if (in_array('direccion', $this->presentes, true)) {
             $datos['direccion'] = $this->direccion;
+        }
+
+        if (in_array('limite_credito', $this->presentes, true)) {
+            $datos['limite_credito'] = $this->limiteCredito;
+        }
+        if (in_array('dias_credito', $this->presentes, true)) {
+            $datos['dias_credito'] = $this->diasCredito;
         }
 
         return $datos;

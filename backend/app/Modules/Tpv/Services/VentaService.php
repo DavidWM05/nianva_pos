@@ -63,12 +63,13 @@ class VentaService
      * @param  list<array{metodo_pago_id:int, monto:float, efectivo_recibido?:?string}>  $pagos
      * @param  array<int, InventarioStock>  $stocks
      * @param  list<array<string, mixed>>|null  $fotosCopiadas  DAT-03: lineas con su foto ya fijada (liquidar un apartado); no se recotizan.
+     * @param  float  $montoCredito  TPV-A4a: parte del total que queda en cuenta por cobrar; 0 en una venta de contado.
      *
      * @throws CajaSesionNoAbiertaException si la sucursal no tiene una caja abierta.
      * @throws StockInsuficienteException si alguna linea no tiene stock suficiente.
      * @throws PagoNoCuadraException si la suma de pagos no coincide con el monto a cobrar.
      */
-    public function registrarVentaConBloqueos(array $datosVenta, array $items, array $pagos, ?CajaSesion $cajaSesion, array $stocks, ?array $fotosCopiadas = null, ?string $folio = null): Venta
+    public function registrarVentaConBloqueos(array $datosVenta, array $items, array $pagos, ?CajaSesion $cajaSesion, array $stocks, ?array $fotosCopiadas = null, ?string $folio = null, float $montoCredito = 0.0): Venta
     {
         $this->exigirTransaccion();
         if ($items === []) {
@@ -111,7 +112,9 @@ class VentaService
         // el monto que esta venta necesita cobrar en pagos nuevos; nunca
         // negativo -- un apartado sobre-abonado no exige un pago
         // "negativo", solo no exige pago adicional.
-        $montoACobrar = max(0.0, round($total - $abonoPrevio, 2));
+        // A4a: el crédito reduce lo cobrado por caja. Un exceso sigue fallando el cuadre.
+        $montoCredito = round($montoCredito, 2);
+        $montoACobrar = round(max(0.0, round($total - $abonoPrevio, 2)) - $montoCredito, 2);
 
         $this->verificarPagos($pagos, $montoACobrar);
 
@@ -125,6 +128,7 @@ class VentaService
             'cliente_id' => $datosVenta['cliente_id'],
             'cupon_id' => $cuponId,
             'total' => $total,
+            'monto_credito' => $montoCredito,
             'descuento_cupon' => $descuentoCupon,
             'descuento_manual' => $descuentoManual,
             'abono_previo' => $abonoPrevio,

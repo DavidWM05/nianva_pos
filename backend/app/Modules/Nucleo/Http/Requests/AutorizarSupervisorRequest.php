@@ -18,7 +18,7 @@ final class AutorizarSupervisorRequest extends SolicitudNegocio
             'supervisor_id' => ['required', 'integer', 'min:1'],
             'pin' => ['required', 'string', 'regex:/^[0-9]{4,6}$/D'],
             'accion' => ['required', Rule::enum(AccionSupervisor::class)],
-            'recurso' => ['nullable', 'required_unless:accion,ventas.descuento', 'prohibited_if:accion,ventas.descuento', 'ulid'],
+            'recurso' => ['nullable', 'required_unless:accion,ventas.descuento,ventas.credito_excedido', 'prohibited_if:accion,ventas.descuento,ventas.credito_excedido', 'ulid'],
             /** Cuerpo exacto de la operación a autorizar.
              * @var array<string, mixed>
              */

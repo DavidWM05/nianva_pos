@@ -205,6 +205,17 @@ export const LIMITES = {
       },
       "direccion": {
         "requerido": false
+      },
+      "limite_credito": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 9999999999.99,
+        "decimales": 2
+      },
+      "dias_credito": {
+        "requerido": false,
+        "minimum": 1,
+        "maximum": 65535
       }
     }
   },
@@ -228,6 +239,17 @@ export const LIMITES = {
       },
       "direccion": {
         "requerido": false
+      },
+      "limite_credito": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 9999999999.99,
+        "decimales": 2
+      },
+      "dias_credito": {
+        "requerido": false,
+        "minimum": 1,
+        "maximum": 65535
       }
     }
   },
@@ -1923,6 +1945,12 @@ export const LIMITES = {
             "decimales": 2
           }
         }
+      },
+      "monto_credito": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 9999999999.99,
+        "decimales": 2
       },
       "cupon_codigo": {
         "requerido": false

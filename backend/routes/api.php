@@ -407,6 +407,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/cuentas-cobrar', [CuentaCobrarController::class, 'index'])->middleware('permiso:cuentas_cobrar.ver');
             Route::get('/cuentas-cobrar/reporte', [CuentaCobrarController::class, 'reporte'])->middleware('permiso:reportes_cuentas_cobrar.ver');
             Route::get('/cuentas-cobrar/reporte/exportar', [CuentaCobrarController::class, 'exportar'])->middleware(['permiso:reportes_cuentas_cobrar.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
+            Route::get('/cuentas-cobrar/clientes/{cliente}/credito', [CuentaCobrarController::class, 'creditoCliente'])->middleware('permiso:ventas.credito');
             Route::get('/cuentas-cobrar/{cuentaCobrar}', [CuentaCobrarController::class, 'show'])->middleware('permiso:cuentas_cobrar.ver');
             Route::post('/cuentas-cobrar/{cuentaCobrar}/abonos', [CuentaCobrarController::class, 'registrarAbono'])->middleware('permiso:cuentas_cobrar.registrar_abono')->middleware(Idempotencia::class);
             Route::post('/cuentas-cobrar/{cuentaCobrar}/anular', [CuentaCobrarController::class, 'anular'])->middleware('permiso:cuentas_cobrar.anular')->middleware(Idempotencia::class);

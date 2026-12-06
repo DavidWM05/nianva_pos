@@ -37,6 +37,7 @@ class CrearVentaRequest extends SolicitudNegocio
             'items.*.cantidad' => ['required', ...ReglasCantidad::paraVariante($tenantId)],
             'venta_suspendida_id' => ['nullable', 'string', 'ulid'],
             'pagos' => ['present', 'array'],
+            'monto_credito' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'pagos.*.metodo_pago_id' => ['required', 'integer', ReglasTenant::existeGlobalODelTenant('metodos_pago', $tenantId)],
             'pagos.*.monto' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
             'pagos.*.efectivo_recibido' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
@@ -53,8 +54,8 @@ class CrearVentaRequest extends SolicitudNegocio
     {
         return [
             function (Validator $validator): void {
-                if ($this->input('pagos') === [] && ! $this->filled('gift_card_codigo') && ! $this->filled('nota_credito_id')) {
-                    $validator->errors()->add('pagos', 'Agrega un pago, una gift card o una nota de crédito.');
+                if ($this->input('pagos') === [] && ! $this->filled('gift_card_codigo') && ! $this->filled('nota_credito_id') && (float) $this->input('monto_credito', 0) <= 0) {
+                    $validator->errors()->add('pagos', 'Agrega un pago, una gift card, una nota de crédito o un monto a crédito.');
                 }
             },
         ];
@@ -100,6 +101,7 @@ class CrearVentaRequest extends SolicitudNegocio
             descuentoManual: round((float) ($v['descuento_manual'] ?? 0), 2),
             giftCardCodigo: isset($v['gift_card_codigo']) ? (string) $v['gift_card_codigo'] : null,
             notaCreditoId: isset($v['nota_credito_id']) ? UlidPublico::idInterno('notas_credito', (string) $v['nota_credito_id']) : null,
+            montoCredito: (float) ($v['monto_credito'] ?? 0),
             ventaSuspendidaUlid: isset($v['venta_suspendida_id']) ? strtolower((string) $v['venta_suspendida_id']) : null,
         );
     }
