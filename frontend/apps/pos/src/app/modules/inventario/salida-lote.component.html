@@ -1,0 +1,24 @@
+<ui-modal titulo="Registrar salida de lote" [visible]="true" (visibleChange)="$event || cerrado.emit()">
+  <form id="salida-lote" (ngSubmit)="guardar()">
+    <ui-filtro-busqueda etiqueta="Buscar lote" [valor]="buscando()" (cambio)="buscando.set($event)" />
+    <ui-campo etiqueta="Lote">
+      <ui-select-filtro ariaLabel="Lote" [opciones]="opciones()" [todas]="false"
+        [ngModel]="seleccionado()" (ngModelChange)="seleccionado.set($event)" name="lote" />
+    </ui-campo>
+    <ui-campo #cant etiqueta="Cantidad">
+      <input type="number" min="0.001" step="0.001" [id]="cant.controlId()" name="cantidad"
+        [ngModel]="cantidad()" (ngModelChange)="cantidad.set($event)" />
+    </ui-campo>
+    <ui-campo #razon etiqueta="Motivo">
+      <select [id]="razon.controlId()" name="motivo" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)">
+        <option value="merma">Merma</option>
+        <option value="ajuste">Ajuste</option>
+      </select>
+    </ui-campo>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+  </form>
+  <div acciones>
+    <button type="button" [disabled]="enviando()" (click)="cerrado.emit()">Cancelar</button>
+    <ui-btn-enviar etiqueta="Registrar salida" formulario="salida-lote" [enviando]="enviando()" />
+  </div>
+</ui-modal>

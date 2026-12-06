@@ -56,6 +56,7 @@ const FUENTES: Record<EntidadConEstado, () => Esquema | undefined> = {
   accionAuditoria: () => deRuta('/auditoria', 'accion'),
   prestamo: () => deEsquema('PrestamoResource'),
   licencia: () => deEsquema('LicenciaLocalResource'),
+  loteInventario: () => deEsquema('InventarioLoteResource', 'estado_caducidad'),
 };
 
 describe('REGISTRO_ESTADOS contra el contrato OpenAPI', () => {

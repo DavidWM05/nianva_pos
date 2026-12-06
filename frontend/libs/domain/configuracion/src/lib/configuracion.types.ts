@@ -6,6 +6,7 @@ export type FrecuenciaBackup = 'diario' | 'semanal' | 'mensual';
 export type PaletaTenant = ConfiguracionTenantResource['paleta'];
 
 export interface ConfiguracionTenant {
+  dias_aviso_caducidad?: number;
   paleta?: PaletaTenant;
   cupon_combinable_con_promociones?: boolean;
   tasa_iva_default?: string;

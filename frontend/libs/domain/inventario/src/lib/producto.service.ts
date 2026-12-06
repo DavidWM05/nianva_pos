@@ -14,6 +14,8 @@ import {
 } from './producto.types';
 
 export interface ProductoFormPayload {
+  maneja_lotes?: boolean;
+  dias_aviso_caducidad?: number | null;
   tasa_iva?: number | null;
   exento_iva?: boolean;
   nombre: string;

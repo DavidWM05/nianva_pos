@@ -14,6 +14,11 @@ export interface EstadoVisual {
  * migraciones del backend y falla si un enum gana un valor sin entrada aqui.
  */
 export const REGISTRO_ESTADOS = {
+  loteInventario: {
+    vigente: null,
+    por_caducar: { etiqueta: 'Por caducar', tono: 'advertencia', icono: 'pi pi-clock' },
+    caducado: { etiqueta: 'Caducado', tono: 'peligro', icono: 'pi pi-exclamation-circle' },
+  },
   venta: {
     completada: null,
     anulada: { etiqueta: 'Anulada', tono: 'peligro', icono: 'pi pi-ban' },

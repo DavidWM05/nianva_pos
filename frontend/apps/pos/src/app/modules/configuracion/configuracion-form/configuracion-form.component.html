@@ -11,4 +11,9 @@
       <ui-input-dinero [formControl]="descuadre" [permitirNegativo]="true" />
     </ui-campo>
   </ui-section>
+  <ui-section titulo="Inventario">
+    <ui-campo #aviso etiqueta="Días de aviso de caducidad" [requerido]="true">
+      <input type="number" [min]="limiteDiasAviso.minimum" [max]="limiteDiasAviso.maximum" step="1" [id]="aviso.controlId()" [formControl]="diasAvisoCaducidad" />
+    </ui-campo>
+  </ui-section>
 </nucleo-dynamic-form>

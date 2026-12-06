@@ -22,7 +22,10 @@ class InicioController extends Controller
     public function resumen(ConsultarInicioRequest $request, ObtenerResumenInicio $obtenerResumenInicio): JsonResponse
     {
         $usuario = $request->user();
-        $resumen = $obtenerResumenInicio->ejecutar($request->toDto(), $usuario instanceof Usuario && $usuario->tienePermiso('reportes.costos'));
+        $resumen = $obtenerResumenInicio->ejecutar($request->toDto(),
+            $usuario instanceof Usuario && $usuario->tienePermiso('reportes.costos'),
+            $usuario instanceof Usuario && $usuario->tienePermiso('inventario.ver'),
+        );
 
         return response()->json(['data' => [
             ...$resumen,

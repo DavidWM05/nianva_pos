@@ -49,6 +49,8 @@ export interface ProductoVariante {
 
 /** Espejo de ProductoResource. */
 export interface Producto {
+  maneja_lotes?: boolean;
+  dias_aviso_caducidad?: number | null;
   tasa_iva?: string | null;
   exento_iva?: boolean;
   id: number;
@@ -86,6 +88,7 @@ export interface ProductosPagina {
 
 /** Espejo de KardexController::porVariante(). */
 export interface MovimientoKardex {
+  lote_codigo?: string | null;
   id: number;
   tipo: 'entrada' | 'salida';
   cantidad: string;

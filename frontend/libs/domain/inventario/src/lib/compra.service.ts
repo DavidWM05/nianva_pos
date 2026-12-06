@@ -7,6 +7,8 @@ import { Observable, map } from 'rxjs';
 import { ProveedorSimple } from './producto.types';
 
 export interface CompraItemPayload {
+  lote_codigo?: string;
+  fecha_caducidad?: string;
   variante_id: number;
   cantidad: number;
   precio_compra: number;

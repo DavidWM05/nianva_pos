@@ -48,6 +48,12 @@ class Kardex extends Model
 
     protected $table = 'kardex';
 
+    /** @return BelongsTo<InventarioLote, $this> */
+    public function lote(): BelongsTo
+    {
+        return $this->belongsTo(InventarioLote::class, 'lote_id');
+    }
+
     protected function casts(): array
     {
         return ['cantidad' => CantidadDecimal::class, 'stock_antes' => CantidadDecimal::class, 'stock_despues' => CantidadDecimal::class, 'fecha' => 'datetime'];
