@@ -4141,6 +4141,8 @@ export interface components {
         };
         /** InventarioLoteResource */
         InventarioLoteResource: {
+            /** @enum {string} */
+            estado_caducidad: "caducado" | "por_caducar" | "vigente";
             id: string;
             codigo: string | null;
             fecha_caducidad: string | null;
@@ -4148,8 +4150,8 @@ export interface components {
             cantidad: string;
             sucursal_id: number;
             variante_id: number;
-            producto_id: number;
-            producto_nombre: string;
+            producto_id: number | null;
+            producto_nombre: string | null;
         };
         /** LicenciaLocalResource */
         LicenciaLocalResource: {
@@ -6385,7 +6387,10 @@ export interface operations {
     };
     "configuracion.publica": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description También publica los días de aviso de caducidad. */
+                inventario?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6399,6 +6404,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         codigo_barras_automatico: boolean;
+                        dias_aviso_caducidad?: number;
                     };
                 };
             };
@@ -8905,6 +8911,7 @@ export interface operations {
                                 total: string;
                                 total_abonado: string;
                             }[];
+                            lotes_por_caducar?: number;
                             rentabilidad_mes?: {
                                 ingreso_sin_iva: string;
                                 costo_neto_ventas: string;
@@ -9020,6 +9027,7 @@ export interface operations {
                             /** @enum {string} */
                             motivo: "saldo_inicial" | "venta" | "compra" | "devolucion" | "merma" | "ajuste" | "apartado";
                             sucursal_nombre: string;
+                            lote_codigo: string | null;
                             usuario_nombre: string | null;
                             stock_antes: string;
                             stock_despues: string;

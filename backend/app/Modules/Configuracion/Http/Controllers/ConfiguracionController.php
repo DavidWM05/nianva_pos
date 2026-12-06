@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Configuracion\Http\Requests\ActualizarConfiguracionRequest;
 use App\Modules\Configuracion\Http\Resources\ConfiguracionTenantResource;
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 /**
@@ -45,12 +46,17 @@ class ConfiguracionController extends Controller
      * (mismo patron que AuditoriaController::index()): son banderas de
      * bajo riesgo, no el registro completo de configuracion.
      */
+    #[QueryParameter('inventario', type: 'boolean', description: 'También publica los días de aviso de caducidad.')]
     public function publica(Request $request)
     {
         $configuracion = ConfiguracionTenant::actual();
 
-        return response()->json([
-            'codigo_barras_automatico' => $configuracion?->codigo_barras_automatico ?? false,
-        ]);
+        /** @var array{codigo_barras_automatico: bool, dias_aviso_caducidad?: int} $datos */
+        $datos = ['codigo_barras_automatico' => (bool) ($configuracion?->codigo_barras_automatico ?? false)];
+        if ($request->boolean('inventario')) {
+            $datos['dias_aviso_caducidad'] = $configuracion->dias_aviso_caducidad ?? 30;
+        }
+
+        return response()->json($datos);
     }
 }

@@ -12,9 +12,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /** @mixin InventarioLote */
 final class InventarioLoteResource extends JsonResource
 {
+    /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
         return [
+            /** @var 'caducado'|'por_caducar'|'vigente' */
+            'estado_caducidad' => (string) $this->getAttribute('estado_caducidad'),
             'id' => (string) $this->ulid,
             'codigo' => $this->codigo,
             'fecha_caducidad' => $this->fecha_caducidad,
@@ -22,8 +25,10 @@ final class InventarioLoteResource extends JsonResource
             'cantidad' => DecimalApi::cantidad($this->cantidad),
             'sucursal_id' => $this->sucursal_id,
             'variante_id' => $this->variante_id,
-            'producto_id' => $this->variante?->producto_id,
-            'producto_nombre' => $this->variante?->producto?->nombre,
+            /** @var int|null */
+            'producto_id' => $this->variante?->getAttribute('producto_id'),
+            /** @var string|null */
+            'producto_nombre' => $this->variante?->producto?->getAttribute('nombre'),
         ];
     }
 }

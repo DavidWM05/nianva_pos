@@ -2735,6 +2735,16 @@
                 "tags": [
                     "Configuracion"
                 ],
+                "parameters": [
+                    {
+                        "name": "inventario",
+                        "in": "query",
+                        "description": "Tambi\u00e9n publica los d\u00edas de aviso de caducidad.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -2745,6 +2755,9 @@
                                     "properties": {
                                         "codigo_barras_automatico": {
                                             "type": "boolean"
+                                        },
+                                        "dias_aviso_caducidad": {
+                                            "type": "integer"
                                         }
                                     },
                                     "required": [
@@ -8466,6 +8479,10 @@
                                                         ]
                                                     }
                                                 },
+                                                "lotes_por_caducar": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
                                                 "rentabilidad_mes": {
                                                     "type": [
                                                         "object",
@@ -8812,6 +8829,12 @@
                                                     "sucursal_nombre": {
                                                         "type": "string"
                                                     },
+                                                    "lote_codigo": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "usuario_nombre": {
                                                         "type": [
                                                             "string",
@@ -8837,6 +8860,7 @@
                                                     "cantidad",
                                                     "motivo",
                                                     "sucursal_nombre",
+                                                    "lote_codigo",
                                                     "usuario_nombre",
                                                     "stock_antes",
                                                     "stock_despues",
@@ -23130,6 +23154,14 @@
             "InventarioLoteResource": {
                 "type": "object",
                 "properties": {
+                    "estado_caducidad": {
+                        "type": "string",
+                        "enum": [
+                            "caducado",
+                            "por_caducar",
+                            "vigente"
+                        ]
+                    },
                     "id": {
                         "type": "string"
                     },
@@ -23162,13 +23194,20 @@
                         "type": "integer"
                     },
                     "producto_id": {
-                        "type": "integer"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "producto_nombre": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
+                    "estado_caducidad",
                     "id",
                     "codigo",
                     "fecha_caducidad",

@@ -7,6 +7,7 @@ import {
   SimpleChanges,
   Output,
   ViewChild,
+  signal,
 } from '@angular/core';
 import {
   FormControl,
@@ -31,6 +32,8 @@ const LIMITES = limitesDe('/compras', 'post');
 const LINEA = LIMITES.items.elemento;
 
 export interface CompraFormValue {
+  lote_codigo?: string;
+  fecha_caducidad?: string;
   proveedor_id: number;
   cantidad: number;
   precio_compra: number;
@@ -60,6 +63,7 @@ export interface CompraFormValue {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CompraFormComponent implements OnChanges {
+  @Input() manejaLotes = false;
   @Input() submitLabel = 'Registrar compra';
   @Input({ required: true }) proveedores!: ProveedorSimple[];
 
@@ -80,6 +84,14 @@ export class CompraFormComponent implements OnChanges {
       Validators.min(LINEA.precio_compra.minimum),
     ]),
   });
+
+  protected readonly datosLote = new FormGroup({
+    codigo: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(LINEA.lote_codigo.maxLength)] }),
+    precision: new FormControl<'dia' | 'mes'>('dia', { nonNullable: true }),
+    dia: new FormControl('', { nonNullable: true }),
+    mes: new FormControl('', { nonNullable: true }),
+  });
+  protected readonly errorLote = signal(false);
 
   protected readonly linea = LINEA;
 
@@ -108,10 +120,20 @@ export class CompraFormComponent implements OnChanges {
   }
 
   onSubmit(value: Record<string, unknown>): void {
+    const lote = this.datosLote.getRawValue();
+    const codigo = lote.codigo.trim();
+    const fecha = lote[lote.precision];
+    if (this.manejaLotes && ((!codigo && !fecha) || this.datosLote.invalid)) {
+      this.errorLote.set(true);
+      return;
+    }
+    this.errorLote.set(false);
     const valores = this.numericos.getRawValue();
     this.guardar.emit({
       ...value,
       proveedor_id: value['proveedor_id'] as number,
+      ...(this.manejaLotes && codigo ? { lote_codigo: codigo } : {}),
+      ...(this.manejaLotes && fecha ? { fecha_caducidad: fecha } : {}),
       cantidad: valores.cantidad as number,
       precio_compra: valores.precio_compra as number,
     });

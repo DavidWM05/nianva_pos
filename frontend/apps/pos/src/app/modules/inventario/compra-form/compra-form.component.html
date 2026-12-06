@@ -9,5 +9,26 @@
   <ui-campo etiqueta="Precio de compra (unitario)" [requerido]="true"
     ><ui-input-dinero
       [min]="linea.precio_compra.minimum"
-      [formControl]="numericos.controls.precio_compra" /></ui-campo
-></nucleo-dynamic-form>
+      [formControl]="numericos.controls.precio_compra" /></ui-campo>
+  @if (manejaLotes) {
+    <ui-campo #codigo etiqueta="Lote">
+      <input type="text" [attr.maxlength]="linea.lote_codigo.maxLength" [id]="codigo.controlId()" [formControl]="datosLote.controls.codigo" />
+    </ui-campo>
+    <ui-campo #precision etiqueta="Precisión de caducidad">
+      <select [id]="precision.controlId()" [formControl]="datosLote.controls.precision">
+        <option value="dia">Día, mes y año</option>
+        <option value="mes">Mes y año</option>
+      </select>
+    </ui-campo>
+    <ui-campo #caducidad etiqueta="Caducidad">
+      @if (datosLote.controls.precision.value === 'mes') {
+        <input type="month" [id]="caducidad.controlId()" [formControl]="datosLote.controls.mes" />
+      } @else {
+        <input type="date" [id]="caducidad.controlId()" [formControl]="datosLote.controls.dia" />
+      }
+    </ui-campo>
+    @if (errorLote()) {
+      <p role="alert">Indica el código de lote o la caducidad.</p>
+    }
+  }
+</nucleo-dynamic-form>

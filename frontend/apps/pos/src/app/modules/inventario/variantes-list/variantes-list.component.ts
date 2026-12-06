@@ -60,11 +60,13 @@ export class VariantesListComponent {
   @Input() puedeEditar = false;
   @Input() puedeDesactivar = false;
   @Input() puedeRegistrarCompra = false;
+  @Input() puedeRegistrarSalida = false;
 
   @Output() presentaciones = new EventEmitter<ProductoVariante>();
   @Output() editar = new EventEmitter<ProductoVariante>();
   @Output() desactivar = new EventEmitter<ProductoVariante>();
   @Output() verKardex = new EventEmitter<ProductoVariante>();
+  @Output() registrarSalida = new EventEmitter<ProductoVariante>();
   @Output() registrarCompra = new EventEmitter<ProductoVariante>();
 
   private readonly cantidad = inject(CantidadPipe);

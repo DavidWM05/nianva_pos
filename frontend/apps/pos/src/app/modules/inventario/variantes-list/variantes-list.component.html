@@ -18,6 +18,9 @@
         Registrar compra
       </button>
     }
+    @if (puedeRegistrarSalida) {
+      <button matButton="text" type="button" (click)="registrarSalida.emit(variante)">Registrar salida</button>
+    }
     <button matButton="text" type="button" (click)="presentaciones.emit(variante)">Presentaciones</button>
     <ui-row-actions
       [acciones]="acciones(variante)"

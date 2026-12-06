@@ -5,10 +5,11 @@
     @let hayIngresos = datos.ventas_netas_comerciales_mes !== null && datos.ventas_netas_comerciales_mes !== undefined;
     @let hayProductos = datos.productos_activos !== null && datos.productos_activos !== undefined;
     @let hayAlertas = datos.alertas_stock_bajo !== null && datos.alertas_stock_bajo !== undefined;
+    @let hayLotes = puedeVerLotes() && datos.lotes_por_caducar !== undefined;
     @let hayGastos = datos.gastos_hoy !== null && datos.gastos_hoy !== undefined;
 
     @if (datos.ventas_hoy || hayIngresos ||
-      hayProductos || hayAlertas || hayGastos) {
+      hayProductos || hayAlertas || hayLotes || hayGastos) {
       <ui-section titulo="Resumen del día">
         @if (datos.ventas_hoy || hayIngresos) {
           <ui-section titulo="Ventas" [nivel]="3">
@@ -50,11 +51,18 @@
           </ui-section>
         }
 
-        @if (hayProductos || hayAlertas) {
+        @if (hayProductos || hayAlertas || hayLotes) {
           <ui-section titulo="Inventario" [nivel]="3">
             <ul uiTarjetas disposicion="resumen" role="list">
               @if (hayProductos) {
                 <li uiTarjeta><ui-kpi etiqueta="Catálogo activo" [valor]="datos.productos_activos" formato="cantidad" /></li>
+              }
+              @if (hayLotes) {
+                <li uiTarjeta>
+                  <a routerLink="/inventario/lotes" [queryParams]="{ filtro_por_caducar: 1 }">
+                    <ui-kpi etiqueta="Lotes por caducar" [valor]="datos.lotes_por_caducar ?? 0" formato="cantidad" />
+                  </a>
+                </li>
               }
               @if (hayAlertas) {
                 <li uiTarjeta><ui-kpi etiqueta="Stock bajo" [valor]="datos.alertas_stock_bajo" formato="cantidad" /></li>

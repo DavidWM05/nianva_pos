@@ -34,8 +34,9 @@ export class ConfiguracionService {
    * modulos pueden leer -- ver ConfiguracionController::publica(). Hoy
    * solo trae codigo_barras_automatico (ver ProductoDetalleComponent).
    */
-  publica(): Observable<{ codigo_barras_automatico: boolean }> {
-    return this.http.get<RespuestaDe<'/configuracion/publica', 'get'>>(urlApi(`/configuracion/publica`));
+  publica(inventario = false): Observable<{ codigo_barras_automatico: boolean; dias_aviso_caducidad?: number }> {
+    return this.http.get<RespuestaDe<'/configuracion/publica', 'get'>>(urlApi('/configuracion/publica'),
+      inventario ? { params: { inventario: 1 } } : undefined);
   }
 
   /**

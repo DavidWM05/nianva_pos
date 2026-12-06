@@ -211,6 +211,12 @@ export const appRoutes: Route[] = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'productos' },
           {
+            path: 'lotes',
+            data: { breadcrumb: 'Lotes y caducidad' },
+            loadComponent: () => import('./modules/inventario/pages/lotes-listado/lotes-listado.component')
+              .then(m => m.LotesListadoComponent),
+          },
+          {
             path: 'productos',
             data: { breadcrumb: 'Productos' },
             children: [

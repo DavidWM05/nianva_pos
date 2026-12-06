@@ -20,7 +20,8 @@ export interface RankingInicio {
   variantes: VarianteRankingInicio[];
 }
 
-export type InicioResumenMetricas = Omit<InicioContrato, 'ranking_variantes' | 'comparaciones'> & {
+export type InicioResumenMetricas = Omit<InicioContrato, 'ranking_variantes' | 'comparaciones' | 'lotes_por_caducar'> & {
+  lotes_por_caducar?: number;
   ranking_variantes: RankingInicio[];
   /** UI-22 (UI19-I4): opcional para que la pantalla tolere un servidor sin comparaciones. */
   comparaciones?: ComparacionesInicio;

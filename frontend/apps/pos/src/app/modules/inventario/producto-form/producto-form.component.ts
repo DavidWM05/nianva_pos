@@ -61,6 +61,7 @@ export class ProductoFormComponent implements OnInit, OnChanges {
   private readonly productoService = inject(ProductoService);
 
   @Input() valorInicial: Producto | null = null;
+  @Input() diasAvisoNegocio = 30;
   @Input() submitLabel = 'Guardar';
   @Input() formulario: string | null = null;
   /** Modo visualizar (ver el reporte del punto 1): mismo formulario, deshabilitado, sin boton de guardar. */
@@ -71,6 +72,16 @@ export class ProductoFormComponent implements OnInit, OnChanges {
   @Output() guardar = new EventEmitter<ProductoFormPayload>();
 
   @ViewChild(DynamicFormComponent) private formComponent!: DynamicFormComponent;
+
+  protected readonly limiteDiasAviso = LIMITES_EDICION.dias_aviso_caducidad;
+  protected readonly lote = new FormGroup({
+    maneja_lotes: new FormControl(false, { nonNullable: true }),
+    dias_aviso_caducidad: new FormControl<number | null>(null, [
+      Validators.min(LIMITES_EDICION.dias_aviso_caducidad.minimum),
+      Validators.max(LIMITES_EDICION.dias_aviso_caducidad.maximum),
+      Validators.pattern(/^\d+$/),
+    ]),
+  });
 
   protected readonly numericos = new FormGroup({
     precio_compra: new FormControl<number | null>(null, [Validators.min(LIMITES.precio_compra.minimum), ...(LIMITES.precio_compra.requerido ? [Validators.required] : [])]),
@@ -117,10 +128,19 @@ export class ProductoFormComponent implements OnInit, OnChanges {
     ]);
     this.numericos.controls.precio_compra.updateValueAndValidity({ emitEvent: false });
     if (!cambios || cambios['readonly']) {
-      if (this.readonly) this.numericos.disable({ emitEvent: false });
-      else this.numericos.enable({ emitEvent: false });
+      if (this.readonly) {
+        this.numericos.disable({ emitEvent: false });
+        this.lote.disable({ emitEvent: false });
+      } else {
+        this.numericos.enable({ emitEvent: false });
+        this.lote.enable({ emitEvent: false });
+      }
     }
     if (cambios && this.fields.length > 0 && !cambios['valorInicial']) return;
+    this.lote.reset({
+      maneja_lotes: this.valorInicial?.maneja_lotes ?? false,
+      dias_aviso_caducidad: this.valorInicial?.dias_aviso_caducidad ?? null,
+    });
     this.numericos.reset({
       precio_compra: this.valorInicial
         ? aCentavos(this.valorInicial.precio_compra) / 100
@@ -202,6 +222,12 @@ export class ProductoFormComponent implements OnInit, OnChanges {
       this.numericos.markAllAsTouched();
       return;
     }
+    const manejo = this.lote.controls.maneja_lotes;
+    const aviso = this.lote.controls.dias_aviso_caducidad;
+    if (manejo.value && aviso.invalid) {
+      aviso.markAsTouched();
+      return;
+    }
     const { precio_compra, ...precios } = this.numericos.getRawValue();
     this.guardar.emit({
       ...value,
@@ -214,6 +240,8 @@ export class ProductoFormComponent implements OnInit, OnChanges {
                 : tasaANumero(String(value['tasa_iva'])),
           }),
       nombre: value['nombre'] as string,
+      ...(manejo.dirty ? { maneja_lotes: manejo.value } : {}),
+      ...(manejo.value && aviso.dirty ? { dias_aviso_caducidad: aviso.value } : {}),
       ...precios,
       ...(precio_compra === null ? {} : { precio_compra }),
     });
@@ -222,5 +250,6 @@ export class ProductoFormComponent implements OnInit, OnChanges {
   setServerErrors(errors: Record<string, string | string[]>): void {
     this.formComponent.setServerErrors(errors);
     aplicarErroresServidor(this.numericos, { error: { errors } });
+    aplicarErroresServidor(this.lote, { error: { errors } });
   }
 }

@@ -1,3 +1,5 @@
+import { LotesProductoComponent } from '../../lotes-producto.component';
+import { SalidaLoteComponent } from '../../salida-lote.component';
 import { SesionActualService } from '@nianva/domain-sesion';
 import { MayoreoVarianteComponent } from '../../mayoreo-variante/mayoreo-variante.component';
 import { DineroPipe, PorcentajePipe } from '@nianva/ui-format';
@@ -82,6 +84,8 @@ import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion
     VarianteFormComponent,
     MayoreoVarianteComponent,
     KardexListComponent,
+    LotesProductoComponent,
+    SalidaLoteComponent,
     AuditLogViewerComponent,
     CompraFormComponent,
     ProveedorFormComponent,
@@ -137,10 +141,13 @@ export class ProductosRegistroComponent implements OnInit {
   @ViewChild(ProveedorFormComponent)
   private formularioProveedor?: ProveedorFormComponent;
 
-  protected readonly tabs: RecordTabConfig[] = [
+  protected readonly tabs = computed<RecordTabConfig[]>(() => [
     { label: 'Kardex', icon: 'pi pi-list' },
     { label: 'Auditoría', icon: 'pi pi-history' },
-  ];
+    ...(this.producto()?.maneja_lotes ? [{ label: 'Lotes', icon: 'pi pi-calendar' }] : []),
+  ]);
+  protected readonly varianteEnSalida = signal<ProductoVariante | null>(null);
+  protected readonly diasAvisoNegocio = signal(30);
 
   protected readonly producto = signal<Producto | null>(null);
   protected readonly puedeEditar = signal(false);
@@ -184,15 +191,17 @@ export class ProductosRegistroComponent implements OnInit {
   private productoId!: number;
 
   ngOnInit(): void {
+    this.configuracionService.publica(true).subscribe({
+      next: (config) => {
+        this.codigoBarrasAutomatico.set(config.codigo_barras_automatico);
+        this.diasAvisoNegocio.set(config.dias_aviso_caducidad ?? 30);
+      },
+      error: () => this.diasAvisoNegocio.set(30),
+    });
+
     if (this.nuevo) return;
     this.productoId = Number(this.route.snapshot.paramMap.get('id'));
     this.cargarProducto();
-
-    this.configuracionService
-      .publica()
-      .subscribe((config) =>
-        this.codigoBarrasAutomatico.set(config.codigo_barras_automatico),
-      );
   }
 
   reintentar(): void {
@@ -281,7 +290,10 @@ export class ProductosRegistroComponent implements OnInit {
         if (error.status === 422 && error.error?.errors) {
           this.formularioProducto?.setServerErrors(error.error.errors);
         } else {
-          this.toast.error('No se pudo guardar el producto.');
+          const negocio = leerErrorNegocio(error);
+          this.toast.error(negocio?.codigo === 'producto_con_existencia_en_lotes'
+            ? negocio.mensaje
+            : 'No se pudo guardar el producto.');
         }
       },
     });
@@ -367,6 +379,13 @@ export class ProductosRegistroComponent implements OnInit {
       .subscribe((proveedores) => this.proveedores.set(proveedores));
   }
 
+  protected salidaRegistrada(): void {
+    const variante = this.varianteEnSalida();
+    this.varianteEnSalida.set(null);
+    this.cargarProducto();
+    if (variante) this.seleccionarVariante(variante.id);
+  }
+
   onGuardarCompra(valor: CompraFormValue): void {
     const variante = this.varianteEnCompra();
     if (!variante) {
@@ -381,6 +400,8 @@ export class ProductosRegistroComponent implements OnInit {
           variante_id: variante.id,
           cantidad: valor.cantidad,
           precio_compra: valor.precio_compra,
+          ...(valor.lote_codigo ? { lote_codigo: valor.lote_codigo } : {}),
+          ...(valor.fecha_caducidad ? { fecha_caducidad: valor.fecha_caducidad } : {}),
         },
       ],
     };

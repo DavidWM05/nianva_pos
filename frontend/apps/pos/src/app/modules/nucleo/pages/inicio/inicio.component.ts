@@ -93,6 +93,8 @@ export class InicioComponent implements OnInit {
       ? this.serie()
       : remota.puntos.map(({ fecha, vendido }) => ({ fecha, importe: vendido }));
   });
+  protected readonly puedeVerLotes = computed(() => this.sesionActual.sesion() !== null
+    && this.sesionActual.visible('inventario.ver', undefined, 'inventario'));
   protected readonly puedeVerReporteVentas = computed(() =>
     this.sesionActual.sesion() !== null && this.sesionActual.visible('reportes.ver', undefined, 'reportes'));
   protected readonly columnasRanking: ColumnaListado<VarianteRankingInicio>[] = [

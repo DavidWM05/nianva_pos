@@ -61,6 +61,7 @@ export class KardexListComponent {
     { tipo: 'texto', campo: 'tipo', encabezado: 'Tipo' },
     { tipo: 'cantidad', campo: 'cantidad', encabezado: 'Cantidad' },
     { tipo: 'texto', campo: 'motivo', encabezado: 'Motivo' },
+    { tipo: 'texto', campo: 'lote_codigo', encabezado: 'Lote' },
     { tipo: 'texto', campo: 'sucursal_nombre', encabezado: 'Sucursal' },
     { tipo: 'texto', campo: 'usuario_nombre', encabezado: 'Usuario' },
     { tipo: 'fechaHora', campo: 'fecha', encabezado: 'Fecha' },

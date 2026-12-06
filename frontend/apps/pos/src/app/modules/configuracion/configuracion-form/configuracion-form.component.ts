@@ -58,6 +58,10 @@ export class ConfiguracionFormComponent implements OnChanges {
   protected readonly opcionesPaleta = PALETAS_UI;
   protected readonly paleta = new FormControl<PaletaTenant>('nianva', { nonNullable: true });
 
+  protected readonly limiteDiasAviso = LIMITES.dias_aviso_caducidad;
+  protected readonly diasAvisoCaducidad = new FormControl<number | null>(30, [
+    Validators.required, Validators.min(LIMITES.dias_aviso_caducidad.minimum), Validators.max(LIMITES.dias_aviso_caducidad.maximum), Validators.pattern(/^\d+$/),
+  ]);
   protected readonly descuento = this.controlUmbral(LIMITES.margen_descuento_supervisor);
   protected readonly descuadre = this.controlUmbral(LIMITES.umbral_descuadre_supervisor);
 
@@ -68,6 +72,7 @@ export class ConfiguracionFormComponent implements OnChanges {
   protected fields: DynamicFormField[] = [];
 
   ngOnChanges(): void {
+    this.diasAvisoCaducidad.reset(this.valorInicial.dias_aviso_caducidad ?? 30);
     this.paleta.reset(this.valorInicial.paleta ?? 'nianva');
     this.descuento.reset(Number(this.valorInicial.margen_descuento_supervisor ?? 50));
     this.descuadre.reset(Number(this.valorInicial.umbral_descuadre_supervisor ?? 100));
@@ -161,11 +166,14 @@ export class ConfiguracionFormComponent implements OnChanges {
 
   onSubmit(value: Record<string, unknown>): void {
     const { descuento, descuadre } = this;
-    if (descuento.invalid || descuadre.invalid || this.enviando()) {
+    if (descuento.invalid || descuadre.invalid || this.diasAvisoCaducidad.invalid || this.enviando()) {
       return;
     }
 
     this.guardar.emit({
+      ...(this.diasAvisoCaducidad.dirty && this.diasAvisoCaducidad.value !== null
+        ? { dias_aviso_caducidad: this.diasAvisoCaducidad.value }
+        : {}),
       ...(this.paleta.dirty ? { paleta: this.paleta.value } : {}),
       ...(descuento.dirty && descuento.value !== null ? { margen_descuento_supervisor: descuento.value } : {}),
       ...(descuadre.dirty && descuadre.value !== null ? { umbral_descuadre_supervisor: descuadre.value } : {}),

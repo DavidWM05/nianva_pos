@@ -27,7 +27,7 @@ class KardexController extends Controller
         // cantidad (carga inicial) sí se lista. El filtro va solo aquí, no en el modelo.
         $consulta = Kardex::where('variante_id', $variante->id)
             ->where(fn ($q) => $q->where('motivo', '!=', 'saldo_inicial')->orWhere('cantidad', '!=', 0))
-            ->with(['sucursal:id,nombre', 'usuario:id,nombre,apellido']);
+            ->with(['sucursal:id,nombre', 'usuario:id,nombre,apellido', 'lote:id,codigo']);
 
         if ($sucursalId !== null) {
             $consulta->where('sucursal_id', $sucursalId);
@@ -49,6 +49,8 @@ class KardexController extends Controller
                 /** @var 'saldo_inicial'|'venta'|'compra'|'devolucion'|'merma'|'ajuste'|'apartado' */
                 'motivo' => $movimiento->motivo,
                 'sucursal_nombre' => $movimiento->sucursal?->nombre,
+                /** @var string|null */
+                'lote_codigo' => $movimiento->lote === null ? null : ($movimiento->lote->codigo ?? 'Sin lote'),
                 'usuario_nombre' => $movimiento->usuario?->nombre,
                 'stock_antes' => DecimalApi::cantidad($movimiento->stock_antes),
                 'stock_despues' => DecimalApi::cantidad($movimiento->stock_despues),
