@@ -13,6 +13,7 @@ use App\Modules\Cotizaciones\Exceptions\SinClienteException;
 use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Cotizaciones\Models\CotizacionDetalle;
 use App\Modules\Cotizaciones\Models\CotizacionLineaRegla;
+use App\Modules\Inventario\Dtos\LotesBloqueados;
 use App\Modules\Inventario\Exceptions\StockInsuficienteException;
 use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\Producto;
@@ -225,7 +226,7 @@ class CotizacionService
      * @throws SinClienteException
      * @throws StockInsuficienteException
      */
-    public function convertirConBloqueos(Cotizacion $cotizacion, array $dataVenta, ?CajaSesion $caja, array $stocks, ?string $folioVenta = null): Venta
+    public function convertirConBloqueos(Cotizacion $cotizacion, array $dataVenta, ?CajaSesion $caja, array $stocks, ?string $folioVenta = null, ?LotesBloqueados $lotes = null): Venta
     {
         $this->exigirTransaccion();
 
@@ -276,6 +277,7 @@ class CotizacionService
             $caja,
             $stocks,
             folio: $folioVenta,
+            lotes: $lotes,
         );
 
         $cotizacion->update([

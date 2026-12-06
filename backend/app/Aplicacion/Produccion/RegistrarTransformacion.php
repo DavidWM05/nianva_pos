@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Aplicacion\Produccion;
 
+use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
 use App\Modules\Inventario\Support\ReglasVariante;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 final class RegistrarTransformacion
 {
-    public function __construct(private readonly ProduccionService $service, private readonly RegistrarMovimiento $movimiento) {}
+    public function __construct(private readonly ProduccionService $service, private readonly RegistrarMovimiento $movimiento, private readonly BloqueosLotes $bloqueosLotes) {}
 
     public function ejecutar(CrearTransformacionDto $dto, Usuario $usuario): TransformacionProducto
     {
@@ -28,12 +29,13 @@ final class RegistrarTransformacion
             foreach ($variantes as $id) {
                 $stocks[$id] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($id, $sucursalId, 'entrada', 1, 'ajuste', $usuario->id));
             }
+            $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $usuario->getAttribute('tenant_id'));
             $datos = $dto->datos();
             $datos['tenant_id'] = (int) $usuario->getAttribute('tenant_id');
             $datos['sucursal_id'] = $sucursalId;
             $datos['usuario_id'] = $usuario->id;
 
-            return $this->service->registrarTransformacionConStocks($datos, $stocks[$dto->varianteOrigenId], $stocks[$dto->varianteDestinoId]);
+            return $this->service->registrarTransformacionConStocks($datos, $stocks[$dto->varianteOrigenId], $stocks[$dto->varianteDestinoId], $lotes);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

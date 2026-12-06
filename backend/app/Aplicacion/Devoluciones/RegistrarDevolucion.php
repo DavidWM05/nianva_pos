@@ -6,6 +6,7 @@ namespace App\Aplicacion\Devoluciones;
 
 use App\Aplicacion\Caja\CajaDeTerminal;
 use App\Aplicacion\Folios\Folios;
+use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
@@ -38,6 +39,7 @@ class RegistrarDevolucion
     public function __construct(
         private readonly DevolucionService $devolucionService,
         private readonly RegistrarMovimiento $movimiento,
+        private readonly BloqueosLotes $bloqueosLotes,
         private readonly NotaCreditoService $notaCreditoService,
         private readonly LibroCaja $libro,
     ) {}
@@ -107,6 +109,9 @@ class RegistrarDevolucion
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'devolucion', $usuario->id));
             }
 
+            $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $ventaOrigen->getAttribute('tenant_id'));
+            $salidas = $lotes->porVariante === [] ? [] : $this->bloqueosLotes->salidasDe('ventas', $ventaOrigen->id, (int) $ventaOrigen->getAttribute('sucursal_id'));
+
             $devolucion = $this->devolucionService->registrarDevolucionConBloqueos(
                 ventaOrigen: $ventaOrigen,
                 tipo: $tipo,
@@ -122,6 +127,8 @@ class RegistrarDevolucion
                 folio: Folios::asignar((int) $ventaOrigen->getAttribute('tenant_id'), $sucursalId, 'D'),
                 folioVentaSombra: $tipo === 'cambio' ? Folios::asignar((int) $ventaOrigen->getAttribute('tenant_id'), $sucursalId, 'V') : null,
                 saldoCredito: $saldoCredito,
+                lotes: $lotes,
+                salidas: $salidas,
             );
 
             $diferencia = Dinero::desde((string) $devolucion->getAttribute('diferencia'));

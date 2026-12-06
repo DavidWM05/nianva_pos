@@ -6,6 +6,7 @@ namespace App\Aplicacion\Apartados;
 
 use App\Aplicacion\Clientes\ExigirClienteActivo;
 use App\Aplicacion\Folios\Folios;
+use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Modules\Apartados\Dtos\CrearApartadoDto;
 use App\Modules\Apartados\Dtos\LineaApartadoDto;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 
 final class CrearApartado
 {
-    public function __construct(private readonly ApartadoService $service, private readonly RegistrarMovimiento $movimiento) {}
+    public function __construct(private readonly ApartadoService $service, private readonly RegistrarMovimiento $movimiento, private readonly BloqueosLotes $bloqueosLotes) {}
 
     /** Participa de la transacción exterior; sus locks viven hasta el commit del llamador. */
     public function ejecutar(CrearApartadoDto $dto, Usuario $usuario): Apartado
@@ -37,11 +38,13 @@ final class CrearApartado
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'ajuste', $usuario->id));
             }
 
+            $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $usuario->getAttribute('tenant_id'));
+
             return $this->service->crearApartadoConStocks([
                 'tenant_id' => (int) $usuario->getAttribute('tenant_id'), 'sucursal_id' => $sucursalId,
                 'usuario_id' => $usuario->id, 'cliente_id' => $dto->clienteId, 'lista_precio_id' => $dto->listaPrecioId,
                 'fecha_vencimiento' => $dto->fechaVencimiento, 'notas' => $dto->notas,
-            ], $items, $stocks, Folios::asignar((int) $usuario->getAttribute('tenant_id'), $sucursalId, 'A'));
+            ], $items, $stocks, Folios::asignar((int) $usuario->getAttribute('tenant_id'), $sucursalId, 'A'), $lotes);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

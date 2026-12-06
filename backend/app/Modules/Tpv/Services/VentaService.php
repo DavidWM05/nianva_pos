@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Tpv\Services;
 
 use App\Modules\Crm\Models\Cliente;
+use App\Modules\Inventario\Dtos\LotesBloqueados;
 use App\Modules\Inventario\Exceptions\StockInsuficienteException;
 use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\ProductoVariante;
@@ -69,7 +70,7 @@ class VentaService
      * @throws StockInsuficienteException si alguna linea no tiene stock suficiente.
      * @throws PagoNoCuadraException si la suma de pagos no coincide con el monto a cobrar.
      */
-    public function registrarVentaConBloqueos(array $datosVenta, array $items, array $pagos, ?CajaSesion $cajaSesion, array $stocks, ?array $fotosCopiadas = null, ?string $folio = null, float $montoCredito = 0.0): Venta
+    public function registrarVentaConBloqueos(array $datosVenta, array $items, array $pagos, ?CajaSesion $cajaSesion, array $stocks, ?array $fotosCopiadas = null, ?string $folio = null, float $montoCredito = 0.0, ?LotesBloqueados $lotes = null): Venta
     {
         $this->exigirTransaccion();
         if ($items === []) {
@@ -141,14 +142,14 @@ class VentaService
             // StockInsuficienteException aqui revierte TODA la venta (esta
             // linea, las anteriores, sus movimientos de kardex ya escritos):
             // La Action hace rollback de la operación completa.
-            $this->inventarioService->registrarMovimientoConStock(
+            $this->inventarioService->registrarSalidaConStock(
                 stock: $stocks[$linea['variante_id']],
-                tipo: 'salida',
                 cantidad: Cantidad::multiplicar($linea['cantidad'], $linea['factor']),
                 motivo: 'venta',
                 usuarioId: $datosVenta['usuario_id'],
                 referenciaTabla: 'ventas',
                 referenciaId: $venta->id,
+                lotes: $lotes,
             );
         }
 
@@ -190,8 +191,9 @@ class VentaService
      * ni sus lineas.
      *
      * @param  array<int, InventarioStock>  $stocks
+     * @param  array<int, list<array{lote_id: ?int, cantidad: int|float}>>  $salidas
      */
-    public function anularVentaConStocks(Venta $venta, string $motivo, Usuario $usuario, array $stocks, ?CajaSesion $cajaDestino = null): Venta
+    public function anularVentaConStocks(Venta $venta, string $motivo, Usuario $usuario, array $stocks, ?CajaSesion $cajaDestino = null, ?LotesBloqueados $lotes = null, array $salidas = []): Venta
     {
         $this->exigirTransaccion();
         if ($venta->estado === 'anulada') {
@@ -204,14 +206,10 @@ class VentaService
         }
 
         foreach ($venta->detalles as $detalle) {
-            $this->inventarioService->registrarMovimientoConStock(
-                stock: $stocks[$detalle->variante_id],
-                tipo: 'entrada',
-                cantidad: Cantidad::multiplicar($detalle->cantidad, $detalle->getAttribute('factor')),
-                motivo: 'ajuste',
-                usuarioId: $usuario->id,
-                referenciaTabla: 'ventas',
-                referenciaId: $venta->id,
+            $this->inventarioService->reintegrarSalidaConStock(
+                $stocks[$detalle->variante_id],
+                Cantidad::multiplicar($detalle->cantidad, $detalle->getAttribute('factor')),
+                $usuario->id, 'ventas', $venta->id, $lotes, $salidas,
             );
         }
 

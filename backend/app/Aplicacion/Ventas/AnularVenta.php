@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Aplicacion\Ventas;
 
+use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 
 final class AnularVenta
 {
-    public function __construct(private readonly VentaService $ventaService, private readonly RegistrarMovimiento $movimiento) {}
+    public function __construct(private readonly VentaService $ventaService, private readonly RegistrarMovimiento $movimiento, private readonly BloqueosLotes $bloqueosLotes) {}
 
     /** Reutiliza la transacción de quien la llama; orden de bloqueos: caja, venta, stocks. */
     public function ejecutar(AnularVentaDto $dto, Venta $venta, Usuario $usuario, ?OperacionSupervisorDto $autorizacion = null): Venta
@@ -47,7 +48,10 @@ final class AnularVenta
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, (int) $venta->getAttribute('sucursal_id'), 'entrada', 1, 'ajuste', $usuario->id));
             }
 
-            return $this->ventaService->anularVentaConStocks($venta, $dto->motivo, $usuario, $stocks, $caja);
+            $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $venta->getAttribute('tenant_id'));
+            $salidas = $lotes->porVariante === [] ? [] : $this->bloqueosLotes->salidasDe('ventas', $venta->id, (int) $venta->getAttribute('sucursal_id'));
+
+            return $this->ventaService->anularVentaConStocks($venta, $dto->motivo, $usuario, $stocks, $caja, $lotes, $salidas);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

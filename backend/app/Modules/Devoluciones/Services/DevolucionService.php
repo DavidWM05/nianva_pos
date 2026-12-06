@@ -12,6 +12,7 @@ use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Devoluciones\Models\DevolucionItem;
 use App\Modules\Devoluciones\Models\DevolucionLineaRegla;
 use App\Modules\Devoluciones\Models\DevolucionPago;
+use App\Modules\Inventario\Dtos\LotesBloqueados;
 use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Services\InventarioService;
 use App\Modules\Nucleo\Models\Sucursal;
@@ -46,6 +47,7 @@ class DevolucionService
      * @param  list<array{variante_id:int, cantidad:int|float}>  $itemsNuevos  Solo se usa si $tipo === 'cambio'.
      * @param  list<array{metodo_pago_id:int, monto:float}>  $pagos  Liquida la diferencia (abs(diferencia)), no el total de la devolucion.
      * @param  array<int, InventarioStock>  $stocks
+     * @param  array<int, list<array{lote_id: ?int, cantidad: int|float}>>  $salidas
      *
      * @throws DevolucionSobreVentaSombraException si $ventaOrigen->es_venta_sombra y $tipo === 'devolucion'.
      * @throws DevolucionPagoNoCuadraException si la suma de pagos no coincide con abs(diferencia).
@@ -66,6 +68,8 @@ class DevolucionService
         ?string $folio = null,
         ?string $folioVentaSombra = null,
         float $saldoCredito = 0.0,
+        ?LotesBloqueados $lotes = null,
+        array $salidas = [],
     ): Devolucion {
         $this->exigirTransaccion();
         if (! in_array($tipo, ['devolucion', 'cambio'], true)) {
@@ -124,6 +128,7 @@ class DevolucionService
                 cajaSesion: $caja,
                 stocks: $stocks,
                 folio: $folioVentaSombra,
+                lotes: $lotes,
             );
 
             // El total real (con redondeos ya aplicados linea a linea)
@@ -172,14 +177,13 @@ class DevolucionService
                 continue;
             }
 
-            $this->inventarioService->registrarMovimientoConStock(
-                stock: $stocks[$linea['variante_id']],
-                tipo: 'entrada',
-                cantidad: Cantidad::multiplicar($linea['cantidad'], $linea['factor']),
-                motivo: 'devolucion',
-                usuarioId: $usuarioId,
-                referenciaTabla: 'devoluciones',
-                referenciaId: $devolucion->id,
+            $this->inventarioService->reintegrarDevolucionConStock(
+                $stocks[$linea['variante_id']],
+                Cantidad::multiplicar($linea['cantidad'], $linea['factor']),
+                $usuarioId,
+                $devolucion->id,
+                $lotes,
+                $salidas[$linea['variante_id']] ?? [],
             );
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Aplicacion\Apartados;
 
+use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\Apartados\Dtos\CancelarApartadoDto;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 
 final class CancelarApartado
 {
-    public function __construct(private readonly ApartadoService $service, private readonly RegistrarMovimiento $movimiento) {}
+    public function __construct(private readonly ApartadoService $service, private readonly RegistrarMovimiento $movimiento, private readonly BloqueosLotes $bloqueosLotes) {}
 
     /** Reutiliza la transacción exterior; bloquea el estado antes de modificar la reserva. */
     public function ejecutar(CancelarApartadoDto $dto, Apartado $apartado, Usuario $usuario, ?OperacionSupervisorDto $autorizacion = null): ResultadoCancelacion
@@ -35,7 +36,10 @@ final class CancelarApartado
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'ajuste', $usuario->id));
             }
 
-            return $this->service->cancelarConStocks($bloqueado, $dto->motivo, $usuario, $stocks);
+            $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $bloqueado->getAttribute('tenant_id'));
+            $salidas = $lotes->porVariante === [] ? [] : $this->bloqueosLotes->salidasDe('apartados', $bloqueado->id, (int) $bloqueado->getAttribute('sucursal_id'));
+
+            return $this->service->cancelarConStocks($bloqueado, $dto->motivo, $usuario, $stocks, $lotes, $salidas);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);
