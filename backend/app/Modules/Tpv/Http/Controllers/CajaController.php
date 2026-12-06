@@ -8,6 +8,7 @@ use App\Aplicacion\Caja\AbrirCaja;
 use App\Aplicacion\Caja\CerrarCaja;
 use App\Aplicacion\Caja\ObtenerCajaActual;
 use App\Aplicacion\Sesion\TerminalDeSesion;
+use App\Aplicacion\Ventas\VentasSuspendidas;
 use App\Http\Controllers\Controller;
 use App\Modules\Nucleo\Http\Support\OperacionSupervisorHttp;
 use App\Modules\Nucleo\Models\Usuario;
@@ -34,7 +35,7 @@ use Illuminate\Http\Request;
  */
 class CajaController extends Controller
 {
-    public function actual(Request $request, ObtenerCajaActual $obtenerCajaActual, TerminalDeSesion $terminalDeSesion)
+    public function actual(Request $request, ObtenerCajaActual $obtenerCajaActual, TerminalDeSesion $terminalDeSesion, VentasSuspendidas $suspendidas)
     {
         $usuario = $request->user();
 
@@ -56,6 +57,9 @@ class CajaController extends Controller
                     'metodos' => CajaSaldoResource::collection($resultado['sesion']->saldos),
                 ],
                 'permisos' => $resultado['permisos'],
+                'suspendidas_terminal' => $resultado['sesion'] === null || $terminal === null
+                    ? 0
+                    : $suspendidas->contarDeTerminal($terminal->id),
             ],
         ]);
     }

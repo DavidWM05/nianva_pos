@@ -2748,6 +2748,38 @@ export interface paths {
         patch: operations["venta.anular"];
         trace?: never;
     };
+    "/ventas/suspendidas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ventaSuspendida.index"];
+        put?: never;
+        post: operations["ventaSuspendida.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ventas/suspendidas/{suspendida}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ventaSuspendida.show"];
+        put?: never;
+        post?: never;
+        delete: operations["ventaSuspendida.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3400,6 +3432,7 @@ export interface components {
                 variante_id: number;
                 cantidad: number;
             }[];
+            venta_suspendida_id?: string | null;
             pagos: {
                 metodo_pago_id: number;
                 monto: number;
@@ -4622,6 +4655,17 @@ export interface components {
             id: number;
             nombre: string;
         };
+        /** SuspenderVentaRequest */
+        SuspenderVentaRequest: {
+            cliente_id?: string | null;
+            lista_precio_id?: number | null;
+            etiqueta?: string | null;
+            items: {
+                variante_id: number;
+                presentacion_id?: number | null;
+                cantidad: number;
+            }[];
+        };
         /** TerminalResource */
         TerminalResource: {
             id: number;
@@ -4748,6 +4792,24 @@ export interface components {
                 cambio: string | null;
             }[];
             detalles?: components["schemas"]["VentaLineaResource"][];
+        };
+        /** VentaSuspendidaLineaResource */
+        VentaSuspendidaLineaResource: {
+            variante_id: number;
+            presentacion_id: number | null;
+            cantidad: string;
+            etiqueta: string;
+        };
+        /** VentaSuspendidaResource */
+        VentaSuspendidaResource: {
+            id: string;
+            terminal_id: number;
+            cliente_id: string | null;
+            cliente_nombre: string | null;
+            lista_precio_id: number | null;
+            etiqueta: unknown;
+            creada_en: string;
+            items: components["schemas"]["VentaSuspendidaLineaResource"][];
         };
         /**
          * VistaCatalogoTpv
@@ -4952,6 +5014,7 @@ export type SesionResource = components['schemas']['SesionResource'];
 export type Sucursal = components['schemas']['Sucursal'];
 export type SucursalResource = components['schemas']['SucursalResource'];
 export type SupervisorDisponibleResource = components['schemas']['SupervisorDisponibleResource'];
+export type SuspenderVentaRequest = components['schemas']['SuspenderVentaRequest'];
 export type TerminalResource = components['schemas']['TerminalResource'];
 export type TransformacionResource = components['schemas']['TransformacionResource'];
 export type UnidadMedidaResource = components['schemas']['UnidadMedidaResource'];
@@ -4960,6 +5023,8 @@ export type UsuarioResource = components['schemas']['UsuarioResource'];
 export type ValidarCuponRequest = components['schemas']['ValidarCuponRequest'];
 export type VentaLineaResource = components['schemas']['VentaLineaResource'];
 export type VentaResource = components['schemas']['VentaResource'];
+export type VentaSuspendidaLineaResource = components['schemas']['VentaSuspendidaLineaResource'];
+export type VentaSuspendidaResource = components['schemas']['VentaSuspendidaResource'];
 export type VistaCatalogoTpv = components['schemas']['VistaCatalogoTpv'];
 export type ResponseAuthenticationException = components['responses']['AuthenticationException'];
 export type ResponseValidationException = components['responses']['ValidationException'];
@@ -5615,6 +5680,7 @@ export interface operations {
                                 gastos_ver: boolean;
                                 gastos_crear: boolean;
                             };
+                            suspendidas_terminal: number;
                         };
                     };
                 };
@@ -12729,6 +12795,110 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "ventaSuspendida.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `VentaSuspendidaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["VentaSuspendidaResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: string[];
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "ventaSuspendida.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspenderVentaRequest"];
+            };
+        };
+        responses: {
+            /** @description `VentaSuspendidaResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["VentaSuspendidaResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ventaSuspendida.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suspendida: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `VentaSuspendidaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["VentaSuspendidaResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "ventaSuspendida.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                suspendida: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
         };
     };
 }

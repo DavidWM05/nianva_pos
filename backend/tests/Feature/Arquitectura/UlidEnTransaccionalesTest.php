@@ -51,6 +51,8 @@ class UlidEnTransaccionalesTest extends TestCase
         'abonos_cuenta', 'abonos_pagar', 'gift_card_recarga_pagos',
         // Dudosas aprobadas en D-2: nacen en la terminal
         'clientes', 'gift_cards',
+        // Borradores del TPV (TPV-A3): se retoman por ULID desde otra caja de la sucursal
+        'ventas_suspendidas',
     ];
 
     /**
@@ -73,6 +75,9 @@ class UlidEnTransaccionalesTest extends TestCase
         ],
         'Bitácoras internas: auditoria.registro_id apunta al id' => [
             'auditoria', 'logs_sistema',
+        ],
+        'Líneas de una venta suspendida (TPV-A3): sin ruta propia, viajan dentro de su borrador' => [
+            'venta_suspendida_lineas',
         ],
         'Infraestructura interna de folios' => [
             'folio_contadores',

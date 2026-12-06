@@ -35,6 +35,7 @@ class CrearVentaRequest extends SolicitudNegocio
             'items.*.presentacion_id' => ['nullable', 'integer', new PresentacionDeVariante($tenantId)],
             'items.*.variante_id' => ['required', 'integer', ReglasVariante::delTenant($tenantId)],
             'items.*.cantidad' => ['required', ...ReglasCantidad::paraVariante($tenantId)],
+            'venta_suspendida_id' => ['nullable', 'string', 'ulid'],
             'pagos' => ['present', 'array'],
             'pagos.*.metodo_pago_id' => ['required', 'integer', ReglasTenant::existeGlobalODelTenant('metodos_pago', $tenantId)],
             'pagos.*.monto' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
@@ -99,6 +100,7 @@ class CrearVentaRequest extends SolicitudNegocio
             descuentoManual: round((float) ($v['descuento_manual'] ?? 0), 2),
             giftCardCodigo: isset($v['gift_card_codigo']) ? (string) $v['gift_card_codigo'] : null,
             notaCreditoId: isset($v['nota_credito_id']) ? UlidPublico::idInterno('notas_credito', (string) $v['nota_credito_id']) : null,
+            ventaSuspendidaUlid: isset($v['venta_suspendida_id']) ? strtolower((string) $v['venta_suspendida_id']) : null,
         );
     }
 

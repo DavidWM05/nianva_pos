@@ -119,8 +119,10 @@ export const CODIGOS_ERROR = [
   'unidad_medida_inactiva',
   'unidad_pieza_no_existe',
   'variante_inactiva',
+  'venta_suspendida_no_disponible',
   'venta_total_negativo',
   'venta_ya_anulada',
+  'ventas_suspendidas_tope',
 ] as const;
 
 export type CodigoError = (typeof CODIGOS_ERROR)[number];

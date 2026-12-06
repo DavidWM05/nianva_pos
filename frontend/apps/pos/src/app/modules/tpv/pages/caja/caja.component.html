@@ -75,6 +75,13 @@
         </dl>
 
         @if (estadoActual.permisos.cerrar) {
+          @if (estadoActual.suspendidasTerminal; as cantidad) {
+            <p role="status">
+              @if (cantidad === 1) { Hay una venta suspendida en esta terminal. }
+              @else { Hay {{ cantidad | cantidad }} ventas suspendidas en esta terminal. }
+              Podrás retomarlas después del cierre.
+            </p>
+          }
           <div class="caja__form">
             @for (metodo of metodos(); track metodo.metodo_pago_id) {
               <h4>{{ metodo.nombre }}</h4>

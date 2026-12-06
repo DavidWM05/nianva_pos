@@ -28,6 +28,18 @@
     <div class="venta__cuerpo">
       <section class="venta__catalogo">
         <h2>Nueva venta</h2>
+        @if (puedeRetomarSuspendidas() || puedeSuspender()) {
+          <ui-form-actions>
+            @if (puedeRetomarSuspendidas()) {
+              <button matButton="outlined" type="button" (click)="abrirSuspendidas()">
+                Suspendidas@if (suspendidas(); as ventas) { ({{ ventas.length | cantidad }}) }
+              </button>
+            }
+            @if (puedeSuspender()) {
+              <button matButton="outlined" type="button" [disabled]="!itemsActuales().length" (click)="suspensionAbierta.set(true)">Suspender</button>
+            }
+          </ui-form-actions>
+        }
 
         <section class="venta__seccion venta__busqueda">
           <nucleo-lineas-producto
@@ -167,6 +179,44 @@
         <button matButton="text" type="button" aria-label="Cobrar venta" (click)="abrirCobro()">Cobrar</button>
       </div>
     }
+
+    <ui-modal titulo="Ventas suspendidas" [(visible)]="suspendidasAbiertas">
+      @if (operandoSuspendidas()) {
+        <ui-skeleton forma="bloque" alto="6rem" etiqueta="Ventas suspendidas" />
+      }
+      @if (errorSuspendidas(); as error) {
+        <p role="alert">{{ error }}</p>
+        <button matButton type="button" (click)="cargarSuspendidas()">Reintentar</button>
+      } @else if (suspendidas(); as ventas) {
+        <ul>
+          @for (fila of ventas; track fila.venta.id) {
+            <li>
+              <strong>{{ fila.venta.etiqueta || fila.venta.cliente_nombre || 'Venta suspendida' }}</strong>
+              <p>{{ fila.venta.cliente_nombre }} · {{ fila.venta.creada_en | fechaHora }}</p>
+              @if (fila.total === null) {
+                <p>Total actual: Sin cotizar</p>
+              } @else {
+                <p>Total actual: {{ fila.total | dinero }}</p>
+              }
+              <ui-form-actions>
+                <button matButton type="button" [disabled]="operandoSuspendidas()" (click)="retomarSuspendida(fila.venta.id, fila.total)">Retomar</button>
+                <button matButton type="button" [disabled]="operandoSuspendidas()" (click)="descartarSuspendida(fila.venta.id)">Descartar</button>
+              </ui-form-actions>
+            </li>
+          } @empty {
+            <li>No hay ventas suspendidas.</li>
+          }
+        </ul>
+      }
+    </ui-modal>
+
+    <ui-modal titulo="Suspender venta" [(visible)]="suspensionAbierta">
+      <ui-campo #campoSuspension etiqueta="Etiqueta (opcional)" [enlazarSinNgControl]="true">
+        <input type="text" [id]="campoSuspension.controlId()" [maxlength]="limitesSuspension.etiqueta.maxLength"
+          [ngModel]="etiquetaSuspension()" (ngModelChange)="etiquetaSuspension.set($event)" />
+      </ui-campo>
+      <ui-btn-enviar etiqueta="Suspender" [enviando]="operandoSuspendidas()" (click)="confirmarSuspension()" />
+    </ui-modal>
 
     <!-- UI-04: el modal se dibuja fuera de .venta; sus controles repiten el contenedor táctil. -->
     <ui-modal titulo="Cobro" [(visible)]="cobroAbierto">

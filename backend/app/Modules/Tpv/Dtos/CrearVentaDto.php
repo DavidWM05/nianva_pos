@@ -19,5 +19,6 @@ final readonly class CrearVentaDto
         public ?string $giftCardCodigo,
         public ?int $notaCreditoId,
         public ?int $listaPrecioId = null,
+        public ?string $ventaSuspendidaUlid = null,
     ) {}
 }

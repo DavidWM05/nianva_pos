@@ -44,6 +44,7 @@ export interface CajaPermisos {
 }
 
 export interface CajaActual {
+  suspendidasTerminal?: number;
   sesion: CajaSesion | null;
   resumen: CajaResumen | null;
   permisos: CajaPermisos;

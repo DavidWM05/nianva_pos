@@ -1556,11 +1556,15 @@
                                                         "gastos_ver",
                                                         "gastos_crear"
                                                     ]
+                                                },
+                                                "suspendidas_terminal": {
+                                                    "type": "integer"
                                                 }
                                             },
                                             "required": [
                                                 "resumen",
-                                                "permisos"
+                                                "permisos",
+                                                "suspendidas_terminal"
                                             ]
                                         }
                                     },
@@ -17028,6 +17032,178 @@
                     }
                 }
             }
+        },
+        "/ventas/suspendidas": {
+            "post": {
+                "operationId": "ventaSuspendida.store",
+                "tags": [
+                    "VentaSuspendida"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SuspenderVentaRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`VentaSuspendidaResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VentaSuspendidaResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "get": {
+                "operationId": "ventaSuspendida.index",
+                "tags": [
+                    "VentaSuspendida"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `VentaSuspendidaResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/VentaSuspendidaResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
+                                                "permisos": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "minItems": 0,
+                                                    "maxItems": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
+                                                "permisos"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/ventas/suspendidas/{suspendida}": {
+            "get": {
+                "operationId": "ventaSuspendida.show",
+                "tags": [
+                    "VentaSuspendida"
+                ],
+                "parameters": [
+                    {
+                        "name": "suspendida",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`VentaSuspendidaResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/VentaSuspendidaResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "ventaSuspendida.destroy",
+                "tags": [
+                    "VentaSuspendida"
+                ],
+                "parameters": [
+                    {
+                        "name": "suspendida",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -19802,6 +19978,12 @@
                             ]
                         },
                         "minItems": 1
+                    },
+                    "venta_suspendida_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "pagos": {
                         "type": "array",
@@ -24874,6 +25056,62 @@
                 ],
                 "title": "SupervisorDisponibleResource"
             },
+            "SuspenderVentaRequest": {
+                "type": "object",
+                "properties": {
+                    "cliente_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lista_precio_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "etiqueta": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 120
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "variante_id": {
+                                    "type": "integer"
+                                },
+                                "presentacion_id": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "cantidad": {
+                                    "type": "number",
+                                    "minimum": 0.001,
+                                    "maximum": 99999999999.999,
+                                    "multipleOf": 0.001
+                                }
+                            },
+                            "required": [
+                                "variante_id",
+                                "cantidad"
+                            ]
+                        },
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "items"
+                ],
+                "title": "SuspenderVentaRequest"
+            },
             "TerminalResource": {
                 "type": "object",
                 "properties": {
@@ -25408,6 +25646,84 @@
                     "es_venta_sombra"
                 ],
                 "title": "VentaResource"
+            },
+            "VentaSuspendidaLineaResource": {
+                "type": "object",
+                "properties": {
+                    "variante_id": {
+                        "type": "integer"
+                    },
+                    "presentacion_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "cantidad": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "etiqueta": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "variante_id",
+                    "presentacion_id",
+                    "cantidad",
+                    "etiqueta"
+                ],
+                "title": "VentaSuspendidaLineaResource"
+            },
+            "VentaSuspendidaResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "terminal_id": {
+                        "type": "integer"
+                    },
+                    "cliente_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cliente_nombre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lista_precio_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "etiqueta": {},
+                    "creada_en": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VentaSuspendidaLineaResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "terminal_id",
+                    "cliente_id",
+                    "cliente_nombre",
+                    "lista_precio_id",
+                    "etiqueta",
+                    "creada_en",
+                    "items"
+                ],
+                "title": "VentaSuspendidaResource"
             },
             "VistaCatalogoTpv": {
                 "type": "string",

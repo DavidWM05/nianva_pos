@@ -8,6 +8,9 @@ import { ReporteVentas, ReporteVentasFiltros, Venta, VentaCotizacion, VentaFormP
 
 export type FiltrosVentas = NonNullable<operations['venta.index']['parameters']['query']>;
 
+export type VentaSuspendida = RespuestaDe<'/ventas/suspendidas/{suspendida}', 'get'>['data'];
+export type DatosVentaSuspendida = CuerpoDe<'/ventas/suspendidas', 'post'>;
+
 export interface ConsultaVentas extends ConsultaPagina {
   filtros?: FiltrosVentas;
 }
@@ -15,6 +18,28 @@ export interface ConsultaVentas extends ConsultaPagina {
 @Injectable({ providedIn: 'root' })
 export class VentaService {
   private readonly http = inject(HttpClient);
+
+  listarSuspendidas(): Observable<VentaSuspendida[]> {
+    return this.http.get<RespuestaDe<'/ventas/suspendidas', 'get'>>(urlApi('/ventas/suspendidas'), {
+      params: { rows: 20 },
+    }).pipe(map(({ data }) => data));
+  }
+
+  obtenerSuspendida(id: string): Observable<VentaSuspendida> {
+    return this.http.get<RespuestaDe<'/ventas/suspendidas/{suspendida}', 'get'>>(
+      urlApi('/ventas/suspendidas/' + id),
+    ).pipe(map(({ data }) => data));
+  }
+
+  suspender(datos: DatosVentaSuspendida): Observable<VentaSuspendida> {
+    return this.http.post<RespuestaDe<'/ventas/suspendidas', 'post'>>(
+      urlApi('/ventas/suspendidas'), datos,
+    ).pipe(map(({ data }) => data));
+  }
+
+  descartarSuspendida(id: string): Observable<void> {
+    return this.http.delete<void>(urlApi('/ventas/suspendidas/' + id));
+  }
 
   resolverCodigo(codigo: string) {
     return this.http.get<RespuestaDe<'/ventas/codigo', 'get'>>(urlApi('/ventas/codigo'), {params:{codigo}}).pipe(map(r=>r.data));

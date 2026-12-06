@@ -31,14 +31,14 @@ import {
   InputDineroComponent,
   SelectFiltroComponent,
 } from '@nianva/ui-forms';
-import { aCentavos, DineroPipe } from '@nianva/ui-format';
+import { aCentavos, CantidadPipe, DineroPipe, FechaHoraPipe } from '@nianva/ui-format';
 import {
   EntidadSelectorComponent,
   ToastService,
   mensajeError,
 } from '@nianva/ui-shared';
 
-import { finalize, type Subscription } from 'rxjs';
+import { catchError, finalize, forkJoin, map, of, switchMap, type Subscription } from 'rxjs';
 import { CONSULTA_SALDO_GIFT_CARD } from '../../consulta-saldo-gift-card.token';
 import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
 import { esErrorNegocio } from '@nianva/ui-shared';
@@ -47,7 +47,7 @@ import { AnchoTicket, PreferenciaTicketService } from '../../../../core/impresos
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 import { NotaCreditoService } from '@nianva/domain-notas-credito';
-import { CajaService, CajaSesion, CuponValidacionService, Venta, VentaFormPayload, VentaItemPayload, VentaPagoPayload, VentaService } from '@nianva/domain-tpv';
+import { CajaService, CajaSesion, CuponValidacionService, Venta, VentaFormPayload, VentaItemPayload, VentaPagoPayload, VentaService, type VentaSuspendida } from '@nianva/domain-tpv';
 import {
   LineasPagoCambio,
   LineasPagoComponent,
@@ -93,7 +93,9 @@ import { VentaEnCursoService } from '../../venta-en-curso.service';
     CampoComponent,
     InputDineroComponent,
     SelectFiltroComponent,
+    CantidadPipe,
     DineroPipe,
+    FechaHoraPipe,
     AtajosTecladoComponent,
     FormActionsComponent,
     TactilComponent,
@@ -130,6 +132,7 @@ export class VentaComponent implements OnInit {
   private readonly injector = inject(Injector);
   protected readonly pantalla = inject(PantallaService);
   /** Limites del contrato (UI-11b). El codigo de cupon mide lo que acepta el catalogo de cupones. */
+  protected readonly limitesSuspension = limitesDe('/ventas/suspendidas', 'post');
   protected readonly limitesVenta = limitesDe('/ventas', 'post');
   protected readonly limitesCupon = limitesDe('/cupones', 'post');
   /** UI-17: los atajos de onAtajoTeclado(), documentados en pantalla. */
@@ -138,6 +141,17 @@ export class VentaComponent implements OnInit {
     { teclas: ['F4', 'F9'], accion: 'Cobrar' },
     { teclas: ['Esc'], accion: 'Cancelar línea' },
   ];
+  protected readonly suspendidasAbiertas = signal(false);
+  protected readonly suspensionAbierta = signal(false);
+  protected readonly etiquetaSuspension = signal('');
+  protected readonly operandoSuspendidas = signal(false);
+  protected readonly errorSuspendidas = signal<string | null>(null);
+  protected readonly suspendidas = signal<Array<{ venta: VentaSuspendida; total: string | null }> | null>(null);
+  private readonly totalesSuspendidos = new Map<string, number>();
+  protected readonly puedeRetomarSuspendidas = computed(() => (this.sesionActual.sesion()?.permisos.includes('ventas.crear') ?? false) && this.featureDisponible('tpv'));
+  protected readonly puedeSuspender = computed(() => (this.sesionActual.sesion()?.permisos.includes('ventas.suspender') ?? false) && this.featureDisponible('tpv')
+    && this.ventaEnCurso.suspendidaId() === null);
+
   protected readonly cargandoCaja = signal(true);
   protected readonly cajaAbierta = signal<CajaSesion | null>(null);
   private readonly sesionActual = inject(SesionActualService);
@@ -430,6 +444,118 @@ export class VentaComponent implements OnInit {
     this.cobroAbierto.set(false);
   }
 
+  protected abrirSuspendidas(): void {
+    this.suspendidasAbiertas.set(true);
+    this.cargarSuspendidas();
+  }
+
+  protected cargarSuspendidas(): void {
+    this.operandoSuspendidas.set(true);
+    this.errorSuspendidas.set(null);
+    this.ventaService.listarSuspendidas().pipe(
+      switchMap((ventas) => ventas.length === 0 ? of([]) : forkJoin(ventas.map((venta) =>
+        this.cotizarSuspendida(venta).pipe(
+          map(({ subtotal }) => ({ venta, total: subtotal })),
+          catchError(() => of({ venta, total: null })),
+        ),
+      ))),
+      takeUntilDestroyed(this.destruir),
+      finalize(() => this.operandoSuspendidas.set(false)),
+    ).subscribe({
+      next: (ventas) => this.suspendidas.set(ventas),
+      error: (error: unknown) => this.errorSuspendidas.set(mensajeError(error, 'No se pudieron cargar las ventas suspendidas.')),
+    });
+  }
+
+  protected confirmarSuspension(): void {
+    const items = this.ventaEnCurso.itemsActuales();
+    const clienteId = this.clienteId();
+    if (!this.puedeSuspender() || !items.length || this.operandoSuspendidas()) return;
+    if (this.clientesConcedidos() && clienteId === null) return;
+
+    this.operandoSuspendidas.set(true);
+    const total = this.subtotal();
+    this.ventaService.suspender({
+      items,
+      cliente_id: clienteId,
+      lista_precio_id: this.listaPrecioId(),
+      etiqueta: this.etiquetaSuspension().trim() || null,
+    }).pipe(takeUntilDestroyed(this.destruir), finalize(() => this.operandoSuspendidas.set(false))).subscribe({
+      next: (venta) => {
+        this.totalesSuspendidos.set(venta.id, total);
+        this.suspendidas.update((actuales) => [{ venta, total: total.toFixed(2) }, ...(actuales ?? [])]);
+        this.suspensionAbierta.set(false);
+        this.etiquetaSuspension.set('');
+        this.reiniciarCarrito();
+        this.sembrarClientePorDefecto();
+        this.toast.success('Venta suspendida.');
+      },
+      error: (error: unknown) => this.toast.error(mensajeError(error, 'No se pudo suspender la venta.')),
+    });
+  }
+
+  protected async retomarSuspendida(id: string, totalMostrado: string | null): Promise<void> {
+    if (this.operandoSuspendidas() || !this.puedeRetomarSuspendidas()) return;
+    if (this.itemsActuales().length && !await this.confirmar.confirm({
+      header: 'Retomar venta',
+      message: 'Se reemplazará el carrito actual. Suspéndelo primero si quieres conservarlo.',
+      acceptLabel: 'Retomar',
+    })) return;
+
+    this.operandoSuspendidas.set(true);
+    this.ventaService.obtenerSuspendida(id).pipe(
+      switchMap((venta) => this.cotizarSuspendida(venta).pipe(map((cotizacion) => ({ venta, cotizacion })))),
+      takeUntilDestroyed(this.destruir),
+      finalize(() => this.operandoSuspendidas.set(false)),
+    ).subscribe({
+      next: ({ venta, cotizacion }) => {
+        const anterior = this.totalesSuspendidos.get(id) ?? (totalMostrado === null ? null : Number(totalMostrado));
+        this.reiniciarCarrito();
+        this.ventaEnCurso.suspendidaId.set(id);
+        this.onClienteSeleccionado(venta.cliente_id);
+        this.listaPrecioId.set(venta.lista_precio_id);
+        this.ventaEnCurso.establecerContexto(venta.cliente_id, venta.lista_precio_id);
+        this.ventaEnCurso.lineas.set(venta.items.map(({ presentacion_id, cantidad, ...linea }) => ({
+          ...linea, cantidad: Number(cantidad), presentacion_id: presentacion_id ?? undefined,
+        })));
+        this.ventaEnCurso.recotizar();
+        if (anterior === null || aCentavos(anterior) !== aCentavos(cotizacion.subtotal)) {
+          this.ventaEnCurso.avisoRecotizacion.set('Se recotizó la venta suspendida. Revisa los precios y el total antes de cobrar.');
+        }
+        this.suspendidasAbiertas.set(false);
+      },
+      error: (error: unknown) => this.toast.error(mensajeError(error, 'No se pudo retomar la venta.')),
+    });
+  }
+
+  protected async descartarSuspendida(id: string): Promise<void> {
+    if (this.operandoSuspendidas() || !await this.confirmar.confirm({
+      header: 'Descartar suspendida',
+      message: 'La venta suspendida se eliminará.',
+      acceptLabel: 'Descartar',
+      severity: 'danger',
+    })) return;
+
+    this.operandoSuspendidas.set(true);
+    this.ventaService.descartarSuspendida(id).pipe(
+      takeUntilDestroyed(this.destruir),
+      finalize(() => this.operandoSuspendidas.set(false)),
+    ).subscribe({
+      next: () => {
+        this.totalesSuspendidos.delete(id);
+        this.suspendidas.update((ventas) => ventas?.filter(({ venta }) => venta.id !== id) ?? null);
+      },
+      error: (error: unknown) => this.toast.error(mensajeError(error, 'No se pudo descartar la venta suspendida.')),
+    });
+  }
+
+  private cotizarSuspendida(venta: VentaSuspendida) {
+    return this.ventaService.cotizar(
+      venta.items.map(({ variante_id, presentacion_id, cantidad }) => ({ variante_id, presentacion_id, cantidad: Number(cantidad) })),
+      { cliente_id: venta.cliente_id, lista_precio_id: venta.lista_precio_id },
+    );
+  }
+
   protected abrirCarrito(): void {
     this.carritoAbierto.set(true);
     afterNextRender(() => this.cerrarCarritoRef?.nativeElement.focus(), { injector: this.injector });
@@ -519,11 +645,13 @@ export class VentaComponent implements OnInit {
     const clienteId = this.clienteId();
     if (!this.puedeRegistrar() || this.registrando()) return;
     this.registrando.set(true);
+    const suspendida = this.ventaEnCurso.suspendidaId();
     const payload: VentaFormPayload = {
       ...(clienteId === null ? {} : { cliente_id: clienteId }),
       ...(this.listaPrecioId() !== null
         ? { lista_precio_id: this.listaPrecioId() }
         : {}),
+      ...(suspendida === null ? {} : { venta_suspendida_id: suspendida }),
       items: this.itemsActuales(),
       pagos: this.pagosActuales(),
       cupon_codigo: this.cuponAplicado()?.cupon.codigo ?? null,
@@ -546,6 +674,10 @@ export class VentaComponent implements OnInit {
         next: (venta) => {
           this.registrando.set(false);
           this.cobroAbierto.set(false);
+          if (suspendida !== null) {
+            this.totalesSuspendidos.delete(suspendida);
+            this.suspendidas.update((ventas) => ventas?.filter(({ venta }) => venta.id !== suspendida) ?? null);
+          }
           this.reiniciarCarrito();
           // La impresión automática no depende de si se muestra la confirmación.
           if (this.configuracionTpv()?.impresion_automatica && this.impresion.disponible) this.imprimirTicket(venta);
