@@ -3,9 +3,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
   OnInit,
   ViewChild,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -27,7 +29,9 @@ import {
   conUmbral,
 } from '@nianva/ui-feedback';
 import { CampoComponent, SelectFiltroComponent } from '@nianva/ui-forms';
-import { CantidadPipe, FechaHoraPipe } from '@nianva/ui-format';
+import { CuentaCobrarService } from '@nianva/domain-cuentas-cobrar';
+import { SesionActualService } from '@nianva/domain-sesion';
+import { CantidadPipe, DineroPipe, FechaHoraPipe } from '@nianva/ui-format';
 import {
   DatosComponent,
   PageComponent,
@@ -114,6 +118,7 @@ const TIPOS_INTERACCION: { label: string; value: TipoInteraccion }[] = [
     CantidadPipe,
     ClienteFormComponent,
     DatosComponent,
+    DineroPipe,
     FechaHoraPipe,
     FormsModule,
     MatButton,
@@ -147,6 +152,9 @@ export class ClientesRegistroComponent implements OnInit {
   protected readonly nuevo = this.id === null;
   protected readonly modo = signal<ModoRegistro>(this.nuevo ? 'edicion' : 'lectura');
   protected readonly estado = signal<'listo' | 'cargando' | 'error'>(this.nuevo ? 'listo' : 'cargando');
+  private readonly injector = inject(Injector);
+  private readonly sesion = inject(SesionActualService);
+  protected readonly creditoDisponible = signal<string | null>(null);
   protected readonly cliente = signal<Cliente | null>(null);
   private readonly permisoEditar = signal(false);
   protected readonly puedeEditar = computed(
@@ -237,6 +245,21 @@ export class ClientesRegistroComponent implements OnInit {
       this.paginaPuntos().page * this.paginaPuntos().rows,
     ),
   );
+
+  constructor() {
+    effect((limpiar) => {
+      const cliente = this.cliente();
+      const acceso = this.sesion.sesion() !== null && this.sesion.visible('ventas.credito', 'cxc', 'credito_clientes');
+      this.creditoDisponible.set(null);
+      if (cliente === null || cliente.es_sistema || cliente.limite_credito == null || !acceso) return;
+
+      const consulta = this.injector.get(CuentaCobrarService).creditoCliente(cliente.id).subscribe({
+        next: ({ credito_disponible }) => this.creditoDisponible.set(credito_disponible),
+        error: (error: unknown) => this.toast.error(mensajeError(error, 'No se pudo consultar el crédito disponible.')),
+      });
+      limpiar(() => consulta.unsubscribe());
+    });
+  }
 
   ngOnInit(): void {
     if (!this.nuevo) this.cargar();

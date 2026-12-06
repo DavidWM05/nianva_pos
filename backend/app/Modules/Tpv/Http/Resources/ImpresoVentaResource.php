@@ -14,6 +14,12 @@ use Illuminate\Support\Facades\DB;
 
 final class ImpresoVentaResource extends JsonResource
 {
+    /** @param array{monto_credito: string, saldo_pendiente: string, fecha_vencimiento: ?string}|null $credito */
+    public function __construct(mixed $resource, private readonly ?array $credito = null)
+    {
+        parent::__construct($resource);
+    }
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -47,6 +53,11 @@ final class ImpresoVentaResource extends JsonResource
                 'abono_previo' => DecimalApi::dinero($venta->getAttribute('abono_previo')),
             ],
             'pagos' => PagoImpresoResource::collection($venta->pagos),
+            'credito' => $this->credito === null ? null : [
+                'monto_credito' => DecimalApi::dinero($this->credito['monto_credito']),
+                'saldo_pendiente' => DecimalApi::dinero($this->credito['saldo_pendiente']),
+                'fecha_vencimiento' => $this->credito['fecha_vencimiento'],
+            ],
             /** @var array{mensaje_ticket:?string} */
             'pie' => $datos['pie'],
         ];

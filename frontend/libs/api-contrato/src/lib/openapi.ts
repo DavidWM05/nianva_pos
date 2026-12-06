@@ -4049,6 +4049,11 @@ export interface components {
                 abono_previo: string;
             };
             pagos: components["schemas"]["PagoImpresoResource"][];
+            credito: {
+                monto_credito: string;
+                saldo_pendiente: string;
+                fecha_vencimiento: string | null;
+            } | null;
             pie: {
                 mensaje_ticket: string | null;
             };

@@ -8,3 +8,4 @@ export * from './lib/centavos';
 export * from './lib/cantidades';
 
 export * from './lib/tasas';
+export { fechaSolo } from './lib/formato';

@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import type { AccionSupervisor } from '@nianva/api-contrato';
-import { esErrorNegocio } from '@nianva/ui-shared';
+import { leerErrorNegocio } from '@nianva/ui-shared';
 import { EMPTY, Observable, catchError, defer, switchMap, tap, throwError } from 'rxjs';
 
 import { IntentoOperacion } from '../operaciones/intento-operacion';
@@ -9,6 +9,7 @@ import { IntentoOperacion } from '../operaciones/intento-operacion';
 export interface SolicitudSupervisor {
   accion: AccionSupervisor;
   /** ulid del documento; sin documento en `ventas.descuento`, que autoriza una venta nueva. */
+  // A4b: ventas.credito_excedido también se autoriza antes de que exista la venta.
   recurso?: string;
   /** El cuerpo que se envia a la operacion: el servidor compara su huella con la autorizada. */
   datos: Record<string, unknown>;
@@ -66,22 +67,30 @@ export class AutorizacionSupervisorService {
     return defer(() => {
       const llave = intento.preparar({ recurso: solicitud.recurso ?? null, datos: solicitud.datos });
 
-      return operacion(llave, intento.token).pipe(
-        catchError((error: unknown) =>
-          esErrorNegocio(error, 'supervisor_requerido')
-            ? this.pedir(solicitud).pipe(
-                switchMap((token) => {
-                  if (token === null) {
-                    return EMPTY;
-                  }
-                  intento.autorizar(token);
+      const enviar = (): Observable<T> => defer(() => operacion(llave, intento.token)).pipe(
+        catchError((error: unknown) => {
+          const negocio = leerErrorNegocio(error);
+          if (negocio?.codigo === 'supervisor_invalido') intento.descartarAutorizaciones();
+          if (negocio?.codigo !== 'supervisor_requerido') return throwError(() => error);
 
-                  return operacion(llave, token);
-                }),
-              )
-            : throwError(() => error),
-        ),
+          const accionSolicitada = negocio.contexto['accion'];
+          const solicitudActual = solicitud.accion === 'ventas.descuento' && accionSolicitada === 'ventas.credito_excedido'
+            ? { ...solicitud, accion: accionSolicitada, descripcion: 'Autorizar el crédito de esta venta' } satisfies SolicitudSupervisor
+            : solicitud;
+          if (intento.tieneAutorizacion(solicitudActual.accion)) return throwError(() => error);
+
+          return this.pedir(solicitudActual).pipe(
+            switchMap((token) => {
+              if (token === null) return EMPTY;
+
+              intento.autorizarAccion(solicitudActual.accion, token);
+              return enviar();
+            }),
+          );
+        }),
       );
+
+      return enviar();
     }).pipe(tap(() => intento.confirmar()));
   }
 }

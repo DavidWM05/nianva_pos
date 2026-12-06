@@ -1,3 +1,4 @@
+import type { AccionSupervisor } from '@nianva/api-contrato';
 import { generarLlaveIdempotencia } from '@nianva/core-http';
 import { Observable, defer, tap } from 'rxjs';
 
@@ -16,6 +17,7 @@ export class IntentoOperacion {
   private firma: string | null = null;
   private llaveActual: string | null = null;
   private tokenActual: string | undefined;
+  private readonly autorizaciones = new Map<AccionSupervisor, string>();
 
   /** Prepara el envio de `cuerpo` y devuelve la llave que le toca. */
   preparar(cuerpo: unknown): string {
@@ -24,14 +26,14 @@ export class IntentoOperacion {
     if (this.llaveActual === null || firma !== this.firma) {
       this.firma = firma;
       this.llaveActual = generarLlaveIdempotencia();
-      this.tokenActual = undefined;
+      this.descartarAutorizaciones();
     }
 
     return this.llaveActual;
   }
 
   get token(): string | undefined {
-    return this.tokenActual;
+    return this.autorizaciones.size ? [...this.autorizaciones.values()].join(', ') : this.tokenActual;
   }
 
   /** El token del supervisor para el cuerpo preparado. */
@@ -39,11 +41,24 @@ export class IntentoOperacion {
     this.tokenActual = token;
   }
 
+  tieneAutorizacion(accion: AccionSupervisor): boolean {
+    return this.autorizaciones.has(accion);
+  }
+
+  autorizarAccion(accion: AccionSupervisor, token: string): void {
+    this.autorizaciones.set(accion, token);
+  }
+
+  descartarAutorizaciones(): void {
+    this.tokenActual = undefined;
+    this.autorizaciones.clear();
+  }
+
   /** El servidor confirmo la operacion: el siguiente envio es otra. */
   confirmar(): void {
     this.firma = null;
     this.llaveActual = null;
-    this.tokenActual = undefined;
+    this.descartarAutorizaciones();
   }
 
   /** Prepara `cuerpo`, envia con su llave y confirma si el servidor responde con exito. */

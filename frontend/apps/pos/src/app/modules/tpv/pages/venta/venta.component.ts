@@ -1,3 +1,5 @@
+import { ClienteService } from '@nianva/domain-crm';
+import { CuentaCobrarService } from '@nianva/domain-cuentas-cobrar';
 import { limitesDe } from '@nianva/api-contrato';
 import { SesionActualService } from '@nianva/domain-sesion';
 import { SelectorListaPrecioComponent } from '../../selector-lista-precio/selector-lista-precio.component';
@@ -244,9 +246,24 @@ export class VentaComponent implements OnInit {
   // Lo que le queda por cubrir a LineasPagoComponent (efectivo/tarjeta/etc)
   // despues de restar lo que se espera cubrir con gift card + nota de
   // credito.
-  protected readonly montoObjetivoPago = computed(() => {
+  private readonly saldoPorCubrir = computed(() => {
     return Math.max(0, aCentavos(this.total()) - aCentavos(this.montoGiftCard()) - aCentavos(this.montoNotaCredito())) / 100;
   });
+  protected readonly creditoCliente = signal<{ disponible: string; dias: number; vencidas: boolean } | null>(null);
+  protected readonly aCredito = signal(false);
+  protected readonly anticipoCredito = signal<number | null>(null);
+  protected readonly errorCredito = signal<string | null>(null);
+  private readonly anticipoValido = computed(() => {
+    const anticipo = aCentavos(this.anticipoCredito() ?? 0);
+    return !this.aCredito() || (this.creditoCliente() !== null && anticipo >= 0 && anticipo < aCentavos(this.saldoPorCubrir()));
+  });
+  protected readonly montoCredito = computed(() => this.aCredito() && this.anticipoValido()
+    ? (aCentavos(this.saldoPorCubrir()) - aCentavos(this.anticipoCredito() ?? 0)) / 100
+    : 0);
+  protected readonly montoObjetivoPago = computed(() => this.aCredito() && this.anticipoValido()
+    ? this.anticipoCredito() ?? 0
+    : this.saldoPorCubrir());
+
   // -- Pagos (delegado a LineasPagoComponent) --
   protected readonly pagosActuales = signal<VentaPagoPayload[]>([]);
   protected readonly pendientePago = computed(() => {
@@ -282,7 +299,7 @@ export class VentaComponent implements OnInit {
     return estado === 'cotizando' || estado === 'error' || estado === 'existencia_insuficiente';
   });
 
-  protected readonly puedeRegistrar = computed(() => !this.cajaBloqueada() && !this.cotizacionBloqueada() && !this.consultandoGiftCard() && !this.giftCardPendienteDeVerificar() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
+  protected readonly puedeRegistrar = computed(() => !this.cajaBloqueada() && !this.cotizacionBloqueada() && !this.consultandoGiftCard() && !this.giftCardPendienteDeVerificar() && this.anticipoValido() && this.pagoCuadra() && (!this.clientesConcedidos() || this.clienteId() !== null) && this.itemsActuales().length > 0 && this.descuentoValido() && (this.recibidoEfectivo() === null || this.cambioEfectivo() >= 0));
   protected readonly mensajeBloqueo = computed<string | null>(() => {
     if (this.cajaBloqueada()) return 'La caja se cerró o no está disponible.';
     if (this.itemsActuales().length === 0)
@@ -294,6 +311,7 @@ export class VentaComponent implements OnInit {
     if (this.estadoCotizacion() === 'cotizando') return 'Actualizando la cotización.';
     if (this.cotizacionBloqueada()) return this.errorCotizacion() ?? 'Revisa la cotización para continuar.';
     if (this.giftCardPendienteDeVerificar()) return 'Consulta el saldo de la gift card o borra el código.';
+    if (!this.anticipoValido()) return 'El anticipo debe ser menor al saldo por cubrir y el cliente debe tener crédito disponible para autorización.';
     if (!this.pagoCuadra()) return 'El pago todavía no cuadra con el total.';
     if (this.recibidoEfectivo() !== null && this.cambioEfectivo() < 0) return 'El efectivo recibido es menor que el monto en efectivo.';
     return null;
@@ -307,6 +325,34 @@ export class VentaComponent implements OnInit {
     return sesion?.plan === undefined || sesion.modulos_activos.includes(modulo);
   }
   constructor() {
+    effect((limpiar) => {
+      const clienteId = this.clienteId();
+      const abierta = this.cobroAbierto();
+      const sesion = this.sesionActual.sesion();
+      const puedeConsultar = sesion?.permisos.includes('ventas.credito')
+        && sesion.modulos_activos.includes('cxc') && this.featureDisponible('credito_clientes');
+      this.creditoCliente.set(null);
+      this.aCredito.set(false);
+      this.anticipoCredito.set(null);
+      this.errorCredito.set(null);
+      if (!abierta || !clienteId || !puedeConsultar) return;
+
+      const clienteApi = this.injector.get(ClienteService);
+      const cuentaApi = this.injector.get(CuentaCobrarService);
+      const consulta = clienteApi.obtener(clienteId).pipe(
+        switchMap(({ cliente }) => cliente.es_sistema || cliente.limite_credito == null
+          ? of(null)
+          : cuentaApi.creditoCliente(clienteId).pipe(map((credito) => ({
+            disponible: credito.credito_disponible,
+            vencidas: credito.tiene_cuentas_vencidas,
+            dias: cliente.dias_credito ?? 30,
+          })))),
+      ).subscribe({
+        next: (credito) => this.creditoCliente.set(credito),
+        error: (error: unknown) => this.errorCredito.set(mensajeError(error, 'No se pudo consultar el crédito del cliente.')),
+      });
+      limpiar(() => consulta.unsubscribe());
+    });
     effect(() => {
       if (this.ventaEnCurso.lineas().length === 0) return;
       this.itemsActuales.set(this.ventaEnCurso.itemsActuales());
@@ -654,6 +700,7 @@ export class VentaComponent implements OnInit {
       ...(suspendida === null ? {} : { venta_suspendida_id: suspendida }),
       items: this.itemsActuales(),
       pagos: this.pagosActuales(),
+      ...(this.montoCredito() > 0 ? { monto_credito: this.montoCredito() } : {}),
       cupon_codigo: this.cuponAplicado()?.cupon.codigo ?? null,
       gift_card_codigo: this.puedeConsultarGiftCard() && this.montoGiftCard() <= 0
         ? null

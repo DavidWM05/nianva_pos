@@ -22595,6 +22595,33 @@
                             "$ref": "#/components/schemas/PagoImpresoResource"
                         }
                     },
+                    "credito": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "monto_credito": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                            },
+                            "saldo_pendiente": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                            },
+                            "fecha_vencimiento": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "monto_credito",
+                            "saldo_pendiente",
+                            "fecha_vencimiento"
+                        ]
+                    },
                     "pie": {
                         "type": "object",
                         "properties": {
@@ -22615,6 +22642,7 @@
                     "lineas",
                     "totales",
                     "pagos",
+                    "credito",
                     "pie"
                 ],
                 "title": "ImpresoVentaResource"

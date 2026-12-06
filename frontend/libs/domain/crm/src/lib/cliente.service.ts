@@ -23,6 +23,8 @@ export interface ClienteFormPayload {
   telefono?: string | null;
   correo?: string | null;
   direccion?: string | null;
+  limite_credito?: number | null;
+  dias_credito?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })

@@ -28,7 +28,7 @@ final class VentaAutorizacionesCreditoTest extends TestCase
     {
         parent::setUp();
         $this->seed(NucleoRolesPermisosSeeder::class);
-        $this->prepararNegocio(['caja.ver', 'clientes.ver', 'clientes.editar', 'ventas.crear', 'ventas.credito', 'ventas.anular', 'devoluciones.crear', 'cuentas_cobrar.registrar_abono']);
+        $this->prepararNegocio(['caja.ver', 'clientes.ver', 'clientes.editar', 'ventas.crear', 'ventas.credito', 'ventas.anular', 'ventas.ver', 'devoluciones.crear', 'cuentas_cobrar.registrar_abono']);
         $this->supervisor = Usuario::factory()->admin()->create([
             'tenant_id' => $this->tenant->id, 'sucursal_id' => $this->sucursal->id,
         ]);
@@ -205,5 +205,15 @@ final class VentaAutorizacionesCreditoTest extends TestCase
         $this->assertDatabaseHas('cuenta_cobrar_movimientos', [
             'cuenta_cobrar_id' => $cuenta->id, 'tipo' => 'devolucion', 'monto' => -70,
         ]);
+    }
+
+    public function test_el_impreso_de_venta_incluye_saldo_y_fecha_del_credito(): void
+    {
+        [$venta, $cuenta] = $this->ventaFinanciada();
+
+        $this->getJson('/api/v1/ventas/'.$venta.'/impreso')->assertOk()
+            ->assertJsonPath('data.credito.monto_credito', '70.00')
+            ->assertJsonPath('data.credito.saldo_pendiente', '70.00')
+            ->assertJsonPath('data.credito.fecha_vencimiento', $cuenta->fecha_vencimiento->toDateString());
     }
 }

@@ -236,6 +236,25 @@
             }
           }
         </dl>
+        @if (errorCredito(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+        @if (creditoCliente(); as credito) {
+          <ui-form-actions>
+            <button matButton="outlined" type="button" [attr.aria-pressed]="aCredito()" (click)="aCredito.set(!aCredito())">A crédito</button>
+          </ui-form-actions>
+          @if (aCredito()) {
+            <p>Crédito disponible: {{ credito.disponible | dinero }}</p>
+            <p>Vence en {{ credito.dias }} {{ credito.dias === 1 ? 'día' : 'días' }}.</p>
+            <ui-campo etiqueta="Anticipo (opcional)">
+              <ui-input-dinero placeholder="Anticipo" [min]="0" [ngModel]="anticipoCredito()" (ngModelChange)="anticipoCredito.set($event)" />
+            </ui-campo>
+            <p>Saldo a crédito: {{ montoCredito() | dinero }}</p>
+            @if (credito.vencidas) {
+              <p>El cliente tiene cuentas vencidas. Un supervisor debe autorizar el crédito.</p>
+            }
+          }
+        }
         <nucleo-lineas-pago [proponerMontoEfectivo]="true" [montoObjetivo]="montoObjetivoPago()" [efectivoRecibido]="recibidoEfectivo()" [metodoPredeterminadoId]="metodoPagoPredeterminadoId()" (cambio)="onPagosCambio($event)" />
         <ui-campo etiqueta="Efectivo recibido" ayuda="Solo aplica al pago en efectivo.">
           <ui-input-dinero [min]="0" [ngModel]="recibidoEfectivo()" (ngModelChange)="recibidoEfectivo.set($event)" />

@@ -43,6 +43,16 @@
         <dd>{{ actual.direccion ?? 'Sin definir' }}</dd>
         <dt>Estado</dt>
         <dd>{{ actual.activo ? 'Activo' : 'Inactivo' }}</dd>
+        @if (actual.limite_credito !== null && actual.limite_credito !== undefined) {
+          <dt>Límite de crédito</dt>
+          <dd>{{ actual.limite_credito | dinero }}</dd>
+          <dt>Días de crédito</dt>
+          <dd>{{ actual.dias_credito ?? 30 }}</dd>
+          @if (creditoDisponible() !== null) {
+            <dt>Crédito disponible</dt>
+            <dd>{{ creditoDisponible() | dinero }}</dd>
+          }
+        }
       </dl>
     }
   </ui-section>
