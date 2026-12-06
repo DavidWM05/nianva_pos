@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconButton } from '@angular/material/button';
-import { DineroPipe } from '@nianva/ui-format';
+import { CantidadPipe, DineroPipe } from '@nianva/ui-format';
 import { DatosComponent, PantallaService, TarjetaComponent, TarjetasComponent } from '@nianva/ui-layout';
 
 import { LineaProductoEnCarrito } from './lineas-producto.types';
@@ -13,7 +13,7 @@ import { LineaProductoEnCarrito } from './lineas-producto.types';
 @Component({
   selector: 'nucleo-editor-lineas-producto',
   standalone: true,
-  imports: [FormsModule, MatIconButton, DineroPipe, DatosComponent, TarjetasComponent, TarjetaComponent],
+  imports: [FormsModule, MatIconButton, CantidadPipe, DineroPipe, DatosComponent, TarjetasComponent, TarjetaComponent],
   templateUrl: './editor-lineas-producto.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

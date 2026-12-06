@@ -137,6 +137,11 @@
       [submitLabel]="varianteEnEdicion() ? 'Guardar cambios' : 'Crear variante'"
       (guardar)="onGuardarVariante($event)"
     />
+    @if (varianteEnEdicion(); as variante) {
+      @if (puedeVerMayoreo()) {
+        <nucleo-mayoreo-variante [varianteId]="variante.id" [editable]="puedeEditarMayoreo()" />
+      }
+    }
   }
 </ui-modal>
 <ui-modal

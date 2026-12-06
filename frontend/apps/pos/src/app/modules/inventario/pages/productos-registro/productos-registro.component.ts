@@ -1,3 +1,5 @@
+import { SesionActualService } from '@nianva/domain-sesion';
+import { MayoreoVarianteComponent } from '../../mayoreo-variante/mayoreo-variante.component';
 import { DineroPipe, PorcentajePipe } from '@nianva/ui-format';
 import { ModoRegistro, RegistroComponent } from '@nianva/ui-registro';
 import { PresentacionesComponent } from '../../presentaciones/presentaciones.component';
@@ -78,6 +80,7 @@ import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion
     InputArchivoComponent,
     VariantesListComponent,
     VarianteFormComponent,
+    MayoreoVarianteComponent,
     KardexListComponent,
     AuditLogViewerComponent,
     CompraFormComponent,
@@ -117,6 +120,16 @@ export class ProductosRegistroComponent implements OnInit {
 
   @ViewChild(ProductoFormComponent)
   private formularioProducto?: ProductoFormComponent;
+  private readonly sesionMayoreo = inject(SesionActualService);
+  protected readonly puedeVerMayoreo = computed(() =>
+    (this.sesionMayoreo.sesion()?.permisos.includes('reglas_precio.ver') ?? false)
+      && this.sesionMayoreo.concedida('cupones_promociones_mayoreo'),
+  );
+  protected readonly puedeEditarMayoreo = computed(() =>
+    (this.sesionMayoreo.sesion()?.permisos.includes('reglas_precio.editar') ?? false)
+      && !this.sesionMayoreo.soloLectura(),
+  );
+
   @ViewChild(VarianteFormComponent)
   private formularioVariante?: VarianteFormComponent;
   @ViewChild(CompraFormComponent)

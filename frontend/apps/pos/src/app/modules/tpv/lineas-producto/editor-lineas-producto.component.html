@@ -8,6 +8,9 @@
       @for (linea of lineas(); track $index) {
         <li uiTarjeta>
           <h4 class="ui-tarjeta__titulo">Línea {{ $index + 1 }}: {{ linea.etiqueta }}</h4>
+          @if (linea.mayoreo_desde) {
+            <p>Mayoreo desde {{ linea.mayoreo_desde | cantidad }}</p>
+          }
           <dl uiDatos>
             <dt>Precio unitario</dt>
             <dd>@if (linea.precio_unitario === undefined) { — } @else { {{ linea.precio_unitario | dinero }} }</dd>
@@ -51,7 +54,12 @@
       <tbody>
         @for (linea of lineas(); track $index) {
           <tr>
-            <td>{{ linea.etiqueta }}</td>
+            <td>
+              {{ linea.etiqueta }}
+              @if (linea.mayoreo_desde) {
+                <br />Mayoreo desde {{ linea.mayoreo_desde | cantidad }}
+              }
+            </td>
             <td>
               <input
                 type="number"

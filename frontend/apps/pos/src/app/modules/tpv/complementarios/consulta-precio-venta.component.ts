@@ -1,15 +1,17 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, computed, inject, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Injector, Output, computed, inject, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { SesionActualService } from '@nianva/domain-sesion';
+import { PrecioEscalonService, type PrecioEscalon } from '@nianva/domain-precios';
 import { VentaService } from '@nianva/domain-tpv';
 import { CampoComponent } from '@nianva/ui-forms';
-import { DineroPipe } from '@nianva/ui-format';
+import { CantidadPipe, DineroPipe } from '@nianva/ui-format';
 import { DatosComponent, TactilComponent } from '@nianva/ui-layout';
 import { ModalComponent } from '@nianva/ui-overlays';
 import { EntidadBuscable, EntidadSelectorComponent } from '@nianva/ui-shared';
 import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../core/buscadores-entidad.tokens';
 import { PresentacionBuscable } from '../../../core/buscadores-entidad.tokens';
+import type { Subscription } from 'rxjs';
 import { LineaProductoEnCarrito } from '../lineas-producto/lineas-producto.types';
 import { SelectorPresentacionComponent } from '../selector-presentacion/selector-presentacion.component';
 import { VentaEnCursoService } from '../venta-en-curso.service';
@@ -17,7 +19,7 @@ import { VentaEnCursoService } from '../venta-en-curso.service';
 @Component({
   selector: 'nucleo-consulta-precio-venta',
   standalone: true,
-  imports: [FormsModule, MatButton, CampoComponent, EntidadSelectorComponent, SelectorPresentacionComponent, DatosComponent, ModalComponent, TactilComponent, DineroPipe],
+  imports: [FormsModule, MatButton, CampoComponent, EntidadSelectorComponent, SelectorPresentacionComponent, DatosComponent, ModalComponent, TactilComponent, CantidadPipe, DineroPipe],
   template: `
     <ui-modal titulo="Consulta de precio" [(visible)]="visible">
       <div class="consulta-precio" uiTactil>
@@ -26,6 +28,14 @@ import { VentaEnCursoService } from '../venta-en-curso.service';
           <nucleo-selector-presentacion [varianteId]="varianteId()!" (seleccionado)="onPresentacion($event)" />
         }
         <ui-campo etiqueta="Cantidad"><input type="number" min="1" [ngModel]="cantidad()" (ngModelChange)="onCantidad($event)" /></ui-campo>
+        @if (escalones().length > 0) {
+          <dl uiDatos>
+            <dt>Mayoreo</dt>
+            @for (escalon of escalones(); track escalon.cantidad_minima) {
+              <dd>Desde {{ escalon.cantidad_minima | cantidad }}: {{ escalon.precio | dinero }}</dd>
+            }
+          </dl>
+        }
         @if (precio() !== null) {
           <dl uiDatos>
             <dt>Precio</dt><dd>{{ precio()! | dinero }}</dd>
@@ -44,6 +54,9 @@ import { VentaEnCursoService } from '../venta-en-curso.service';
 export class ConsultaPrecioVentaComponent {
   readonly visible = model(false);
   @Output() lineaAgregada = new EventEmitter<LineaProductoEnCarrito>();
+  private readonly injector = inject(Injector);
+  private consultaEscalones?: Subscription;
+  protected readonly escalones = signal<PrecioEscalon[]>([]);
   private readonly ventaService = inject(VentaService);
   private readonly venta = inject(VentaEnCursoService);
   private readonly sesionActual = inject(SesionActualService);
@@ -58,7 +71,12 @@ export class ConsultaPrecioVentaComponent {
   protected readonly verExistencias = computed(() => this.sesionActual.sesion()?.tpv?.mostrar_existencias !== false);
   private readonly variantes = signal<EntidadBuscable[]>([]);
 
+  ngOnDestroy(): void {
+    this.consultaEscalones?.unsubscribe();
+  }
+
   onProducto(id: number | null): void {
+    this.cargarEscalones(null);
     this.productoId.set(id);
     this.varianteId.set(null);
     this.presentacion.set(null);
@@ -69,6 +87,7 @@ export class ConsultaPrecioVentaComponent {
 
   onVariante(id: number | null): void {
     this.varianteId.set(id);
+    this.cargarEscalones(id);
     this.presentacion.set(null);
     if (id !== null) this.cotizar();
   }
@@ -81,6 +100,19 @@ export class ConsultaPrecioVentaComponent {
   onCantidad(cantidad: number): void {
     this.cantidad.set(cantidad);
     this.cotizar();
+  }
+
+  private cargarEscalones(id: number | null): void {
+    this.consultaEscalones?.unsubscribe();
+    this.escalones.set([]);
+    if (id === null
+      || !(this.sesionActual.sesion()?.permisos?.includes('reglas_precio.ver'))
+      || !this.sesionActual.concedida('cupones_promociones_mayoreo')) return;
+
+    this.consultaEscalones = this.injector.get(PrecioEscalonService).listar(id).subscribe({
+      next: escalones => this.escalones.set(escalones),
+      error: () => this.escalones.set([]),
+    });
   }
 
   private cotizar(): void {

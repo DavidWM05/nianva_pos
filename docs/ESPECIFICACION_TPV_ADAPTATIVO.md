@@ -222,8 +222,9 @@ productos, atributos, categorías ni unidades.
 
 - **Consulta de precio:** modal independiente con búsqueda y escaneo, variante o presentación,
   precio y unidad, lista efectiva del cliente y existencia si el usuario puede verla. No toca el
-  carrito salvo que el usuario pulse Agregar. No muestra escalones de mayoreo: hoy el mayoreo es
-  una lista de precios asignada al cliente.
+  carrito salvo que el usuario pulse Agregar. Con la concesión de mayoreo y el permiso
+  `reglas_precio.ver`, muestra los escalones configurados para la variante. El precio
+  cotizado sigue reflejando la lista efectiva, la presentación y las reglas aplicables.
 - **Devoluciones y cambios:** siguen en `/devoluciones` (listado, nueva y registro), con folio
   exacto, selección de líneas y reembolso mixto. El acceso rápido desde el TPV puede llevar el
   folio si la ruta lo acepta; antes de agregar parámetros se revisa su contrato. Las reglas no se
@@ -330,7 +331,7 @@ se crea una segunda biblioteca de componentes.
 - **Promociones:** porcentaje, monto fijo, NxM y paquete; alcance global, por categoría, producto
   o variante; vigencia, prioridad y combinación.
 - **Cupones y listas:** los cupones siguen la política del negocio. Las listas de precios son por
-  producto o variante y por cliente; no hay escalones por cantidad (T5, futuro).
+  producto o variante y por cliente. Los escalones por cantidad se configuran por variante (TPV-B1 y TPV-B2).
 - **Identidad:** la venta queda ligada a la caja de la terminal de la sesión. El servidor no
   confía en ids de negocio ni de terminal enviados por la interfaz. Los ids públicos son ULID en
   texto (DAT-08).

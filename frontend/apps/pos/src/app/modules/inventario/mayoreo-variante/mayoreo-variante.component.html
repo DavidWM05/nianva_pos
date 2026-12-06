@@ -1,0 +1,60 @@
+<ui-section titulo="Mayoreo">
+  <form (ngSubmit)="guardar()" novalidate>
+    <ui-lineas
+      titulo="Escalones de mayoreo"
+      [columnas]="columnas"
+      [filas]="filas()"
+      [cargando]="cargando()"
+      [modo]="editable() && cargado() ? 'edicion' : 'lectura'"
+      (quitar)="quitar($event.indice)"
+    >
+      <ng-template uiLineaCelda="cantidad_minima" let-fila let-indice="indice">
+        @if (editable()) {
+          <input
+            type="number"
+            step="0.001"
+            [attr.aria-label]="'Cantidad mínima del escalón ' + (indice + 1)"
+            [ngModel]="fila.cantidad_minima"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="enviando()"
+            [attr.aria-invalid]="errores()[indice] ? 'true' : null"
+            (ngModelChange)="cambiar(indice, 'cantidad_minima', $event)"
+          />
+        } @else {
+          {{ fila.cantidad_minima | cantidad }}
+        }
+      </ng-template>
+      <ng-template uiLineaCelda="precio" let-fila let-indice="indice">
+        @if (editable()) {
+          <input
+            type="number"
+            step="0.01"
+            [attr.aria-label]="'Precio unitario del escalón ' + (indice + 1)"
+            [ngModel]="fila.precio"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="enviando()"
+            [attr.aria-invalid]="errores()[indice] ? 'true' : null"
+            (ngModelChange)="cambiar(indice, 'precio', $event)"
+          />
+          @if (errores()[indice]; as error) {
+            <p role="alert">{{ error }}</p>
+          }
+        } @else {
+          {{ fila.precio | dinero }}
+        }
+      </ng-template>
+      <button
+        agregar
+        type="button"
+        [disabled]="filas().length >= 5 || enviando()"
+        (click)="agregar()"
+      >Agregar escalón</button>
+    </ui-lineas>
+    @if (editable() && cargado()) {
+      <ui-btn-enviar etiqueta="Guardar escalones" [enviando]="enviando()" />
+    }
+    @if (mensaje()) {
+      <p role="status">{{ mensaje() }}</p>
+    }
+  </form>
+</ui-section>

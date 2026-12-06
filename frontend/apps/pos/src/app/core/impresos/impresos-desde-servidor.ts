@@ -28,7 +28,13 @@ export function impresoDeVenta(venta: ImpresoVentaResource): Impreso {
         { titulo: 'Importe', numerica: true },
       ],
       filas: venta.lineas.map((linea) => [
-        { texto: descripcionDeLinea(linea), detalle: linea.precio_unitario },
+        {
+          texto: descripcionDeLinea(linea),
+          detalle: linea.precio_unitario,
+          ...(linea.mayoreo_desde == null ? {} : {
+            anotacion: { etiqueta: 'Mayoreo desde', cantidad: linea.mayoreo_desde },
+          }),
+        },
         { cantidad: linea.cantidad, unidad: linea.presentacion_nombre ?? linea.unidad_medida_nombre ?? '' },
         { dinero: linea.subtotal },
       ]),

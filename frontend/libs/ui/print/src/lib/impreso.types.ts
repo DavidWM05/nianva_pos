@@ -43,7 +43,7 @@ export interface ColumnaImpreso {
 }
 
 /** Una celda: texto (con un importe secundario opcional, como el precio unitario), dinero o cantidad con su unidad. */
-export type CeldaImpreso = { texto: string; detalle?: string } | { dinero: string } | { cantidad: string; unidad: string };
+export type CeldaImpreso = { texto: string; detalle?: string; anotacion?: { etiqueta: string; cantidad: string } } | { dinero: string } | { cantidad: string; unidad: string };
 
 export interface RenglonImpreso {
   etiqueta: string;
