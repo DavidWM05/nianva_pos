@@ -7,6 +7,7 @@ namespace App\Aplicacion\Cotizaciones;
 use App\Aplicacion\Caja\CajaDeTerminal;
 use App\Aplicacion\Clientes\ExigirClienteActivo;
 use App\Aplicacion\Folios\Folios;
+use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Modules\Cotizaciones\Dtos\ConvertirCotizacionDto;
 use App\Modules\Cotizaciones\Models\Cotizacion;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 
 final class ConvertirCotizacion
 {
-    public function __construct(private readonly CotizacionService $service, private readonly RegistrarMovimiento $movimiento) {}
+    public function __construct(private readonly CotizacionService $service, private readonly RegistrarMovimiento $movimiento, private readonly BloqueosLotes $bloqueosLotes) {}
 
     public function ejecutar(ConvertirCotizacionDto $dto, int $id, Usuario $usuario, ?Terminal $terminal = null): Venta
     {
@@ -48,7 +49,9 @@ final class ConvertirCotizacion
                 }
             }
 
-            return $this->service->convertirConBloqueos($cotizacion, ['usuario_id' => $usuario->id, 'metodo_pago_id' => $dto->metodoPagoId], $caja, $stocks, Folios::asignar((int) $cotizacion->getAttribute('tenant_id'), (int) $cotizacion->getAttribute('sucursal_id'), 'V'));
+            $lotes = $this->bloqueosLotes->paraStocks($stocks, $tenantId);
+
+            return $this->service->convertirConBloqueos($cotizacion, ['usuario_id' => $usuario->id, 'metodo_pago_id' => $dto->metodoPagoId], $caja, $stocks, Folios::asignar((int) $cotizacion->getAttribute('tenant_id'), (int) $cotizacion->getAttribute('sucursal_id'), 'V'), $lotes);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Aplicacion\Inventario;
 
+use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use App\Modules\Inventario\Dtos\LotesBloqueados;
 use App\Modules\Inventario\Models\InventarioLote;
 use App\Modules\Inventario\Models\InventarioStock;
+use App\Modules\Inventario\Models\Kardex;
 use App\Modules\Inventario\Models\Producto;
+use App\Modules\Nucleo\Support\Cantidad;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -41,6 +45,41 @@ final class BloqueosLotes
             ->lockForUpdate()
             ->get()->all());
     }
+
+    /** @param array<int, InventarioStock> $stocks */
+    public function paraStocks(array $stocks, int $tenantId): LotesBloqueados
+    {
+        $lotes = [];
+        foreach ($stocks as $varianteId => $stock) {
+            if ($this->productoDe($stock)->maneja_lotes) {
+                $lotes[$varianteId] = $this->paraStock($stock, $tenantId);
+            }
+        }
+        $zona = $lotes === [] ? null : ConfiguracionTenant::sinTenant()
+            ->where('tenant_id', $tenantId)->value('zona_horaria');
+
+        return new LotesBloqueados($tenantId, today(is_string($zona) ? $zona : null)->toDateString(), $lotes);
+    }
+
+    /** @return array<int, list<array{lote_id: ?int, cantidad: int|float}>> */
+    public function salidasDe(string $tabla, int $referenciaId, int $sucursalId): array
+    {
+        $this->exigirTransaccion();
+        $movimientos = Kardex::query()->where('referencia_tabla', $tabla)
+            ->where('referencia_id', $referenciaId)->where('sucursal_id', $sucursalId)
+            ->where('tipo', 'salida')->orderBy('id')->lockForUpdate()->get();
+        $salidas = [];
+        foreach ($movimientos as $movimiento) {
+            $loteId = $movimiento->getAttribute('lote_id');
+            $salidas[(int) $movimiento->getAttribute('variante_id')][] = [
+                'lote_id' => $loteId === null ? null : (int) $loteId,
+                'cantidad' => Cantidad::numero($movimiento->getAttribute('cantidad')),
+            ];
+        }
+
+        return $salidas;
+    }
+
     private function exigirTransaccion(): void
     {
         if (DB::transactionLevel() === 0) {

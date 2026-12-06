@@ -106,6 +106,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `sin_empleados` | 422 | `App\Modules\Payroll\Exceptions\SinEmpleadosException` | Payroll | — |
 | `sin_permiso` | 403 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `solicitud_invalida` | 400 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
+| `stock_caducado` | 422 | `App\Modules\Inventario\Exceptions\StockCaducadoException` | Inventario | variante_id, disponible_vigente, disponible_caducado |
 | `stock_insuficiente` | 422 | `App\Modules\Inventario\Exceptions\StockInsuficienteException` | Inventario | variante_id, sucursal_id, solicitado, disponible |
 | `stock_insumos_insuficiente` | 422 | `App\Modules\Produccion\Exceptions\StockInsumosInsuficienteException` | Produccion | — |
 | `sucursal_con_caja_abierta` | 422 | `App\Modules\Nucleo\Exceptions\SucursalConCajaAbiertaException` | Nucleo | sucursal_id |

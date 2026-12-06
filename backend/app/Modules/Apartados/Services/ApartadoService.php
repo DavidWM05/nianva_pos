@@ -14,6 +14,7 @@ use App\Modules\Apartados\Models\ApartadoDetalle;
 use App\Modules\Apartados\Models\ApartadoLineaRegla;
 use App\Modules\Apartados\Support\ResultadoCancelacion;
 use App\Modules\Crm\Models\Cliente;
+use App\Modules\Inventario\Dtos\LotesBloqueados;
 use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\ProductoVariante;
 use App\Modules\Inventario\Services\InventarioService;
@@ -78,7 +79,7 @@ class ApartadoService
      * @param  list<array{variante_id:int, cantidad:int|float}>  $items
      * @param  array<int, InventarioStock>  $stocks
      */
-    public function crearApartadoConStocks(array $datosApartado, array $items, array $stocks, ?string $folio = null): Apartado
+    public function crearApartadoConStocks(array $datosApartado, array $items, array $stocks, ?string $folio = null, ?LotesBloqueados $lotes = null): Apartado
     {
         $this->exigirTransaccion();
         if ($items === []) {
@@ -131,14 +132,14 @@ class ApartadoService
             }
 
             // Reserva: descuenta inventario_stock igual que una venta (ver docblock de clase).
-            $this->inventarioService->registrarMovimientoConStock(
+            $this->inventarioService->registrarSalidaConStock(
                 stock: $stocks[$linea['variante_id']],
-                tipo: 'salida',
                 cantidad: $linea['cantidad'],
                 motivo: 'apartado',
                 usuarioId: $datosApartado['usuario_id'],
                 referenciaTabla: 'apartados',
                 referenciaId: $apartado->id,
+                lotes: $lotes,
             );
         }
 
@@ -216,10 +217,11 @@ class ApartadoService
      * residual (normalmente 0 si el apartado ya esta completamente pagado).
      *
      * @param  array<int, InventarioStock>  $stocks
+     * @param  array<int, list<array{lote_id: ?int, cantidad: int|float}>>  $salidas
      *
      * @throws ApartadoSaldoInsuficienteException si total_abonado < total.
      */
-    public function liquidarConBloqueos(Apartado $apartado, int $usuarioId, ?CajaSesion $caja, array $stocks, ?string $folioVenta = null): Apartado
+    public function liquidarConBloqueos(Apartado $apartado, int $usuarioId, ?CajaSesion $caja, array $stocks, ?string $folioVenta = null, ?LotesBloqueados $lotes = null, array $salidas = []): Apartado
     {
         $this->exigirTransaccion();
         if ($apartado->estado !== 'activo') {
@@ -233,14 +235,9 @@ class ApartadoService
         $detalles = $apartado->detalles()->with('reglas')->get();
 
         foreach ($detalles as $detalle) {
-            $this->inventarioService->registrarMovimientoConStock(
-                stock: $stocks[$detalle->variante_id],
-                tipo: 'entrada',
-                cantidad: $detalle->cantidad,
-                motivo: 'ajuste',
-                usuarioId: $usuarioId,
-                referenciaTabla: 'apartados',
-                referenciaId: $apartado->id,
+            $this->inventarioService->reintegrarSalidaConStock(
+                $stocks[$detalle->variante_id], $detalle->cantidad, $usuarioId,
+                'apartados', $apartado->id, $lotes, $salidas, preferirReservado: true,
             );
         }
 
@@ -289,6 +286,7 @@ class ApartadoService
             stocks: $stocks,
             folio: $folioVenta,
             fotosCopiadas: $fotos,
+            lotes: $lotes,
         );
 
         $apartado->update([
@@ -308,8 +306,9 @@ class ApartadoService
      * resultado solo senala cuanto quedo pendiente de resolver.
      *
      * @param  array<int, InventarioStock>  $stocks
+     * @param  array<int, list<array{lote_id: ?int, cantidad: int|float}>>  $salidas
      */
-    public function cancelarConStocks(Apartado $apartado, string $motivo, Usuario $usuario, array $stocks): ResultadoCancelacion
+    public function cancelarConStocks(Apartado $apartado, string $motivo, Usuario $usuario, array $stocks, ?LotesBloqueados $lotes = null, array $salidas = []): ResultadoCancelacion
     {
         $this->exigirTransaccion();
         if ($apartado->estado !== 'activo') {
@@ -317,14 +316,9 @@ class ApartadoService
         }
 
         foreach ($apartado->detalles as $detalle) {
-            $this->inventarioService->registrarMovimientoConStock(
-                stock: $stocks[$detalle->variante_id],
-                tipo: 'entrada',
-                cantidad: $detalle->cantidad,
-                motivo: 'ajuste',
-                usuarioId: $usuario->id,
-                referenciaTabla: 'apartados',
-                referenciaId: $apartado->id,
+            $this->inventarioService->reintegrarSalidaConStock(
+                $stocks[$detalle->variante_id], $detalle->cantidad, $usuario->id,
+                'apartados', $apartado->id, $lotes, $salidas,
             );
         }
 

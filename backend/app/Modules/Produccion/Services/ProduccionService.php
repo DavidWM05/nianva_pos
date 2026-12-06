@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Produccion\Services;
 
+use App\Modules\Inventario\Dtos\LotesBloqueados;
 use App\Modules\Inventario\Exceptions\StockInsuficienteException;
 use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Services\InventarioService;
@@ -77,7 +78,7 @@ class ProduccionService
     }
 
     /** @param array<int, list<InsumoStock>> $lotes */
-    public function completarOrdenConBloqueos(OrdenProduccion $orden, Receta $receta, array $lotes, InventarioStock $terminado, int|float $cantidadProducida): OrdenProduccion
+    public function completarOrdenConBloqueos(OrdenProduccion $orden, Receta $receta, array $lotes, InventarioStock $terminado, int|float $cantidadProducida, ?LotesBloqueados $lotesTerminados = null): OrdenProduccion
     {
         $this->exigirTransaccion();
         if (! in_array($orden->getAttribute('estado'), ['pendiente', 'en_proceso'], true)) {
@@ -98,21 +99,21 @@ class ProduccionService
             }
         }
         // El producto terminado entra por el mismo núcleo de inventario que las demás entradas.
-        $this->inventarioService->registrarMovimientoConStock($terminado, 'entrada', $cantidadProducida, 'ajuste', (int) $orden->getAttribute('usuario_id'), 'ordenes_produccion', (int) $orden->getKey());
+        $this->inventarioService->registrarEntradaConStock($terminado, $cantidadProducida, 'ajuste', (int) $orden->getAttribute('usuario_id'), 'ordenes_produccion', (int) $orden->getKey(), $lotesTerminados);
         $orden->update(['estado' => 'completada', 'cantidad_producida' => $cantidadProducida, 'fecha_completada' => now()]);
 
         return $orden->refresh();
     }
 
     /** @param array<string, mixed> $data */
-    public function registrarTransformacionConStocks(array $data, InventarioStock $origen, InventarioStock $destino): TransformacionProducto
+    public function registrarTransformacionConStocks(array $data, InventarioStock $origen, InventarioStock $destino, ?LotesBloqueados $lotes = null): TransformacionProducto
     {
         $this->exigirTransaccion();
         if ((float) $origen->getAttribute('stock_actual') < (float) $data['cantidad_origen']) {
             throw new StockInsuficienteException($data['variante_origen_id'], $data['sucursal_id'], Cantidad::numero($data['cantidad_origen']), Cantidad::numero($origen->getAttribute('stock_actual')));
         }
-        $this->inventarioService->registrarMovimientoConStock($origen, 'salida', Cantidad::numero($data['cantidad_origen']), 'merma', $data['usuario_id'], 'transformaciones');
-        $this->inventarioService->registrarMovimientoConStock($destino, 'entrada', Cantidad::numero($data['cantidad_destino']), 'ajuste', $data['usuario_id'], 'transformaciones');
+        $this->inventarioService->registrarSalidaConStock($origen, Cantidad::numero($data['cantidad_origen']), 'merma', $data['usuario_id'], 'transformaciones', lotes: $lotes);
+        $this->inventarioService->registrarEntradaConStock($destino, Cantidad::numero($data['cantidad_destino']), 'ajuste', $data['usuario_id'], 'transformaciones', lotes: $lotes);
 
         return TransformacionProducto::query()->create([
             'tenant_id' => $data['tenant_id'], 'sucursal_id' => $data['sucursal_id'],

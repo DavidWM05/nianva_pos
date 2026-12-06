@@ -6,6 +6,7 @@ namespace App\Aplicacion\Apartados;
 
 use App\Aplicacion\Caja\CajaDeTerminal;
 use App\Aplicacion\Folios\Folios;
+use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Modules\Apartados\Dtos\LiquidarApartadoDto;
 use App\Modules\Apartados\Models\Apartado;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 final class LiquidarApartado
 {
-    public function __construct(private readonly ApartadoService $service, private readonly RegistrarMovimiento $movimiento) {}
+    public function __construct(private readonly ApartadoService $service, private readonly RegistrarMovimiento $movimiento, private readonly BloqueosLotes $bloqueosLotes) {}
 
     /** Reutiliza la transacción exterior; bloquea el estado antes de modificar la reserva. */
     public function ejecutar(LiquidarApartadoDto $dto, Apartado $apartado, ?Usuario $usuario, ?Terminal $terminal = null): Apartado
@@ -40,7 +41,10 @@ final class LiquidarApartado
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'ajuste', $usuario->id));
             }
 
-            return $this->service->liquidarConBloqueos($bloqueado, $usuario->id, $caja, $stocks, Folios::asignar((int) $bloqueado->getAttribute('tenant_id'), $sucursalId, 'V'));
+            $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $bloqueado->getAttribute('tenant_id'));
+            $salidas = $lotes->porVariante === [] ? [] : $this->bloqueosLotes->salidasDe('apartados', $bloqueado->id, (int) $bloqueado->getAttribute('sucursal_id'));
+
+            return $this->service->liquidarConBloqueos($bloqueado, $usuario->id, $caja, $stocks, Folios::asignar((int) $bloqueado->getAttribute('tenant_id'), $sucursalId, 'V'), $lotes, $salidas);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

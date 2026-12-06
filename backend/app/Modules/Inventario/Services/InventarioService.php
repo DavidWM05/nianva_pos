@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace App\Modules\Inventario\Services;
 
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use App\Modules\Inventario\Dtos\DatosLote;
+use App\Modules\Inventario\Dtos\LotesBloqueados;
+use App\Modules\Inventario\Exceptions\LoteRequeridoException;
+use App\Modules\Inventario\Exceptions\StockCaducadoException;
 use App\Modules\Inventario\Exceptions\StockInsuficienteException;
 use App\Modules\Inventario\Models\Compra;
 use App\Modules\Inventario\Models\CompraDetalle;
-use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\InventarioLote;
-use App\Modules\Inventario\Dtos\DatosLote;
-use App\Modules\Inventario\Exceptions\LoteRequeridoException;
+use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\Kardex;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
@@ -205,6 +207,219 @@ class InventarioService
         }
 
         return $compra->load('detalles');
+    }
+
+    public function registrarEntradaConStock(
+        InventarioStock $stock,
+        int|float $cantidad,
+        string $motivo,
+        int $usuarioId,
+        ?string $referenciaTabla = null,
+        ?int $referenciaId = null,
+        ?LotesBloqueados $lotes = null,
+    ): void {
+        $varianteId = (int) $stock->getAttribute('variante_id');
+        $lote = $lotes !== null && $lotes->maneja($varianteId)
+            ? $this->agregarAlLote($stock, $lotes->tenantId, $lotes->porVariante[$varianteId], $cantidad)
+            : null;
+        $this->registrarMovimientoConStock($stock, 'entrada', $cantidad, $motivo, $usuarioId, $referenciaTabla, $referenciaId, lote: $lote);
+    }
+
+    public function registrarSalidaConStock(
+        InventarioStock $stock,
+        int|float $cantidad,
+        string $motivo,
+        int $usuarioId,
+        ?string $referenciaTabla = null,
+        ?int $referenciaId = null,
+        ?LotesBloqueados $lotes = null,
+    ): void {
+        $varianteId = (int) $stock->getAttribute('variante_id');
+        if ($lotes === null || ! $lotes->maneja($varianteId)) {
+            $this->registrarMovimientoConStock($stock, 'salida', $cantidad, $motivo, $usuarioId, $referenciaTabla, $referenciaId);
+
+            return;
+        }
+
+        $preferencias = $lotes->preferencias[$varianteId] ?? [];
+        $this->salidaFefo($stock, $lotes->porVariante[$varianteId], $lotes->hoy, $cantidad, $motivo, $usuarioId, $referenciaTabla, $referenciaId, $preferencias);
+        $lotes->preferencias[$varianteId] = $preferencias;
+    }
+
+    /**
+     * @param  list<InventarioLote>  $lotes
+     * @param  array<int, int|float>  $preferencias
+     */
+    public function salidaFefo(
+        InventarioStock $stock,
+        array $lotes,
+        string $hoy,
+        int|float $cantidad,
+        string $motivo,
+        int $usuarioId,
+        ?string $referenciaTabla = null,
+        ?int $referenciaId = null,
+        array &$preferencias = [],
+    ): void {
+        $this->exigirTransaccion();
+        $this->validarMovimiento('salida', $cantidad, $motivo);
+        $vigente = 0;
+        $caducado = 0;
+        $disponibles = [];
+        foreach ($lotes as $lote) {
+            $saldo = Cantidad::numero($lote->getAttribute('cantidad'));
+            $fecha = $lote->getAttribute('fecha_caducidad');
+            if ($fecha !== null && $fecha < $hoy) {
+                $caducado = Cantidad::sumar($caducado, $saldo);
+            } else {
+                $vigente = Cantidad::sumar($vigente, $saldo);
+                $disponibles[(int) $lote->getKey()] = $lote;
+            }
+        }
+
+        if ($vigente < $cantidad) {
+            $varianteId = (int) $stock->getAttribute('variante_id');
+            if (Cantidad::sumar($vigente, $caducado) >= $cantidad) {
+                throw new StockCaducadoException($varianteId, $vigente, $caducado);
+            }
+
+            throw new StockInsuficienteException($varianteId, (int) $stock->getAttribute('sucursal_id'), $cantidad, Cantidad::sumar($vigente, $caducado));
+        }
+
+        $pendiente = $cantidad;
+        $retiros = [];
+        foreach ($disponibles as $id => $lote) {
+            if (! isset($preferencias[$id]) || $pendiente <= 0) {
+                continue;
+            }
+            $tomada = min($pendiente, $preferencias[$id], Cantidad::numero($lote->getAttribute('cantidad')));
+            if ($tomada > 0) {
+                $retiros[$id] = $tomada;
+                $preferencias[$id] = Cantidad::restar($preferencias[$id], $tomada);
+                $pendiente = Cantidad::restar($pendiente, $tomada);
+            }
+        }
+        foreach ($disponibles as $id => $lote) {
+            if ($pendiente <= 0) {
+                break;
+            }
+            $reservada = isset($retiros[$id]) ? $retiros[$id] : 0;
+            $libre = Cantidad::restar($lote->getAttribute('cantidad'), $reservada);
+            $tomada = min($pendiente, $libre);
+            if ($tomada > 0) {
+                $retiros[$id] = Cantidad::sumar($reservada, $tomada);
+                $pendiente = Cantidad::restar($pendiente, $tomada);
+            }
+        }
+        foreach ($retiros as $id => $tomada) {
+            $lote = $disponibles[$id];
+            $this->descontarDelLote($stock, $lote, $tomada);
+            $this->registrarMovimientoConStock($stock, 'salida', $tomada, $motivo, $usuarioId, $referenciaTabla, $referenciaId, lote: $lote);
+        }
+    }
+
+    /** @param array<int, list<array{lote_id: ?int, cantidad: int|float}>> $salidas */
+    public function reintegrarSalidaConStock(
+        InventarioStock $stock,
+        int|float $cantidad,
+        int $usuarioId,
+        string $referenciaTabla,
+        int $referenciaId,
+        ?LotesBloqueados $lotes,
+        array &$salidas,
+        bool $preferirReservado = false,
+    ): void {
+        $varianteId = (int) $stock->getAttribute('variante_id');
+        if ($lotes === null || ! $lotes->maneja($varianteId)) {
+            $this->registrarMovimientoConStock($stock, 'entrada', $cantidad, 'ajuste', $usuarioId, $referenciaTabla, $referenciaId);
+
+            return;
+        }
+        $pendiente = $cantidad;
+        $porId = $this->lotesPorId($lotes->porVariante[$varianteId]);
+        while ($pendiente > 0 && ! empty($salidas[$varianteId])) {
+            $salida = $salidas[$varianteId][0];
+            $cantidadSalida = min($pendiente, $salida['cantidad']);
+            $lote = $porId[$salida['lote_id'] ?? ''] ?? null;
+            $this->reingresarAlLote($stock, $lotes, $lote, $cantidadSalida, 'ajuste', $usuarioId, $referenciaTabla, $referenciaId);
+            if ($preferirReservado && $lote !== null) {
+                $id = (int) $lote->getKey();
+                $anterior = isset($lotes->preferencias[$varianteId][$id]) ? $lotes->preferencias[$varianteId][$id] : 0;
+                $lotes->preferencias[$varianteId][$id] = Cantidad::sumar($anterior, $cantidadSalida);
+            }
+
+            $pendiente = Cantidad::restar($pendiente, $cantidadSalida);
+            if ($cantidadSalida >= $salida['cantidad']) {
+                array_shift($salidas[$varianteId]);
+            } else {
+                $salidas[$varianteId][0]['cantidad'] = Cantidad::restar($salida['cantidad'], $cantidadSalida);
+            }
+        }
+        if ($pendiente > 0) {
+            $this->reingresarAlLote($stock, $lotes, null, $pendiente, 'ajuste', $usuarioId, $referenciaTabla, $referenciaId);
+        }
+    }
+
+    /** @param list<array{lote_id: ?int, cantidad: int|float}> $salidas */
+    public function reintegrarDevolucionConStock(
+        InventarioStock $stock,
+        int|float $cantidad,
+        int $usuarioId,
+        int $devolucionId,
+        ?LotesBloqueados $lotes,
+        array $salidas,
+    ): void {
+        $varianteId = (int) $stock->getAttribute('variante_id');
+        if ($lotes === null || ! $lotes->maneja($varianteId)) {
+            $this->registrarMovimientoConStock($stock, 'entrada', $cantidad, 'devolucion', $usuarioId, 'devoluciones', $devolucionId);
+
+            return;
+        }
+
+        $porId = $this->lotesPorId($lotes->porVariante[$varianteId]);
+        $elegido = null;
+        foreach ($salidas as $salida) {
+            $candidato = $porId[$salida['lote_id'] ?? ''] ?? null;
+            if ($candidato !== null
+                && ($elegido === null || $candidato->getAttribute('fecha_caducidad') > $elegido->getAttribute('fecha_caducidad'))) {
+                $elegido = $candidato;
+            }
+        }
+        $this->reingresarAlLote($stock, $lotes, $elegido, $cantidad, 'devolucion', $usuarioId, 'devoluciones', $devolucionId);
+    }
+
+    private function reingresarAlLote(
+        InventarioStock $stock,
+        LotesBloqueados $lotes,
+        ?InventarioLote $lote,
+        int|float $cantidad,
+        string $motivo,
+        int $usuarioId,
+        string $referenciaTabla,
+        int $referenciaId,
+    ): void {
+        if ($lote === null) {
+            $varianteId = (int) $stock->getAttribute('variante_id');
+            $lote = $this->agregarAlLote($stock, $lotes->tenantId, $lotes->porVariante[$varianteId], $cantidad);
+        } else {
+            $lote->update(['cantidad' => Cantidad::sumar($lote->getAttribute('cantidad'), $cantidad)]);
+        }
+
+        $this->registrarMovimientoConStock($stock, 'entrada', $cantidad, $motivo, $usuarioId, $referenciaTabla, $referenciaId, lote: $lote);
+    }
+
+    /**
+     * @param  list<InventarioLote>  $lotes
+     * @return array<int, InventarioLote>
+     */
+    private function lotesPorId(array $lotes): array
+    {
+        $porId = [];
+        foreach ($lotes as $lote) {
+            $porId[(int) $lote->getKey()] = $lote;
+        }
+
+        return $porId;
     }
 
     public function descontarDelLote(InventarioStock $stock, InventarioLote $lote, int|float $cantidad): void

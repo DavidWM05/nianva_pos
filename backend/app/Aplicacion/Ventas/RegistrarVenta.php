@@ -7,6 +7,7 @@ namespace App\Aplicacion\Ventas;
 use App\Aplicacion\Caja\CajaDeTerminal;
 use App\Aplicacion\Clientes\ExigirClienteActivo;
 use App\Aplicacion\Folios\Folios;
+use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
@@ -54,6 +55,7 @@ class RegistrarVenta
     public function __construct(
         private readonly VentaService $ventaService,
         private readonly RegistrarMovimiento $movimiento,
+        private readonly BloqueosLotes $bloqueosLotes,
         private readonly GiftCardService $giftCardService,
         private readonly NotaCreditoService $notaCreditoService,
         private readonly PricingService $pricingService,
@@ -200,6 +202,8 @@ class RegistrarVenta
                 }
             }
 
+            $lotes = $this->bloqueosLotes->paraStocks($stocks, $tenantId);
+
             $cuentas = $dto->montoCredito > 0 ? app(CuentasCobrarService::class) : null;
             if ($cuentas !== null) {
                 app(Planes::class)->exigir($tenantId, 'credito_clientes');
@@ -238,6 +242,7 @@ class RegistrarVenta
                 $stocks,
                 folio: Folios::asignar($tenantId, (int) $usuario->getAttribute('sucursal_id'), 'V'),
                 montoCredito: $dto->montoCredito,
+                lotes: $lotes,
             );
 
             if ($montoNC > 0 && $notaCredito !== null) {

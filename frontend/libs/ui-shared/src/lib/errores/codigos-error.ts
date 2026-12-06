@@ -103,6 +103,7 @@ export const CODIGOS_ERROR = [
   'sin_empleados',
   'sin_permiso',
   'solicitud_invalida',
+  'stock_caducado',
   'stock_insuficiente',
   'stock_insumos_insuficiente',
   'sucursal_con_caja_abierta',
