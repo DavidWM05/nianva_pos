@@ -51,4 +51,13 @@ describe('Cuadre de caja por método', () => {
     fixture.componentInstance.cerrarCaja();
     expect(cerrar).not.toHaveBeenCalled();
   });
+  it('avisa de las ventas suspendidas de la terminal junto a Cerrar caja', async () => {
+    const { fixture } = await crear();
+    const estado = fixture.componentInstance['estado']();
+    fixture.componentInstance['estado'].set({ ...estado!, suspendidasTerminal: 2 } as typeof estado);
+    fixture.detectChanges();
+
+    const vista = fixture.nativeElement as HTMLElement;
+    expect(vista.textContent).toContain('Hay 2 ventas suspendidas en esta terminal.');
+  });
 });

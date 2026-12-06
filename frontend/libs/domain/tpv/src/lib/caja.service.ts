@@ -14,7 +14,7 @@ export class CajaService {
   actual(): Observable<CajaActual> {
     return this.http
       .get<RespuestaDe<'/caja/actual', 'get'>>(urlApi(`/caja/actual`))
-      .pipe(map((r) => ({ sesion: r.data, resumen: r.meta.resumen, permisos: r.meta.permisos })));
+      .pipe(map((r) => ({ sesion: r.data, resumen: r.meta.resumen, permisos: r.meta.permisos, suspendidasTerminal: r.meta.suspendidas_terminal })));
   }
 
   abrir(montoApertura: number, llaveIdempotencia?: string, tokenSupervisor?: string): Observable<CajaSesion> {

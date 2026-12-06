@@ -61,6 +61,7 @@ use App\Modules\Tpv\Http\Controllers\CodigoVentaController;
 use App\Modules\Tpv\Http\Controllers\ConsolidadoCajaController;
 use App\Modules\Tpv\Http\Controllers\ImpresosTpvController;
 use App\Modules\Tpv\Http\Controllers\VentaController;
+use App\Modules\Tpv\Http\Controllers\VentaSuspendidaController;
 use App\Modules\UnidadesMedida\Http\Controllers\UnidadMedidaController;
 use App\Modules\VentasPlazos\Http\Controllers\PlanPagoController;
 use Illuminate\Http\Request;
@@ -328,6 +329,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/ventas/reporte', [VentaController::class, 'reporte'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
         Route::get('/ventas/reporte/exportar', [VentaController::class, 'exportar'])->middleware(['permiso:reportes.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
         Route::get('/ventas/{venta}/impreso', [ImpresosTpvController::class, 'venta'])->middleware('permiso:ventas.ver')->middleware('feature:tpv');
+        Route::middleware('feature:tpv')->prefix('ventas/suspendidas')->group(function (): void {
+            Route::post('/', [VentaSuspendidaController::class, 'store'])->middleware('permiso:ventas.suspender');
+            Route::get('/', [VentaSuspendidaController::class, 'index'])->middleware('permiso:ventas.crear');
+            Route::get('/{suspendida}', [VentaSuspendidaController::class, 'show'])->whereUlid('suspendida')->middleware('permiso:ventas.crear');
+            Route::delete('/{suspendida}', [VentaSuspendidaController::class, 'destroy'])->whereUlid('suspendida')->middleware('permiso:ventas.crear');
+        });
+
         Route::get('/ventas/{venta}', [VentaController::class, 'show'])->middleware('permiso:ventas.ver')->middleware('feature:tpv');
         Route::patch('/ventas/{venta}/anular', [VentaController::class, 'anular'])->middleware('permiso:ventas.anular')->middleware(Idempotencia::class)->middleware('feature:tpv');
 

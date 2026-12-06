@@ -1,5 +1,5 @@
 import { limitesDe } from '@nianva/api-contrato';
-import { compararDinero, restarDinero, DineroPipe, FechaHoraPipe } from '@nianva/ui-format';
+import { CantidadPipe, compararDinero, restarDinero, DineroPipe, FechaHoraPipe } from '@nianva/ui-format';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -45,6 +45,7 @@ import { AutorizacionSupervisorService } from '../../../../core/supervisor/autor
     SkeletonComponent,
     BtnEnviarComponent,
     CampoComponent,
+    CantidadPipe,
     DineroPipe,
     FechaHoraPipe,
     DatosComponent,

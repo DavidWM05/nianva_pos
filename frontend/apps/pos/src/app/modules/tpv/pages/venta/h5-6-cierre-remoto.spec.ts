@@ -3,6 +3,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
+import { SesionActualService, type Sesion } from '@nianva/domain-sesion';
 import { NotaCreditoService } from '@nianva/domain-notas-credito';
 import { CajaActual, CajaService, CuponValidacionService, MetodoPagoService, VentaService } from '@nianva/domain-tpv';
 import { ToastService } from '@nianva/ui-shared';
@@ -110,5 +111,35 @@ describe('Cierre remoto de caja H5-6', () => {
     fixture.detectChanges();
     const enlace = [...document.querySelectorAll<HTMLAnchorElement>('[role="dialog"] a')].find((a) => a.textContent?.includes('Ir a Caja'));
     expect(enlace?.getAttribute('href')).toBe('/tpv/caja');
+  });
+  it('permite abrir Suspendidas al cajero autorizado y muestra el total recotizado', async () => {
+    await crear(vi.fn().mockReturnValue(of(abierta)));
+    const actual = TestBed.inject(SesionActualService);
+    const api = TestBed.inject(VentaService);
+    const fila = {
+      id: ulidDePrueba(20), terminal_id: 1, cliente_id: ulidDePrueba(9),
+      cliente_nombre: 'Público General', lista_precio_id: null, etiqueta: 'Pedido pendiente',
+      creada_en: '2026-12-03T10:00:00Z',
+      items: [{ variante_id: 5, presentacion_id: null, cantidad: '2', etiqueta: 'Producto' }],
+    };
+    Object.assign(api, { listarSuspendidas: () => of([fila]) });
+    vi.mocked(api.cotizar).mockReturnValue(of({ items: [], subtotal: '123.00', impuesto: '0.00' }));
+    actual.establecer({
+      permisos: ['ventas.crear', 'ventas.suspender'],
+      usuario: { id: 1 },
+      modulos_activos: [],
+    } as unknown as Sesion);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const boton = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Suspendidas'));
+    expect(boton).toBeDefined();
+    boton?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const panel = document.querySelector('[role="dialog"]');
+    expect(panel?.textContent).toContain('Pedido pendiente');
+    expect(panel?.textContent).toContain('$123.00');
   });
 });

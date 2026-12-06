@@ -51,6 +51,8 @@ use App\Modules\Tpv\Models\CajaConsolidado;
 use App\Modules\Tpv\Models\CajaSesion;
 use App\Modules\Tpv\Models\CajaSesionSaldo;
 use App\Modules\Tpv\Models\Venta;
+use App\Modules\Tpv\Models\VentaSuspendida;
+use App\Modules\Tpv\Models\VentaSuspendidaLinea;
 use App\Modules\UnidadesMedida\Models\UnidadMedida;
 use App\Modules\VentasPlazos\Models\PlanPagoCliente;
 
@@ -179,6 +181,8 @@ return [
         Cliente::class,
         PlanPagoCliente::class,
         Venta::class,
+        VentaSuspendida::class,
+        VentaSuspendidaLinea::class,
         CajaSesion::class,
         CajaConsolidado::class,
         CajaSesionSaldo::class,

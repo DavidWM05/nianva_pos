@@ -36,6 +36,8 @@ use App\Modules\Tpv\Dtos\LineaVentaDto;
 use App\Modules\Tpv\Dtos\PagoDto;
 use App\Modules\Tpv\Exceptions\VentaTotalNegativoException;
 use App\Modules\Tpv\Models\Venta;
+use App\Modules\Tpv\Exceptions\VentaSuspendidaNoDisponibleException;
+use App\Modules\Tpv\Models\VentaSuspendida;
 use App\Modules\Tpv\Services\VentaService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -139,8 +141,17 @@ class RegistrarVenta
             $autorizacion,
             $terminal,
         ) {
-            ExigirClienteActivo::ejecutar($tenantId, $clienteId);
             $caja = CajaDeTerminal::bloquearAbierta($usuario, $terminal);
+            $suspendida = null;
+            if ($dto->ventaSuspendidaUlid !== null) {
+                $suspendida = VentaSuspendida::query()
+                    ->where('tenant_id', $tenantId)
+                    ->where('sucursal_id', $usuario->getAttribute('sucursal_id'))
+                    ->where('ulid', $dto->ventaSuspendidaUlid)
+                    ->lockForUpdate()
+                    ->first() ?? throw new VentaSuspendidaNoDisponibleException;
+            }
+            ExigirClienteActivo::ejecutar($tenantId, $clienteId);
             // Después del bloqueo de la caja: en MySQL (REPEATABLE READ) la primera lectura simple
             // fija la foto de la transacción, y antes del bloqueo dejaría viejo el saldo de la caja.
             ReglasVariante::exigirActivas($tenantId, array_column($items, 'variante_id'));
@@ -206,6 +217,8 @@ class RegistrarVenta
             if ($montoNC > 0 && $notaCredito !== null) {
                 $this->notaCreditoService->usarEnVentaConNota($notaCredito, $venta->id, $montoNC);
             }
+
+            $suspendida?->delete();
 
             return $venta;
         });

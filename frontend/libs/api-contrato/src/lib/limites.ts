@@ -1902,6 +1902,9 @@ export const LIMITES = {
           }
         }
       },
+      "venta_suspendida_id": {
+        "requerido": false
+      },
       "pagos": {
         "requerido": true,
         "elemento": {
@@ -1970,6 +1973,37 @@ export const LIMITES = {
       "motivo": {
         "requerido": true,
         "maxLength": 255
+      }
+    }
+  },
+  "/ventas/suspendidas": {
+    "post": {
+      "cliente_id": {
+        "requerido": false
+      },
+      "lista_precio_id": {
+        "requerido": false
+      },
+      "etiqueta": {
+        "requerido": false,
+        "maxLength": 120
+      },
+      "items": {
+        "requerido": true,
+        "elemento": {
+          "variante_id": {
+            "requerido": true
+          },
+          "presentacion_id": {
+            "requerido": false
+          },
+          "cantidad": {
+            "requerido": true,
+            "minimum": 0.001,
+            "maximum": 99999999999.999,
+            "decimales": 3
+          }
+        }
       }
     }
   }

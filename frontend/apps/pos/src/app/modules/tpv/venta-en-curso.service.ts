@@ -22,6 +22,7 @@ export class VentaEnCursoService extends LineasVentaAlmacen {
   private ultimoUsuarioId: number | null = null;
 
   readonly vistaCatalogoElegida = signal<VistaCatalogoVenta | null>(null);
+  readonly suspendidaId = signal<string | null>(null);
   readonly clienteId = signal<string | null>(null);
   readonly listaPrecioId = signal<number | null>(null);
   readonly cuponCodigo = signal('');
@@ -80,6 +81,7 @@ export class VentaEnCursoService extends LineasVentaAlmacen {
   limpiar(): void {
     this.vistaCatalogoElegida.set(null);
     this.reiniciar();
+    this.suspendidaId.set(null);
     this.clienteId.set(null);
     this.listaPrecioId.set(null);
     this.cuponCodigo.set('');

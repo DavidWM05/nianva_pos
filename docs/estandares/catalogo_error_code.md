@@ -122,5 +122,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `unidad_medida_inactiva` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadMedidaInactivaException` | UnidadesMedida | — |
 | `unidad_pieza_no_existe` | 409 | `App\Modules\Inventario\Exceptions\UnidadPiezaNoExisteException` | Inventario | variante_id |
 | `variante_inactiva` | 422 | `App\Modules\Inventario\Exceptions\VarianteInactivaException` | Inventario | — |
+| `venta_suspendida_no_disponible` | 422 | `App\Modules\Tpv\Exceptions\VentaSuspendidaNoDisponibleException` | Tpv | — |
 | `venta_total_negativo` | 422 | `App\Modules\Tpv\Exceptions\VentaTotalNegativoException` | Tpv | subtotal, descuento_manual, descuento_cupon |
 | `venta_ya_anulada` | 422 | `App\Modules\Tpv\Exceptions\VentaYaAnuladaException` | Tpv | venta_id |
+| `ventas_suspendidas_tope` | 422 | `App\Modules\Tpv\Exceptions\VentasSuspendidasTopeException` | Tpv | — |

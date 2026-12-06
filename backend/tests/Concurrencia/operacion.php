@@ -16,6 +16,8 @@ use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Tpv\Dtos\CrearVentaDto;
 use App\Modules\Tpv\Dtos\LineaVentaDto;
 use App\Modules\Tpv\Dtos\PagoDto;
+use App\Modules\Tpv\Exceptions\VentaSuspendidaNoDisponibleException;
+use App\Modules\Tpv\Models\VentaSuspendida;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
@@ -103,8 +105,9 @@ try {
         descuentoManual: 0.0,
         giftCardCodigo: null,
         notaCreditoId: null,
+        ventaSuspendidaUlid: isset($datos['suspendida']) ? (string) VentaSuspendida::query()->findOrFail($datos['suspendida'])->getAttribute('ulid') : null,
     ), $usuario, terminal: Terminal::sinTenant()->findOrFail($datos['terminal']));
     $emitir(['resultado' => 'venta', 'venta_id' => $venta->id]);
-} catch (StockInsuficienteException $excepcion) {
+} catch (StockInsuficienteException|VentaSuspendidaNoDisponibleException $excepcion) {
     $emitir(['resultado' => $excepcion->errorCode()]);
 }

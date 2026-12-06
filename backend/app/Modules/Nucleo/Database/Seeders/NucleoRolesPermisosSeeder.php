@@ -41,7 +41,7 @@ class NucleoRolesPermisosSeeder extends Seeder
         'inventario' => ['ver', 'crear', 'editar', 'eliminar'],
         'compras' => ['ver', 'crear'],
         'clientes' => ['ver', 'crear', 'editar', 'eliminar'],
-        'ventas' => ['ver', 'crear', 'anular', 'autorizar_descuento'],
+        'ventas' => ['ver', 'crear', 'anular', 'autorizar_descuento', 'suspender'],
         'caja' => ['ver', 'abrir', 'cerrar', 'cerrar_remota'],
         'apartados' => ['ver', 'crear', 'abonar', 'cancelar'],
         'devoluciones' => ['ver', 'crear'],
@@ -77,7 +77,7 @@ class NucleoRolesPermisosSeeder extends Seeder
      * @var list<string>
      */
     private const PERMISOS_VENDEDOR = [
-        'ventas.ver', 'ventas.crear',
+        'ventas.ver', 'ventas.crear', 'ventas.suspender',
         'caja.ver', 'caja.abrir', 'caja.cerrar',
         'apartados.ver', 'apartados.crear', 'apartados.abonar',
         'devoluciones.ver', 'devoluciones.crear',
