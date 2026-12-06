@@ -46,6 +46,18 @@ describe('impresoDeVenta', () => {
     pie: { mensaje_ticket: 'Gracias por su compra' },
   } as unknown as ImpresoVentaResource;
 
+  it('incluye el importe a crédito, su saldo y vencimiento publicados por el servidor', () => {
+    const financiada = { ...venta, credito: {
+      monto_credito: '90.00', saldo_pendiente: '80.00', fecha_vencimiento: '2026-12-20',
+    } };
+    const impreso = impresoDeVenta(financiada);
+    expect(impreso.totales).toEqual(expect.arrayContaining([
+      expect.objectContaining({ etiqueta: 'A crédito', importe: '90.00' }),
+      expect.objectContaining({ etiqueta: 'Saldo pendiente', importe: '80.00' }),
+    ]));
+    expect(impreso.pie).toContain('Vencimiento: 20/12/2026');
+  });
+
   it('el encabezado es el del documento y no lleva el logo (recurso de red)', () => {
     const impreso = impresoDeVenta(venta);
 

@@ -85,11 +85,33 @@ export class ClienteFormComponent implements OnChanges {
         type: 'textarea',
         defaultValue: this.valorInicial?.direccion ?? '',
       },
+      {
+        name: 'limite_credito',
+        label: 'Límite de crédito',
+        type: 'number',
+        defaultValue: this.valorInicial?.limite_credito == null ? null : Number(this.valorInicial.limite_credito),
+        limite: LIMITES.limite_credito,
+      },
+      {
+        name: 'dias_credito',
+        label: 'Días de crédito (30 si se deja vacío)',
+        type: 'number',
+        defaultValue: this.valorInicial?.dias_credito ?? null,
+        limite: LIMITES.dias_credito,
+      },
     ];
   }
 
   onSubmit(value: Record<string, unknown>): void {
+    const limite = value['limite_credito'];
+    const dias = value['dias_credito'];
     this.guardar.emit({
+      ...(limite != null && limite !== '' || this.valorInicial?.limite_credito != null
+        ? { limite_credito: limite == null || limite === '' ? null : Number(limite) }
+        : {}),
+      ...(dias != null && dias !== '' || this.valorInicial?.dias_credito != null
+        ? { dias_credito: dias == null || dias === '' ? null : Number(dias) }
+        : {}),
       nombre: String(value['nombre'] ?? ''),
       documento_fiscal: value['documento_fiscal'] as string | null,
       telefono: value['telefono'] as string | null,

@@ -14,6 +14,8 @@ export interface Cliente {
   /** "Publico General" -- ver ClienteController::rechazarSiEsSistema(). No editable/desactivable. */
   es_sistema: boolean;
   fecha_registro: string;
+  limite_credito?: string | null;
+  dias_credito?: number | null;
 }
 
 export interface ClientesPermisos {

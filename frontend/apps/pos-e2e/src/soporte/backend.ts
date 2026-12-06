@@ -201,3 +201,23 @@ export function rolConUsuarioAsignado(base: string, nombreRol: string, correo: s
         ?? App\\Modules\\Nucleo\\Models\\Rol::factory()->create(['tenant_id' => $base->tenant_id, 'nombre' => ${JSON.stringify(nombreRol)}]);    ${usuario(correo)}->roles()->syncWithoutDetaching([$rol->id]);
   `);
 }
+
+/** Prepara identidades de caja y un comprador para la doble autorización de una venta. */
+export function prepararCreditoE2e(cajero: string, supervisor: string, cliente: string): void {
+  enBackend(String.raw`
+    $cajero = ${usuario(cajero)};
+    $supervisor = ${usuario(supervisor)};
+    $rol = App\Modules\Nucleo\Models\Rol::firstOrCreate(['tenant_id' => $cajero->tenant_id, 'nombre' => 'Crédito E2E']);
+    $rol->permisos()->sync(App\Modules\Nucleo\Models\Permiso::whereIn('nombre', [
+        'ventas.credito', 'ventas.autorizar_descuento', 'supervisor.autorizar', 'cuentas_cobrar.ver',
+    ])->pluck('id'));
+    $cajero->roles()->syncWithoutDetaching([$rol->id]);
+    $supervisor->roles()->syncWithoutDetaching([$rol->id]);
+    $configuracion = App\Modules\Configuracion\Models\ConfiguracionTenant::withoutGlobalScopes()
+        ->where('tenant_id', $cajero->tenant_id)->firstOrFail();
+    $configuracion->update(['margen_descuento_supervisor' => '5.00']);
+    App\Modules\Crm\Models\Cliente::withoutGlobalScopes()->firstOrCreate([
+        'tenant_id' => $cajero->tenant_id, 'nombre' => ${JSON.stringify(cliente)},
+    ], ['activo' => true, 'limite_credito' => '20.00', 'dias_credito' => 7]);
+  `);
+}

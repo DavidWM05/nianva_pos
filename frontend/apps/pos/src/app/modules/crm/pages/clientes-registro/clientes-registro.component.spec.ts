@@ -1,3 +1,5 @@
+import { CuentaCobrarService } from '@nianva/domain-cuentas-cobrar';
+import { SesionActualService, type Sesion } from '@nianva/domain-sesion';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -61,6 +63,26 @@ function crearCrmAvanzadoServiceMock() {
 }
 
 describe('ClientesRegistroComponent', () => {
+  it('muestra límite, plazo y disponible del cliente, y permite capturar límite y días al editar', async () => {
+    TestBed.configureTestingModule({ providers: [{
+      provide: CuentaCobrarService,
+      useValue: { creditoCliente: () => of({ credito_disponible: '50.00', tiene_cuentas_vencidas: false }) },
+    }] });
+    await crearComponenteDetalle({ ...cliente, limite_credito: '120.00', dias_credito: 7 });
+    TestBed.inject(SesionActualService).establecer({
+      usuario: { id: 1 }, permisos: ['ventas.credito'], modulos_activos: ['cxc'],
+    } as unknown as Sesion);
+    fixture.detectChanges();
+    const vista = fixture.nativeElement as HTMLElement;
+    expect(vista.textContent).toContain('Límite de crédito');
+    expect(vista.textContent).toContain('$120.00');
+    expect(vista.textContent).toContain('$50.00');
+    [...vista.querySelectorAll('button')].find((boton) => boton.textContent?.trim() === 'Editar')?.click();
+    fixture.detectChanges();
+    expect([...vista.querySelectorAll('input[type="number"]')].map((input) => (input as HTMLInputElement).value))
+      .toEqual(expect.arrayContaining(['120', '7']));
+  });
+
   let fixture: ComponentFixture<ClientesRegistroComponent>;
   let clienteService: {
     crear: ReturnType<typeof vi.fn>;

@@ -1,3 +1,5 @@
+import { ClienteService } from '@nianva/domain-crm';
+import { CuentaCobrarService } from '@nianva/domain-cuentas-cobrar';
 import { HttpErrorResponse } from '@angular/common/http';
 import { type Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -265,6 +267,42 @@ describe('IVA, saldo de gift card y objetivo de efectivo', () => {
       pagos: [],
       gift_card_codigo: 'GC-PRUEBA',
       nota_credito_id: '01J00000000000000000000103',
+    }), expect.any(String), undefined);
+  });
+  it('muestra crédito disponible al cliente y cobra solo el anticipo elegido', async () => {
+    TestBed.configureTestingModule({ providers: [
+      { provide: ClienteService, useValue: { obtener: () => of({
+        cliente: { id: '01J00000000000000000000104', limite_credito: '120.00', dias_credito: 7, es_sistema: false },
+      }) } },
+      { provide: CuentaCobrarService, useValue: { creditoCliente: () => of({
+        credito_disponible: '120.00', tiene_cuentas_vencidas: false,
+      }) } },
+    ] });
+    const vista = await abrirCobro();
+    vista.sesionActual.establecer({
+      ...sesionGiftCard(true),
+      modulos_activos: ['cxc', 'gift_cards'],
+      permisos: ['gift_cards.consultar_saldo', 'ventas.credito', 'clientes.ver'],
+    });
+    await vista.refrescar();
+    const credito = [...(vista.dialogo()?.querySelectorAll('button') ?? [])].find((boton) => boton.textContent?.trim() === 'A crédito');
+    expect(credito).toBeDefined();
+    credito?.click();
+    await vista.refrescar();
+    expect(vista.dialogo()?.textContent).toContain('Crédito disponible: $120.00');
+    expect(vista.dialogo()?.textContent).toContain('Vence en 7 días');
+
+    const anticipo = vista.dialogo()?.querySelector<HTMLInputElement>('input[placeholder="Anticipo"]');
+    expect(anticipo).toBeTruthy();
+    anticipo!.value = '30';
+    anticipo!.dispatchEvent(new Event('input', { bubbles: true }));
+    vista.lineas.actualizarMetodoPago(0, 1);
+    await vista.refrescar();
+    expect(vista.venta['montoObjetivoPago']()).toBe(30);
+    vista.venta.registrarVenta();
+    expect(vista.registrar).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      pagos: [expect.objectContaining({ metodo_pago_id: 1, monto: 30 })],
+      monto_credito: 70,
     }), expect.any(String), undefined);
   });
 });

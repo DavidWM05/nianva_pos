@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef, MatDialogState } from '@angular/material/dialog';
 import { FormActionsComponent, PantallaService } from '@nianva/ui-layout';
 
 import { claseOverlay, TamanoOverlay } from '../overlay.types';
@@ -80,11 +80,14 @@ export class ModalComponent {
   }
 
   private abrir(): void {
-    if (this.dialogRef) {
+    // TPV-A4b: un diálogo que aún se cierra no cuenta como abierto; si el modal vuelve a ser
+    // visible en ese momento (una segunda autorización en seguida), se abre uno nuevo.
+    if (this.dialogRef?.getState() === MatDialogState.OPEN) {
       return;
     }
 
-    this.dialogRef = this.dialog.open(this.plantilla(), {
+    this.cerrandoPorUsuario = false;
+    const ref = this.dialog.open(this.plantilla(), {
       ariaLabel: this.titulo() || 'Diálogo',
       autoFocus: 'first-tabbable',
       maxWidth: '100vw',
@@ -92,7 +95,13 @@ export class ModalComponent {
       restoreFocus: true,
     });
 
-    this.dialogRef.afterClosed().subscribe(() => {
+    this.dialogRef = ref;
+
+    ref.afterClosed().subscribe(() => {
+      // Si ya se abrió otro diálogo, el cierre de este no cambia la visibilidad ni avisa.
+      if (this.dialogRef !== ref) {
+        return;
+      }
       const emitirCerrado = !this.cerrandoPorUsuario;
       this.dialogRef = null;
       this.cerrandoPorUsuario = false;

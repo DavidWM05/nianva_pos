@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Tpv\Http\Controllers;
 
+use App\Aplicacion\CuentasCobrar\ObtenerCreditoDeVenta;
 use App\Http\Controllers\Controller;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Support\SucursalOperacion;
@@ -15,11 +16,14 @@ use Illuminate\Http\Request;
 
 final class ImpresosTpvController extends Controller
 {
-    public function venta(Request $request, Venta $venta): ImpresoVentaResource
+    public function venta(Request $request, Venta $venta, ObtenerCreditoDeVenta $credito): ImpresoVentaResource
     {
         $this->autorizarSucursal($request, (int) $venta->getAttribute('sucursal_id'));
 
-        return new ImpresoVentaResource($venta->load(['sucursal', 'usuario', 'detalles.variante.producto', 'detalles.variante.valoresAtributo.valor.atributo', 'pagos.metodoPago']));
+        return new ImpresoVentaResource(
+            $venta->load(['sucursal', 'usuario', 'detalles.variante.producto', 'detalles.variante.valoresAtributo.valor.atributo', 'pagos.metodoPago']),
+            $credito->ejecutar($venta),
+        );
     }
 
     public function corte(Request $request, CajaSesion $cajaSesion): ImpresoCorteResource

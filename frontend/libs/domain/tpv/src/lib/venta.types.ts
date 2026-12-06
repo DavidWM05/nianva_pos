@@ -128,6 +128,7 @@ export interface ReporteVentasFiltros {
 
 export interface VentaFormPayload {
   venta_suspendida_id?: string;
+  monto_credito?: number;
   lista_precio_id?: number | null;
   /** DAT-08: ulid del cliente. En Básico el servidor asigna Público General. */
   cliente_id?: string;

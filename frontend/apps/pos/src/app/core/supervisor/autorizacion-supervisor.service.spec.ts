@@ -107,4 +107,26 @@ describe('AutorizacionSupervisorService.ejecutar', () => {
     ).rejects.toBeInstanceOf(HttpErrorResponse);
     expect(servicio.pendiente()).toBeNull();
   });
+  it('pide descuento y crédito en secuencia y reintenta con ambos tokens y la misma llave', async () => {
+    const intento = new IntentoOperacion();
+    const venta: SolicitudSupervisor = { accion: 'ventas.descuento', datos: { monto_credito: 90 }, descripcion: 'Aplicar descuento' };
+    const requiere = (accion: string) => () => throwError(() => new HttpErrorResponse({
+      status: 403, error: { error_code: 'supervisor_requerido', message: 'Autorización requerida', accion },
+    }));
+    const resultado = firstValueFrom(servicio.ejecutar(intento, venta, operacion(
+      requiere('ventas.descuento'), requiere('ventas.credito_excedido'),
+    ))).catch((error: unknown) => error);
+
+    expect(servicio.pendiente()?.solicitud.accion).toBe('ventas.descuento');
+    servicio.pendiente()?.resolver('token-D');
+    expect(servicio.pendiente()?.solicitud.accion).toBe('ventas.credito_excedido');
+    servicio.pendiente()?.resolver('token-C');
+
+    await expect(resultado).resolves.toBe('ok');
+    expect(llamadas).toEqual([
+      { llave: llamadas[0].llave, token: undefined },
+      { llave: llamadas[0].llave, token: 'token-D' },
+      { llave: llamadas[0].llave, token: 'token-D, token-C' },
+    ]);
+  });
 });

@@ -1,4 +1,5 @@
 import type { ImpresoAbonoResource, ImpresoCorteResource, ImpresoVentaResource } from '@nianva/api-contrato';
+import { fechaSolo } from '@nianva/ui-format';
 import type { EncabezadoImpreso, Impreso, PagoImpreso, RenglonImpreso } from '@nianva/ui-print';
 
 /**
@@ -13,7 +14,9 @@ type EncabezadoDelServidor = ImpresoVentaResource['encabezado'];
 type PagoDelServidor = ImpresoVentaResource['pagos'][number];
 
 export function impresoDeVenta(venta: ImpresoVentaResource): Impreso {
-  const { totales } = venta;
+  const { totales, credito } = venta;
+  const vencimiento = credito?.fecha_vencimiento ? fechaSolo(credito.fecha_vencimiento) : null;
+  const pie = [vencimiento ? 'Vencimiento: ' + vencimiento : null, venta.pie.mensaje_ticket].filter(Boolean).join(' · ');
 
   return {
     titulo: 'Ticket de venta',
@@ -35,9 +38,13 @@ export function impresoDeVenta(venta: ImpresoVentaResource): Impreso {
       ...renglonSiNoEsCero('Descuento', totales.descuento_manual),
       ...renglonSiNoEsCero('Abono previo', totales.abono_previo),
       { etiqueta: 'Total', importe: totales.total, destacado: true },
+      ...(credito ? [
+        { etiqueta: 'A crédito', importe: credito.monto_credito, destacado: false },
+        { etiqueta: 'Saldo pendiente', importe: credito.saldo_pendiente, destacado: false },
+      ] : []),
     ],
     pagos: venta.pagos.map(pago),
-    pie: venta.pie.mensaje_ticket,
+    pie: pie || null,
   };
 }
 

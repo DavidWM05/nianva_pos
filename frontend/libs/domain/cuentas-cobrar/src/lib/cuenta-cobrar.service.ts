@@ -39,6 +39,12 @@ export interface RegistrarAbonoRespuesta {
 export class CuentaCobrarService {
   private readonly http = inject(HttpClient);
 
+  creditoCliente(clienteId: string) {
+    return this.http.get<RespuestaDe<'/cuentas-cobrar/clientes/{cliente}/credito', 'get'>>(
+      urlApi('/cuentas-cobrar/clientes/' + clienteId + '/credito'),
+    ).pipe(map(({ data }) => data));
+  }
+
   listar(evento: ConsultaCuentasCobrar, busqueda: string): Observable<CuentasCobrarPagina> {
     const rows = evento.rows || 25;
     const page = Math.floor(evento.first / rows) + 1;
