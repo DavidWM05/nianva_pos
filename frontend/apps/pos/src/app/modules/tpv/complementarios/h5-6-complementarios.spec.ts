@@ -1,3 +1,4 @@
+import { PrecioEscalonService } from '@nianva/domain-precios';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -79,6 +80,25 @@ describe('Consulta de precio H5-6', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Existencia');
+  });
+
+  it('muestra los escalones de la variante en la consulta de precio', async () => {
+    TestBed.overrideProvider(SesionActualService, {
+      useValue: {
+        sesion: signal({ permisos: ['reglas_precio.ver'] }),
+        concedida: () => true,
+      },
+    });
+    TestBed.overrideProvider(PrecioEscalonService, {
+      useValue: { listar: () => of([{ cantidad_minima: '12.000', precio: '8.50' }]) },
+    });
+    const { fixture } = await crearConsulta();
+    fixture.componentInstance.onProducto(1);
+    fixture.componentInstance.onVariante(2);
+    fixture.componentInstance.visible.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Desde 12: $8.50');
   });
 
   it('proyecta las acciones como hijo directo del modal', async () => {

@@ -61,6 +61,9 @@ import { FormatoImpreso, Impreso } from '../impreso.types';
                       @if (celda.detalle) {
                         <br />{{ celda.detalle | dinero }}
                       }
+                      @if (celda.anotacion; as anotacion) {
+                        <br />{{ anotacion.etiqueta }} {{ anotacion.cantidad | cantidad }}
+                      }
                     </td>
                   }
                 }

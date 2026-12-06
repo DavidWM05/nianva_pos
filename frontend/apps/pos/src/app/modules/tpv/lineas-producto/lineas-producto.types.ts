@@ -16,6 +16,7 @@ export interface LineaProductoEnCarrito {
    */
   stockDisponible?: number;
   /** Se llenan tras cotizar() -- undefined mientras la cotizacion esta en curso. */
+  mayoreo_desde?: string | null;
   precio_unitario?: string | number;
   descuento_aplicado?: string | number;
   subtotal?: string | number;

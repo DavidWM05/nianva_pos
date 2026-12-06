@@ -115,6 +115,7 @@ export class LineasVentaAlmacen {
           actuales.map((linea, i) => ({
             ...linea,
             precio_unitario: cotizacion.items[i]?.precio_unitario,
+            mayoreo_desde: cotizacion.items[i]?.mayoreo_desde,
             descuento_aplicado: cotizacion.items[i]?.descuento_aplicado,
             subtotal: cotizacion.items[i]?.subtotal,
           })),

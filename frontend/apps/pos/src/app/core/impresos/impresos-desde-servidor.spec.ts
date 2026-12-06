@@ -80,6 +80,13 @@ describe('impresoDeVenta', () => {
     ]);
   });
 
+  it('conserva el umbral aplicado bajo la línea del ticket', () => {
+    const conMayoreo = { ...venta, lineas: [{ ...venta.lineas[0], mayoreo_desde: '12.000' }] };
+    expect(impresoDeVenta(conMayoreo).tabla?.filas[0][0]).toMatchObject({
+      anotacion: { etiqueta: 'Mayoreo desde', cantidad: '12.000' },
+    });
+  });
+
   it('los totales son los del servidor: solo los descuentos que hubo y el total destacado', () => {
     expect(impresoDeVenta(venta).totales).toEqual([
       { etiqueta: 'Descuento de cupón', importe: '10.00', destacado: false },

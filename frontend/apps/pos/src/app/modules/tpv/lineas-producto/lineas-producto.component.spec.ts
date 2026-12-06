@@ -73,6 +73,18 @@ describe('LineasProductoComponent', () => {
     expect(emitido).toEqual({ items: [], subtotal: 0 });
   });
 
+  it('muestra el umbral de mayoreo y el precio publicados por la cotización', async () => {
+    await crearComponente();
+    ventaService.cotizar.mockReturnValue(of({
+      items: [{ variante_id: 5, cantidad: '2.000', precio_unitario: '85.00', mayoreo_desde: '2.000', descuento_aplicado: '0.00', subtotal: '170.00' }],
+      subtotal: '170.00',
+    }));
+    agregarLineaDeEjemplo();
+
+    expect(fixture.nativeElement.textContent).toContain('Mayoreo desde 2');
+    expect(fixture.nativeElement.textContent).toContain('$85.00');
+  });
+
   it('reiniciar() limpia el carrito', async () => {
     await crearComponente();
     agregarLineaDeEjemplo();
