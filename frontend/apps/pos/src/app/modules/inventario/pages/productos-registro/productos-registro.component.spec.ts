@@ -138,7 +138,7 @@ describe('ProductosRegistroComponent', () => {
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
 
     expect(texto).toContain('entrada');
-    expect(texto).toContain('compra');
+    expect(texto).toContain('Compra');
   });
 
   it('el tab de Auditoría no renderiza nucleo-audit-log-viewer hasta que el bloque @defer se activa', async () => {

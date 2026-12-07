@@ -1,0 +1,47 @@
+<ui-page-header clave="conteos-inventario">
+  @if (puedeCrear()) {
+    <ui-btn-crear acciones objeto="conteo" [ruta]="['nuevo']" />
+  }
+</ui-page-header>
+
+<ui-page [estado]="fallo() ? 'error' : 'listo'" forma="listado" (reintentar)="cargar()">
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="puedeFiltrarSucursal() ? 3 : 2"
+    (limpiar)="limpiar()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por folio"
+      placeholder="Buscar por folio"
+      [valor]="busqueda()"
+      (cambio)="buscar($event)"
+    />
+    <ui-filtro-seleccion etiqueta="Estado" [opciones]="estados" [valor]="filtros().filtro_estado ?? ''" (cambio)="cambiarEstado($event)" />
+    @if (puedeFiltrarSucursal()) {
+      <ui-filtro-busqueda secundario etiqueta="Sucursal" placeholder="ID de sucursal"
+        [valor]="filtros().filtro_sucursal_id ?? ''" (cambio)="cambiarSucursal($event)" />
+    }
+    <ui-filtro-rango
+      secundario
+      tipo="fecha"
+      etiqueta="Fecha"
+      [desde]="filtros().filtro_fecha_desde ?? null"
+      [hasta]="filtros().filtro_fecha_hasta ?? null"
+      (cambio)="cambiarFechas($event)"
+    />
+    <ui-filtro-orden secundario [opciones]="ordenes" [valor]="fichaOrden()" (cambio)="cambiarOrden($event)" />
+  </ui-filter-bar>
+
+  <ui-tabla
+    [columnas]="columnas"
+    [filas]="filas()"
+    [meta]="meta()"
+    [cargando]="cargando()"
+    [mostrarOrdenTarjetas]="false"
+    mensajeVacio="No hay conteos que coincidan con la búsqueda."
+    (cambio)="alCambiar($event)"
+    (accion)="ejecutar($event)"
+  />
+</ui-page>

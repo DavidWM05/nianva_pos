@@ -3432,6 +3432,51 @@
                 }
             }
         },
+        "/inventario/conteos/{conteo}/revision": {
+            "get": {
+                "operationId": "conteoInventario.revision",
+                "tags": [
+                    "ConteoInventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "conteo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The conteo ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RevisionConteoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/RevisionConteoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/inventario/conteos/{conteo}/lineas": {
             "put": {
                 "operationId": "conteoInventario.capturar",
@@ -26008,6 +26053,49 @@
                     "valor_neto"
                 ],
                 "title": "ResumenConteoResource"
+            },
+            "RevisionConteoLineaResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "cantidad_diferencia": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "valor": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    }
+                },
+                "required": [
+                    "id",
+                    "cantidad_diferencia",
+                    "valor"
+                ],
+                "title": "RevisionConteoLineaResource"
+            },
+            "RevisionConteoResource": {
+                "type": "object",
+                "properties": {
+                    "productos_no_contados": {
+                        "type": "integer"
+                    },
+                    "lineas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RevisionConteoLineaResource"
+                        }
+                    },
+                    "resumen": {
+                        "$ref": "#/components/schemas/ResumenConteoResource"
+                    }
+                },
+                "required": [
+                    "productos_no_contados"
+                ],
+                "title": "RevisionConteoResource"
             },
             "RolResource": {
                 "type": "object",

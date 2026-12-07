@@ -120,7 +120,7 @@ test('inventario productos: crear variante, registrar compra y consultar su kard
   await expect(
     page
       .locator('nucleo-kardex-list')
-      .getByRole('cell', { name: 'compra', exact: true }),
+      .getByRole('cell', { name: 'Compra', exact: true }),
   ).toBeVisible();
   await expect(
     page

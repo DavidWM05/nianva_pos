@@ -57,8 +57,8 @@ describe('KardexListComponent', () => {
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(texto).toContain('salida');
     expect(texto).toContain('entrada');
-    expect(texto).toContain('venta');
-    expect(texto).toContain('compra');
+    expect(texto).toContain('Venta');
+    expect(texto).toContain('Compra');
     expect(texto).toContain('7');
     expect(texto).toContain('10');
   });

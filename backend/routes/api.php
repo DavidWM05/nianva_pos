@@ -266,6 +266,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/', [ConteoInventarioController::class, 'index'])->middleware('permiso:inventario.ver');
             Route::post('/', [ConteoInventarioController::class, 'store'])->middleware('permiso:inventario.contar');
             Route::get('/{conteo}', [ConteoInventarioController::class, 'show'])->middleware('permiso:inventario.ver');
+            Route::get('/{conteo}/revision', [ConteoInventarioController::class, 'revision'])->middleware('permiso:inventario.ver');
             Route::put('/{conteo}/lineas', [ConteoInventarioController::class, 'capturar'])->middleware('permiso:inventario.contar');
             Route::post('/{conteo}/no-contados-a-cero', [ConteoInventarioController::class, 'noContadosACero'])->middleware('permiso:inventario.contar');
             Route::post('/{conteo}/aplicar', [ConteoInventarioController::class, 'aplicar'])

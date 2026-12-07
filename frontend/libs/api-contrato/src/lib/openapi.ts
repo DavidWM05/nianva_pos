@@ -613,6 +613,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventario/conteos/{conteo}/revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["conteoInventario.revision"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inventario/conteos/{conteo}/lineas": {
         parameters: {
             query?: never;
@@ -4823,6 +4839,18 @@ export interface components {
             valor_faltante: string;
             valor_neto: string;
         };
+        /** RevisionConteoLineaResource */
+        RevisionConteoLineaResource: {
+            id: string;
+            cantidad_diferencia: string;
+            valor: string;
+        };
+        /** RevisionConteoResource */
+        RevisionConteoResource: {
+            productos_no_contados: number;
+            lineas?: components["schemas"]["RevisionConteoLineaResource"][];
+            resumen?: components["schemas"]["ResumenConteoResource"];
+        };
         /** RolResource */
         RolResource: {
             id: number;
@@ -5310,6 +5338,8 @@ export type RegistrarPagoPrestamoRequest = components['schemas']['RegistrarPagoP
 export type RegistrarPagoRequest = components['schemas']['RegistrarPagoRequest'];
 export type ReglaPrecioResource = components['schemas']['ReglaPrecioResource'];
 export type ResumenConteoResource = components['schemas']['ResumenConteoResource'];
+export type RevisionConteoLineaResource = components['schemas']['RevisionConteoLineaResource'];
+export type RevisionConteoResource = components['schemas']['RevisionConteoResource'];
 export type RolResource = components['schemas']['RolResource'];
 export type SerieInicioResource = components['schemas']['SerieInicioResource'];
 export type SesionResource = components['schemas']['SesionResource'];
@@ -6932,6 +6962,33 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ConteoInventarioResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "conteoInventario.revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The conteo ulid */
+                conteo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `RevisionConteoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RevisionConteoResource"];
                     };
                 };
             };

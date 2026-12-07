@@ -15,6 +15,7 @@ interface RutaFuente {
 const RUTA_APP = resolve(process.cwd(), 'apps/pos/src/app/app.routes.ts');
 
 const EXCEPCIONES: Record<string, string> = {
+  'inventario/conteos': 'captura operativa con formularios independientes para escaneo, líneas y aplicación',
   'tpv/venta': 'el TPV tiene su propia ronda de diseño; no es un registro UI-20',
   login: 'autenticación',
   'two-factor/verify': 'autenticación',

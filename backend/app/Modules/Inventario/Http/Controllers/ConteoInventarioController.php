@@ -9,10 +9,12 @@ use App\Aplicacion\Inventario\CancelarConteo;
 use App\Aplicacion\Inventario\CapturarLineasConteo;
 use App\Aplicacion\Inventario\ConsultarConteo;
 use App\Aplicacion\Inventario\CrearConteo;
+use App\Aplicacion\Inventario\RevisarConteo;
 use App\Http\Controllers\Controller;
 use App\Modules\Inventario\Http\Requests\CapturarConteoRequest;
 use App\Modules\Inventario\Http\Requests\CrearConteoRequest;
 use App\Modules\Inventario\Http\Resources\ConteoInventarioResource;
+use App\Modules\Inventario\Http\Resources\RevisionConteoResource;
 use App\Modules\Inventario\Models\ConteoInventario;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Support\Listado;
@@ -59,6 +61,11 @@ final class ConteoInventarioController extends Controller
     public function show(Request $request, ConteoInventario $conteo, ConsultarConteo $conteos): ConteoInventarioResource
     {
         return new ConteoInventarioResource($conteos->ejecutar($this->usuario($request), $conteo->ulid));
+    }
+
+    public function revision(Request $request, ConteoInventario $conteo, RevisarConteo $revisar): RevisionConteoResource
+    {
+        return new RevisionConteoResource($revisar->ejecutar($this->usuario($request), $conteo->ulid));
     }
 
     public function capturar(CapturarConteoRequest $request, ConteoInventario $conteo, CapturarLineasConteo $capturar): ConteoInventarioResource
