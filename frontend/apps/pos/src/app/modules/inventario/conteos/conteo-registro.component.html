@@ -1,0 +1,163 @@
+<ui-page-header clave="conteos-inventario" [subtitulo]="id ? conteo()?.folio ?? 'Detalle de conteo' : 'Nuevo conteo'" />
+<ui-page [estado]="estado()" forma="formulario" (reintentar)="cargar()">
+  @if (!id) {
+    <ui-section titulo="Alcance del conteo">
+      <form (ngSubmit)="crear()">
+        <ui-campo #tipo etiqueta="Alcance">
+          <select [id]="tipo.controlId()" name="alcance" [ngModel]="alcance()" (ngModelChange)="alcance.set($event); seleccion.set(null)">
+            <option value="total">Toda la sucursal</option>
+            <option value="categoria">Por categoría</option>
+            <option value="departamento">Por departamento</option>
+            <option value="productos">Productos elegidos</option>
+          </select>
+        </ui-campo>
+        @switch (alcance()) {
+          @case ('categoria') {
+            <nucleo-entidad-selector [buscador]="buscadorCategoria" label="Categoría" (seleccionado)="seleccion.set($event)" />
+          }
+          @case ('departamento') {
+            <nucleo-entidad-selector [buscador]="buscadorDepartamento" label="Departamento" (seleccionado)="seleccion.set($event)" />
+          }
+          @case ('productos') {
+            <nucleo-entidad-selector [buscador]="buscadorProducto" label="Producto" (seleccionado)="incluirProducto($event)" />
+            <ul>
+              @for (producto of productosElegidos(); track producto.id) {
+                <li>{{ producto.nombre }} <button type="button" (click)="quitarProducto(producto.id)">Quitar {{ producto.nombre }}</button></li>
+              }
+            </ul>
+          }
+        }
+        <label><input name="ciego" type="checkbox" [ngModel]="ciego()" (ngModelChange)="ciego.set($event)" /> Conteo ciego</label>
+        <ui-btn-enviar etiqueta="Crear conteo" [enviando]="enviando()" [deshabilitado]="!puedeContar()" />
+      </form>
+    </ui-section>
+  } @else if (conteo(); as documento) {
+    <ui-section titulo="Datos generales">
+      <dl uiDatos>
+        <dt>Estado</dt>
+        <dd>{{ estadoVisible() }}</dd>
+        <dt>Tipo</dt>
+        <dd>{{ documento.ciego ? 'Ciego' : 'Con existencia visible' }}</dd>
+      </dl>
+    </ui-section>
+    @if (documento.estado === 'borrador' && puedeContar()) {
+      <ui-section titulo="Captura rápida">
+        <form (ngSubmit)="escanear()">
+          <ui-campo #escaneo etiqueta="Código de barras">
+            <input name="codigo" [id]="escaneo.controlId()" [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
+          </ui-campo>
+          <ui-btn-enviar etiqueta="Buscar código" [enviando]="resolviendo()" [deshabilitado]="!codigo().trim()" />
+        </form>
+        <nucleo-entidad-selector [buscador]="buscadorProducto" label="Producto" (seleccionado)="elegirProducto($event)" />
+        <form (ngSubmit)="capturar()">
+          <ui-campo #selectorVariante etiqueta="Variante">
+            <select name="variante" [id]="selectorVariante.controlId()" [ngModel]="variante()" (ngModelChange)="elegirVariante($event)">
+              <option [ngValue]="null">Selecciona la variante</option>
+              @for (opcion of variantes(); track opcion.id) {
+                <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+              }
+            </select>
+          </ui-campo>
+          @if (manejaLotes() && variante() !== null) {
+            <ui-campo #selectorLote etiqueta="Lote">
+              <select name="lote" [id]="selectorLote.controlId()" [ngModel]="lote()" (ngModelChange)="lote.set($event)">
+                <option value="">Lote encontrado</option>
+                @for (opcion of lotesDisponibles(); track opcion.id) {
+                  <option [value]="opcion.id">{{ opcion.codigo ?? 'Sin código' }} {{ opcion.fecha_caducidad }}</option>
+                }
+              </select>
+            </ui-campo>
+            @if (!lote()) {
+              <ui-campo #nuevoLote etiqueta="Código del lote encontrado">
+                <input name="codigoLote" [id]="nuevoLote.controlId()" [ngModel]="codigoLote()" (ngModelChange)="codigoLote.set($event)" />
+              </ui-campo>
+              <ui-campo #vence etiqueta="Caducidad">
+                <input name="caducidad" type="date" [id]="vence.controlId()" [ngModel]="caducidad()" (ngModelChange)="caducidad.set($event)" />
+              </ui-campo>
+            }
+          }
+          <ui-campo #piezas etiqueta="Cantidad contada">
+            <input name="cantidad" inputmode="decimal" [id]="piezas.controlId()" [ngModel]="cantidad()" (ngModelChange)="cantidad.set($event)" />
+          </ui-campo>
+          <ui-campo #metodo etiqueta="Modo de captura">
+            <select name="modo" [id]="metodo.controlId()" [ngModel]="modo()" (ngModelChange)="modo.set($event)">
+              <option value="sumar">Sumar</option>
+              <option value="reemplazar">Reemplazar</option>
+            </select>
+          </ui-campo>
+          <ui-btn-enviar etiqueta="Capturar línea" [enviando]="enviando()" [deshabilitado]="datosCaptura() === null || resolviendo()" />
+        </form>
+      </ui-section>
+    }
+
+    <nucleo-record-tabs [tabs]="tabs">
+      <ng-template>
+        @if (documento.lineas?.length) {
+          <ul>
+            @for (linea of documento.lineas; track linea.id) {
+              <li>
+                Variante {{ linea.variante_id }}
+                @if (linea.lote_codigo) { · Lote {{ linea.lote_codigo }} }
+                · Contado {{ linea.contado | cantidad }}
+                @if (linea.existencia_al_capturar !== undefined) {
+                  · Existencia al capturar {{ linea.existencia_al_capturar | cantidad }}
+                  · Diferencia {{ linea.cantidad_diferencia | cantidad }}
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p>Sin líneas capturadas.</p>
+        }
+      </ng-template>
+    </nucleo-record-tabs>
+
+    @if (documento.resumen; as resumen) {
+      <ui-section titulo="Resumen del ajuste">
+        <dl uiDatos>
+          <dt>Sobrante</dt><dd>{{ resumen.cantidad_sobrante | cantidad }} · {{ resumen.valor_sobrante | dinero }}</dd>
+          <dt>Faltante</dt><dd>{{ resumen.cantidad_faltante | cantidad }} · {{ resumen.valor_faltante | dinero }}</dd>
+          <dt>Neto</dt><dd>{{ resumen.cantidad_neta | cantidad }} · {{ resumen.valor_neto | dinero }}</dd>
+        </dl>
+      </ui-section>
+    }
+
+    @if (documento.estado === 'borrador') {
+      <ui-section titulo="Acciones">
+        @if (puedeAplicar()) {
+          <button type="button" (click)="preparar('aplicar')" [disabled]="enviando() || preparando()">Revisar y aplicar</button>
+          <button type="button" (click)="preparar('cancelar')" [disabled]="enviando() || preparando()">Cancelar conteo</button>
+        }
+        @if (puedeContar() && documento.alcance === 'total') {
+          <button type="button" (click)="preparar('no-contados-a-cero')" [disabled]="enviando() || preparando()">Marcar no contados como 0</button>
+        }
+        @if (confirmacion(); as accion) {
+          <form (ngSubmit)="ejecutar()">
+            @switch (accion) {
+              @case ('aplicar') {
+                @if (revision()?.resumen; as resumen) {
+                  <ui-section titulo="Resumen de diferencias">
+                    <ul>
+                      @for (linea of revision()?.lineas; track linea.id; let indice = $index) {
+                        <li>Línea {{ indice + 1 }} · {{ linea.cantidad_diferencia | cantidad }} · {{ linea.valor | dinero }}</li>
+                      }
+                    </ul>
+                    <dl uiDatos>
+                      <dt>Sobrante</dt><dd>{{ resumen.cantidad_sobrante | cantidad }} · {{ resumen.valor_sobrante | dinero }}</dd>
+                      <dt>Faltante</dt><dd>{{ resumen.cantidad_faltante | cantidad }} · {{ resumen.valor_faltante | dinero }}</dd>
+                      <dt>Neto</dt><dd>{{ resumen.cantidad_neta | cantidad }} · {{ resumen.valor_neto | dinero }}</dd>
+                    </dl>
+                  </ui-section>
+                }
+              }
+              @case ('cancelar') { <p>El conteo se cerrará sin ajustar la existencia.</p> }
+              @case ('no-contados-a-cero') { <p>Se capturarán en cero las existencias sin contar de {{ revision()?.productos_no_contados }} productos de esta sucursal.</p> }
+            }
+            <ui-btn-enviar etiqueta="Confirmar" [enviando]="enviando()" />
+            <button type="button" (click)="confirmacion.set(null)" [disabled]="enviando()">Volver</button>
+          </form>
+        }
+      </ui-section>
+    }
+  }
+</ui-page>

@@ -10,3 +10,6 @@ export * from './lib/producto.service';
 export type * from './lib/producto.types';
 export { LoteInventarioListadoService, type FiltrosLoteInventarioListado } from './lib/lote-inventario-listado.service';
 export type { LoteInventario } from './lib/lote-inventario.types';
+export { ConteoInventarioListadoService, type FiltrosConteoInventarioListado } from './lib/conteo-inventario-listado.service';
+export type { ConteoInventario } from './lib/conteo-inventario.types';
+export * from './lib/conteo-inventario.service';

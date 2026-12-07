@@ -16,6 +16,19 @@ import { PageComponent } from '@nianva/ui-layout';
 
 import { MovimientoKardex } from '@nianva/domain-inventario';
 
+const MOTIVOS: Record<MovimientoKardex['motivo'], string> = {
+  saldo_inicial: 'Saldo inicial',
+  venta: 'Venta',
+  compra: 'Compra',
+  devolucion: 'Devolución',
+  merma: 'Merma',
+  ajuste: 'Ajuste',
+  apartado: 'Apartado',
+  conteo: 'Conteo',
+};
+
+type FilaKardex = MovimientoKardex & { motivoVisible: string };
+
 /**
  * Historial de movimientos de una variante -- solo lectura (kardex nunca
  * se escribe desde el frontend, solo desde InventarioService en el
@@ -47,20 +60,20 @@ export class KardexListComponent {
       permisos: {},
     };
   }
-  protected get filas(): MovimientoKardex[] {
+  protected get filas(): FilaKardex[] {
     return this.movimientos.slice(
       (this.pagina() - 1) * this.cantidadFilas(),
       this.pagina() * this.cantidadFilas(),
-    );
+    ).map((movimiento) => ({ ...movimiento, motivoVisible: MOTIVOS[movimiento.motivo] }));
   }
   protected cambiar(evento: CambioListado): void {
     this.pagina.set(evento.page);
     this.cantidadFilas.set(evento.rows);
   }
-  protected readonly columnas: ColumnaListado<MovimientoKardex>[] = [
+  protected readonly columnas: ColumnaListado<FilaKardex>[] = [
     { tipo: 'texto', campo: 'tipo', encabezado: 'Tipo' },
     { tipo: 'cantidad', campo: 'cantidad', encabezado: 'Cantidad' },
-    { tipo: 'texto', campo: 'motivo', encabezado: 'Motivo' },
+    { tipo: 'texto', campo: 'motivoVisible', encabezado: 'Motivo' },
     { tipo: 'texto', campo: 'lote_codigo', encabezado: 'Lote' },
     { tipo: 'texto', campo: 'sucursal_nombre', encabezado: 'Sucursal' },
     { tipo: 'texto', campo: 'usuario_nombre', encabezado: 'Usuario' },

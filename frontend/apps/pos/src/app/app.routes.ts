@@ -211,6 +211,29 @@ export const appRoutes: Route[] = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'productos' },
           {
+            path: 'conteos',
+            data: { breadcrumb: 'Conteos físicos' },
+            children: [
+              {
+                path: '',
+                loadComponent: () => import('./modules/inventario/pages/conteos-listado/conteos-listado.component')
+                  .then((m) => m.ConteosListadoComponent),
+              },
+              {
+                path: 'nuevo',
+                data: { breadcrumb: 'Nuevo conteo' },
+                loadComponent: () => import('./modules/inventario/conteos/conteo-registro.component')
+                  .then((m) => m.ConteoRegistroComponent),
+              },
+              {
+                path: ':id',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () => import('./modules/inventario/conteos/conteo-registro.component')
+                  .then((m) => m.ConteoRegistroComponent),
+              },
+            ],
+          },
+          {
             path: 'lotes',
             data: { breadcrumb: 'Lotes y caducidad' },
             loadComponent: () => import('./modules/inventario/pages/lotes-listado/lotes-listado.component')
