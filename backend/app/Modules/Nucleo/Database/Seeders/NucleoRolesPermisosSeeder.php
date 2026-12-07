@@ -38,7 +38,7 @@ class NucleoRolesPermisosSeeder extends Seeder
         'terminales' => ['administrar'],
         'supervisor' => ['autorizar'],
         'metodos_pago' => ['ver', 'crear', 'editar', 'eliminar'],
-        'inventario' => ['ver', 'crear', 'editar', 'eliminar'],
+        'inventario' => ['ver', 'crear', 'editar', 'eliminar', 'contar', 'aplicar_conteo'],
         'compras' => ['ver', 'crear'],
         'clientes' => ['ver', 'crear', 'editar', 'eliminar'],
         'ventas' => ['ver', 'crear', 'anular', 'autorizar_descuento', 'suspender', 'credito'],

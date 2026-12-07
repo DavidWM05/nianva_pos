@@ -21,6 +21,8 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `conflicto` | 409 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `contenido_demasiado_grande` | 413 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `conteo_metodo_faltante` | 422 | `App\Modules\Tpv\Exceptions\ConteoMetodoFaltanteException` | Tpv | caja_sesion_id, metodo_pago_id |
+| `conteo_no_editable` | 422 | `App\Modules\Inventario\Exceptions\ConteoNoEditableException` | Inventario | estado |
+| `conteo_no_total` | 422 | `App\Modules\Inventario\Exceptions\ConteoNoTotalException` | Inventario | ver clase |
 | `costo_no_disponible` | 422 | `App\Modules\Inventario\Exceptions\CostoNoDisponibleException` | Inventario | variante_id, sucursal_id |
 | `cotizacion_no_editable` | 422 | `App\Modules\Cotizaciones\Exceptions\CotizacionNoEditableException` | Cotizaciones | — |
 | `cotizacion_total_negativo` | 422 | `App\Modules\Cotizaciones\Exceptions\CotizacionTotalNegativoException` | Cotizaciones | subtotal, descuento |
@@ -66,6 +68,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `licencia_servidor_no_disponible` | 503 | `App\Modules\Nucleo\Exceptions\LicenciaServidorNoDisponibleException` | Nucleo | reintentar |
 | `licencia_solo_lectura` | 403 | `App\Modules\Nucleo\Exceptions\LicenciaSoloLecturaException` | Nucleo | motivo |
 | `limite_plan_excedido` | 422 | `App\Modules\Nucleo\Exceptions\LimitePlanExcedidoException` | Nucleo | recurso, operacion, limite, uso |
+| `linea_fuera_de_conteo` | 422 | `App\Modules\Inventario\Exceptions\LineaFueraDeConteoException` | Inventario | variante_id |
 | `lista_precio_no_disponible` | 422 | `App\Modules\Precios\Exceptions\ListaPrecioNoDisponibleException` | Precios | lista_precio_id |
 | `lote_requerido` | 422 | `App\Modules\Inventario\Exceptions\LoteRequeridoException` | Inventario | — |
 | `metodo_efectivo_no_existe` | 422 | `App\Modules\Nucleo\Exceptions\MetodoEfectivoNoExisteException` | Nucleo | — |

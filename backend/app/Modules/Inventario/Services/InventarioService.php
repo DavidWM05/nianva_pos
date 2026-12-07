@@ -43,7 +43,7 @@ class InventarioService
 {
     private const TIPOS_VALIDOS = ['entrada', 'salida'];
 
-    private const MOTIVOS_VALIDOS = ['venta', 'compra', 'devolucion', 'merma', 'ajuste', 'apartado'];
+    private const MOTIVOS_VALIDOS = ['venta', 'compra', 'devolucion', 'merma', 'ajuste', 'apartado', 'conteo'];
 
     public function registrarMovimientoConStock(
         InventarioStock $stock,

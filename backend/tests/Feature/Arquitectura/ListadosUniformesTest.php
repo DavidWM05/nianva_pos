@@ -14,6 +14,7 @@ use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Inventario\Models\Compra;
+use App\Modules\Inventario\Models\ConteoInventario;
 use App\Modules\Inventario\Models\Departamento;
 use App\Modules\Inventario\Models\InventarioLote;
 use App\Modules\Inventario\Models\Producto;
@@ -189,6 +190,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         Atributo::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Atributo '.$token]);
         Producto::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Producto '.$token]);
+        ConteoInventario::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'folio' => $token]);
         InventarioLote::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'codigo' => $token]);
         Categoria::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Categoria '.$token]);
         Departamento::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Departamento '.$token]);

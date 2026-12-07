@@ -103,6 +103,8 @@
             "gift_cards.emitir",
             "gift_cards.recargar",
             "gift_cards.ver",
+            "inventario.aplicar_conteo",
+            "inventario.contar",
             "inventario.crear",
             "inventario.editar",
             "inventario.eliminar",
