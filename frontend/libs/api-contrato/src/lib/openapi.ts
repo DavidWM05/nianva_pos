@@ -581,6 +581,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventario/conteos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["conteoInventario.index"];
+        put?: never;
+        post: operations["conteoInventario.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/conteos/{conteo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["conteoInventario.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/conteos/{conteo}/lineas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["conteoInventario.capturar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/conteos/{conteo}/no-contados-a-cero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["conteoInventario.noContadosACero"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/conteos/{conteo}/aplicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["conteoInventario.aplicar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/conteos/{conteo}/cancelar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["conteoInventario.cancelar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cotizaciones": {
         parameters: {
             query?: never;
@@ -3119,6 +3215,19 @@ export interface components {
         CancelarApartadoRequest: {
             motivo: string;
         };
+        /** CapturarConteoRequest */
+        CapturarConteoRequest: {
+            /** @enum {string} */
+            modo: "sumar" | "reemplazar";
+            lineas: {
+                variante_id: number;
+                contado: number;
+                lote_id?: string | null;
+                lote_codigo?: string | null;
+                /** Format: date */
+                fecha_caducidad?: string | null;
+            }[];
+        };
         /** Categoria */
         Categoria: {
             id: number;
@@ -3244,6 +3353,33 @@ export interface components {
             total_contado: string;
             diferencia: string;
         };
+        /** ConteoInventarioLineaResource */
+        ConteoInventarioLineaResource: {
+            id: string;
+            variante_id: number;
+            lote_id: number | null;
+            lote_codigo: string | null;
+            fecha_caducidad: string | null;
+            contado: string;
+            existencia_al_capturar?: string;
+            cantidad_diferencia?: string;
+        };
+        /** ConteoInventarioResource */
+        ConteoInventarioResource: {
+            id: string;
+            folio: string;
+            /** @enum {string} */
+            alcance: "total" | "categoria" | "departamento" | "productos";
+            seleccion: number[];
+            ciego: boolean;
+            /** @enum {string} */
+            estado: "borrador" | "aplicado" | "cancelado";
+            sucursal_id: number;
+            creado_en: string | null;
+            aplicado_en: string | null;
+            lineas?: components["schemas"]["ConteoInventarioLineaResource"][];
+            resumen?: components["schemas"]["ResumenConteoResource"] | null;
+        };
         /** ConvertirCotizacionRequest */
         ConvertirCotizacionRequest: {
             metodo_pago_id: number;
@@ -3347,6 +3483,16 @@ export interface components {
             /** Format: date-time */
             fecha_vencimiento?: string | null;
             notas?: string | null;
+        };
+        /** CrearConteoRequest */
+        CrearConteoRequest: {
+            /** @enum {string} */
+            alcance: "total" | "categoria" | "departamento" | "productos";
+            ciego?: boolean;
+            sucursal_id?: number | null;
+            categoria_id?: number;
+            departamento_id?: number;
+            producto_ids?: number[];
         };
         /** CrearCotizacionRequest */
         CrearCotizacionRequest: {
@@ -4668,6 +4814,15 @@ export interface components {
             fecha_fin: string | null;
             activo: boolean;
         };
+        /** ResumenConteoResource */
+        ResumenConteoResource: {
+            cantidad_sobrante: string;
+            cantidad_faltante: string;
+            cantidad_neta: string;
+            valor_sobrante: string;
+            valor_faltante: string;
+            valor_neto: string;
+        };
         /** RolResource */
         RolResource: {
             id: number;
@@ -5028,6 +5183,7 @@ export type CambiarEstadoPedidoRequest = components['schemas']['CambiarEstadoPed
 export type CambiarEstadoSucursalRequest = components['schemas']['CambiarEstadoSucursalRequest'];
 export type CambiarPasswordRequest = components['schemas']['CambiarPasswordRequest'];
 export type CancelarApartadoRequest = components['schemas']['CancelarApartadoRequest'];
+export type CapturarConteoRequest = components['schemas']['CapturarConteoRequest'];
 export type Categoria = components['schemas']['Categoria'];
 export type CategoriaResource = components['schemas']['CategoriaResource'];
 export type CerrarCajaRequest = components['schemas']['CerrarCajaRequest'];
@@ -5038,6 +5194,8 @@ export type ConfiguracionTenantResource = components['schemas']['ConfiguracionTe
 export type ConfiguracionTpvResource = components['schemas']['ConfiguracionTpvResource'];
 export type ConfirmTwoFactorRequest = components['schemas']['ConfirmTwoFactorRequest'];
 export type ConsolidadoCajaResource = components['schemas']['ConsolidadoCajaResource'];
+export type ConteoInventarioLineaResource = components['schemas']['ConteoInventarioLineaResource'];
+export type ConteoInventarioResource = components['schemas']['ConteoInventarioResource'];
 export type ConvertirCotizacionRequest = components['schemas']['ConvertirCotizacionRequest'];
 export type CopiarConfiguracionTpvRequest = components['schemas']['CopiarConfiguracionTpvRequest'];
 export type CorteConsolidadoCajaResource = components['schemas']['CorteConsolidadoCajaResource'];
@@ -5046,6 +5204,7 @@ export type CotizacionResource = components['schemas']['CotizacionResource'];
 export type CotizacionVentaLineaResource = components['schemas']['CotizacionVentaLineaResource'];
 export type CotizarVentaRequest = components['schemas']['CotizarVentaRequest'];
 export type CrearApartadoRequest = components['schemas']['CrearApartadoRequest'];
+export type CrearConteoRequest = components['schemas']['CrearConteoRequest'];
 export type CrearCotizacionRequest = components['schemas']['CrearCotizacionRequest'];
 export type CrearDevolucionRequest = components['schemas']['CrearDevolucionRequest'];
 export type CrearEmpleadoRequest = components['schemas']['CrearEmpleadoRequest'];
@@ -5150,6 +5309,7 @@ export type RegistrarMovimientoRequest = components['schemas']['RegistrarMovimie
 export type RegistrarPagoPrestamoRequest = components['schemas']['RegistrarPagoPrestamoRequest'];
 export type RegistrarPagoRequest = components['schemas']['RegistrarPagoRequest'];
 export type ReglaPrecioResource = components['schemas']['ReglaPrecioResource'];
+export type ResumenConteoResource = components['schemas']['ResumenConteoResource'];
 export type RolResource = components['schemas']['RolResource'];
 export type SerieInicioResource = components['schemas']['SerieInicioResource'];
 export type SesionResource = components['schemas']['SesionResource'];
@@ -6680,6 +6840,222 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "conteoInventario.index": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                q?: string;
+                sort_field?: string;
+                sort_order?: string;
+                filtro_sucursal_id?: number;
+                filtro_estado?: string;
+                filtro_fecha_desde?: string;
+                filtro_fecha_hasta?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `ConteoInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConteoInventarioResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: {
+                                ver: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "conteoInventario.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrearConteoRequest"];
+            };
+        };
+        responses: {
+            /** @description `ConteoInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConteoInventarioResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "conteoInventario.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The conteo ulid */
+                conteo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ConteoInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConteoInventarioResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "conteoInventario.capturar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The conteo ulid */
+                conteo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapturarConteoRequest"];
+            };
+        };
+        responses: {
+            /** @description `ConteoInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConteoInventarioResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "conteoInventario.noContadosACero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The conteo ulid */
+                conteo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ConteoInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConteoInventarioResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "conteoInventario.aplicar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The conteo ulid */
+                conteo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ConteoInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConteoInventarioResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "conteoInventario.cancelar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The conteo ulid */
+                conteo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ConteoInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ConteoInventarioResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "cotizacion.index": {

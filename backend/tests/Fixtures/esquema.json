@@ -3614,6 +3614,359 @@
             }
         ]
     },
+    "conteo_inventario_lineas": {
+        "columnas": [
+            {
+                "nombre": "caducidad_capturada",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "capturado_en",
+                "tipo": "datetime",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "capturado_por",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "clave_lote",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "contado",
+                "tipo": "numeric",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "conteo_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "created_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "existencia_al_capturar",
+                "tipo": "numeric",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "lote_codigo",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "lote_id",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "ulid",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "updated_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "variante_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "conteo_inventario_lineas_tenant_id_ulid_unique",
+                "columnas": [
+                    "tenant_id",
+                    "ulid"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "uq_conteo_variante_lote",
+                "columnas": [
+                    "tenant_id",
+                    "conteo_id",
+                    "variante_id",
+                    "clave_lote"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "capturado_por"
+                ],
+                "tabla_foranea": "usuarios",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "conteo_id"
+                ],
+                "tabla_foranea": "conteos_inventario",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "lote_id"
+                ],
+                "tabla_foranea": "inventario_lotes",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "variante_id"
+                ],
+                "tabla_foranea": "producto_variantes",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            }
+        ]
+    },
+    "conteos_inventario": {
+        "columnas": [
+            {
+                "nombre": "alcance",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "aplicado_en",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "aplicado_por",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "ciego",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": "'1'"
+            },
+            {
+                "nombre": "creado_por",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "created_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "estado",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": "'borrador'"
+            },
+            {
+                "nombre": "folio",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "resumen",
+                "tipo": "text",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "seleccion",
+                "tipo": "text",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "sucursal_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "ulid",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "updated_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "conteos_inventario_tenant_id_sucursal_id_folio_unique",
+                "columnas": [
+                    "tenant_id",
+                    "sucursal_id",
+                    "folio"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "conteos_inventario_tenant_id_ulid_unique",
+                "columnas": [
+                    "tenant_id",
+                    "ulid"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "aplicado_por"
+                ],
+                "tabla_foranea": "usuarios",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "creado_por"
+                ],
+                "tabla_foranea": "usuarios",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "sucursal_id"
+                ],
+                "tabla_foranea": "sucursales",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            }
+        ]
+    },
     "cotizacion_detalles": {
         "columnas": [
             {

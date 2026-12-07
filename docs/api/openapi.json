@@ -3192,6 +3192,497 @@
                 }
             }
         },
+        "/inventario/conteos": {
+            "get": {
+                "operationId": "conteoInventario.index",
+                "tags": [
+                    "ConteoInventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_sucursal_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_estado",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_desde",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_hasta",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ConteoInventarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ConteoInventarioResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
+                                                "permisos": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ver": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ver"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
+                                                "permisos"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "conteoInventario.store",
+                "tags": [
+                    "ConteoInventario"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CrearConteoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ConteoInventarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ConteoInventarioResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventario/conteos/{conteo}": {
+            "get": {
+                "operationId": "conteoInventario.show",
+                "tags": [
+                    "ConteoInventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "conteo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The conteo ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ConteoInventarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ConteoInventarioResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventario/conteos/{conteo}/lineas": {
+            "put": {
+                "operationId": "conteoInventario.capturar",
+                "tags": [
+                    "ConteoInventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "conteo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The conteo ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CapturarConteoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ConteoInventarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ConteoInventarioResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventario/conteos/{conteo}/no-contados-a-cero": {
+            "post": {
+                "operationId": "conteoInventario.noContadosACero",
+                "tags": [
+                    "ConteoInventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "conteo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The conteo ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ConteoInventarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ConteoInventarioResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventario/conteos/{conteo}/aplicar": {
+            "post": {
+                "operationId": "conteoInventario.aplicar",
+                "tags": [
+                    "ConteoInventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "conteo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The conteo ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ConteoInventarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ConteoInventarioResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventario/conteos/{conteo}/cancelar": {
+            "post": {
+                "operationId": "conteoInventario.cancelar",
+                "tags": [
+                    "ConteoInventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "conteo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The conteo ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ConteoInventarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ConteoInventarioResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/cotizaciones": {
             "get": {
                 "operationId": "cotizacion.index",
@@ -18696,6 +19187,65 @@
                 ],
                 "title": "CancelarApartadoRequest"
             },
+            "CapturarConteoRequest": {
+                "type": "object",
+                "properties": {
+                    "modo": {
+                        "type": "string",
+                        "enum": [
+                            "sumar",
+                            "reemplazar"
+                        ]
+                    },
+                    "lineas": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "variante_id": {
+                                    "type": "integer"
+                                },
+                                "contado": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 99999999999.999,
+                                    "multipleOf": 0.001
+                                },
+                                "lote_id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "lote_codigo": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 60
+                                },
+                                "fecha_caducidad": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "format": "date"
+                                }
+                            },
+                            "required": [
+                                "variante_id",
+                                "contado"
+                            ]
+                        },
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "modo",
+                    "lineas"
+                ],
+                "title": "CapturarConteoRequest"
+            },
             "Categoria": {
                 "type": "object",
                 "properties": {
@@ -19247,6 +19797,136 @@
                 ],
                 "title": "ConsolidadoCajaResource"
             },
+            "ConteoInventarioLineaResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "variante_id": {
+                        "type": "integer"
+                    },
+                    "lote_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "lote_codigo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fecha_caducidad": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contado": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "existencia_al_capturar": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "cantidad_diferencia": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    }
+                },
+                "required": [
+                    "id",
+                    "variante_id",
+                    "lote_id",
+                    "lote_codigo",
+                    "fecha_caducidad",
+                    "contado"
+                ],
+                "title": "ConteoInventarioLineaResource"
+            },
+            "ConteoInventarioResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "folio": {
+                        "type": "string"
+                    },
+                    "alcance": {
+                        "type": "string",
+                        "enum": [
+                            "total",
+                            "categoria",
+                            "departamento",
+                            "productos"
+                        ]
+                    },
+                    "seleccion": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "ciego": {
+                        "type": "boolean"
+                    },
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "borrador",
+                            "aplicado",
+                            "cancelado"
+                        ]
+                    },
+                    "sucursal_id": {
+                        "type": "integer"
+                    },
+                    "creado_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "aplicado_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lineas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ConteoInventarioLineaResource"
+                        }
+                    },
+                    "resumen": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ResumenConteoResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "folio",
+                    "alcance",
+                    "seleccion",
+                    "ciego",
+                    "estado",
+                    "sucursal_id",
+                    "creado_en",
+                    "aplicado_en"
+                ],
+                "title": "ConteoInventarioResource"
+            },
             "ConvertirCotizacionRequest": {
                 "type": "object",
                 "properties": {
@@ -19682,6 +20362,47 @@
                     "items"
                 ],
                 "title": "CrearApartadoRequest"
+            },
+            "CrearConteoRequest": {
+                "type": "object",
+                "properties": {
+                    "alcance": {
+                        "type": "string",
+                        "enum": [
+                            "total",
+                            "categoria",
+                            "departamento",
+                            "productos"
+                        ]
+                    },
+                    "ciego": {
+                        "type": "boolean"
+                    },
+                    "sucursal_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "categoria_id": {
+                        "type": "integer"
+                    },
+                    "departamento_id": {
+                        "type": "integer"
+                    },
+                    "producto_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "alcance"
+                ],
+                "title": "CrearConteoRequest"
             },
             "CrearCotizacionRequest": {
                 "type": "object",
@@ -25249,6 +25970,44 @@
                     "activo"
                 ],
                 "title": "ReglaPrecioResource"
+            },
+            "ResumenConteoResource": {
+                "type": "object",
+                "properties": {
+                    "cantidad_sobrante": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "cantidad_faltante": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "cantidad_neta": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "valor_sobrante": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "valor_faltante": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "valor_neto": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    }
+                },
+                "required": [
+                    "cantidad_sobrante",
+                    "cantidad_faltante",
+                    "cantidad_neta",
+                    "valor_sobrante",
+                    "valor_faltante",
+                    "valor_neto"
+                ],
+                "title": "ResumenConteoResource"
             },
             "RolResource": {
                 "type": "object",

@@ -498,6 +498,59 @@ export const LIMITES = {
       }
     }
   },
+  "/inventario/conteos": {
+    "post": {
+      "alcance": {
+        "requerido": true
+      },
+      "ciego": {
+        "requerido": false
+      },
+      "sucursal_id": {
+        "requerido": false
+      },
+      "categoria_id": {
+        "requerido": false
+      },
+      "departamento_id": {
+        "requerido": false
+      },
+      "producto_ids": {
+        "requerido": false
+      }
+    }
+  },
+  "/inventario/conteos/{conteo}/lineas": {
+    "put": {
+      "modo": {
+        "requerido": true
+      },
+      "lineas": {
+        "requerido": true,
+        "elemento": {
+          "variante_id": {
+            "requerido": true
+          },
+          "contado": {
+            "requerido": true,
+            "minimum": 0,
+            "maximum": 99999999999.999,
+            "decimales": 3
+          },
+          "lote_id": {
+            "requerido": false
+          },
+          "lote_codigo": {
+            "requerido": false,
+            "maxLength": 60
+          },
+          "fecha_caducidad": {
+            "requerido": false
+          }
+        }
+      }
+    }
+  },
   "/cotizaciones": {
     "post": {
       "lista_precio_id": {

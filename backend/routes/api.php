@@ -23,6 +23,7 @@ use App\Modules\Inventario\Http\Controllers\AtributoController;
 use App\Modules\Inventario\Http\Controllers\AtributoValorController;
 use App\Modules\Inventario\Http\Controllers\CategoriaController;
 use App\Modules\Inventario\Http\Controllers\CompraController;
+use App\Modules\Inventario\Http\Controllers\ConteoInventarioController;
 use App\Modules\Inventario\Http\Controllers\DepartamentoController;
 use App\Modules\Inventario\Http\Controllers\ImagenProductoController;
 use App\Modules\Inventario\Http\Controllers\InventarioLoteController;
@@ -260,6 +261,18 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('permiso:inventario.editar')->middleware('feature:inventario');
         Route::patch('/producto-variantes/{variante}/desactivar', [ProductoVarianteController::class, 'desactivar'])
             ->middleware('permiso:inventario.eliminar')->middleware('feature:inventario');
+
+        Route::prefix('inventario/conteos')->middleware('feature:inventario')->group(function (): void {
+            Route::get('/', [ConteoInventarioController::class, 'index'])->middleware('permiso:inventario.ver');
+            Route::post('/', [ConteoInventarioController::class, 'store'])->middleware('permiso:inventario.contar');
+            Route::get('/{conteo}', [ConteoInventarioController::class, 'show'])->middleware('permiso:inventario.ver');
+            Route::put('/{conteo}/lineas', [ConteoInventarioController::class, 'capturar'])->middleware('permiso:inventario.contar');
+            Route::post('/{conteo}/no-contados-a-cero', [ConteoInventarioController::class, 'noContadosACero'])->middleware('permiso:inventario.contar');
+            Route::post('/{conteo}/aplicar', [ConteoInventarioController::class, 'aplicar'])
+                ->middleware('permiso:inventario.aplicar_conteo')->middleware(Idempotencia::class);
+            Route::post('/{conteo}/cancelar', [ConteoInventarioController::class, 'cancelar'])
+                ->middleware('permiso:inventario.aplicar_conteo')->middleware(Idempotencia::class);
+        });
 
         Route::get('/inventario/lotes', [InventarioLoteController::class, 'index'])
             ->middleware('permiso:inventario.ver')->middleware('feature:inventario');

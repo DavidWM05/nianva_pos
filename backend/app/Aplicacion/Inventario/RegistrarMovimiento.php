@@ -60,6 +60,11 @@ final class RegistrarMovimiento
     /** Para Actions compuestas: asegura la fila y la bloquea sin abrir otra transacción. */
     public function bloquearStock(MovimientoInventarioDto $dto): InventarioStock
     {
+        return $this->bloquearStockDe($dto->varianteId, $dto->sucursalId, $dto->usuarioId);
+    }
+
+    public function bloquearStockDe(int $varianteId, int $sucursalId, int $usuarioId): InventarioStock
+    {
         // sinTenant (aquí withoutGlobalScope): esta capa ya recibe ids explicitos y validados
         // (verificarMismoTenant arriba); consultar con el scope normal
         // aqui podria hacer que una fila EXISTENTE mal filtrada parezca
@@ -67,11 +72,11 @@ final class RegistrarMovimiento
         // antes) asi que lockForUpdate ahora si bloquea sobre una fila
         // real y serializa cualquier otro movimiento concurrente sobre
         // la misma variante+sucursal hasta que esta transaccion termine.
-        $this->inventarioService->asegurarStock($dto->varianteId, $dto->sucursalId, $dto->usuarioId);
+        $this->inventarioService->asegurarStock($varianteId, $sucursalId, $usuarioId);
 
         return InventarioStock::query()->withoutGlobalScope(TenantScopeViaRelacion::class)
-            ->where('sucursal_id', $dto->sucursalId)
-            ->where('variante_id', $dto->varianteId)
+            ->where('sucursal_id', $sucursalId)
+            ->where('variante_id', $varianteId)
             ->lockForUpdate()
             ->firstOrFail();
     }
