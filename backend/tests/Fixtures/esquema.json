@@ -2828,6 +2828,12 @@
                 "default": null
             },
             {
+                "nombre": "margen_objetivo",
+                "tipo": "numeric",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "mensaje_ticket",
                 "tipo": "text",
                 "nullable": true,

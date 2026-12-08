@@ -146,6 +146,7 @@
     <nucleo-variante-form
       [valorInicial]="varianteEnEdicion()"
       [codigoBarrasAutomatico]="codigoBarrasAutomatico()"
+      [referencia]="producto()"
       [atributos]="atributosVariante"
       [enviando]="guardandoVariante()"
       [submitLabel]="varianteEnEdicion() ? 'Guardar cambios' : 'Crear variante'"
@@ -178,6 +179,7 @@
       (crear)="abrirModalProveedor()"
     /><nucleo-compra-form
       [manejaLotes]="producto()?.maneja_lotes ?? false"
+      [referencia]="referenciaCompra()"
       [proveedores]="proveedores()"
       [enviando]="registrandoCompra()"
       (guardar)="onGuardarCompra($event)"

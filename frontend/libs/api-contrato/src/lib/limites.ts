@@ -317,6 +317,12 @@ export const LIMITES = {
         "minimum": 0,
         "maximum": 65535
       },
+      "margen_objetivo": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 99.99,
+        "decimales": 2
+      },
       "umbral_descuadre_supervisor": {
         "requerido": false,
         "minimum": 0,
@@ -1576,6 +1582,40 @@ export const LIMITES = {
         "requerido": false,
         "minimum": 0,
         "maximum": 65535
+      }
+    }
+  },
+  "/productos/rapido": {
+    "post": {
+      "nombre": {
+        "requerido": true,
+        "maxLength": 200
+      },
+      "tipo": {
+        "requerido": true
+      },
+      "categoria_id": {
+        "requerido": false
+      },
+      "precio_venta": {
+        "requerido": true,
+        "minimum": 0,
+        "decimales": 2
+      },
+      "precio_compra": {
+        "requerido": true,
+        "minimum": 0,
+        "decimales": 2
+      },
+      "codigo_barras": {
+        "requerido": false,
+        "maxLength": 50
+      },
+      "existencia": {
+        "requerido": false,
+        "minimum": 0,
+        "maximum": 99999999999.999,
+        "decimales": 3
       }
     }
   },

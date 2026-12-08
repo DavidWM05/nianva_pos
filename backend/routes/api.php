@@ -241,6 +241,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/productos', [ProductoController::class, 'index'])->middleware('permiso:inventario.ver')->middleware('feature:catalogo');
         Route::post('/productos', [ProductoController::class, 'store'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo');
+        Route::post('/productos/rapido', [ProductoController::class, 'rapido'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo')->middleware(Idempotencia::class);
         Route::get('/productos/plantilla', [ImportacionCatalogoController::class, 'plantilla'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo');
         Route::post('/productos/importacion', [ImportacionCatalogoController::class, 'store'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo');
         Route::post('/productos/importacion/{importacion}/aplicar', [ImportacionCatalogoController::class, 'aplicar'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo')->middleware(Idempotencia::class);

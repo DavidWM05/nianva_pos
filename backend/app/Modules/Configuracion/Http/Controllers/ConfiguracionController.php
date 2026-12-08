@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Configuracion\Http\Requests\ActualizarConfiguracionRequest;
 use App\Modules\Configuracion\Http\Resources\ConfiguracionTenantResource;
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use App\Modules\Nucleo\Support\DecimalApi;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
@@ -46,15 +47,18 @@ class ConfiguracionController extends Controller
      * (mismo patron que AuditoriaController::index()): son banderas de
      * bajo riesgo, no el registro completo de configuracion.
      */
-    #[QueryParameter('inventario', type: 'boolean', description: 'También publica los días de aviso de caducidad.')]
+    #[QueryParameter('inventario', type: 'boolean', description: 'También publica los días de aviso de caducidad, el margen objetivo y la tasa de IVA del negocio.')]
     public function publica(Request $request)
     {
         $configuracion = ConfiguracionTenant::actual();
 
-        /** @var array{codigo_barras_automatico: bool, dias_aviso_caducidad?: int} $datos */
+        /** @var array{codigo_barras_automatico: bool, dias_aviso_caducidad?: int, margen_objetivo?: string|null, tasa_iva_default?: string} $datos */
         $datos = ['codigo_barras_automatico' => (bool) ($configuracion?->codigo_barras_automatico ?? false)];
         if ($request->boolean('inventario')) {
             $datos['dias_aviso_caducidad'] = $configuracion->dias_aviso_caducidad ?? 30;
+            // D18: el precio sugerido de inventario necesita el margen objetivo y el IVA del negocio.
+            $datos['margen_objetivo'] = $configuracion?->margen_objetivo === null ? null : DecimalApi::dinero($configuracion->margen_objetivo);
+            $datos['tasa_iva_default'] = DecimalApi::tasa($configuracion->tasa_iva_default ?? '16.0000');
         }
 
         return response()->json($datos);

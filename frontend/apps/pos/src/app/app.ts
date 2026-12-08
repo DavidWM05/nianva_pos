@@ -5,6 +5,7 @@ import { ConfirmDialogHostComponent, ToastHostComponent } from '@nianva/ui-share
 import { BloqueoSesionComponent } from './auth/bloqueo-sesion/bloqueo-sesion.component';
 import { BloqueoSesionService } from './auth/bloqueo-sesion.service';
 import { AutorizacionSupervisorHostComponent } from './core/supervisor/autorizacion-supervisor-host.component';
+import { AltaRapidaProductoComponent } from './modules/inventario/alta-rapida/alta-rapida-producto.component';
 
 /**
  * Raiz de la app -- deliberadamente NO conoce el sidebar/breadcrumb (ver
@@ -16,7 +17,7 @@ import { AutorizacionSupervisorHostComponent } from './core/supervisor/autorizac
 @Component({
   selector: 'nucleo-root',
   standalone: true,
-  imports: [RouterOutlet, AutorizacionSupervisorHostComponent, BloqueoSesionComponent, ConfirmDialogHostComponent, ToastHostComponent],
+  imports: [RouterOutlet, AltaRapidaProductoComponent, AutorizacionSupervisorHostComponent, BloqueoSesionComponent, ConfirmDialogHostComponent, ToastHostComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

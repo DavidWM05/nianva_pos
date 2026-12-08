@@ -10,6 +10,7 @@
     ><ui-input-dinero
       [min]="linea.precio_compra.minimum"
       [formControl]="numericos.controls.precio_compra" /></ui-campo>
+  <nucleo-precio-sugerido [costo]="numericos.controls.precio_compra.value" [precio]="precioVigente()" [tasaIva]="referencia?.tasa_iva ?? null" [exento]="referencia?.exento_iva ?? false" />
   @if (manejaLotes) {
     <ui-campo #codigo etiqueta="Lote">
       <input type="text" [attr.maxlength]="linea.lote_codigo.maxLength" [id]="codigo.controlId()" [formControl]="datosLote.controls.codigo" />

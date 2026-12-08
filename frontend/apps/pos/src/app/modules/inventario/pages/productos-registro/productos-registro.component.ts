@@ -184,6 +184,13 @@ export class ProductosRegistroComponent implements OnInit {
 
   protected readonly mostrarFormularioCompra = signal(false);
   protected readonly varianteEnCompra = signal<ProductoVariante | null>(null);
+  /** D18: el precio vigente de la variante (o el del producto si no tiene) contra el costo de la compra. */
+  protected readonly referenciaCompra = computed(() => {
+    const producto = this.producto();
+    if (producto === null) return null;
+
+    return { ...producto, precio_venta: this.varianteEnCompra()?.precio_venta ?? producto.precio_venta };
+  });
   protected readonly proveedores = signal<ProveedorSimple[]>([]);
   protected readonly registrandoCompra = signal(false);
 

@@ -52,6 +52,8 @@ import { RecetaBuscadorService } from './modules/produccion/receta-buscador.serv
 import { UnidadMedidaBuscadorService } from './modules/unidades-medida/unidad-medida-buscador.service';
 import { VentaBuscadorService } from './modules/ventas-plazos/venta-buscador.service';
 import { REGISTRO_NAVEGACION_POS } from './modules/modules.config';
+import { ALTA_RAPIDA_PRODUCTO } from './core/alta-rapida/alta-rapida-producto.token';
+import { AltaRapidaProductoService } from './modules/inventario/alta-rapida/alta-rapida-producto.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -83,6 +85,8 @@ export const appConfig: ApplicationConfig = {
     { provide: BUSCADOR_CLIENTE, useExisting: ClienteBuscadorService },
     { provide: BUSCADOR_PROVEEDOR, useExisting: ProveedorBuscadorService },
     { provide: BUSCADOR_SUCURSAL, useExisting: SucursalBuscadorService },
+    // D4: el TPV abre el alta rápida de Inventario por su contrato.
+    { provide: ALTA_RAPIDA_PRODUCTO, useExisting: AltaRapidaProductoService },
     { provide: BUSCADOR_METODO_PAGO, useExisting: MetodoPagoBuscadorService },
     { provide: BUSCADOR_USUARIO, useExisting: UsuarioBuscadorService },
     { provide: BUSCADOR_UNIDAD_MEDIDA, useExisting: UnidadMedidaBuscadorService },

@@ -3,15 +3,20 @@
 namespace App\Modules\Inventario\Http\Controllers;
 
 use App\Aplicacion\Inventario\CambiarTipoProducto;
+use App\Aplicacion\Inventario\CrearProductoRapido;
 use App\Http\Controllers\Controller;
+use App\Modules\Inventario\Http\Requests\AltaRapidaProductoRequest;
 use App\Modules\Inventario\Http\Requests\GuardarProductoRequest;
+use App\Modules\Inventario\Http\Resources\ProductoRapidoResource;
 use App\Modules\Inventario\Http\Resources\ProductoResource;
 use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\Producto;
+use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Nucleo\Support\Listado;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
@@ -130,9 +135,9 @@ class ProductoController extends Controller
             $relaciones[] = 'variantes.stock.sucursal:id,nombre';
         }
 
-        $usuario = $request->user();
         $producto->load($relaciones);
 
+        $usuario = $request->user();
 
         return response()->json([
             'data' => new ProductoResource($producto),
@@ -159,6 +164,15 @@ class ProductoController extends Controller
         $producto = Producto::create($datos)->refresh();
 
         return (new ProductoResource($producto))->response()->setStatusCode(201);
+    }
+
+    /** D4: alta rápida desde el TPV o la compra, con la existencia en tienda opcional (D15–D17). */
+    public function rapido(AltaRapidaProductoRequest $request, CrearProductoRapido $crear): JsonResponse
+    {
+        $usuario = $request->user();
+        abort_unless($usuario instanceof Usuario, 401);
+
+        return (new ProductoRapidoResource($crear->ejecutar($usuario, $request->toDto())))->response()->setStatusCode(201);
     }
 
     public function update(GuardarProductoRequest $request, Producto $producto, CambiarTipoProducto $cambiarTipoProducto)

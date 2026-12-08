@@ -46,6 +46,9 @@
       @case ('listo') {
         @if (estado.pagina.data.length === 0) {
           <ui-empty mensaje="No hay productos que coincidan." />
+          @if (ofrecerAlta()) {
+            <button type="button" matButton="outlined" (click)="altaRapida.emit(buscado())">Dar de alta «{{ buscado() }}»</button>
+          }
         } @else {
           <div uiTarjetas [disposicion]="vista() === 'lista' ? 'lista' : 'resumen'"
             role="grid" aria-label="Productos del catálogo">
