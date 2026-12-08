@@ -80,8 +80,10 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `metodo_pago_inactivo` | 422 | `App\Modules\Nucleo\Exceptions\MetodoPagoInactivoException` | Nucleo | — |
 | `modulo_no_activo` | 403 | `App\Modules\Nucleo\Exceptions\ModuloNoActivoException` | Nucleo | — |
 | `monto_invalido` | 422 | `App\Modules\GiftCards\Exceptions\MontoInvalidoException` | GiftCards | — |
+| `movimiento_no_anulable` | 422 | `App\Modules\Tpv\Exceptions\MovimientoNoAnulableException` | Tpv | motivo |
 | `no_autenticado` | 401 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `no_encontrado` | 404 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
+| `no_hay_efectivo_suficiente` | 422 | `App\Modules\Tpv\Exceptions\NoHayEfectivoSuficienteException` | Tpv | saldo_efectivo |
 | `nomina_ya_pagada` | 422 | `App\Modules\Payroll\Exceptions\NominaYaPagadaException` | Payroll | — |
 | `nota_credito_expirada` | 422 | `App\Modules\NotasCredito\Exceptions\NotaCreditoExpiradaException` | NotasCredito | — |
 | `nota_credito_saldo_insuficiente` | 422 | `App\Modules\NotasCredito\Exceptions\NotaCreditoSaldoInsuficienteException` | NotasCredito | — |

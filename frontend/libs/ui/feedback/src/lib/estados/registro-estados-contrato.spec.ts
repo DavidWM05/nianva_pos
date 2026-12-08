@@ -57,6 +57,7 @@ const FUENTES: Record<EntidadConEstado, () => Esquema | undefined> = {
   prestamo: () => deEsquema('PrestamoResource'),
   licencia: () => deEsquema('LicenciaLocalResource'),
   conteoInventario: () => deEsquema('ConteoInventarioResource'),
+  movimientoEfectivo: () => deEsquema('MovimientoEfectivoResource', 'estado'),
   loteInventario: () => deEsquema('InventarioLoteResource', 'estado_caducidad'),
   // Tren C (C4): el traspaso entre sucursales publica su estado en TraspasoResource.
   traspaso: () => deEsquema('TraspasoResource'),

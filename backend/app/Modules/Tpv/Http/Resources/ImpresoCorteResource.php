@@ -13,6 +13,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 final class ImpresoCorteResource extends JsonResource
 {
+    /** @param array{total_retiros: float, total_depositos: float}|null $efectivo */
+    public function __construct(CajaSesion $resource, private readonly ?array $efectivo = null)
+    {
+        parent::__construct($resource);
+    }
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -32,6 +38,10 @@ final class ImpresoCorteResource extends JsonResource
             'lineas' => CajaCierreMetodoResource::collection($caja->cierreMetodos),
             'totales' => [
                 // D25: con el cierre ciego el impreso solo trae lo declarado.
+                'total_retiros' => $this->when($this->efectivo !== null && EsperadoDeCaja::visible($request),
+                    fn () => $this->totalEfectivo('total_retiros')),
+                'total_depositos' => $this->when($this->efectivo !== null && EsperadoDeCaja::visible($request),
+                    fn () => $this->totalEfectivo('total_depositos')),
                 'total_teorico' => $this->when(EsperadoDeCaja::visible($request), fn () => $teorico === null ? null : DecimalApi::dinero($teorico)),
                 'monto_contado' => $contado === null ? null : DecimalApi::dinero($contado),
                 'diferencia' => $this->when(EsperadoDeCaja::visible($request), fn () => $diferencia === null ? null : DecimalApi::dinero($diferencia)),
@@ -41,5 +51,15 @@ final class ImpresoCorteResource extends JsonResource
             /** @var array{mensaje_ticket:?string} */
             'pie' => $datos['pie'],
         ];
+    }
+
+    /** @param 'total_retiros'|'total_depositos' $campo */
+    private function totalEfectivo(string $campo): string
+    {
+        if ($this->efectivo === null) {
+            throw new \LogicException('El corte no tiene un desglose de efectivo.');
+        }
+
+        return DecimalApi::dinero($this->efectivo[$campo]);
     }
 }

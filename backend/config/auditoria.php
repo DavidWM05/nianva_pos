@@ -59,6 +59,7 @@ use App\Modules\Tpv\Models\CajaCierreMetodo;
 use App\Modules\Tpv\Models\CajaConsolidado;
 use App\Modules\Tpv\Models\CajaSesion;
 use App\Modules\Tpv\Models\CajaSesionSaldo;
+use App\Modules\Tpv\Models\MovimientoEfectivo;
 use App\Modules\Tpv\Models\Venta;
 use App\Modules\Tpv\Models\VentaSuspendida;
 use App\Modules\Tpv\Models\VentaSuspendidaLinea;
@@ -201,6 +202,7 @@ return [
         VentaSuspendida::class,
         VentaSuspendidaLinea::class,
         CajaSesion::class,
+        MovimientoEfectivo::class,
         CajaConsolidado::class,
         CajaSesionSaldo::class,
         CajaCierreMetodo::class,

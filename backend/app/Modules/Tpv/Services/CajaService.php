@@ -16,6 +16,7 @@ use App\Modules\Tpv\Models\CajaSesion;
 use App\Modules\Tpv\Models\CajaSesionSaldo;
 use App\Modules\Tpv\Models\Venta;
 use App\Modules\Tpv\Models\VentaPago;
+use App\Modules\Tpv\Support\TotalesMovimientosEfectivo;
 use DateTimeInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -128,7 +129,7 @@ class CajaService
      * (sin venta_sombra, sin anuladas), pero sin escribir nada. La usa la
      * pantalla de caja para mostrar el estado actual antes del corte.
      *
-     * @return array{ventas_count: int, total_ventas: float}
+     * @return array{ventas_count: int, total_ventas: float, total_retiros: float, total_depositos: float}
      */
     public function resumenSesion(CajaSesion $cajaSesion): array
     {
@@ -137,6 +138,7 @@ class CajaService
             ->where('estado', '!=', 'anulada');
 
         return [
+            ...TotalesMovimientosEfectivo::de($cajaSesion),
             'ventas_count' => (clone $ventasValidas)->count(),
             'total_ventas' => $this->totalVentasSistema($cajaSesion),
         ];

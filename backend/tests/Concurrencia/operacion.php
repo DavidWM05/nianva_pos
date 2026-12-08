@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Aplicacion\Caja\AnularMovimientoEfectivo;
+use App\Aplicacion\Caja\RegistrarMovimientoEfectivo;
 use App\Aplicacion\Planes\CatalogoTerminales;
 use App\Aplicacion\Ventas\RegistrarVenta;
 use App\Modules\Inventario\Exceptions\StockInsuficienteException;
@@ -14,9 +16,11 @@ use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\FuenteConcesion;
 use App\Modules\Nucleo\Services\FuenteConcesionLocal;
 use App\Modules\Nucleo\Services\TenantContext;
+use App\Modules\Tpv\Dtos\AnularMovimientoEfectivoDto;
 use App\Modules\Tpv\Dtos\CrearVentaDto;
 use App\Modules\Tpv\Dtos\LineaVentaDto;
 use App\Modules\Tpv\Dtos\PagoDto;
+use App\Modules\Tpv\Dtos\RegistrarMovimientoEfectivoDto;
 use App\Modules\Tpv\Exceptions\VentaSuspendidaNoDisponibleException;
 use App\Modules\Tpv\Models\VentaSuspendida;
 use Illuminate\Contracts\Console\Kernel;
@@ -56,6 +60,22 @@ DB::listen(static function (QueryExecuted $evento) use ($emitir): void {
 app(TenantContext::class)->set(Tenant::findOrFail($datos['tenant']));
 $usuario = Usuario::findOrFail($datos['usuario']);
 $emitir(['conexion' => (int) DB::selectOne('SELECT CONNECTION_ID() AS id')->id]);
+
+if (($argv[1] ?? '') === 'anular_retiro') {
+    app(AnularMovimientoEfectivo::class)->ejecutar($datos['movimiento'], new AnularMovimientoEfectivoDto('Anulación concurrente'), $usuario);
+    $emitir(['resultado' => 'anular_retiro']);
+    exit;
+}
+
+if (($argv[1] ?? '') === 'retiro') {
+    $movimiento = app(RegistrarMovimientoEfectivo::class)->ejecutar(
+        new RegistrarMovimientoEfectivoDto('retiro', '30.00', 'Retiro concurrente'),
+        $usuario,
+        $datos['terminal'],
+    );
+    $emitir(['resultado' => 'retiro', 'id' => $movimiento->id]);
+    exit;
+}
 
 if (($argv[1] ?? '') === 'alta_terminal') {
     config(['planes.entorno' => 'escritorio', 'planes.instalacion' => null, 'planes.concesiones' => []]);

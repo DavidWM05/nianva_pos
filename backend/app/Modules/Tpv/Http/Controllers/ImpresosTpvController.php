@@ -12,6 +12,7 @@ use App\Modules\Tpv\Http\Resources\ImpresoCorteResource;
 use App\Modules\Tpv\Http\Resources\ImpresoVentaResource;
 use App\Modules\Tpv\Models\CajaSesion;
 use App\Modules\Tpv\Models\Venta;
+use App\Modules\Tpv\Support\TotalesMovimientosEfectivo;
 use Illuminate\Http\Request;
 
 final class ImpresosTpvController extends Controller
@@ -31,7 +32,7 @@ final class ImpresosTpvController extends Controller
         $this->autorizarSucursal($request, (int) $cajaSesion->getAttribute('sucursal_id'));
         abort_unless($cajaSesion->getAttribute('estado') === 'cerrada', 404);
 
-        return new ImpresoCorteResource($cajaSesion->load(['sucursal', 'usuario', 'usuarioCierre', 'cierreMetodos.metodoPago']));
+        return new ImpresoCorteResource($cajaSesion->load(['sucursal', 'usuario', 'usuarioCierre', 'cierreMetodos.metodoPago']), TotalesMovimientosEfectivo::de($cajaSesion));
     }
 
     private function autorizarSucursal(Request $request, int $sucursalId): void

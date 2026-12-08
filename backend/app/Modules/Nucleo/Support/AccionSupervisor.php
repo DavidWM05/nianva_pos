@@ -14,6 +14,7 @@ enum AccionSupervisor: string
     case CerrarCajaRemota = 'caja.cerrar_remota';
     case AbrirCajaTardia = 'caja.abrir_tardia';
     case Reembolsar = 'devoluciones.reembolsar';
+    case MovimientoEfectivo = 'caja.movimiento_efectivo';
 
     public function permiso(): string
     {
@@ -22,6 +23,7 @@ enum AccionSupervisor: string
             self::CreditoExcedido => 'ventas.credito',
             self::Reembolsar => 'devoluciones.crear',
             self::AbrirCajaTardia => 'caja.abrir',
+            self::MovimientoEfectivo => 'caja.retirar',
             default => $this->value,
         };
     }

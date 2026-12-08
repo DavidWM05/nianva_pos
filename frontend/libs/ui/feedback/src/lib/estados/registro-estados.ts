@@ -24,6 +24,10 @@ export const REGISTRO_ESTADOS = {
     por_caducar: { etiqueta: 'Por caducar', tono: 'advertencia', icono: 'pi pi-clock' },
     caducado: { etiqueta: 'Caducado', tono: 'peligro', icono: 'pi pi-exclamation-circle' },
   },
+  movimientoEfectivo: {
+    activo: null,
+    anulado: { etiqueta: 'Anulado', tono: 'peligro', icono: 'pi pi-ban' },
+  },
   venta: {
     completada: null,
     anulada: { etiqueta: 'Anulada', tono: 'peligro', icono: 'pi pi-ban' },

@@ -63,6 +63,7 @@ use App\Modules\Precios\Http\Middleware\SeleccionarListaPrecio;
 use App\Modules\Prestamos\Http\Controllers\PrestamoController;
 use App\Modules\Produccion\Http\Controllers\ProduccionController;
 use App\Modules\Tpv\Http\Controllers\CajaController;
+use App\Modules\Tpv\Http\Controllers\MovimientoEfectivoController;
 use App\Modules\Tpv\Http\Controllers\CajasRemotasController;
 use App\Modules\Tpv\Http\Controllers\CodigoVentaController;
 use App\Modules\Tpv\Http\Controllers\ConsolidadoCajaController;
@@ -376,6 +377,14 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('permiso:metodos_pago.eliminar');
 
         Route::get('/caja/{cajaSesion}/impreso', [ImpresosTpvController::class, 'corte'])->middleware('permiso:caja.ver')->middleware('feature:caja');
+        Route::get('/caja/movimientos-efectivo', [MovimientoEfectivoController::class, 'porCaja'])
+            ->middleware(['permiso:caja.ver', 'feature:caja']);
+        Route::get('/caja/movimientos-efectivo/{movimiento}', [MovimientoEfectivoController::class, 'show'])
+            ->middleware(['permiso:caja.ver', 'feature:caja']);
+        Route::post('/caja/movimientos-efectivo', [MovimientoEfectivoController::class, 'store'])
+            ->middleware(['permiso:caja.ver', 'feature:caja', Idempotencia::class]);
+        Route::post('/caja/movimientos-efectivo/{movimiento}/anular', [MovimientoEfectivoController::class, 'anular'])
+            ->middleware(['permiso:caja.anular_movimiento', 'feature:caja', Idempotencia::class]);
         Route::get('/caja/actual', [CajaController::class, 'actual'])->middleware('permiso:caja.ver')->middleware('feature:caja');
         Route::get('/caja/remotas', CajasRemotasController::class)->middleware('permiso:caja.cerrar_remota')->middleware('feature:multicaja');
         Route::get('/caja/consolidado', [ConsolidadoCajaController::class, 'show'])->middleware('permiso:caja.cerrar_remota')->middleware('feature:multicaja');
