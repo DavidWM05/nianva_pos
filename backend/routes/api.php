@@ -357,6 +357,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/metodos-pago/{metodoPago}', [MetodoPagoController::class, 'show'])
             ->middleware('permiso:metodos_pago.ver');
         Route::post('/metodos-pago', [MetodoPagoController::class, 'store'])->middleware('permiso:metodos_pago.crear');
+        // D27: antes de /metodos-pago/{metodoPago} para que "orden" no se lea como un id.
+        Route::put('/metodos-pago/orden', [MetodoPagoController::class, 'ordenar'])->middleware('permiso:metodos_pago.editar');
         Route::put('/metodos-pago/{metodoPago}', [MetodoPagoController::class, 'update'])
             ->middleware('permiso:metodos_pago.editar');
         Route::patch('/metodos-pago/{metodoPago}/desactivar', [MetodoPagoController::class, 'desactivar'])

@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $peso_variable_prefijo_hasta
  * @property int $peso_variable_digitos_plu 4 o 5
  * @property string $peso_variable_valor 'peso' (gramos) o 'importe' (centavos)
+ * @property bool $cierre_ciego D25: el cajero no ve el esperado ni la diferencia
  * @property Paleta $paleta
  * @property string $moneda
  * @property string $zona_horaria
@@ -37,7 +38,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'codigo_barras_automatico', 'modulos_activos', 'tasa_iva_default', 'margen_objetivo', 'cupon_combinable_con_promociones',
     'perfil_giro', 'margen_descuento_supervisor', 'umbral_descuadre_supervisor', 'dias_aviso_caducidad',
     'peso_variable_activo', 'peso_variable_prefijo_desde', 'peso_variable_prefijo_hasta', 'peso_variable_digitos_plu',
-    'peso_variable_valor',
+    'peso_variable_valor', 'cierre_ciego',
 ])]
 class ConfiguracionTenant extends Model
 {
@@ -75,6 +76,7 @@ class ConfiguracionTenant extends Model
             'peso_variable_prefijo_desde' => 'integer',
             'peso_variable_prefijo_hasta' => 'integer',
             'peso_variable_digitos_plu' => 'integer',
+            'cierre_ciego' => 'boolean',
         ];
     }
 

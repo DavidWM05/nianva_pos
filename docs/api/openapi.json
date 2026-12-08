@@ -1513,7 +1513,11 @@
                                                             "minimum": 0
                                                         },
                                                         "total_ventas": {
-                                                            "type": "string",
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ],
+                                                            "description": "D25: con el cierre ciego, sin caja.ver_esperado llega null (con el fondo dan el esperado).\nEs null y no se omite: meta es un arreglo literal y el contrato lo describe campo por campo.",
                                                             "pattern": "^-?[0-9]+\\.[0-9]{2}$"
                                                         },
                                                         "total_gastos": {
@@ -1557,6 +1561,10 @@
                                                         "gastos_crear"
                                                     ]
                                                 },
+                                                "ver_esperado": {
+                                                    "type": "boolean",
+                                                    "description": "D25: false solo con el cierre ciego encendido y sin caja.ver_esperado."
+                                                },
                                                 "suspendidas_terminal": {
                                                     "type": "integer"
                                                 }
@@ -1564,6 +1572,7 @@
                                             "required": [
                                                 "resumen",
                                                 "permisos",
+                                                "ver_esperado",
                                                 "suspendidas_terminal"
                                             ]
                                         }
@@ -10758,6 +10767,54 @@
                 }
             }
         },
+        "/metodos-pago/orden": {
+            "put": {
+                "operationId": "metodoPago.ordenar",
+                "summary": "D27: el negocio ordena sus m\u00e9todos de cobro (tambi\u00e9n los globales). Devuelve la lista\nactiva ya en ese orden",
+                "tags": [
+                    "MetodoPago"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrdenarMetodosPagoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Array of `MetodoPagoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MetodoPagoResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/metodos-pago/{metodoPago}/desactivar": {
             "patch": {
                 "operationId": "metodoPago.desactivar",
@@ -19108,6 +19165,10 @@
                             "importe"
                         ]
                     },
+                    "cierre_ciego": {
+                        "type": "boolean",
+                        "description": "D25: el cajero cierra sin ver el esperado; lo ve quien tenga caja.ver_esperado."
+                    },
                     "umbral_descuadre_supervisor": {
                         "type": "number",
                         "minimum": 0,
@@ -19887,9 +19948,7 @@
                 "required": [
                     "metodo_pago_id",
                     "nombre",
-                    "total_teorico",
-                    "monto_contado",
-                    "diferencia"
+                    "monto_contado"
                 ],
                 "title": "CajaCierreMetodoResource"
             },
@@ -19936,8 +19995,7 @@
                 },
                 "required": [
                     "metodo_pago_id",
-                    "nombre",
-                    "total_teorico"
+                    "nombre"
                 ],
                 "title": "CajaSaldoResource"
             },
@@ -20023,10 +20081,7 @@
                     "sucursal_id",
                     "usuario_id",
                     "monto_apertura",
-                    "total_teorico",
                     "monto_cierre",
-                    "total_ventas_sistema",
-                    "diferencia",
                     "fecha_apertura",
                     "fecha_cierre",
                     "estado"
@@ -20513,6 +20568,9 @@
                             "importe"
                         ]
                     },
+                    "cierre_ciego": {
+                        "type": "boolean"
+                    },
                     "perfil_giro": {
                         "type": [
                             "string",
@@ -20544,6 +20602,7 @@
                     "peso_variable_prefijo_hasta",
                     "peso_variable_digitos_plu",
                     "peso_variable_valor",
+                    "cierre_ciego",
                     "perfil_giro"
                 ],
                 "title": "ConfiguracionTenantResource"
@@ -20764,9 +20823,7 @@
                     "encabezado",
                     "fecha_operativa",
                     "documentos",
-                    "total_teorico",
-                    "total_contado",
-                    "diferencia"
+                    "total_contado"
                 ],
                 "title": "ConsolidadoCajaResource"
             },
@@ -20953,9 +21010,7 @@
                     "id",
                     "folio",
                     "terminal",
-                    "monto_contado",
-                    "total_teorico",
-                    "diferencia"
+                    "monto_contado"
                 ],
                 "title": "CorteConsolidadoCajaResource"
             },
@@ -22977,8 +23032,6 @@
                     "supervisor_apertura",
                     "fecha_cierre",
                     "total_contado",
-                    "total_teorico",
-                    "diferencia",
                     "cortes"
                 ],
                 "title": "DocumentoConsolidadoCajaResource"
@@ -24608,6 +24661,7 @@
                                     "string",
                                     "null"
                                 ],
+                                "description": "D25: con el cierre ciego el impreso solo trae lo declarado.",
                                 "pattern": "^-?[0-9]+\\.[0-9]{2}$"
                             },
                             "monto_contado": {
@@ -24626,9 +24680,7 @@
                             }
                         },
                         "required": [
-                            "total_teorico",
-                            "monto_contado",
-                            "diferencia"
+                            "monto_contado"
                         ]
                     },
                     "pagos": {
@@ -25852,6 +25904,25 @@
                     "created_at"
                 ],
                 "title": "OrdenProduccionResource"
+            },
+            "OrdenarMetodosPagoRequest": {
+                "type": "object",
+                "description": "D27: la lista completa, en el orden del cobro. Admite los m\u00e9todos globales y los del\nnegocio; los que no vienen quedan al final, por nombre.",
+                "properties": {
+                    "metodos": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "minItems": 1,
+                        "maxItems": 100,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "metodos"
+                ],
+                "title": "OrdenarMetodosPagoRequest"
             },
             "PagarCuotaRequest": {
                 "type": "object",

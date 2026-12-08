@@ -34,6 +34,7 @@ use App\Modules\Inventario\Models\TraspasoLinea;
 use App\Modules\Inventario\Models\VarianteAtributoValor;
 use App\Modules\NotasCredito\Models\NotaCredito;
 use App\Modules\Nucleo\Models\MetodoPago;
+use App\Modules\Nucleo\Models\OrdenMetodoPago;
 use App\Modules\Nucleo\Models\Rol;
 use App\Modules\Nucleo\Models\RolPermiso;
 use App\Modules\Nucleo\Models\Sucursal;
@@ -221,5 +222,6 @@ return [
         Gasto::class,
         UnidadMedida::class,
         MetodoPago::class,
+        OrdenMetodoPago::class,
     ],
 ];

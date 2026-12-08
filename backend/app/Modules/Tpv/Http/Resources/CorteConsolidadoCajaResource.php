@@ -6,6 +6,7 @@ namespace App\Modules\Tpv\Http\Resources;
 
 use App\Modules\Nucleo\Support\DecimalApi;
 use App\Modules\Tpv\Models\CajaSesion;
+use App\Modules\Tpv\Support\EsperadoDeCaja;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,8 +21,8 @@ final class CorteConsolidadoCajaResource extends JsonResource
             'folio' => (string) $this->resource->getAttribute('folio'),
             'terminal' => (string) $this->terminal?->getAttribute('nombre'),
             'monto_contado' => DecimalApi::dinero($this->resource->getAttribute('monto_cierre')),
-            'total_teorico' => DecimalApi::dinero($this->resource->getAttribute('total_teorico')),
-            'diferencia' => DecimalApi::dinero($this->resource->getAttribute('diferencia')),
+            'total_teorico' => $this->when(EsperadoDeCaja::visible($request), fn () => DecimalApi::dinero($this->resource->getAttribute('total_teorico'))),
+            'diferencia' => $this->when(EsperadoDeCaja::visible($request), fn () => DecimalApi::dinero($this->resource->getAttribute('diferencia'))),
         ];
     }
 }

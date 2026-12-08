@@ -20,7 +20,7 @@ import { catchError, firstValueFrom, forkJoin, of } from 'rxjs';
 
 import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO, type VarianteDeProductoBuscable } from '../../../core/buscadores-entidad.tokens';
 import { ImprimirDocumentoService } from '../../../core/impresos/imprimir-documento.service';
-import { PreferenciaTicketService } from '../../../core/impresos/preferencia-ticket.service';
+import { AnchoTicketTerminalService } from '../../../core/impresos/ancho-ticket-terminal.service';
 import { IntentoOperacion } from '../../../core/operaciones/intento-operacion';
 import { varianteEscaneada } from '../conteos/captura-conteo';
 import {
@@ -73,7 +73,7 @@ export class TraspasoRegistroComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly confirmacion = inject(ConfirmDialogService);
-  private readonly preferenciaTicket = inject(PreferenciaTicketService);
+  private readonly anchoTicket = inject(AnchoTicketTerminalService);
   private readonly envio = new IntentoOperacion();
   private readonly recepcion = new IntentoOperacion();
   private readonly cancelacion = new IntentoOperacion();
@@ -345,7 +345,7 @@ export class TraspasoRegistroComponent {
   protected imprimir(formato: 'ticket' | 'carta'): void {
     const traspaso = this.traspaso();
     if (traspaso === null) return;
-    const destino: FormatoImpreso = formato === 'carta' ? 'carta' : this.preferenciaTicket.ancho();
+    const destino: FormatoImpreso = formato === 'carta' ? 'carta' : this.anchoTicket.ancho();
     this.impresion.imprimir({ tipo: 'traspaso', traspaso: traspaso.id }, destino).subscribe({ error: () => undefined });
   }
 

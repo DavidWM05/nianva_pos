@@ -66,6 +66,7 @@
             "caja.cerrar",
             "caja.cerrar_remota",
             "caja.ver",
+            "caja.ver_esperado",
             "clientes.crear",
             "clientes.editar",
             "clientes.eliminar",

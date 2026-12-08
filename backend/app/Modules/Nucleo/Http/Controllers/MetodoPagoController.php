@@ -2,15 +2,20 @@
 
 namespace App\Modules\Nucleo\Http\Controllers;
 
+use App\Aplicacion\Nucleo\OrdenarMetodosPago;
 use App\Http\Controllers\Controller;
 use App\Modules\Nucleo\Http\Requests\GuardarMetodoPagoRequest;
+use App\Modules\Nucleo\Http\Requests\OrdenarMetodosPagoRequest;
 use App\Modules\Nucleo\Http\Resources\MetodoPagoResource;
 use App\Modules\Nucleo\Models\MetodoPago;
+use App\Modules\Nucleo\Models\OrdenMetodoPago;
 use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\Nucleo\Support\GuardasDeRecurso;
 use App\Modules\Nucleo\Support\Listado;
 use Dedoc\Scramble\Attributes\QueryParameter;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * CRUD completo (Fase C). `?solo_activos=1` preserva el contrato original
@@ -40,7 +45,7 @@ class MetodoPagoController extends Controller
     {
         if ($request->boolean('solo_activos')) {
             return response()->json([
-                'data' => MetodoPago::where('activo', true)->orderBy('nombre')->get(['id', 'nombre', 'tipo'])->map(fn (MetodoPago $metodo) => [
+                'data' => $this->activosEnOrden()->map(fn (MetodoPago $metodo) => [
                     'id' => (int) $metodo->getKey(),
                     'nombre' => (string) $metodo->getAttribute('nombre'),
                     /** @var 'efectivo'|'tarjeta'|'transferencia'|'digital'|'otro' */
@@ -101,6 +106,17 @@ class MetodoPagoController extends Controller
         return new MetodoPagoResource($metodoPago);
     }
 
+    /**
+     * D27: el negocio ordena sus métodos de cobro (también los globales). Devuelve la lista
+     * activa ya en ese orden.
+     */
+    public function ordenar(OrdenarMetodosPagoRequest $request, OrdenarMetodosPago $accion): AnonymousResourceCollection
+    {
+        $accion->ejecutar((int) app(TenantContext::class)->id(), $request->toDto());
+
+        return MetodoPagoResource::collection($this->activosEnOrden());
+    }
+
     public function desactivar(Request $request, MetodoPago $metodoPago)
     {
         GuardasDeRecurso::metodoPagoGlobal($metodoPago, $request->user());
@@ -108,6 +124,22 @@ class MetodoPagoController extends Controller
         $metodoPago->update(['activo' => false]);
 
         return new MetodoPagoResource($metodoPago);
+    }
+
+    /**
+     * D27: sin filas en metodos_pago_orden, por nombre como antes; con filas, primero los
+     * ordenados y al final los demás, por nombre (el sort de PHP es estable).
+     *
+     * @return Collection<int, MetodoPago>
+     */
+    private function activosEnOrden(): Collection
+    {
+        $metodos = MetodoPago::where('activo', true)->orderBy('nombre')->get();
+        $orden = OrdenMetodoPago::query()->pluck('orden', 'metodo_pago_id');
+
+        return $orden->isEmpty() ? $metodos : $metodos
+            ->sortBy(fn (MetodoPago $metodo) => [$orden->has($metodo->id) ? 0 : 1, $orden->get($metodo->id)])
+            ->values();
     }
 
     /**

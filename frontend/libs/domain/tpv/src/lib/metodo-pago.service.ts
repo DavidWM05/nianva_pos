@@ -1,4 +1,4 @@
-import { RespuestaDe } from '@nianva/api-contrato';
+import { CuerpoDe, RespuestaDe } from '@nianva/api-contrato';
 import { urlApi } from '@nianva/core-http';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
@@ -19,6 +19,15 @@ export class MetodoPagoService {
   listar(): Observable<MetodoPago[]> {
     return this.http
       .get<RespuestaDe<'/metodos-pago', 'get'>>(urlApi(`/metodos-pago`), { params: { solo_activos: 1 } })
+      .pipe(map((r) => r.data));
+  }
+
+  /** D27: guarda el orden del cobro del negocio (lista completa) y devuelve los activos ya ordenados. */
+  ordenar(ids: number[]): Observable<MetodoPago[]> {
+    const cuerpo: CuerpoDe<'/metodos-pago/orden', 'put'> = { metodos: ids };
+
+    return this.http
+      .put<RespuestaDe<'/metodos-pago/orden', 'put'>>(urlApi('/metodos-pago/orden'), cuerpo)
       .pipe(map((r) => r.data));
   }
 }

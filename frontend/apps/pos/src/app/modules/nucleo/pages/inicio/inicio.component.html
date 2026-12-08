@@ -141,7 +141,8 @@
   @if (caja(); as cajaActual) {
     @if (cajaActual.sesion) {
       @if (cajaActual.resumen) {
-        <p>{{ cajaActual.resumen.ventas_count }} ventas · {{ cajaActual.resumen.total_ventas | dinero }}</p>
+        <!-- D25: con el cierre ciego, sin caja.ver_esperado el total de ventas llega null. -->
+        <p>{{ cajaActual.resumen.ventas_count }} ventas@if (cajaActual.resumen.total_ventas; as totalVentas) { · {{ totalVentas | dinero }} }</p>
       }
     } @else {
       <a matButton="text" routerLink="/tpv/caja">Abrir caja</a>

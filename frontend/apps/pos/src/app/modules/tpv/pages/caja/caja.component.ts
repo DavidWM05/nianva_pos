@@ -15,7 +15,7 @@ import { ToastService, esErrorNegocio, leerErrorNegocio, mensajeError } from '@n
 import { CajaActual, CajaConteo, CajaDesglose, CajaService, CajaSesion, Gasto, GastoService } from '@nianva/domain-tpv';
 import { EMPTY, catchError, finalize, switchMap, throwError } from 'rxjs';
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
-import { PreferenciaTicketService } from '../../../../core/impresos/preferencia-ticket.service';
+import { AnchoTicketTerminalService } from '../../../../core/impresos/ancho-ticket-terminal.service';
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 
@@ -70,7 +70,7 @@ export class CajaComponent implements OnInit {
   private readonly gastoService = inject(GastoService);
   private readonly toast = inject(ToastService);
   private readonly supervisor = inject(AutorizacionSupervisorService);
-  private readonly preferenciaTicket = inject(PreferenciaTicketService);
+  private readonly anchoTicket = inject(AnchoTicketTerminalService);
   /** UI-12: el corte de la caja recién cerrada, desde su foto. */
   protected readonly impresion = inject(ImprimirDocumentoService);
   // API-07: una llave por operacion; se conserva si el envio falla y se renueva al confirmar.
@@ -227,7 +227,7 @@ export class CajaComponent implements OnInit {
   }
 
   imprimirCorte(cerrada: CajaSesion): void {
-    this.impresion.imprimir({ tipo: 'corte', caja: cerrada.id }, this.preferenciaTicket.ancho()).subscribe({ error: () => undefined });
+    this.impresion.imprimir({ tipo: 'corte', caja: cerrada.id }, this.anchoTicket.ancho()).subscribe({ error: () => undefined });
   }
 
   cerrarResumenDeCierre(): void {

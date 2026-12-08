@@ -342,6 +342,9 @@ export const LIMITES = {
       "peso_variable_valor": {
         "requerido": false
       },
+      "cierre_ciego": {
+        "requerido": false
+      },
       "umbral_descuadre_supervisor": {
         "requerido": false,
         "minimum": 0,
@@ -1087,6 +1090,13 @@ export const LIMITES = {
         "requerido": true
       },
       "incluir_en_financiero": {
+        "requerido": true
+      }
+    }
+  },
+  "/metodos-pago/orden": {
+    "put": {
+      "metodos": {
         "requerido": true
       }
     }

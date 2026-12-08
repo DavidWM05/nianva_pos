@@ -105,6 +105,8 @@ class UlidEnTransaccionalesTest extends TestCase
             'configuracion_tenant', 'crm_campanas', 'cupones', 'departamentos',
             'dispositivos_confiables', 'empleados', 'insumos', 'licencia_local',
             'lista_precio_clientes', 'lista_precio_items', 'listas_precio', 'metodos_pago',
+            // D27: el orden del cobro de cada negocio, configuración sin identificador público.
+            'metodos_pago_orden',
             'permisos', 'planes_suscripcion', 'presentaciones', 'producto_variantes', 'productos',
             'proveedores', 'receta_ingredientes', 'recetas', 'reglas_precio', 'rol_permisos', 'roles',
             'sucursales', 'tenants', 'unidades_medida', 'usuario_roles', 'usuarios',

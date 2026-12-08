@@ -6,9 +6,10 @@
 @if (confirmacion()) { <p role="status">{{ confirmacion() }}</p> }
 @if (corte(); as resultado) {
   <dl>
-    <dt>Teórico</dt><dd>{{ resultado.total_teorico | dinero }}</dd>
+    <!-- D25: con el cierre ciego, sin caja.ver_esperado el servidor omite el teórico y la diferencia. -->
+    @if (resultado.total_teorico !== undefined) { <dt>Teórico</dt><dd>{{ resultado.total_teorico | dinero }}</dd> }
     <dt>Contado</dt><dd>{{ resultado.monto_cierre | dinero }}</dd>
-    <dt>Diferencia</dt><dd>{{ resultado.diferencia | dinero }}</dd>
+    @if (resultado.diferencia !== undefined) { <dt>Diferencia</dt><dd>{{ resultado.diferencia | dinero }}</dd> }
   </dl>
 }
 @if (cargando()) { <ui-skeleton forma="bloque" alto="8rem" etiqueta="Cargando cajas abiertas" /> }

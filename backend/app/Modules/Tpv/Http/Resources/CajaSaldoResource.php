@@ -7,6 +7,7 @@ namespace App\Modules\Tpv\Http\Resources;
 use App\Modules\Nucleo\Models\MetodoPago;
 use App\Modules\Nucleo\Support\DecimalApi;
 use App\Modules\Tpv\Models\CajaSesionSaldo;
+use App\Modules\Tpv\Support\EsperadoDeCaja;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +26,6 @@ class CajaSaldoResource extends JsonResource
             throw new \LogicException('El renglón de caja requiere su método de pago.');
         }
 
-        return ['metodo_pago_id' => (int) $fila->getAttribute('metodo_pago_id'), 'nombre' => (string) $metodo->getAttribute('nombre'), 'total_teorico' => DecimalApi::dinero($fila->getAttribute('saldo_teorico'))];
+        return ['metodo_pago_id' => (int) $fila->getAttribute('metodo_pago_id'), 'nombre' => (string) $metodo->getAttribute('nombre'), 'total_teorico' => $this->when(EsperadoDeCaja::visible($request), fn () => DecimalApi::dinero($fila->getAttribute('saldo_teorico')))];
     }
 }

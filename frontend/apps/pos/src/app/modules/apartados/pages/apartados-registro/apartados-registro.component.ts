@@ -21,7 +21,7 @@ import { finalize } from 'rxjs';
 
 import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
-import { PreferenciaTicketService } from '../../../../core/impresos/preferencia-ticket.service';
+import { AnchoTicketTerminalService } from '../../../../core/impresos/ancho-ticket-terminal.service';
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 import { LineasPagoCambio, LineasPagoComponent } from '../../../tpv/lineas-pago/lineas-pago.component';
@@ -90,7 +90,7 @@ export class ApartadosRegistroComponent implements OnInit {
   private readonly apartadoService = inject(ApartadoService);
   private readonly toast = inject(ToastService);
   private readonly supervisor = inject(AutorizacionSupervisorService);
-  private readonly preferenciaTicket = inject(PreferenciaTicketService);
+  private readonly anchoTicket = inject(AnchoTicketTerminalService);
   /** UI-12: el comprobante de cada abono, desde su foto. */
   private readonly impresion = inject(ImprimirDocumentoService);
 
@@ -352,7 +352,7 @@ export class ApartadosRegistroComponent implements OnInit {
     const actual = this.apartado();
     if (!actual) return;
 
-    this.impresion.imprimir({ tipo: 'abono', apartado: actual.id, abono: abono.id }, this.preferenciaTicket.ancho()).subscribe({
+    this.impresion.imprimir({ tipo: 'abono', apartado: actual.id, abono: abono.id }, this.anchoTicket.ancho()).subscribe({
       error: () => undefined,
     });
   }

@@ -33,7 +33,7 @@ describe('CajaComponent', () => {
 
   async function crearComponente(estado: CajaActual): Promise<void> {
     if (estado.resumen && estado.sesion) {
-      estado.resumen.metodos = [{ metodo_pago_id: 1, nombre: 'Efectivo', total_teorico: restarDinero(sumarDinero(estado.sesion.monto_apertura, estado.resumen.total_ventas), estado.resumen.total_gastos) }];
+      estado.resumen.metodos = [{ metodo_pago_id: 1, nombre: 'Efectivo', total_teorico: restarDinero(sumarDinero(estado.sesion.monto_apertura, estado.resumen.total_ventas!), estado.resumen.total_gastos) }];
     }
     cajaService = {
       actual: vi.fn().mockReturnValue(of(estado)),

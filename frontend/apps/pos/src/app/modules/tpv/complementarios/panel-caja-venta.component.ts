@@ -25,7 +25,8 @@ import { DrawerComponent } from '@nianva/ui-overlays';
           <h3>Resumen</h3>
           <dl uiDatos>
             <dt>Caja</dt><dd>{{ caja.sesion ? (caja.sesion.folio ?? caja.sesion.id) : 'Sin caja abierta' }}</dd>
-            @if (caja.sesion) { <dt>Total ventas</dt><dd>{{ (caja.resumen?.total_ventas ?? 0) | dinero }}</dd> }
+            <!-- D25: con el cierre ciego, sin caja.ver_esperado el total de ventas llega null. -->
+            @if (caja.sesion && caja.resumen?.total_ventas; as totalVentas) { <dt>Total ventas</dt><dd>{{ totalVentas | dinero }}</dd> }
             @if (caja.sesion) { <dt>Gastos</dt><dd>{{ (caja.resumen?.total_gastos ?? 0) | dinero }}</dd> }
           </dl>
           <!-- UI19-H5-10: gastos y cierre solo existen con una sesión abierta; sin ella, ir a abrirla. -->

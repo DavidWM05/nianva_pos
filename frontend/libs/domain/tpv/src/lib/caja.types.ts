@@ -17,8 +17,9 @@ export interface CajaSesion {
   monto_cierre: string | null;
   total_teorico?: string | null;
   metodos?: CajaMetodoCierre[];
-  total_ventas_sistema: string | null;
-  diferencia: string | null;
+  // D25: con el cierre ciego y sin caja.ver_esperado, el servidor omite estos dos y total_teorico.
+  total_ventas_sistema?: string | null;
+  diferencia?: string | null;
   fecha_apertura: string;
   fecha_cierre: string | null;
   estado: EstadoCaja;
@@ -32,7 +33,8 @@ export interface CajaSesion {
 export interface CajaResumen {
   ventas_count: number;
   metodos?: CajaMetodoSaldo[];
-  total_ventas: string;
+  /** D25: null con el cierre ciego y sin caja.ver_esperado (oculto, no cero). */
+  total_ventas: string | null;
   total_gastos: string;
 }
 

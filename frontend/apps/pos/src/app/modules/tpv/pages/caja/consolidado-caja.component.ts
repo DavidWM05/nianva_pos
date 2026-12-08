@@ -49,6 +49,8 @@ export class ConsolidadoCajaComponent {
   protected imprimir(): void {
     const dia = this.resumen();
     if (!dia?.documentos.length) return;
+    // D25: sin caja.ver_esperado (con el cierre ciego) el servidor omite el teórico y la diferencia.
+    const conEsperado = dia.total_teorico !== undefined;
 
     const filas: CeldaImpreso[][] = dia.documentos.flatMap(documento => {
       const titulo = documento.original_id ? 'Consolidado complementario' : 'Consolidado original';
@@ -56,10 +58,10 @@ export class ConsolidadoCajaComponent {
         ? { texto: titulo, detalle: documento.supervisor_apertura }
         : { texto: titulo };
       return [
-        [etiqueta, { dinero: documento.total_teorico }, { dinero: documento.total_contado }, { dinero: documento.diferencia }],
-        ...documento.cortes.map(corte => [
+        [etiqueta, ...dineroSiHay(documento.total_teorico), { dinero: documento.total_contado }, ...dineroSiHay(documento.diferencia)],
+        ...documento.cortes.map((corte): CeldaImpreso[] => [
           { texto: corte.terminal, detalle: corte.folio },
-          { dinero: corte.total_teorico }, { dinero: corte.monto_contado }, { dinero: corte.diferencia },
+          ...dineroSiHay(corte.total_teorico), { dinero: corte.monto_contado }, ...dineroSiHay(corte.diferencia),
         ]),
       ];
     });
@@ -69,19 +71,24 @@ export class ConsolidadoCajaComponent {
       tabla: {
         columnas: [
           { titulo: 'Documento / corte', numerica: false },
-          { titulo: 'Teórico', numerica: true },
+          ...(conEsperado ? [{ titulo: 'Teórico', numerica: true }] : []),
           { titulo: 'Contado', numerica: true },
-          { titulo: 'Diferencia', numerica: true },
+          ...(conEsperado ? [{ titulo: 'Diferencia', numerica: true }] : []),
         ],
         filas,
       },
       totales: [
-        { etiqueta: 'Total teórico', importe: dia.total_teorico, destacado: false },
+        ...(dia.total_teorico === undefined ? [] : [{ etiqueta: 'Total teórico', importe: dia.total_teorico, destacado: false }]),
         { etiqueta: 'Total contado', importe: dia.total_contado, destacado: true },
-        { etiqueta: 'Diferencia del día', importe: dia.diferencia, destacado: false },
+        ...(dia.diferencia === undefined ? [] : [{ etiqueta: 'Diferencia del día', importe: dia.diferencia, destacado: false }]),
       ],
       pagos: [],
       pie: null,
     }, 'carta');
   }
+}
+
+/** D25: una celda de dinero que el servidor puede omitir (cierre ciego). */
+function dineroSiHay(importe: string | undefined): CeldaImpreso[] {
+  return importe === undefined ? [] : [{ dinero: importe }];
 }

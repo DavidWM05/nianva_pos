@@ -7,6 +7,8 @@ import { CajaService, CuponValidacionService, GastoService, MetodoPagoService, V
 import { AuditLogSource, ToastService } from '@nianva/ui-shared';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Sesion, SesionActualService } from '@nianva/domain-sesion';
+import proJson from '@nianva/domain-sesion/fixtures/pro.json';
 
 import { BUSCADOR_CLIENTE, BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../core/buscadores-entidad.tokens';
 import { ImprimirDocumentoService } from '../../core/impresos/imprimir-documento.service';
@@ -91,10 +93,10 @@ describe('VentaComponent: ticket de la venta recien registrada', () => {
   }
 
   it('la confirmacion muestra el folio y ofrece imprimir el ticket con el ancho de la terminal', async () => {
-    // La terminal tiene impresora de 58 mm (PreferenciaTicketService lo lee al crearse).
-    localStorage.setItem('nv-ancho-ticket', 'ticket-58');
     const impresion = impresionFalsa(true);
     const raiz = await registrar(impresion);
+    // La terminal tiene impresora de 58 mm (D26: el ancho sale de formato_impresion de la terminal).
+    TestBed.inject(SesionActualService).establecer({ ...proJson.data, tpv: { ...proJson.data.tpv, formato_impresion: '58mm' } } as unknown as Sesion);
 
     expect(raiz.querySelector('h2')?.textContent?.trim()).toBe('Venta V-1-42 registrada');
     boton(raiz, 'Imprimir ticket')!.click();
