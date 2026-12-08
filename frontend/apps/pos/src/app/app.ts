@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ConfirmDialogHostComponent, ToastHostComponent } from '@nianva/ui-shared';
 
+import { AvisoInactividadComponent } from './auth/aviso-inactividad/aviso-inactividad.component';
 import { BloqueoSesionComponent } from './auth/bloqueo-sesion/bloqueo-sesion.component';
 import { BloqueoSesionService } from './auth/bloqueo-sesion.service';
 import { AutorizacionSupervisorHostComponent } from './core/supervisor/autorizacion-supervisor-host.component';
@@ -17,7 +18,7 @@ import { AltaRapidaProductoComponent } from './modules/inventario/alta-rapida/al
 @Component({
   selector: 'nucleo-root',
   standalone: true,
-  imports: [RouterOutlet, AltaRapidaProductoComponent, AutorizacionSupervisorHostComponent, BloqueoSesionComponent, ConfirmDialogHostComponent, ToastHostComponent],
+  imports: [RouterOutlet, AltaRapidaProductoComponent, AutorizacionSupervisorHostComponent, AvisoInactividadComponent, BloqueoSesionComponent, ConfirmDialogHostComponent, ToastHostComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

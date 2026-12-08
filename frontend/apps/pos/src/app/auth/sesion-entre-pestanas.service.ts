@@ -1,5 +1,6 @@
 import { Injectable, Injector, OnDestroy, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
 
 import { AuthStateService } from './auth-state.service';
 
@@ -7,6 +8,8 @@ const CANAL = 'nianva-sesion';
 const CLAVE_STORAGE = 'nianva-sesion';
 const AVISO_INACTIVIDAD = 'inactividad';
 const AVISO_CAPACIDADES = 'capacidades:';
+/** D29: otra pestaña habló con el servidor; su sesión (la misma cookie) sigue viva. */
+const AVISO_ACTIVIDAD = 'actividad:';
 const RUTAS_PUBLICAS = ['/login', '/forgot-password', '/reset-password', '/two-factor/verify'];
 
 type MotivoCierre = typeof AVISO_INACTIVIDAD;
@@ -19,6 +22,10 @@ export class SesionEntrePestanasService implements OnDestroy {
   private canal: BroadcastChannel | null = null;
   private iniciado = false;
   private cerrando = false;
+  private readonly actividad = new Subject<number>();
+
+  /** D29: momento de la última petición de otra pestaña (AvisoInactividadService). */
+  readonly actividadRemota = this.actividad.asObservable();
 
   inicializar(): void {
     if (this.iniciado) {
@@ -62,9 +69,18 @@ export class SesionEntrePestanasService implements OnDestroy {
     this.enviar(AVISO_CAPACIDADES + Date.now());
   }
 
+  notificarActividad(momento: number): void {
+    this.enviar(AVISO_ACTIVIDAD + momento);
+  }
+
   private recibir(mensaje: unknown): void {
     if (typeof mensaje === 'string' && mensaje.startsWith(AVISO_CAPACIDADES)) {
       this.injector.get(AuthStateService).refrescarCapacidades();
+      return;
+    }
+    if (typeof mensaje === 'string' && mensaje.startsWith(AVISO_ACTIVIDAD)) {
+      const momento = Number(mensaje.slice(AVISO_ACTIVIDAD.length));
+      if (Number.isFinite(momento)) this.actividad.next(momento);
       return;
     }
     this.cerrarLocalmente(this.motivoDe(mensaje));

@@ -5359,6 +5359,7 @@ export interface components {
                 clave: string;
                 nombre: string;
             } | null;
+            minutos_inactividad: number;
         };
         /** SubirImportacionCatalogoRequest */
         SubirImportacionCatalogoRequest: {

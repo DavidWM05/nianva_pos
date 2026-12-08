@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Nucleo\Dtos;
 
+use App\Modules\Nucleo\Models\ConfiguracionSeguridad;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Support\Paleta;
 
@@ -62,5 +63,7 @@ final readonly class SesionDto
         public ?array $perfilGiro = null,
         public Paleta $paleta = Paleta::Nianva,
         public ?array $tpv = null,
+        /** D29: minutos sin peticiones tras los que vence la sesión; el frontend avisa uno antes. */
+        public int $minutosInactividad = ConfiguracionSeguridad::MINUTOS_INACTIVIDAD_POR_DEFECTO,
     ) {}
 }

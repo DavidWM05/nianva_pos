@@ -236,6 +236,7 @@
         "perfil_giro": {
             "clave": "abarrotes",
             "nombre": "Abarrotes"
-        }
+        },
+        "minutos_inactividad": 30
     }
 }

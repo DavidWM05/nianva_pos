@@ -347,11 +347,12 @@ abstract class EscenarioSeederBase extends Seeder
             return;
         }
 
+        // D30: la contraseña de prueba de los escenarios, que nunca corren en producción.
         $this->command->newLine();
         $this->command->table(
-            ['Cuenta', 'Rol', 'Sucursal'],
+            ['Cuenta', 'Rol', 'Sucursal', 'Contraseña'],
             array_map(
-                fn (array $cuenta) => [$cuenta['correo'], $cuenta['rol'], $cuenta['sucursal']],
+                fn (array $cuenta) => [$cuenta['correo'], $cuenta['rol'], $cuenta['sucursal'], self::PASSWORD],
                 $cuentas,
             ),
         );
