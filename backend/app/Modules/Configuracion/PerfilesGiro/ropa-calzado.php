@@ -21,4 +21,5 @@ return [
     ],
     'categorias' => ['Ropa', 'Calzado', 'Accesorios'],
     'modulos_sugeridos' => ['gift_cards', 'notas_credito', 'ventas_plazos'],
+    'avisos' => [],
 ];

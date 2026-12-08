@@ -19,4 +19,31 @@
       <input type="number" name="margen_objetivo" min="0" max="99.99" step="0.01" [id]="margen.controlId()" [formControl]="margenObjetivo" />
     </ui-campo>
   </ui-section>
+  <ui-section titulo="Etiquetas de báscula">
+    <ui-campo #activo etiqueta="Leer etiquetas de báscula en el TPV" ayuda="EAN-13 con prefijo, PLU de la variante, valor y dígito verificador.">
+      <input type="checkbox" name="peso_variable_activo" [id]="activo.controlId()" [formControl]="pesoVariable.controls.activo" />
+    </ui-campo>
+    <ui-campo #desde etiqueta="Prefijo inicial" [requerido]="true">
+      <input type="number" name="peso_variable_prefijo_desde" min="20" max="29" step="1" [id]="desde.controlId()" [formControl]="pesoVariable.controls.desde" />
+    </ui-campo>
+    <ui-campo #hasta etiqueta="Prefijo final" [requerido]="true">
+      <input type="number" name="peso_variable_prefijo_hasta" min="20" max="29" step="1" [id]="hasta.controlId()" [formControl]="pesoVariable.controls.hasta" />
+    </ui-campo>
+    @if (pesoVariable.hasError('rangoInvertido')) {
+      <p role="alert">El prefijo final no puede ser menor que el inicial.</p>
+    }
+    <ui-campo #digitos etiqueta="Dígitos del PLU">
+      <select name="peso_variable_digitos_plu" [id]="digitos.controlId()" [formControl]="pesoVariable.controls.digitos">
+        <option value="5">5 (valor de 5 dígitos)</option>
+        <option value="4">4 (valor de 6 dígitos)</option>
+      </select>
+    </ui-campo>
+    <ui-campo #valor etiqueta="La etiqueta trae">
+      <select name="peso_variable_valor" [id]="valor.controlId()" [formControl]="pesoVariable.controls.valor">
+        <option value="peso">Peso en gramos</option>
+        <option value="importe">Importe en centavos</option>
+      </select>
+    </ui-campo>
+    <nucleo-prueba-etiqueta-bascula />
+  </ui-section>
 </nucleo-dynamic-form>

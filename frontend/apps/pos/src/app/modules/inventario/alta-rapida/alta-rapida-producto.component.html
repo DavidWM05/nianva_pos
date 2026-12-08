@@ -13,6 +13,16 @@
       <ui-campo #campoCodigo etiqueta="Código de barras">
         <input name="codigo" [id]="campoCodigo.controlId()" autocomplete="off" [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
       </ui-campo>
+      @if (unidades().length > 0) {
+        <ui-campo #campoUnidad etiqueta="Unidad de medida" ayuda="Kilogramo, litro o metro aceptan cantidades con decimales.">
+          <select name="unidad" [id]="campoUnidad.controlId()" [ngModel]="unidad()" (ngModelChange)="unidad.set($event)">
+            <option [ngValue]="null">Sin unidad (pieza)</option>
+            @for (opcion of unidades(); track opcion.id) {
+              <option [ngValue]="opcion.id">{{ etiquetaUnidad(opcion) }}</option>
+            }
+          </select>
+        </ui-campo>
+      }
       <ui-campo etiqueta="Precio de venta (con IVA)" [requerido]="true">
         <ui-input-dinero name="precio" [min]="0" [ngModel]="precio()" (ngModelChange)="precio.set($event)" />
       </ui-campo>

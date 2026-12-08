@@ -192,6 +192,29 @@ final class ImportacionCatalogoTest extends TestCase
         $this->assertDatabaseHas('precio_escalones', ['variante_id' => $variante->id, 'cantidad_minima' => 10, 'precio' => 20]);
     }
 
+    public function test_importa_y_exporta_el_plu_sin_repetirlo_en_el_archivo(): void
+    {
+        Storage::fake('local');
+        $this->prepararNegocio(['inventario.crear', 'inventario.editar']);
+        $this->actingAs($this->usuario);
+        $cabecera = "nombre,precio_venta,costo,plu\n";
+
+        $this->subir($cabecera."Bistec,150,90,123\nMolida,120,70,123\nChuleta,130,80,0125\n")
+            ->assertCreated()
+            ->assertJsonFragment(['fila' => 3, 'columna' => 'plu', 'mensaje' => 'El PLU está repetido en el archivo.'])
+            ->assertJsonFragment(['fila' => 4, 'columna' => 'plu']);
+
+        $id = $this->subir($cabecera."Bistec,150,90,123\nMolida,120,70,124\n")->assertCreated()->assertJsonCount(0, 'data.errores')->json('data.id');
+        $this->postJson('/api/v1/productos/importacion/'.$id.'/aplicar')->assertOk();
+        $this->assertDatabaseHas('producto_variantes', ['plu' => '123', 'tenant_id' => $this->usuario->tenant_id]);
+        $this->assertDatabaseHas('producto_variantes', ['plu' => '124', 'tenant_id' => $this->usuario->tenant_id]);
+
+        $csv = $this->get('/api/v1/productos/exportacion?formato=csv')->assertOk()->streamedContent();
+        $filas = array_map('str_getcsv', array_values(array_filter(preg_split('/\r?\n/', ltrim($csv, "\u{FEFF}")))));
+        $plu = array_search('plu', $filas[0], true);
+        $this->assertContains('123', array_column(array_slice($filas, 1), $plu));
+    }
+
     private function subir(string $contenido, string $codificacion = 'UTF-8', string $modo = 'crear'): TestResponse
     {
         return $this->post('/api/v1/productos/importacion', [

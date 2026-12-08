@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { Provider, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AltaRapidaProductoApiService } from '@nianva/domain-inventario';
 import { Sesion, SesionActualService } from '@nianva/domain-sesion';
@@ -6,7 +6,7 @@ import proJson from '@nianva/domain-sesion/fixtures/pro.json';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BUSCADOR_CATEGORIA } from '../../../core/buscadores-entidad.tokens';
+import { BUSCADOR_CATEGORIA, BUSCADOR_UNIDAD_MEDIDA } from '../../../core/buscadores-entidad.tokens';
 import type { ProductoRapidoCreado, SolicitudAltaRapida } from '../../../core/alta-rapida/alta-rapida-producto.token';
 import { ParametrosPrecioService } from '../precio-sugerido/parametros-precio.service';
 import { AltaRapidaProductoComponent } from './alta-rapida-producto.component';
@@ -25,7 +25,7 @@ describe('AltaRapidaProductoComponent', () => {
 
   afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach((contenedor) => (contenedor.innerHTML = '')));
 
-  async function abrir(permisos: string[], solicitud: SolicitudAltaRapida) {
+  async function abrir(permisos: string[], solicitud: SolicitudAltaRapida, extra: Provider[] = []) {
     crear = vi.fn(() => of(creado));
     TestBed.configureTestingModule({
       imports: [AltaRapidaProductoComponent],
@@ -33,6 +33,7 @@ describe('AltaRapidaProductoComponent', () => {
         { provide: AltaRapidaProductoApiService, useValue: { crear } },
         { provide: BUSCADOR_CATEGORIA, useValue: { buscar: () => of([]), obtener: () => of(null) } },
         { provide: ParametrosPrecioService, useValue: { parametros: signal({ margen: null, tasaIva: '16.0000' }) } },
+        ...extra,
       ],
     });
     TestBed.inject(SesionActualService).establecer({
@@ -108,5 +109,22 @@ describe('AltaRapidaProductoComponent', () => {
 
     expect(crear).not.toHaveBeenCalled();
     expect(resultado()).toBeNull();
+  });
+
+  it('D5: la unidad nace con la del perfil y se manda con el alta', async () => {
+    const unidades = [{ id: 1, nombre: 'Pieza', abreviatura: 'pz' }, { id: 2, nombre: 'Kilogramo', abreviatura: 'kg' }];
+    await abrir(['inventario.crear'], { codigo: '750888', conExistencia: false }, [
+      { provide: BUSCADOR_UNIDAD_MEDIDA, useValue: { buscar: () => of(unidades), obtener: () => of(null) } },
+      { provide: ParametrosPrecioService, useValue: { parametros: signal({ margen: null, tasaIva: '16.0000', unidadPorDefecto: 'kg' }) } },
+    ]);
+
+    expect((campo('select[name="unidad"]') as HTMLSelectElement).selectedOptions[0]?.textContent?.trim()).toBe('Kilogramo (kg)');
+    await escribir('input[name="nombre"]', 'Queso Oaxaca');
+    await escribir('ui-input-dinero[name="precio"] input', '180');
+    await escribir('ui-input-dinero[name="costo"] input', '120');
+    boton('Guardar')?.click();
+    await estabilizar();
+
+    expect(crear).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Queso Oaxaca', unidad_medida_id: 2 }), expect.any(String));
   });
 });

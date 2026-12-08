@@ -9,6 +9,8 @@ import { AuthStateService } from '../../../auth/auth-state.service';
 export interface ParametrosPrecio {
   margen: string | null;
   tasaIva: string;
+  /** D5: abreviatura de la unidad con que nace una variante (la del perfil, o pieza). */
+  unidadPorDefecto?: string;
 }
 
 const SIN_MARGEN: ParametrosPrecio = { margen: null, tasaIva: '16.0000' };
@@ -42,6 +44,7 @@ export class ParametrosPrecioService {
         map((datos): ParametrosPrecio => ({
           margen: datos.margen_objetivo ?? null,
           tasaIva: datos.tasa_iva_default ?? SIN_MARGEN.tasaIva,
+          unidadPorDefecto: datos.unidad_por_defecto,
         })),
         catchError(() => of(SIN_MARGEN)),
       ))),

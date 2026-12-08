@@ -37,6 +37,9 @@
           <dt>Módulos sugeridos</dt>
           <dd>{{ perfil.modulos_sugeridos.length ? perfil.modulos_sugeridos.join(', ') : 'Ninguno' }}</dd>
         </dl>
+        @for (aviso of avisos(); track aviso) {
+          <ui-alert tono="info">{{ aviso }}</ui-alert>
+        }
       }
 
       <ui-btn-enviar

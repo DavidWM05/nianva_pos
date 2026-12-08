@@ -25,6 +25,7 @@ import {
   SelectFiltroComponent,
 } from '@nianva/ui-forms';
 import { DatosComponent } from '@nianva/ui-layout';
+import { AlertComponent } from '@nianva/ui-feedback';
 import { mensajeError } from '@nianva/ui-shared';
 import { finalize } from 'rxjs';
 
@@ -43,6 +44,7 @@ import { finalize } from 'rxjs';
     BtnEnviarComponent,
     DatosComponent,
     SkeletonComponent,
+    AlertComponent,
   ],
   templateUrl: './perfil-giro.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -65,6 +67,12 @@ export class PerfilGiroComponent implements OnInit {
   protected readonly perfilElegido = computed(
     () => this.perfiles().find((perfil) => perfil.clave === this.elegido()) ?? null,
   );
+  /** D24: notas del perfil para quien lo elige (papelería: las copias son servicios). */
+  protected readonly avisos = computed(() => {
+    const perfil = this.perfilElegido();
+
+    return perfil !== null && 'avisos' in perfil ? perfil.avisos : [];
+  });
   protected readonly nombreActual = computed(
     () => this.perfiles().find((perfil) => perfil.clave === this.actual())?.nombre ?? null,
   );

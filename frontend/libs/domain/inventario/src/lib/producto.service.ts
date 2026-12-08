@@ -42,6 +42,9 @@ export interface VarianteFormPayload {
   costo?: number | null;
   codigo_barras?: string | null;
   generar_codigo_barras?: boolean;
+  plu?: string | null;
+  /** D5: null es pieza; sin el campo, la variante conserva su unidad. */
+  unidad_medida_id?: number | null;
   /** ARQ-07: ids de valores de atributo, uno por atributo; si llega, reemplaza los de la variante. */
   valores?: number[];
 }

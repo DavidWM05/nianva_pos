@@ -241,3 +241,20 @@ export function prepararCreditoE2e(cajero: string, supervisor: string, cliente: 
     ], ['activo' => true, 'limite_credito' => '20.00', 'dias_credito' => 7]);
   `);
 }
+
+/**
+ * D5: existencia inicial de la primera variante de un producto del tenant del usuario, en su
+ * sucursal, por la misma Action que el saldo inicial. Para vender sin pasar por la compra.
+ */
+export function cargarExistenciaInicial(correo: string, producto: string, cantidad: number): void {
+  enBackend(String.raw`
+    $u = ${usuario(correo)};
+    app(App\Modules\Nucleo\Services\TenantContext::class)->set(App\Modules\Nucleo\Models\Tenant::findOrFail($u->tenant_id));
+    $variante = App\Modules\Inventario\Models\ProductoVariante::query()
+        ->whereHas('producto', fn ($q) => $q->where('nombre', ${JSON.stringify(producto)}))
+        ->orderBy('id')->firstOrFail();
+    app(App\Aplicacion\Inventario\CargarStockInicial::class)->ejecutar(
+        new App\Modules\Inventario\Dtos\CargaInicialInventarioDto($variante->id, (int) $u->sucursal_id, ${cantidad}, $u->id),
+    );
+  `);
+}

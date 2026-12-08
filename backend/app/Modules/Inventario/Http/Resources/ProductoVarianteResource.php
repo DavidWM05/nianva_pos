@@ -20,6 +20,9 @@ class ProductoVarianteResource extends JsonResource
             'id' => $this->id,
             'producto_id' => $this->producto_id,
             'codigo_barras' => $this->codigo_barras,
+            'plu' => $this->plu,
+            // D5: null es pieza; la unidad decide si acepta cantidades con decimales.
+            'unidad_medida_id' => $this->unidad_medida_id === null ? null : (int) $this->unidad_medida_id,
             'precio_venta' => $this->precio_venta === null ? null : DecimalApi::dinero($this->precio_venta),
             'costo' => $this->costo === null ? null : DecimalApi::dinero($this->costo),
             'activo' => $this->activo,

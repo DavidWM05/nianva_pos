@@ -34,6 +34,7 @@ final class AltaRapidaProductoRequest extends SolicitudNegocio
             'precio_venta' => ['required', ...array_values(array_diff($producto['precio_venta'], ['nullable']))],
             'precio_compra' => $producto['precio_compra'],
             'codigo_barras' => CamposProductoVariante::reglas($tenantId, null)['codigo_barras'],
+            'unidad_medida_id' => CamposProductoVariante::reglas($tenantId, null)['unidad_medida_id'],
             'existencia' => ['nullable', ...ReglasCantidad::decimal(true), Rule::prohibitedIf($this->input('tipo') === 'servicio')],
         ];
     }
@@ -55,6 +56,7 @@ final class AltaRapidaProductoRequest extends SolicitudNegocio
             isset($v['categoria_id']) ? (int) $v['categoria_id'] : null,
             isset($v['codigo_barras']) && $v['codigo_barras'] !== '' ? (string) $v['codigo_barras'] : null,
             isset($v['existencia']) ? Cantidad::numero($v['existencia']) : null,
+            isset($v['unidad_medida_id']) ? (int) $v['unidad_medida_id'] : null,
         );
     }
 }

@@ -42,7 +42,9 @@ final class CrearProductoRapido
             if ($codigo === null && ConfiguracionTenant::actual()?->getAttribute('codigo_barras_automatico')) {
                 $codigo = CodigoBarrasInterno::generar($dto->tenantId);
             }
-            $variante = ProductoVariante::query()->create(['producto_id' => $producto->id, 'codigo_barras' => $codigo, 'activo' => true]);
+            $variante = ProductoVariante::query()->create([
+                'producto_id' => $producto->id, 'codigo_barras' => $codigo, 'unidad_medida_id' => $dto->unidadMedidaId, 'activo' => true,
+            ]);
             if ($conExistencia && $dto->existencia !== null) {
                 $this->cargar->ejecutar(new CargaInicialInventarioDto($variante->id, $dto->sucursalId, $dto->existencia, $dto->usuarioId));
             }

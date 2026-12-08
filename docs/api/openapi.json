@@ -2769,12 +2769,16 @@
                                         "tasa_iva_default": {
                                             "type": "string",
                                             "pattern": "^-?[0-9]+\\.[0-9]{4}$"
+                                        },
+                                        "unidad_por_defecto": {
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
                                         "codigo_barras_automatico",
                                         "margen_objetivo",
-                                        "tasa_iva_default"
+                                        "tasa_iva_default",
+                                        "unidad_por_defecto"
                                     ]
                                 }
                             }
@@ -19076,6 +19080,34 @@
                         "maximum": 99.99,
                         "multipleOf": 0.01
                     },
+                    "peso_variable_activo": {
+                        "type": "boolean",
+                        "description": "D20: el rango de prefijos de circulaci\u00f3n restringida (20 a 29) y c\u00f3mo se lee el valor."
+                    },
+                    "peso_variable_prefijo_desde": {
+                        "type": "integer",
+                        "minimum": 20,
+                        "maximum": 29
+                    },
+                    "peso_variable_prefijo_hasta": {
+                        "type": "integer",
+                        "minimum": 20,
+                        "maximum": 29
+                    },
+                    "peso_variable_digitos_plu": {
+                        "type": "integer",
+                        "enum": [
+                            "4",
+                            "5"
+                        ]
+                    },
+                    "peso_variable_valor": {
+                        "type": "string",
+                        "enum": [
+                            "peso",
+                            "importe"
+                        ]
+                    },
                     "umbral_descuadre_supervisor": {
                         "type": "number",
                         "minimum": 0,
@@ -19305,6 +19337,12 @@
                             "null"
                         ],
                         "maxLength": 50
+                    },
+                    "unidad_medida_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "existencia": {
                         "type": [
@@ -19601,7 +19639,13 @@
                         "enum": [
                             "generico",
                             "abarrotes",
+                            "articulos-limpieza",
+                            "carniceria",
+                            "cremeria",
+                            "dulceria",
                             "ferreteria",
+                            "mascotas",
+                            "papeleria",
                             "ropa-calzado"
                         ]
                     }
@@ -20332,6 +20376,10 @@
                     "stock_actual": {
                         "type": "string",
                         "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "cantidad": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
                     }
                 },
                 "required": [
@@ -20442,6 +20490,29 @@
                     "dias_aviso_caducidad": {
                         "type": "integer"
                     },
+                    "peso_variable_activo": {
+                        "type": "boolean"
+                    },
+                    "peso_variable_prefijo_desde": {
+                        "type": "integer"
+                    },
+                    "peso_variable_prefijo_hasta": {
+                        "type": "integer"
+                    },
+                    "peso_variable_digitos_plu": {
+                        "type": "integer",
+                        "enum": [
+                            4,
+                            5
+                        ]
+                    },
+                    "peso_variable_valor": {
+                        "type": "string",
+                        "enum": [
+                            "peso",
+                            "importe"
+                        ]
+                    },
                     "perfil_giro": {
                         "type": [
                             "string",
@@ -20468,6 +20539,11 @@
                     "backup_ultimo",
                     "codigo_barras_automatico",
                     "dias_aviso_caducidad",
+                    "peso_variable_activo",
+                    "peso_variable_prefijo_desde",
+                    "peso_variable_prefijo_hasta",
+                    "peso_variable_digitos_plu",
+                    "peso_variable_valor",
                     "perfil_giro"
                 ],
                 "title": "ConfiguracionTenantResource"
@@ -23961,6 +24037,22 @@
                         ],
                         "maxLength": 50
                     },
+                    "plu": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "D21: n\u00famero de 1 a 5 d\u00edgitos sin ceros a la izquierda; la etiqueta de b\u00e1scula lo\nrellena con ceros seg\u00fan los d\u00edgitos configurados.",
+                        "pattern": "^[1-9][0-9]{0,4}$",
+                        "maxLength": 5
+                    },
+                    "unidad_medida_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "D5: la unidad decide si la variante acepta decimales (es_granel). Global o del\ntenant, y activa; null es pieza."
+                    },
                     "valores": {
                         "type": "array",
                         "description": "ARQ-07: ids de atributo_valores, a lo mas uno por atributo. Si llega, reemplaza los\nvalores de la variante; si no llega, se conservan.",
@@ -26004,6 +26096,12 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "avisos": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 },
                 "required": [
@@ -26012,7 +26110,8 @@
                     "atributos",
                     "unidades",
                     "categorias",
-                    "modulos_sugeridos"
+                    "modulos_sugeridos",
+                    "avisos"
                 ],
                 "title": "PerfilGiroResource"
             },
@@ -26577,6 +26676,19 @@
                             "null"
                         ]
                     },
+                    "plu": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "unidad_medida_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "D5: null es pieza; la unidad decide si acepta cantidades con decimales."
+                    },
                     "precio_venta": {
                         "type": [
                             "string",
@@ -26666,6 +26778,8 @@
                     "id",
                     "producto_id",
                     "codigo_barras",
+                    "plu",
+                    "unidad_medida_id",
                     "precio_venta",
                     "costo",
                     "activo"

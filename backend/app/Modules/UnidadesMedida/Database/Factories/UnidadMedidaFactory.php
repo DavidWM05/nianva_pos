@@ -19,7 +19,8 @@ class UnidadMedidaFactory extends Factory
             'tenant_id' => fn () => TenantParaFactory::id(),
             'nombre' => fake()->unique()->word(),
             'abreviatura' => fake()->unique()->bothify('U###'),
-            'tipo' => fake()->randomElement(['entero', 'fraccionario']),
+            // D5: el tipo decide es_granel de sus variantes; por omisión, pieza. Fraccionaria se pide explícita.
+            'tipo' => 'entero',
             'activo' => true,
         ];
     }
