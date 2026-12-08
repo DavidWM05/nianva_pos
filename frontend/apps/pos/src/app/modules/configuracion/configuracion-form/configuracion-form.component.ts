@@ -64,6 +64,10 @@ export class ConfiguracionFormComponent implements OnChanges {
   ]);
   protected readonly descuento = this.controlUmbral(LIMITES.margen_descuento_supervisor);
   protected readonly descuadre = this.controlUmbral(LIMITES.umbral_descuadre_supervisor);
+  /** D18: vacío apaga el precio sugerido; 100 % o más no tiene precio posible. */
+  protected readonly margenObjetivo = new FormControl<number | null>(null, [
+    Validators.min(LIMITES.margen_objetivo.minimum), Validators.max(LIMITES.margen_objetivo.maximum),
+  ]);
 
   @Output() guardar = new EventEmitter<ConfiguracionTenantFormPayload>();
 
@@ -76,6 +80,7 @@ export class ConfiguracionFormComponent implements OnChanges {
     this.paleta.reset(this.valorInicial.paleta ?? 'nianva');
     this.descuento.reset(Number(this.valorInicial.margen_descuento_supervisor ?? 50));
     this.descuadre.reset(Number(this.valorInicial.umbral_descuadre_supervisor ?? 100));
+    this.margenObjetivo.reset(this.valorInicial.margen_objetivo == null ? null : Number(this.valorInicial.margen_objetivo));
     this.fields = [
       {
         name: 'cupon_combinable_con_promociones',
@@ -166,7 +171,7 @@ export class ConfiguracionFormComponent implements OnChanges {
 
   onSubmit(value: Record<string, unknown>): void {
     const { descuento, descuadre } = this;
-    if (descuento.invalid || descuadre.invalid || this.diasAvisoCaducidad.invalid || this.enviando()) {
+    if (descuento.invalid || descuadre.invalid || this.diasAvisoCaducidad.invalid || this.margenObjetivo.invalid || this.enviando()) {
       return;
     }
 
@@ -177,6 +182,7 @@ export class ConfiguracionFormComponent implements OnChanges {
       ...(this.paleta.dirty ? { paleta: this.paleta.value } : {}),
       ...(descuento.dirty && descuento.value !== null ? { margen_descuento_supervisor: descuento.value } : {}),
       ...(descuadre.dirty && descuadre.value !== null ? { umbral_descuadre_supervisor: descuadre.value } : {}),
+      ...(this.margenObjetivo.dirty ? { margen_objetivo: this.margenObjetivo.value } : {}),
       cupon_combinable_con_promociones: Boolean(
         value['cupon_combinable_con_promociones'],
       ),

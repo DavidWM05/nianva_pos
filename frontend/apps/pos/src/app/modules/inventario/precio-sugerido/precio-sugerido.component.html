@@ -1,0 +1,6 @@
+@if (calculo().sugerido; as sugerido) {
+  <ui-alert tono="info">Precio sugerido: {{ sugerido | dinero }} para un margen de {{ margen() }} %</ui-alert>
+}
+@if (calculo().bajoCosto) {
+  <ui-alert tono="advertencia">El precio sin IVA queda por debajo del costo.</ui-alert>
+}

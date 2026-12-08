@@ -1,0 +1,33 @@
+<ui-modal titulo="Alta rápida de producto" [visible]="peticion() !== null" (visibleChange)="$event || cancelar()">
+  @if (peticion()) {
+    <form (ngSubmit)="guardar()">
+      <ui-campo #campoNombre etiqueta="Nombre" [requerido]="true">
+        <input name="nombre" [id]="campoNombre.controlId()" autocomplete="off" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
+      </ui-campo>
+      <ui-campo #campoTipo etiqueta="Tipo">
+        <select name="tipo" [id]="campoTipo.controlId()" [ngModel]="tipo()" (ngModelChange)="cambiarTipo($event)">
+          <option value="inventariable">Inventariable</option>
+          <option value="servicio">Servicio</option>
+        </select>
+      </ui-campo>
+      <ui-campo #campoCodigo etiqueta="Código de barras">
+        <input name="codigo" [id]="campoCodigo.controlId()" autocomplete="off" [ngModel]="codigo()" (ngModelChange)="codigo.set($event)" />
+      </ui-campo>
+      <ui-campo etiqueta="Precio de venta (con IVA)" [requerido]="true">
+        <ui-input-dinero name="precio" [min]="0" [ngModel]="precio()" (ngModelChange)="precio.set($event)" />
+      </ui-campo>
+      <ui-campo etiqueta="Costo" [requerido]="true" [ayuda]="ayudaCosto()">
+        <ui-input-dinero name="costo" [min]="0" [ngModel]="costo()" (ngModelChange)="costo.set($event)" />
+      </ui-campo>
+      <nucleo-entidad-selector [buscador]="buscadorCategoria" label="Categoría (opcional)" (seleccionado)="categoria.set($event)" />
+      @if (pideExistencia()) {
+        <ui-campo etiqueta="Existencia en tienda" ayuda="Se carga como saldo inicial de tu sucursal">
+          <ui-input-cantidad name="existencia" [ngModel]="existencia()" (ngModelChange)="existencia.set($event)" />
+        </ui-campo>
+      }
+      <nucleo-precio-sugerido [costo]="costo()" [precio]="precio()" />
+      <button matButton type="button" (click)="cancelar()">Cancelar</button>
+      <ui-btn-enviar etiqueta="Guardar" [enviando]="enviando()" [deshabilitado]="!completo()" />
+    </form>
+  }
+</ui-modal>

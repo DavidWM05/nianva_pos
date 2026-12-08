@@ -26,6 +26,9 @@ import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
 
 import { ProveedorSimple } from '@nianva/domain-inventario';
 
+import { PrecioSugeridoComponent } from '../precio-sugerido/precio-sugerido.component';
+import { ReferenciaPrecio, importeDe } from '../precio-sugerido/precio-sugerido';
+
 /** Límites del cuerpo de la petición, leídos del contrato (UI-11b). */
 const LIMITES = limitesDe('/compras', 'post');
 /** Este formulario captura una sola linea (`items.0`): sus limites son los de cada elemento. */
@@ -53,6 +56,7 @@ export interface CompraFormValue {
   selector: 'nucleo-compra-form',
   standalone: true,
   imports: [
+    PrecioSugeridoComponent,
     DynamicFormComponent,
     ReactiveFormsModule,
     CampoComponent,
@@ -68,6 +72,13 @@ export class CompraFormComponent implements OnChanges {
   @Input({ required: true }) proveedores!: ProveedorSimple[];
 
   @Input() enviando = false;
+
+  /** D18: precio vigente de la variante y su IVA, para comparar el costo de esta compra. */
+  @Input() referencia: ReferenciaPrecio | null = null;
+
+  protected precioVigente(): number | null {
+    return importeDe(this.referencia?.precio_venta);
+  }
 
   @Output() guardar = new EventEmitter<CompraFormValue>();
 

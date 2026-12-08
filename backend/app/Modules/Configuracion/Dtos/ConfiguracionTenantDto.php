@@ -29,6 +29,7 @@ final readonly class ConfiguracionTenantDto
         public ?string $umbralDescuadreSupervisor = null,
         public ?int $diasAvisoCaducidad = null,
         public ?Paleta $paleta = null,
+        public ?string $margenObjetivo = null,
     ) {}
 
     /**
@@ -85,6 +86,9 @@ final readonly class ConfiguracionTenantDto
             $datos['cupon_combinable_con_promociones'] = $this->cuponCombinableConPromociones;
         }
 
+        if (in_array('margen_objetivo', $this->presentes, true)) {
+            $datos['margen_objetivo'] = $this->margenObjetivo;
+        }
         if (in_array('margen_descuento_supervisor', $this->presentes, true)) {
             $datos['margen_descuento_supervisor'] = $this->margenDescuentoSupervisor;
         }

@@ -14,10 +14,10 @@ use App\Modules\Inventario\Exceptions\ImportacionVencidaException;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Inventario\Models\Departamento;
 use App\Modules\Inventario\Models\ImportacionCatalogo;
-use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
 use App\Modules\Inventario\Services\InventarioService;
+use App\Modules\Inventario\Support\CodigoBarrasInterno;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Support\SucursalOperacion;
 use App\Modules\Precios\Dtos\GuardarEscalonesDto;
@@ -101,7 +101,7 @@ final class AplicarImportacion
         $datosVariante = $fila->variante;
         if ($fila->varianteId === null) {
             if (! isset($datosVariante['codigo_barras']) && ConfiguracionTenant::actual()?->getAttribute('codigo_barras_automatico')) {
-                $datosVariante['codigo_barras'] = $this->codigo($tenant);
+                $datosVariante['codigo_barras'] = CodigoBarrasInterno::generar($tenant);
             }
             $variante = ProductoVariante::query()->create(['producto_id' => $producto->id, ...$datosVariante]);
         } else {
@@ -122,20 +122,5 @@ final class AplicarImportacion
             $stock = $this->movimiento->bloquearStockDe($variante->id, $importacion->sucursal_id, $usuario->id);
             $this->inventario->definirStockMinimo($stock, $fila->stockMinimo);
         }
-    }
-
-    private function codigo(int $tenant): string
-    {
-        do {
-            $base = '2'.random_int(10000000000, 99999999999);
-            $suma = 0;
-            foreach (str_split($base) as $indice => $digito) {
-                $suma += (int) $digito * ($indice % 2 === 0 ? 1 : 3);
-            }
-            $codigo = $base.((10 - $suma % 10) % 10);
-        } while (ProductoVariante::query()->where('tenant_id', $tenant)->where('codigo_barras', $codigo)->exists()
-            || Presentacion::query()->where('tenant_id', $tenant)->where('codigo_barras', $codigo)->exists());
-
-        return $codigo;
     }
 }

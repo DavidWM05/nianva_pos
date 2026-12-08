@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $tasa_iva_default
  * @property string|null $margen_descuento_supervisor
  * @property string|null $umbral_descuadre_supervisor
+ * @property string|null $margen_objetivo D18: porcentaje sobre el precio sin IVA; null = apagado
  * @property int $dias_aviso_caducidad
  * @property Paleta $paleta
  * @property string $moneda
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'tenant_id', 'paleta', 'moneda', 'zona_horaria', 'mensaje_ticket', 'logo_url', 'mostrar_rfc',
     'mostrar_telefono', 'mostrar_correo', 'backup_auto', 'backup_frecuencia', 'backup_ultimo',
-    'codigo_barras_automatico', 'modulos_activos', 'tasa_iva_default', 'cupon_combinable_con_promociones',
+    'codigo_barras_automatico', 'modulos_activos', 'tasa_iva_default', 'margen_objetivo', 'cupon_combinable_con_promociones',
     'perfil_giro', 'margen_descuento_supervisor', 'umbral_descuadre_supervisor', 'dias_aviso_caducidad',
 ])]
 class ConfiguracionTenant extends Model
@@ -60,6 +61,7 @@ class ConfiguracionTenant extends Model
             'codigo_barras_automatico' => 'boolean',
             'modulos_activos' => 'array',
             'margen_descuento_supervisor' => 'decimal:2',
+            'margen_objetivo' => 'decimal:2',
             'umbral_descuadre_supervisor' => 'decimal:2',
             'dias_aviso_caducidad' => 'integer',
         ];

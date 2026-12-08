@@ -2739,7 +2739,7 @@
                     {
                         "name": "inventario",
                         "in": "query",
-                        "description": "Tambi\u00e9n publica los d\u00edas de aviso de caducidad.",
+                        "description": "Tambi\u00e9n publica los d\u00edas de aviso de caducidad, el margen objetivo y la tasa de IVA del negocio.",
                         "schema": {
                             "type": "boolean"
                         }
@@ -2758,10 +2758,23 @@
                                         },
                                         "dias_aviso_caducidad": {
                                             "type": "integer"
+                                        },
+                                        "margen_objetivo": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                                        },
+                                        "tasa_iva_default": {
+                                            "type": "string",
+                                            "pattern": "^-?[0-9]+\\.[0-9]{4}$"
                                         }
                                     },
                                     "required": [
-                                        "codigo_barras_automatico"
+                                        "codigo_barras_automatico",
+                                        "margen_objetivo",
+                                        "tasa_iva_default"
                                     ]
                                 }
                             }
@@ -14022,6 +14035,62 @@
                 }
             }
         },
+        "/productos/rapido": {
+            "post": {
+                "operationId": "producto.rapido",
+                "summary": "D4: alta r\u00e1pida desde el TPV o la compra, con la existencia en tienda opcional (D15\u2013D17)",
+                "tags": [
+                    "Producto"
+                ],
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AltaRapidaProductoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ProductoRapidoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProductoRapidoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/productos/{producto}": {
             "get": {
                 "operationId": "producto.show",
@@ -18997,6 +19066,16 @@
                         "minimum": 0,
                         "maximum": 65535
                     },
+                    "margen_objetivo": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "D18: null apaga el precio sugerido; 100 dividir\u00eda entre cero en costo / (1 - margen).",
+                        "minimum": 0,
+                        "maximum": 99.99,
+                        "multipleOf": 0.01
+                    },
                     "umbral_descuadre_supervisor": {
                         "type": "number",
                         "minimum": 0,
@@ -19188,6 +19267,62 @@
                     "motivo"
                 ],
                 "title": "AjustarPuntosRequest"
+            },
+            "AltaRapidaProductoRequest": {
+                "type": "object",
+                "description": "D4: alta r\u00e1pida desde el TPV y la compra (D16). Reutiliza las reglas del producto y de la\nvariante; el costo es obligatorio como en el alta normal (un servicio lo manda en 0, D1). La\nexistencia en tienda (D17) solo aplica a un inventariable y entra en la sucursal del usuario.",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "inventariable",
+                            "servicio"
+                        ]
+                    },
+                    "categoria_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "precio_venta": {
+                        "type": "number",
+                        "minimum": 0,
+                        "multipleOf": 0.01
+                    },
+                    "precio_compra": {
+                        "type": "number",
+                        "minimum": 0,
+                        "multipleOf": 0.01
+                    },
+                    "codigo_barras": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "existencia": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 99999999999.999,
+                        "multipleOf": 0.001
+                    }
+                },
+                "required": [
+                    "nombre",
+                    "tipo",
+                    "precio_venta",
+                    "precio_compra"
+                ],
+                "title": "AltaRapidaProductoRequest"
             },
             "AnularVentaRequest": {
                 "type": "object",
@@ -20248,6 +20383,13 @@
                         "type": "string",
                         "pattern": "^-?[0-9]+\\.[0-9]{2}$"
                     },
+                    "margen_objetivo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
                     "umbral_descuadre_supervisor": {
                         "type": "string",
                         "pattern": "^-?[0-9]+\\.[0-9]{2}$"
@@ -20313,6 +20455,7 @@
                     "moneda",
                     "paleta",
                     "margen_descuento_supervisor",
+                    "margen_objetivo",
                     "umbral_descuadre_supervisor",
                     "zona_horaria",
                     "mensaje_ticket",
@@ -26240,6 +26383,54 @@
                     "notas"
                 ],
                 "title": "PrestamoResource"
+            },
+            "ProductoRapidoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "variante_id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "inventariable",
+                            "servicio"
+                        ]
+                    },
+                    "codigo_barras": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "precio_venta": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "existencia": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    }
+                },
+                "required": [
+                    "id",
+                    "variante_id",
+                    "nombre",
+                    "tipo",
+                    "codigo_barras",
+                    "precio_venta",
+                    "existencia"
+                ],
+                "title": "ProductoRapidoResource"
             },
             "ProductoResource": {
                 "type": "object",

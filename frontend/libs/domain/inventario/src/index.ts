@@ -17,3 +17,4 @@ export { TraspasoListadoService, type FiltrosTraspasoListado } from './lib/trasp
 export type { LineaTraspaso, SucursalTraspaso, Traspaso } from './lib/traspaso.types';
 export * from './lib/traspaso.service';
 export * from './lib/importacion-catalogo.service';
+export * from './lib/alta-rapida-producto.service';

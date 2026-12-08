@@ -7,6 +7,9 @@ import { CantidadPipe, maximoEnPresentaciones } from '@nianva/ui-format';
 import { forkJoin, map, of, switchMap } from 'rxjs';
 import { VentaService } from '@nianva/domain-tpv';
 
+import { HttpErrorResponse } from '@angular/common/http';
+
+import { ALTA_RAPIDA_PRODUCTO, ProductoRapidoCreado, SolicitudAltaRapida } from '../../../core/alta-rapida/alta-rapida-producto.token';
 import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../core/buscadores-entidad.tokens';
 import { SelectorPresentacionComponent } from '../selector-presentacion/selector-presentacion.component';
 import { BUSCADOR_PRESENTACION, PresentacionBuscable, VarianteDeProductoBuscable } from '../../../core/buscadores-entidad.tokens';
@@ -33,6 +36,7 @@ export class BuscadorLineaProductoComponent {
   private readonly buscadorPresentacion = inject(BUSCADOR_PRESENTACION, { optional: true });
   private seleccionVigente = 0;
   private readonly ventaService = inject(VentaService);
+  private readonly altaRapida = inject(ALTA_RAPIDA_PRODUCTO, { optional: true });
   protected readonly buscadorProducto = inject(BUSCADOR_PRODUCTO);
   protected readonly buscadorVarianteDeProducto = inject(BUSCADOR_VARIANTE_DE_PRODUCTO);
 
@@ -170,8 +174,33 @@ export class BuscadorLineaProductoComponent {
           stockDisponible: disponible,
         });
       },
-      error: (error) => this.toast.error(mensajeError(error, 'No se encontro el codigo de barras.')),
+      error: (error) => {
+        // D4 (D15): un código que no existe se ofrece para darlo de alta ahí mismo.
+        if (error instanceof HttpErrorResponse && error.status === 404 && this.altaRapida?.disponible()) {
+          this.darDeAlta({ codigo: codigo.trim() });
+
+          return;
+        }
+        this.toast.error(mensajeError(error, 'No se encontro el codigo de barras.'));
+      },
     });
+  }
+
+  /** D4: alta rápida con lo escaneado o buscado; al guardar, la línea entra al carrito (D17). */
+  darDeAlta(datos: Omit<SolicitudAltaRapida, 'conExistencia'>): void {
+    this.altaRapida?.abrir({ ...datos, conExistencia: true }).subscribe((producto) => {
+      if (producto !== null) this.agregada.emit(this.lineaDe(producto));
+    });
+  }
+
+  private lineaDe(producto: ProductoRapidoCreado): LineaProductoEnCarrito {
+    return {
+      variante_id: producto.variante_id,
+      cantidad: 1,
+      etiqueta: producto.nombre,
+      // Un servicio no tiene tope; un inventariable sin existencia cargada queda en 0 y la venta lo rechaza.
+      stockDisponible: producto.tipo === 'servicio' ? undefined : (producto.existencia === null ? 0 : Number(producto.existencia)),
+    };
   }
 
   focus(): void {

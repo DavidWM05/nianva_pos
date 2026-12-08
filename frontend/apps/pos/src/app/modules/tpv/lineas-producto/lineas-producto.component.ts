@@ -132,6 +132,11 @@ export class LineasProductoComponent implements OnChanges {
   }
 
   /** Foco en el buscador de producto -- delega el atajo F2 del POS (ver VentaComponent). */
+  /** D4: alta rápida de lo buscado en el catálogo; la línea entra al carrito al guardar. */
+  altaRapida(nombre: string): void {
+    this.buscadorRef.darDeAlta({ nombre });
+  }
+
   focusBuscador(): void {
     this.buscadorRef.focus();
   }

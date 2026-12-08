@@ -37,6 +37,8 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
             'moneda' => ['required', 'string', 'max:5'],
             'margen_descuento_supervisor' => ['sometimes', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'dias_aviso_caducidad' => ['sometimes', 'integer', 'min:0', 'max:65535'],
+            // D18: null apaga el precio sugerido; 100 dividiría entre cero en costo / (1 - margen).
+            'margen_objetivo' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99.99'],
             'umbral_descuadre_supervisor' => ['sometimes', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'zona_horaria' => ['sometimes', 'string', 'timezone:all'],
             'mensaje_ticket' => ['nullable', 'string'],
@@ -76,6 +78,7 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
             backupFrecuencia: (string) $v['backup_frecuencia'],
             codigoBarrasAutomatico: (bool) $v['codigo_barras_automatico'],
             presentes: array_keys($v),
+            margenObjetivo: isset($v['margen_objetivo']) ? (string) $v['margen_objetivo'] : null,
             margenDescuentoSupervisor: isset($v['margen_descuento_supervisor']) ? (string) $v['margen_descuento_supervisor'] : null,
             diasAvisoCaducidad: isset($v['dias_aviso_caducidad']) ? (int) $v['dias_aviso_caducidad'] : null,
             umbralDescuadreSupervisor: isset($v['umbral_descuadre_supervisor']) ? (string) $v['umbral_descuadre_supervisor'] : null,

@@ -23,6 +23,7 @@ class ConfiguracionTenantResource extends JsonResource
             'moneda' => $this->moneda,
             'paleta' => $this->paleta ?? Paleta::Nianva,
             'margen_descuento_supervisor' => DecimalApi::dinero($this->margen_descuento_supervisor ?? ConfiguracionTenant::MARGEN_DESCUENTO_SUPERVISOR_DEFAULT),
+            'margen_objetivo' => $this->margen_objetivo === null ? null : DecimalApi::dinero($this->margen_objetivo),
             'umbral_descuadre_supervisor' => DecimalApi::dinero($this->umbral_descuadre_supervisor ?? ConfiguracionTenant::UMBRAL_DESCUADRE_SUPERVISOR_DEFAULT),
             'zona_horaria' => $this->zona_horaria,
             'mensaje_ticket' => $this->mensaje_ticket,

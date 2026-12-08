@@ -2380,6 +2380,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/productos/rapido": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** D4: alta rápida desde el TPV o la compra, con la existencia en tienda opcional (D15–D17) */
+        post: operations["producto.rapido"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/productos/{producto}": {
         parameters: {
             query?: never;
@@ -3162,6 +3179,8 @@ export interface components {
             moneda: string;
             margen_descuento_supervisor?: number;
             dias_aviso_caducidad?: number;
+            /** @description D18: null apaga el precio sugerido; 100 dividiría entre cero en costo / (1 - margen). */
+            margen_objetivo?: number | null;
             umbral_descuadre_supervisor?: number;
             zona_horaria?: string;
             mensaje_ticket?: string | null;
@@ -3200,6 +3219,22 @@ export interface components {
         AjustarPuntosRequest: {
             puntos: number;
             motivo: string;
+        };
+        /**
+         * AltaRapidaProductoRequest
+         * @description D4: alta rápida desde el TPV y la compra (D16). Reutiliza las reglas del producto y de la
+         *     variante; el costo es obligatorio como en el alta normal (un servicio lo manda en 0, D1). La
+         *     existencia en tienda (D17) solo aplica a un inventariable y entra en la sucursal del usuario.
+         */
+        AltaRapidaProductoRequest: {
+            nombre: string;
+            /** @enum {string} */
+            tipo: "inventariable" | "servicio";
+            categoria_id?: number | null;
+            precio_venta: number;
+            precio_compra: number;
+            codigo_barras?: string | null;
+            existencia?: number | null;
         };
         /** AnularVentaRequest */
         AnularVentaRequest: {
@@ -3468,6 +3503,7 @@ export interface components {
             moneda: string;
             paleta: components["schemas"]["Paleta"];
             margen_descuento_supervisor: string;
+            margen_objetivo: string | null;
             umbral_descuadre_supervisor: string;
             zona_horaria: string;
             mensaje_ticket: string | null;
@@ -4859,6 +4895,17 @@ export interface components {
             notas: string | null;
             pagos?: components["schemas"]["PrestamoPago"][];
         };
+        /** ProductoRapidoResource */
+        ProductoRapidoResource: {
+            id: number;
+            variante_id: number;
+            nombre: string;
+            /** @enum {string} */
+            tipo: "inventariable" | "servicio";
+            codigo_barras: string | null;
+            precio_venta: string;
+            existencia: string | null;
+        };
         /** ProductoResource */
         ProductoResource: {
             id: number;
@@ -5475,6 +5522,7 @@ export type ActualizarConfiguracionRequest = components['schemas']['ActualizarCo
 export type ActualizarConfiguracionSeguridadRequest = components['schemas']['ActualizarConfiguracionSeguridadRequest'];
 export type ActualizarCotizacionRequest = components['schemas']['ActualizarCotizacionRequest'];
 export type AjustarPuntosRequest = components['schemas']['AjustarPuntosRequest'];
+export type AltaRapidaProductoRequest = components['schemas']['AltaRapidaProductoRequest'];
 export type AnularVentaRequest = components['schemas']['AnularVentaRequest'];
 export type ApartadoResource = components['schemas']['ApartadoResource'];
 export type AplicarPerfilGiroRequest = components['schemas']['AplicarPerfilGiroRequest'];
@@ -5612,6 +5660,7 @@ export type PrecioEscalonResource = components['schemas']['PrecioEscalonResource
 export type PresentacionResource = components['schemas']['PresentacionResource'];
 export type PrestamoPago = components['schemas']['PrestamoPago'];
 export type PrestamoResource = components['schemas']['PrestamoResource'];
+export type ProductoRapidoResource = components['schemas']['ProductoRapidoResource'];
 export type ProductoResource = components['schemas']['ProductoResource'];
 export type ProductoVarianteResource = components['schemas']['ProductoVarianteResource'];
 export type ProveedorResource = components['schemas']['ProveedorResource'];
@@ -6870,7 +6919,7 @@ export interface operations {
     "configuracion.publica": {
         parameters: {
             query?: {
-                /** @description También publica los días de aviso de caducidad. */
+                /** @description También publica los días de aviso de caducidad, el margen objetivo y la tasa de IVA del negocio. */
                 inventario?: boolean;
             };
             header?: never;
@@ -6887,6 +6936,8 @@ export interface operations {
                     "application/json": {
                         codigo_barras_automatico: boolean;
                         dias_aviso_caducidad?: number;
+                        margen_objetivo: string | null;
+                        tasa_iva_default: string;
                     };
                 };
             };
@@ -12016,6 +12067,37 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ProductoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "producto.rapido": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AltaRapidaProductoRequest"];
+            };
+        };
+        responses: {
+            /** @description `ProductoRapidoResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProductoRapidoResource"];
                     };
                 };
             };

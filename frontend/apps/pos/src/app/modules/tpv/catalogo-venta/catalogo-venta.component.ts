@@ -12,6 +12,8 @@ import { DatosComponent, FormActionsComponent, TarjetaComponent, TarjetasCompone
 import { mensajeError } from '@nianva/ui-shared';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { ALTA_RAPIDA_PRODUCTO } from '../../../core/alta-rapida/alta-rapida-producto.token';
+
 export type PresentacionCatalogo = Pick<NonNullable<Sesion['tpv']>,
   'perfil_operativo' | 'vista_catalogo' | 'densidad' | 'mostrar_imagenes' | 'mostrar_sku' | 'mostrar_existencias' | 'atributos_visibles'>;
 export type VistaCatalogoVenta = PresentacionCatalogo['vista_catalogo'];
@@ -32,6 +34,12 @@ export class CatalogoVentaComponent {
   readonly vistaElegida = model<VistaCatalogoVenta | null>(null);
   readonly seleccionado = output<number>();
   readonly buscarEnExpress = output<void>();
+  /** D4 (D15): la búsqueda no encontró nada y el usuario quiere darla de alta. */
+  readonly altaRapida = output<string>();
+
+  private readonly alta = inject(ALTA_RAPIDA_PRODUCTO, { optional: true });
+  protected readonly buscado = computed(() => this.busqueda().trim());
+  protected readonly ofrecerAlta = computed(() => this.buscado() !== '' && this.alta?.disponible() === true);
 
   private readonly productos = inject(ProductoService);
   // B1 entrega la vista inicial. Restringir las vistas requeriría una lista en la configuración (H5-9).

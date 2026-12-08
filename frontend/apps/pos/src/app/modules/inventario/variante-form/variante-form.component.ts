@@ -27,6 +27,9 @@ import {
 import { aCentavos } from '@nianva/ui-format';
 import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
 
+import { PrecioSugeridoComponent } from '../precio-sugerido/precio-sugerido.component';
+import { ReferenciaPrecio, importeDe } from '../precio-sugerido/precio-sugerido';
+
 
 /** Límites del cuerpo de la petición, leídos del contrato (UI-11b). */
 const LIMITES = limitesDe('/productos/{producto}/variantes', 'post');
@@ -41,6 +44,7 @@ const LIMITES = limitesDe('/productos/{producto}/variantes', 'post');
   selector: 'nucleo-variante-form',
   standalone: true,
   imports: [
+    PrecioSugeridoComponent,
     DynamicFormComponent,
     ReactiveFormsModule,
     CampoComponent,
@@ -64,6 +68,9 @@ export class VarianteFormComponent implements OnChanges {
   @Input() codigoBarrasAutomatico = false;
 
   @Input() enviando = false;
+
+  /** D18: lo que la variante hereda del producto cuando deja vacío su precio o su costo. */
+  @Input() referencia: ReferenciaPrecio | null = null;
 
   /**
    * ARQ-07: atributos del catálogo con sus valores (los carga la ruta del detalle). Uno por
@@ -90,6 +97,14 @@ export class VarianteFormComponent implements OnChanges {
   protected readonly valoresElegidos = new FormRecord<FormControl<number | null>>({});
 
   protected fields: DynamicFormField[] = [];
+
+  protected costoEfectivo(): number | null {
+    return this.importes.controls.costo.value ?? importeDe(this.referencia?.precio_compra);
+  }
+
+  protected precioEfectivo(): number | null {
+    return this.importes.controls.precio_venta.value ?? importeDe(this.referencia?.precio_venta);
+  }
 
   ngOnChanges(cambios?: SimpleChanges): void {
     if (!cambios || cambios['atributos'] || cambios['valorInicial']) {

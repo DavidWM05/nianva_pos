@@ -15,5 +15,8 @@
     <ui-campo #aviso etiqueta="Días de aviso de caducidad" [requerido]="true">
       <input type="number" [min]="limiteDiasAviso.minimum" [max]="limiteDiasAviso.maximum" step="1" [id]="aviso.controlId()" [formControl]="diasAvisoCaducidad" />
     </ui-campo>
+    <ui-campo #margen etiqueta="Margen objetivo (%)" ayuda="Para el precio sugerido, sobre el precio sin IVA. Vacío = sin sugerencia.">
+      <input type="number" name="margen_objetivo" min="0" max="99.99" step="0.01" [id]="margen.controlId()" [formControl]="margenObjetivo" />
+    </ui-campo>
   </ui-section>
 </nucleo-dynamic-form>
