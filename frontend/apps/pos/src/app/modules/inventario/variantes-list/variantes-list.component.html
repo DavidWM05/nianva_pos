@@ -6,22 +6,24 @@
     @if (!variante.activo) {
       <ui-alert tono="info">Inactivo</ui-alert>
     }
-    <button matButton="text" type="button" (click)="verKardex.emit(variante)">
-      Kardex
-    </button>
-    @if (puedeRegistrarCompra && variante.activo) {
-      <button
-        matButton="text"
-        type="button"
-        (click)="registrarCompra.emit(variante)"
-      >
-        Registrar compra
+    @if (inventariable) {
+      <button matButton="text" type="button" (click)="verKardex.emit(variante)">
+        Kardex
       </button>
+      @if (puedeRegistrarCompra && variante.activo) {
+        <button
+          matButton="text"
+          type="button"
+          (click)="registrarCompra.emit(variante)"
+        >
+          Registrar compra
+        </button>
+      }
+      @if (puedeRegistrarSalida) {
+        <button matButton="text" type="button" (click)="registrarSalida.emit(variante)">Registrar salida</button>
+      }
+      <button matButton="text" type="button" (click)="presentaciones.emit(variante)">Presentaciones</button>
     }
-    @if (puedeRegistrarSalida) {
-      <button matButton="text" type="button" (click)="registrarSalida.emit(variante)">Registrar salida</button>
-    }
-    <button matButton="text" type="button" (click)="presentaciones.emit(variante)">Presentaciones</button>
     <ui-row-actions
       [acciones]="acciones(variante)"
       (accion)="onAccion(variante, $event)"
@@ -31,15 +33,17 @@
         Código de barras <code>{{ variante.codigo_barras }}</code>
       </p>
     }
-    @if (stockBajo(variante); as aviso) {
-      <ui-alert tono="peligro">Stock bajo en {{ aviso }}</ui-alert>
+    @if (inventariable) {
+      @if (stockBajo(variante); as aviso) {
+        <ui-alert tono="peligro">Stock bajo en {{ aviso }}</ui-alert>
+      }
+      <ui-tabla
+        [columnas]="columnasStock"
+        [filas]="filasStock(variante)"
+        [meta]="metaStock(variante)"
+        (cambio)="cambiarStock(variante.id, $event)"
+        mensajeVacio="Sin movimientos de stock registrados todavía."
+      />
     }
-    <ui-tabla
-      [columnas]="columnasStock"
-      [filas]="filasStock(variante)"
-      [meta]="metaStock(variante)"
-      (cambio)="cambiarStock(variante.id, $event)"
-      mensajeVacio="Sin movimientos de stock registrados todavía."
-    />
   </ui-section>
 }

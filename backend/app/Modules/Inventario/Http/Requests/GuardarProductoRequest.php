@@ -9,8 +9,10 @@ use App\Modules\Inventario\Exceptions\CategoriaInactivaException;
 use App\Modules\Inventario\Exceptions\DepartamentoInactivoException;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Inventario\Models\Departamento;
+use App\Modules\Inventario\Models\Producto;
 use App\Modules\Nucleo\Http\Requests\SolicitudNegocio;
 use App\Modules\Nucleo\Support\ReglasTenant;
+use Illuminate\Validation\Rule;
 
 /**
  * Alta con costo obligatorio y edición parcial con costo opcional.
@@ -27,9 +29,12 @@ class GuardarProductoRequest extends SolicitudNegocio
     public function rules(): array
     {
         $tenantId = $this->tenantId();
+        $producto = $this->route('producto');
+        $tipo = $this->input('tipo', $producto instanceof Producto ? $producto->tipo : 'inventariable');
 
         return [
             'nombre' => ['required', 'string', 'max:200'],
+            'tipo' => ['sometimes', 'in:inventariable,servicio'],
             'descripcion' => ['nullable', 'string'],
             'categoria_id' => ['nullable', 'integer', ReglasTenant::existe('categorias', $tenantId)],
             'departamento_id' => ['nullable', 'integer', ReglasTenant::existe('departamentos', $tenantId)],
@@ -40,7 +45,7 @@ class GuardarProductoRequest extends SolicitudNegocio
             'imagen_url' => ['nullable', 'string', 'max:500'],
             'no_resurtible' => ['nullable', 'boolean'],
             'sin_descuento' => ['nullable', 'boolean'],
-            'maneja_lotes' => ['sometimes', 'boolean'],
+            'maneja_lotes' => ['sometimes', 'boolean', Rule::prohibitedIf($tipo === 'servicio' && $this->boolean('maneja_lotes'))],
             'dias_aviso_caducidad' => ['nullable', 'integer', 'min:0', 'max:65535'],
         ];
     }
@@ -73,6 +78,7 @@ class GuardarProductoRequest extends SolicitudNegocio
             exentoIva: isset($v['exento_iva']) ? (bool) $v['exento_iva'] : null,
             manejaLotes: isset($v['maneja_lotes']) ? (bool) $v['maneja_lotes'] : null,
             diasAvisoCaducidad: isset($v['dias_aviso_caducidad']) ? (int) $v['dias_aviso_caducidad'] : null,
+            tipo: $v['tipo'] ?? null,
         );
     }
 }

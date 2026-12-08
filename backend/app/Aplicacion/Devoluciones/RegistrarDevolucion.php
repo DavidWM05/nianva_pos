@@ -8,6 +8,7 @@ use App\Aplicacion\Caja\CajaDeTerminal;
 use App\Aplicacion\Folios\Folios;
 use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
+use App\Aplicacion\Inventario\VariantesDeServicio;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasCobrar\Services\CuentasCobrarService;
@@ -99,16 +100,24 @@ class RegistrarDevolucion
                 ? CuentaCobrar::query()->where('venta_id', $ventaId)->lockForUpdate()->firstOrFail()
                 : null;
             $saldoCredito = $cuenta === null || $cuenta->getAttribute('estado') === 'anulada' ? 0.0 : (float) $cuenta->getAttribute('saldo_pendiente');
-            $variantes = array_values(array_unique(array_merge(
-                array_column(array_filter($itemsDevueltos, static fn (array $item): bool => ! $item['va_a_merma']), 'variante_id'),
-                array_column($itemsNuevos, 'variante_id'),
-            )));
+            $tenant = (int) $ventaOrigen->getAttribute('tenant_id');
+            $sucursalOrigen = (int) $ventaOrigen->getAttribute('sucursal_id');
+            $devueltas = array_column(array_filter($itemsDevueltos, static fn (array $item): bool => ! $item['va_a_merma']), 'variante_id');
+            $nuevas = array_column($itemsNuevos, 'variante_id');
+            $servicios = VariantesDeServicio::de(array_values(array_unique([...$devueltas, ...$nuevas])), $tenant);
+            // Si hoy es servicio, no se reintegra incluso si la venta original sacó existencia.
+            $reintegrables = array_diff(
+                array_intersect($devueltas, $this->bloqueosLotes->variantesConSalida('ventas', $ventaOrigen->id, $sucursalOrigen)),
+                $servicios->modelKeys(),
+            );
+            $variantes = array_values(array_unique([...$reintegrables, ...array_diff($nuevas, $servicios->modelKeys())]));
             sort($variantes);
             $stocks = [];
             foreach ($variantes as $varianteId) {
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'devolucion', $usuario->id));
             }
 
+            VariantesDeServicio::confirmar($servicios);
             $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $ventaOrigen->getAttribute('tenant_id'));
             $salidas = $lotes->porVariante === [] ? [] : $this->bloqueosLotes->salidasDe('ventas', $ventaOrigen->id, (int) $ventaOrigen->getAttribute('sucursal_id'));
 
@@ -129,6 +138,8 @@ class RegistrarDevolucion
                 saldoCredito: $saldoCredito,
                 lotes: $lotes,
                 salidas: $salidas,
+                variantesReintegrables: $reintegrables,
+                costosServicios: VariantesDeServicio::costos($servicios->only($nuevas), $sucursalId),
             );
 
             $diferencia = Dinero::desde((string) $devolucion->getAttribute('diferencia'));

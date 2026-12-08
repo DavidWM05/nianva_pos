@@ -25,7 +25,8 @@ final class ExistenciasMetricas
             ->whereHas('sucursal', fn (Builder $consulta) => $consulta->where('tenant_id', $contexto->tenantId))
             ->whereHas('variante', fn (Builder $consulta) => $consulta
                 ->where('tenant_id', $contexto->tenantId)
-                ->where('activo', true))
+                ->where('activo', true)
+                ->whereHas('producto', fn (Builder $producto) => $producto->where('tipo', 'inventariable')))
             ->when($contexto->sucursalId !== null, fn ($consulta) => $consulta->where('sucursal_id', $contexto->sucursalId))
             ->where('stock_minimo', '>', 0)
             ->whereColumn('stock_actual', '<=', 'stock_minimo')

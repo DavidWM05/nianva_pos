@@ -2,7 +2,7 @@
 
 namespace App\Modules\Inventario\Http\Controllers;
 
-use App\Aplicacion\Inventario\CambiarManejoLotes;
+use App\Aplicacion\Inventario\CambiarTipoProducto;
 use App\Http\Controllers\Controller;
 use App\Modules\Inventario\Http\Requests\GuardarProductoRequest;
 use App\Modules\Inventario\Http\Resources\ProductoResource;
@@ -83,14 +83,14 @@ class ProductoController extends Controller
                 'alcances' => [
                     'con_existencia' => [
                         'parametro' => 'filtro_con_existencia',
-                        'aplicar' => fn (Builder $consulta) => $consulta->whereHas(
+                        'aplicar' => fn (Builder $consulta) => $consulta->where('productos.tipo', 'inventariable')->whereHas(
                             'variantes.stock',
                             fn (Builder $stock) => $stock->where('stock_actual', '>', 0),
                         ),
                     ],
                     'agotados' => [
                         'parametro' => 'filtro_agotados',
-                        'aplicar' => fn (Builder $consulta) => $consulta->whereDoesntHave(
+                        'aplicar' => fn (Builder $consulta) => $consulta->where('productos.tipo', 'inventariable')->whereDoesntHave(
                             'variantes.stock',
                             fn (Builder $stock) => $stock->where('stock_actual', '>', 0),
                         ),
@@ -119,14 +119,20 @@ class ProductoController extends Controller
 
     public function show(Request $request, Producto $producto)
     {
-        $producto->load([
+        $relaciones = [
             'categoria:id,nombre',
             'departamento:id,nombre',
-            'variantes.stock.sucursal:id,nombre',
             'variantes.valoresAtributo.valor.atributo',
-        ]);
+        ];
+
+        // Una sola carga: un segundo load('variantes...') reemplaza las variantes y pierde sus atributos.
+        if ($producto->tipo !== 'servicio') {
+            $relaciones[] = 'variantes.stock.sucursal:id,nombre';
+        }
 
         $usuario = $request->user();
+        $producto->load($relaciones);
+
 
         return response()->json([
             'data' => new ProductoResource($producto),
@@ -155,9 +161,9 @@ class ProductoController extends Controller
         return (new ProductoResource($producto))->response()->setStatusCode(201);
     }
 
-    public function update(GuardarProductoRequest $request, Producto $producto, CambiarManejoLotes $cambiarManejoLotes)
+    public function update(GuardarProductoRequest $request, Producto $producto, CambiarTipoProducto $cambiarTipoProducto)
     {
-        $producto = $cambiarManejoLotes->ejecutar($producto, $request->toDto());
+        $producto = $cambiarTipoProducto->ejecutar($producto, $request->toDto());
 
         return new ProductoResource($producto);
     }

@@ -11,6 +11,7 @@
     [enviando]="enviando"
     (formSubmit)="onSubmit($event)"
     ><ui-campo etiqueta="Precio de compra" [requerido]="costoRequerido()"
+      [ayuda]="tipo.value === 'servicio' ? 'Captura 0 si el servicio no tiene costo' : ''"
       ><ui-input-dinero
         [min]="0"
         [formControl]="numericos.controls.precio_compra"
@@ -19,14 +20,22 @@
       ><ui-input-dinero
         [min]="0"
         [formControl]="numericos.controls.precio_venta" /></ui-campo>
-    <label>
-      <input type="checkbox" role="switch" [formControl]="lote.controls.maneja_lotes" />
-      Maneja lotes y caducidad
-    </label>
-    @if (lote.controls.maneja_lotes.value) {
-      <ui-campo #aviso etiqueta="Días de aviso de caducidad" [ayuda]="'Vacío usa el valor del negocio (' + diasAvisoNegocio + ' días).'">
-        <input type="number" [min]="limiteDiasAviso.minimum" [max]="limiteDiasAviso.maximum" step="1" [id]="aviso.controlId()" [formControl]="lote.controls.dias_aviso_caducidad" />
-      </ui-campo>
+    <ui-campo #campoTipo etiqueta="Tipo">
+      <select [id]="campoTipo.controlId()" [formControl]="tipo">
+        <option value="inventariable">Inventariable</option>
+        <option value="servicio">Servicio</option>
+      </select>
+    </ui-campo>
+    @if (tipo.value === 'inventariable') {
+      <label>
+        <input type="checkbox" role="switch" [formControl]="lote.controls.maneja_lotes" />
+        Maneja lotes y caducidad
+      </label>
+      @if (lote.controls.maneja_lotes.value) {
+        <ui-campo #aviso etiqueta="Días de aviso de caducidad" [ayuda]="'Vacío usa el valor del negocio (' + diasAvisoNegocio + ' días).'">
+          <input type="number" [min]="limiteDiasAviso.minimum" [max]="limiteDiasAviso.maximum" step="1" [id]="aviso.controlId()" [formControl]="lote.controls.dias_aviso_caducidad" />
+        </ui-campo>
+      }
     }
   </nucleo-dynamic-form>
 </ui-page>

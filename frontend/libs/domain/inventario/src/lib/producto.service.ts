@@ -11,9 +11,11 @@ import {
   ProductoVariante,
   ProductosPagina,
   ProductosPermisos,
+  TipoProducto,
 } from './producto.types';
 
 export interface ProductoFormPayload {
+  tipo?: TipoProducto;
   maneja_lotes?: boolean;
   dias_aviso_caducidad?: number | null;
   tasa_iva?: number | null;

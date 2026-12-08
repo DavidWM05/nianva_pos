@@ -156,8 +156,8 @@ export class BuscadorLineaProductoComponent {
 
     this.ventaService.resolverCodigo(codigo.trim()).subscribe({
       next: (dato) => {
-        const disponible = maximoEnPresentaciones(dato.stock_actual, dato.factor);
-        if (disponible < 1) {
+        const disponible = dato.stock_actual === undefined ? undefined : maximoEnPresentaciones(dato.stock_actual, dato.factor);
+        if (disponible !== undefined && disponible < 1) {
           this.toast.warn('No hay stock suficiente para esta presentacion.');
 
           return;

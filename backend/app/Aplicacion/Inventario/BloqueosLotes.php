@@ -6,6 +6,7 @@ namespace App\Aplicacion\Inventario;
 
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
 use App\Modules\Inventario\Dtos\LotesBloqueados;
+use App\Modules\Inventario\Exceptions\ProductoEsServicioException;
 use App\Modules\Inventario\Models\InventarioLote;
 use App\Modules\Inventario\Models\InventarioStock;
 use App\Modules\Inventario\Models\Kardex;
@@ -20,9 +21,14 @@ final class BloqueosLotes
     {
         $this->exigirTransaccion();
 
-        return Producto::sinTenant()
+        $producto = Producto::sinTenant()
             ->whereHas('variantes', fn ($consulta) => $consulta->whereKey($stock->getAttribute('variante_id')))
             ->sharedLock()->firstOrFail();
+        if ($producto->tipo === 'servicio') {
+            throw new ProductoEsServicioException((int) $stock->getAttribute('variante_id'));
+        }
+
+        return $producto;
     }
 
     /**
@@ -59,6 +65,17 @@ final class BloqueosLotes
             ->where('tenant_id', $tenantId)->value('zona_horaria');
 
         return new LotesBloqueados($tenantId, today(is_string($zona) ? $zona : null)->toDateString(), $lotes);
+    }
+
+    /** @return list<int> */
+    public function variantesConSalida(string $tabla, int $referenciaId, int $sucursalId): array
+    {
+        $this->exigirTransaccion();
+
+        return array_values(Kardex::query()->where('referencia_tabla', $tabla)
+            ->where('referencia_id', $referenciaId)->where('sucursal_id', $sucursalId)
+            ->where('tipo', 'salida')->distinct()->pluck('variante_id')
+            ->map(static fn ($variante): int => (int) $variante)->all());
     }
 
     /** @return array<int, list<array{lote_id: ?int, cantidad: int|float}>> */

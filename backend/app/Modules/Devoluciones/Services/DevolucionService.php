@@ -48,6 +48,8 @@ class DevolucionService
      * @param  list<array{metodo_pago_id:int, monto:float}>  $pagos  Liquida la diferencia (abs(diferencia)), no el total de la devolucion.
      * @param  array<int, InventarioStock>  $stocks
      * @param  array<int, list<array{lote_id: ?int, cantidad: int|float}>>  $salidas
+     * @param  array<int, int>|null  $variantesReintegrables
+     * @param  array<int, string>  $costosServicios
      *
      * @throws DevolucionSobreVentaSombraException si $ventaOrigen->es_venta_sombra y $tipo === 'devolucion'.
      * @throws DevolucionPagoNoCuadraException si la suma de pagos no coincide con abs(diferencia).
@@ -70,6 +72,8 @@ class DevolucionService
         float $saldoCredito = 0.0,
         ?LotesBloqueados $lotes = null,
         array $salidas = [],
+        ?array $variantesReintegrables = null,
+        array $costosServicios = [],
     ): Devolucion {
         $this->exigirTransaccion();
         if (! in_array($tipo, ['devolucion', 'cambio'], true)) {
@@ -129,6 +133,7 @@ class DevolucionService
                 stocks: $stocks,
                 folio: $folioVentaSombra,
                 lotes: $lotes,
+                costosServicios: $costosServicios,
             );
 
             // El total real (con redondeos ya aplicados linea a linea)
@@ -174,6 +179,10 @@ class DevolucionService
                 // estructuralmente imposible que una linea marcada
                 // va_a_merma=true caiga en el registrarMovimiento() de
                 // abajo por error/descuido futuro.
+                continue;
+            }
+
+            if ($variantesReintegrables !== null && ! in_array($linea['variante_id'], $variantesReintegrables, true)) {
                 continue;
             }
 

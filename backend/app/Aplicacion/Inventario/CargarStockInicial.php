@@ -19,6 +19,8 @@ final class CargarStockInicial
     public function ejecutar(CargaInicialInventarioDto $dto): Kardex
     {
         $operacion = function () use ($dto): Kardex {
+            VariantesDeServicio::rechazar([$dto->varianteId]);
+
             // DAT-05: si la fila de stock nace aquí, su primer y único movimiento es el saldo
             // inicial con su cantidad y su costo; si ya existía, la carga es un ajuste de entrada.
             $creada = $this->inventario->asegurarStock($dto->varianteId, $dto->sucursalId, $dto->usuarioId, escribirSaldoInicial: false);

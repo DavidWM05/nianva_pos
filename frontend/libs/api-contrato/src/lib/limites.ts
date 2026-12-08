@@ -1530,6 +1530,9 @@ export const LIMITES = {
         "requerido": true,
         "maxLength": 200
       },
+      "tipo": {
+        "requerido": false
+      },
       "descripcion": {
         "requerido": false
       },
@@ -1581,6 +1584,9 @@ export const LIMITES = {
       "nombre": {
         "requerido": true,
         "maxLength": 200
+      },
+      "tipo": {
+        "requerido": false
       },
       "descripcion": {
         "requerido": false

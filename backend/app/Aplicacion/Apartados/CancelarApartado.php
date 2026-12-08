@@ -6,6 +6,7 @@ namespace App\Aplicacion\Apartados;
 
 use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
+use App\Aplicacion\Inventario\VariantesDeServicio;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\Apartados\Dtos\CancelarApartadoDto;
 use App\Modules\Apartados\Models\Apartado;
@@ -29,17 +30,21 @@ final class CancelarApartado
             Supervisor::consumir($autorizacion, AccionSupervisor::CancelarApartado, (string) $bloqueado->getAttribute('ulid'), (int) $bloqueado->getAttribute('sucursal_id'));
             $sucursalId = (int) $bloqueado->getAttribute('sucursal_id');
             $items = $bloqueado->detalles->map(static fn ($detalle): array => ['variante_id' => (int) $detalle->getAttribute('variante_id')])->values()->all();
+            $salieron = $this->bloqueosLotes->variantesConSalida('apartados', $bloqueado->id, $sucursalId);
             $stocks = [];
             $variantes = array_values(array_unique(array_column($items, 'variante_id')));
             sort($variantes);
-            foreach ($variantes as $varianteId) {
+            $servicios = VariantesDeServicio::de($variantes, (int) $bloqueado->getAttribute('tenant_id'));
+            $variantes = array_diff($variantes, $servicios->modelKeys());
+            foreach (array_intersect($variantes, $salieron) as $varianteId) {
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'ajuste', $usuario->id));
             }
 
+            VariantesDeServicio::confirmar($servicios);
             $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $bloqueado->getAttribute('tenant_id'));
             $salidas = $lotes->porVariante === [] ? [] : $this->bloqueosLotes->salidasDe('apartados', $bloqueado->id, (int) $bloqueado->getAttribute('sucursal_id'));
 
-            return $this->service->cancelarConStocks($bloqueado, $dto->motivo, $usuario, $stocks, $lotes, $salidas);
+            return $this->service->cancelarConStocks($bloqueado, $dto->motivo, $usuario, $stocks, $lotes, $salidas, array_keys($stocks));
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

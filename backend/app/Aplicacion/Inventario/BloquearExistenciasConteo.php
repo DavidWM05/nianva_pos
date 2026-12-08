@@ -21,6 +21,7 @@ final class BloquearExistenciasConteo
     {
         $variantes = array_unique($variantes);
         sort($variantes, SORT_NUMERIC);
+        VariantesDeServicio::rechazar($variantes, (int) $conteo->tenant_id);
         $stocks = [];
         foreach ($variantes as $variante) {
             $stocks[$variante] = $this->movimientos->bloquearStockDe($variante, (int) $conteo->sucursal_id, $usuarioId);

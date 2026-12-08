@@ -6,6 +6,7 @@ namespace App\Aplicacion\Produccion;
 
 use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
+use App\Aplicacion\Inventario\VariantesDeServicio;
 use App\Modules\Inventario\Dtos\MovimientoInventarioDto;
 use App\Modules\Inventario\Support\ReglasVariante;
 use App\Modules\Nucleo\Models\Usuario;
@@ -25,6 +26,7 @@ final class RegistrarTransformacion
             $variantes = array_values(array_unique([$dto->varianteOrigenId, $dto->varianteDestinoId]));
             ReglasVariante::exigirActivas((int) $usuario->getAttribute('tenant_id'), $variantes);
             sort($variantes);
+            VariantesDeServicio::rechazar($variantes, (int) $usuario->getAttribute('tenant_id'));
             $stocks = [];
             foreach ($variantes as $id) {
                 $stocks[$id] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($id, $sucursalId, 'entrada', 1, 'ajuste', $usuario->id));

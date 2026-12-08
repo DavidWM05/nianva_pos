@@ -18,6 +18,7 @@ final class ListarLotes
     {
         $consulta = InventarioLote::query()->with('variante.producto')
             ->where('tenant_id', $usuario->getAttribute('tenant_id'))
+            ->whereHas('variante.producto', fn (Builder $q) => $q->where('tipo', 'inventariable'))
             ->when($sucursal !== null, fn (Builder $q) => $q->where('sucursal_id', $sucursal))
             ->unless($incluirAgotados, fn (Builder $q) => $q->where('cantidad', '>', 0));
 
@@ -51,6 +52,7 @@ final class ListarLotes
         $dias = ConfiguracionTenant::actual()->dias_aviso_caducidad ?? 30;
         $consulta = InventarioLote::query()
             ->where('tenant_id', $tenantId)
+            ->whereHas('variante.producto', fn (Builder $q) => $q->where('tipo', 'inventariable'))
             ->when($sucursalId !== null, fn (Builder $q) => $q->where('sucursal_id', $sucursalId))
             ->where('cantidad', '>', 0)
             ->where('fecha_caducidad', '>=', $hoy);

@@ -57,6 +57,7 @@ export class VariantesListComponent {
   private readonly confirmDialog = inject(ConfirmDialogService);
 
   @Input() variantes: ProductoVariante[] = [];
+  @Input() inventariable = true;
   @Input() puedeEditar = false;
   @Input() puedeDesactivar = false;
   @Input() puedeRegistrarCompra = false;
