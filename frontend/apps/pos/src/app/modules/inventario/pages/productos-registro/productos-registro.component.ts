@@ -42,7 +42,7 @@ import {
   CompraFormValue,
 } from '../../compra-form/compra-form.component';
 import { etiquetasDeCompra, type LineaEtiquetaProducto } from '../../etiquetas/etiquetas-compra';
-import { type Atributo, CompraFormPayload, CompraService, MovimientoKardex, Producto, ProductoFormPayload, ProductoService, ProductoVariante, ProveedorFormPayload, ProveedorSimple, VarianteFormPayload } from '@nianva/domain-inventario';
+import { type Atributo, CompraFormPayload, CompraService, type MotivoAjuste, MotivoAjusteService, MovimientoKardex, Producto, ProductoFormPayload, ProductoService, ProductoVariante, ProveedorFormPayload, ProveedorSimple, VarianteFormPayload } from '@nianva/domain-inventario';
 import { ConfiguracionService } from '@nianva/domain-configuracion';
 import { KardexListComponent } from '../../kardex-list/kardex-list.component';
 import { ProductoFormComponent } from '../../producto-form/producto-form.component';
@@ -153,6 +153,9 @@ export class ProductosRegistroComponent implements OnInit {
     ...(this.producto()?.maneja_lotes ? [{ label: 'Lotes', icon: 'pi pi-calendar' }] : []),
   ]);
   protected readonly varianteEnSalida = signal<ProductoVariante | null>(null);
+  /** D28: los motivos activos que ofrece la salida de lote; se piden al abrirla. */
+  protected readonly motivosAjuste = signal<MotivoAjuste[]>([]);
+  private readonly motivoAjusteService = inject(MotivoAjusteService);
   protected readonly diasAvisoNegocio = signal(30);
 
   protected readonly etiquetasCompra = signal<LineaEtiquetaProducto[]>([]);
@@ -437,6 +440,15 @@ export class ProductosRegistroComponent implements OnInit {
     this.compraService
       .proveedores()
       .subscribe((proveedores) => this.proveedores.set(proveedores));
+  }
+
+  protected abrirSalida(variante: ProductoVariante): void {
+    this.motivosAjuste.set([]);
+    this.motivoAjusteService.activos().subscribe({
+      next: (motivos) => this.motivosAjuste.set(motivos),
+      error: () => this.toast.error('No se pudieron cargar los motivos de ajuste.'),
+    });
+    this.varianteEnSalida.set(variante);
   }
 
   protected salidaRegistrada(): void {

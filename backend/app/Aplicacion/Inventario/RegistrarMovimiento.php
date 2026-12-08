@@ -37,7 +37,7 @@ final class RegistrarMovimiento
                 }
             }
 
-            return $this->inventarioService->registrarMovimientoConStock($stock, $dto->tipo, $dto->cantidad, $dto->motivo, $dto->usuarioId, $dto->referenciaTabla, $dto->referenciaId, $dto->costoUnitario, $lote);
+            return $this->inventarioService->registrarMovimientoConStock($stock, $dto->tipo, $dto->cantidad, $dto->motivo, $dto->usuarioId, $dto->referenciaTabla, $dto->referenciaId, $dto->costoUnitario, $lote, $dto->motivoDetalle);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

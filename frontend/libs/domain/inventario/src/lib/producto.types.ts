@@ -100,6 +100,8 @@ export interface MovimientoKardex {
   tipo: 'entrada' | 'salida';
   cantidad: string;
   motivo: 'saldo_inicial' | 'venta' | 'compra' | 'devolucion' | 'merma' | 'ajuste' | 'apartado' | 'conteo' | 'traspaso';
+  /** D28: el nombre del motivo de ajuste al momento del movimiento manual. */
+  motivo_detalle?: string | null;
   sucursal_nombre: string | null;
   usuario_nombre: string | null;
   stock_despues: string;

@@ -88,7 +88,7 @@
           [puedeDesactivar]="puedeEliminar()"
           [puedeRegistrarCompra]="puedeRegistrarCompra() && actual.activo !== false"
           [puedeRegistrarSalida]="puedeEditar() && actual.maneja_lotes === true"
-          (registrarSalida)="varianteEnSalida.set($event)"
+          (registrarSalida)="abrirSalida($event)"
           (editar)="abrirEdicionVariante($event)"
           (desactivar)="onDesactivarVariante($event)"
           (presentaciones)="variantePresentaciones.set($event)"
@@ -139,7 +139,7 @@
 </ui-registro>
 
 @if (varianteEnSalida(); as variante) {
-  <nucleo-salida-lote [varianteId]="variante.id" (cerrado)="varianteEnSalida.set(null)" (registrado)="salidaRegistrada()" />
+  <nucleo-salida-lote [varianteId]="variante.id" [motivos]="motivosAjuste()" (cerrado)="varianteEnSalida.set(null)" (registrado)="salidaRegistrada()" />
 }
 
 <ui-modal

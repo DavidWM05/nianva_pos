@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use App\Modules\Inventario\Database\Seeders\MotivosAjusteSeeder;
 use App\Modules\Nucleo\Database\Seeders\MetodosPagoSeeder;
 use App\Modules\Nucleo\Database\Seeders\NucleoRolesPermisosSeeder;
 use App\Modules\Nucleo\Http\Middleware\ModuloActivo;
@@ -17,6 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call(NucleoRolesPermisosSeeder::class);
         $this->call(MetodosPagoSeeder::class);
         $this->call(UnidadesMedidaSeeder::class);
+        $this->call(MotivosAjusteSeeder::class);
 
         $this->poblarModulosActivos();
     }

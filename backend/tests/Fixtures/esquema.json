@@ -7426,6 +7426,12 @@
                 "default": null
             },
             {
+                "nombre": "motivo_detalle",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "referencia_id",
                 "tipo": "integer",
                 "nullable": true,
@@ -8377,6 +8383,83 @@
             }
         ],
         "llaves_foraneas": []
+    },
+    "motivos_ajuste": {
+        "columnas": [
+            {
+                "nombre": "activo",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": "'1'"
+            },
+            {
+                "nombre": "created_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "nombre",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tipo",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "updated_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "motivos_ajuste_tenant_id_nombre_unique",
+                "columnas": [
+                    "tenant_id",
+                    "nombre"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
     },
     "nomina_detalles": {
         "columnas": [

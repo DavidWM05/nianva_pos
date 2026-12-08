@@ -19,5 +19,7 @@ final readonly class MovimientoInventarioDto
         public string|int|float|null $costoUnitario = null,
         public ?DatosLote $lote = null,
         public ?string $loteUlid = null,
+        /** D28: el nombre del motivo de ajuste, que el kardex guarda como foto. */
+        public ?string $motivoDetalle = null,
     ) {}
 }

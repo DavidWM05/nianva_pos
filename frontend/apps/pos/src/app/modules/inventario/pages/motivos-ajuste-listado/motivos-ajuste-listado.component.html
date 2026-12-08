@@ -1,0 +1,37 @@
+<ui-page-header clave="motivos-ajuste">
+  @if (puedeEditar()) {
+    <ui-btn-crear acciones objeto="motivo" [ruta]="['nuevo']" />
+  }
+</ui-page-header>
+
+<ui-page [estado]="fallo() ? 'error' : 'listo'" forma="listado" (reintentar)="cargar()">
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="1"
+    (limpiar)="limpiar()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por nombre"
+      placeholder="Buscar por nombre"
+      [valor]="busqueda()"
+      (cambio)="buscar($event)"
+    />
+    <ui-filtro-seleccion etiqueta="Tipo" [opciones]="tipos" [valor]="filtros().filtro_tipo ?? ''" (cambio)="cambiarTipo($event)" />
+    <ui-filtro-seleccion etiqueta="Estado" [opciones]="estados" [valor]="filtros().filtro_activo ?? ''" (cambio)="cambiarEstado($event)" />
+    <ui-filtro-orden secundario [opciones]="ordenes" [valor]="fichaOrden()" (cambio)="cambiarOrden($event)" />
+  </ui-filter-bar>
+
+  <ui-tabla
+    [columnas]="columnas"
+    [filas]="filas()"
+    [meta]="meta()"
+    [cargando]="cargando()"
+    [mostrarOrdenTarjetas]="false"
+    [filaInactiva]="esInactiva"
+    mensajeVacio="No hay motivos de ajuste que coincidan con la búsqueda."
+    (cambio)="alCambiar($event)"
+    (accion)="ejecutar($event)"
+  />
+</ui-page>

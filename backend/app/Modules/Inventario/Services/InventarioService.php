@@ -61,6 +61,7 @@ class InventarioService
         ?int $referenciaId = null,
         string|int|float|null $costoUnitario = null,
         ?InventarioLote $lote = null,
+        ?string $motivoDetalle = null,
     ): Kardex {
         $this->exigirTransaccion();
         $this->validarMovimiento($tipo, $cantidad, $motivo);
@@ -94,6 +95,7 @@ class InventarioService
             'tipo' => $tipo,
             'cantidad' => $cantidad,
             'motivo' => $motivo,
+            'motivo_detalle' => $motivoDetalle,
             'referencia_tabla' => $referenciaTabla,
             'lote_id' => $lote?->getKey(),
             'referencia_id' => $referenciaId,

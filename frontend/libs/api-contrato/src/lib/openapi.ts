@@ -1781,6 +1781,54 @@ export interface paths {
         patch: operations["metodoPago.desactivar"];
         trace?: never;
     };
+    "/inventario/motivos-ajuste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["motivoAjuste.index"];
+        put?: never;
+        post: operations["motivoAjuste.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/motivos-ajuste/{motivoAjuste}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["motivoAjuste.show"];
+        put: operations["motivoAjuste.update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/motivos-ajuste/{motivoAjuste}/desactivar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["motivoAjuste.desactivar"];
+        trace?: never;
+    };
     "/inventario/movimientos": {
         parameters: {
             query?: never;
@@ -4349,6 +4397,14 @@ export interface components {
             tipo: "efectivo" | "tarjeta" | "transferencia" | "digital" | "otro";
             incluir_en_financiero: boolean;
         };
+        /** GuardarMotivoAjusteRequest */
+        GuardarMotivoAjusteRequest: {
+            nombre: string;
+            /** @enum {string} */
+            tipo: "ajuste" | "merma";
+            /** @description Reactivar un motivo inactivo es editarlo con activo=true, como en los demás maestros. */
+            activo?: boolean;
+        };
         /** GuardarPinSesionRequest */
         GuardarPinSesionRequest: {
             pin: string;
@@ -4697,6 +4753,14 @@ export interface components {
              *     Transferencia) -- ver MetodoPagoController::rechazarSiEsGlobal().
              */
             es_global: boolean;
+        };
+        /** MotivoAjusteResource */
+        MotivoAjusteResource: {
+            id: number;
+            nombre: string;
+            /** @enum {string} */
+            tipo: "ajuste" | "merma";
+            activo: boolean;
         };
         /** MovimientoInventarioResource */
         MovimientoInventarioResource: {
@@ -5115,8 +5179,14 @@ export interface components {
             /** @enum {string} */
             tipo: "entrada" | "salida";
             cantidad: number;
+            /**
+             * @description D28: el motivo sale del catálogo y de él se deriva ajuste o merma. `motivo` suelto
+             *     sigue aceptándose por compatibilidad con los clientes que aún lo mandan, sin foto en el
+             *     kardex; los dos a la vez se rechazan.
+             */
+            motivo_ajuste_id?: number;
             /** @enum {string} */
-            motivo: "ajuste" | "merma";
+            motivo?: "ajuste" | "merma";
             lote_id?: string | null;
             lote_codigo?: string | null;
             /** Format: date */
@@ -5679,6 +5749,7 @@ export type GuardarInsumoStockRequest = components['schemas']['GuardarInsumoStoc
 export type GuardarListaPrecioItemRequest = components['schemas']['GuardarListaPrecioItemRequest'];
 export type GuardarListaPrecioRequest = components['schemas']['GuardarListaPrecioRequest'];
 export type GuardarMetodoPagoRequest = components['schemas']['GuardarMetodoPagoRequest'];
+export type GuardarMotivoAjusteRequest = components['schemas']['GuardarMotivoAjusteRequest'];
 export type GuardarPinSesionRequest = components['schemas']['GuardarPinSesionRequest'];
 export type GuardarPresentacionRequest = components['schemas']['GuardarPresentacionRequest'];
 export type GuardarProductoVarianteRequest = components['schemas']['GuardarProductoVarianteRequest'];
@@ -5705,6 +5776,7 @@ export type LoteEnviadoResource = components['schemas']['LoteEnviadoResource'];
 export type LoyaltyTransaccion = components['schemas']['LoyaltyTransaccion'];
 export type MetodoCajaRemotaResource = components['schemas']['MetodoCajaRemotaResource'];
 export type MetodoPagoResource = components['schemas']['MetodoPagoResource'];
+export type MotivoAjusteResource = components['schemas']['MotivoAjusteResource'];
 export type MovimientoInventarioResource = components['schemas']['MovimientoInventarioResource'];
 export type NominaDetalleResource = components['schemas']['NominaDetalleResource'];
 export type NominaResource = components['schemas']['NominaResource'];
@@ -9986,6 +10058,7 @@ export interface operations {
                             cantidad: string;
                             /** @enum {string} */
                             motivo: "saldo_inicial" | "venta" | "compra" | "devolucion" | "merma" | "ajuste" | "apartado";
+                            motivo_detalle: string | null;
                             sucursal_nombre: string;
                             lote_codigo: string | null;
                             usuario_nombre: string | null;
@@ -10587,6 +10660,186 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["MetodoPagoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "motivoAjuste.index": {
+        parameters: {
+            query?: {
+                /** @description Pagina solicitada. */
+                page?: number;
+                /** @description Filas por pagina (1 a 100). */
+                rows?: number;
+                /** @description Busca por nombre. */
+                q?: string;
+                /** @description Lista plana de los activos, por nombre, para el selector. */
+                solo_activos?: boolean;
+                /** @description Nombre. */
+                filtro_nombre?: string;
+                /** @description ajuste o merma; vacio para todos. */
+                filtro_tipo?: string;
+                /** @description Activo (1), inactivo (0); vacio para todos. */
+                filtro_activo?: string;
+                /** @description Campo de orden: nombre o created_at. */
+                sort_field?: string;
+                /** @description Direccion del orden: asc o desc. */
+                sort_order?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /**
+             * @description Array of `MotivoAjusteResource`
+             *
+             *     Array of `MotivoAjusteResource`
+             */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MotivoAjusteResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: {
+                                crear: boolean;
+                                editar: boolean;
+                                eliminar: boolean;
+                            };
+                        };
+                    } | {
+                        data: components["schemas"]["MotivoAjusteResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "motivoAjuste.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarMotivoAjusteRequest"];
+            };
+        };
+        responses: {
+            /** @description `MotivoAjusteResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MotivoAjusteResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "motivoAjuste.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The motivo ajuste ID */
+                motivoAjuste: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MotivoAjusteResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MotivoAjusteResource"];
+                        meta: {
+                            permisos: {
+                                crear: boolean;
+                                editar: boolean;
+                                eliminar: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "motivoAjuste.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The motivo ajuste ID */
+                motivoAjuste: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarMotivoAjusteRequest"];
+            };
+        };
+        responses: {
+            /** @description `MotivoAjusteResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MotivoAjusteResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "motivoAjuste.desactivar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The motivo ajuste ID */
+                motivoAjuste: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MotivoAjusteResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MotivoAjusteResource"];
                     };
                 };
             };

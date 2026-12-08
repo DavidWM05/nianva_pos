@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LoteInventarioListadoService, type LoteInventario } from '@nianva/domain-inventario';
+import { LoteInventarioListadoService, type LoteInventario, type MotivoAjuste } from '@nianva/domain-inventario';
 import { FiltroBusquedaComponent } from '@nianva/ui-data';
 import { BtnEnviarComponent, CampoComponent, SelectFiltroComponent } from '@nianva/ui-forms';
 import { ModalComponent } from '@nianva/ui-overlays';
@@ -22,6 +22,11 @@ export class SalidaLoteComponent {
   private readonly cantidadPipe = inject(CantidadPipe);
   private readonly intento = new IntentoOperacion();
   readonly varianteId = input.required<number>();
+  /**
+   * D28: los motivos activos del catálogo. Con al menos uno, la salida exige elegirlo y manda
+   * su id; sin catálogo queda la elección de siempre entre merma y ajuste.
+   */
+  readonly motivos = input<MotivoAjuste[]>([]);
   readonly cerrado = output<void>();
   readonly registrado = output<void>();
   protected readonly lotes = signal<LoteInventario[]>([]);
@@ -31,6 +36,11 @@ export class SalidaLoteComponent {
   protected readonly enviando = signal(false);
   protected readonly error = signal('');
   protected readonly motivo = signal<'merma' | 'ajuste'>('merma');
+  protected readonly motivoAjusteId = signal<number | null>(null);
+  protected readonly opcionesMotivo = computed(() => this.motivos().map(motivo => ({
+    label: `${motivo.nombre} · ${motivo.tipo === 'merma' ? 'Merma' : 'Ajuste'}`,
+    value: motivo.id,
+  })));
   protected readonly opciones = computed(() => this.lotes().map(lote => ({
     label: `${lote.codigo ?? 'Sin lote'} · ${mostrarCaducidad(lote)} · ${estadoCaducidad(lote.estado_caducidad)} · ${this.cantidadPipe.transform(lote.cantidad)} · Sucursal ${lote.sucursal_id}`,
     value: lote.id,
@@ -53,13 +63,19 @@ export class SalidaLoteComponent {
     const cantidad = this.cantidad();
     const lote = this.lotes().find(fila => fila.id === this.seleccionado());
     if (!lote || cantidad === null || cantidad <= 0 || this.enviando()) return;
+    const motivoAjusteId = this.motivoAjusteId();
+    const conCatalogo = this.motivos().length > 0;
+    if (conCatalogo && motivoAjusteId === null) {
+      this.error.set('Elige el motivo de la salida.');
+      return;
+    }
 
     this.enviando.set(true);
     this.error.set('');
-    const cuerpo = {
-      variante_id: this.varianteId(), sucursal_id: lote.sucursal_id, lote_id: lote.id,
-      tipo: 'salida' as const, motivo: this.motivo(), cantidad,
-    };
+    const comun = { variante_id: this.varianteId(), sucursal_id: lote.sucursal_id, lote_id: lote.id, tipo: 'salida' as const, cantidad };
+    const cuerpo = conCatalogo && motivoAjusteId !== null
+      ? { ...comun, motivo_ajuste_id: motivoAjusteId }
+      : { ...comun, motivo: this.motivo() };
     this.intento.ejecutar(cuerpo, llave => this.servicio.registrarSalida(cuerpo, llave))
       .pipe(finalize(() => this.enviando.set(false)))
       .subscribe({
