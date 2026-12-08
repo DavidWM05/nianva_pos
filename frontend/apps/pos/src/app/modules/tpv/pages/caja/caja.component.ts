@@ -16,6 +16,7 @@ import { CajaActual, CajaConteo, CajaDesglose, CajaService, CajaSesion, Gasto, G
 import { EMPTY, catchError, finalize, switchMap, throwError } from 'rxjs';
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
 import { AnchoTicketTerminalService } from '../../../../core/impresos/ancho-ticket-terminal.service';
+import { MovimientosEfectivoComponent } from '../../complementarios/movimientos-efectivo.component';
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 
@@ -51,6 +52,7 @@ import { AutorizacionSupervisorService } from '../../../../core/supervisor/autor
     DatosComponent,
     FormActionsComponent,
     ModalComponent,
+    MovimientosEfectivoComponent,
   ],
   templateUrl: './caja.component.html',
   styleUrl: './caja.component.scss',
@@ -119,6 +121,10 @@ export class CajaComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarEstado();
+  }
+
+  protected actualizarResumen(): void {
+    this.cajaService.actual().subscribe({ next: (estado) => this.estado.set(estado) });
   }
 
   private cargarEstado(): void {

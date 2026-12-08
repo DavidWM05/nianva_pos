@@ -1,8 +1,8 @@
 import { Injectable, Injector, inject } from '@angular/core';
 import { ApartadoService } from '@nianva/domain-apartados';
 import { TraspasoService } from '@nianva/domain-inventario';
-import { CajaService, VentaService } from '@nianva/domain-tpv';
-import type { Impreso } from '@nianva/ui-print';
+import { CajaService, MovimientoEfectivoService, VentaService } from '@nianva/domain-tpv';
+import { impresoDeEfectivo, type Impreso } from '@nianva/ui-print';
 import { Observable, map } from 'rxjs';
 
 import { impresoDeTraspaso } from './impreso-traspaso';
@@ -14,7 +14,8 @@ export type DocumentoImprimible =
   | { tipo: 'corte'; caja: string }
   | { tipo: 'abono'; apartado: string; abono: string }
   // C4: la remisión del traspaso entre sucursales.
-  | { tipo: 'traspaso'; traspaso: string };
+  | { tipo: 'traspaso'; traspaso: string }
+  | { tipo: 'movimiento-efectivo'; movimiento: string };
 
 /**
  * De dónde sale la foto del documento lista para imprimir (UI-12): `GET .../impreso` de cada
@@ -43,6 +44,11 @@ export class FuenteImpresosDelServidor extends FuenteImpresos {
         return this.injector.get(CajaService).impreso(documento.caja).pipe(map(impresoDeCorte));
       case 'abono':
         return this.injector.get(ApartadoService).impresoAbono(documento.apartado, documento.abono).pipe(map(impresoDeAbono));
+      case 'movimiento-efectivo':
+        return this.injector.get(MovimientoEfectivoService).obtener(documento.movimiento).pipe(map(({ impreso }) => {
+          if (!impreso) throw new Error('El servidor no publicó el comprobante de efectivo.');
+          return impresoDeEfectivo(impreso);
+        }));
       case 'traspaso':
         return this.injector.get(TraspasoService).impreso(documento.traspaso).pipe(map(impresoDeTraspaso));
     }

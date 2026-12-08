@@ -7,10 +7,12 @@ import { DineroPipe } from '@nianva/ui-format';
 import { DatosComponent, TactilComponent } from '@nianva/ui-layout';
 import { DrawerComponent } from '@nianva/ui-overlays';
 
+import { MovimientosEfectivoComponent } from './movimientos-efectivo.component';
+
 @Component({
   selector: 'nucleo-panel-caja-venta',
   standalone: true,
-  imports: [MatButton, RouterLink, DatosComponent, DrawerComponent, SkeletonComponent, TactilComponent, DineroPipe],
+  imports: [MatButton, RouterLink, DatosComponent, DrawerComponent, SkeletonComponent, TactilComponent, DineroPipe, MovimientosEfectivoComponent],
   template: `
     <ui-drawer titulo="Caja" [(visible)]="visible">
       <div class="panel-caja" uiTactil>
@@ -31,6 +33,9 @@ import { DrawerComponent } from '@nianva/ui-overlays';
           </dl>
           <!-- UI19-H5-10: gastos y cierre solo existen con una sesión abierta; sin ella, ir a abrirla. -->
           @if (caja.sesion) {
+            @defer (on idle) {
+              <nucleo-movimientos-efectivo [caja]="caja.sesion.id" [mostrarLista]="false" (cambio)="actualizarResumen()" />
+            }
             @if (caja.permisos.gastos_ver) {
               <h3>Gastos de la sesión</h3>
               @if (gastos().length === 0) { <p>No hay gastos registrados.</p> }
@@ -60,6 +65,10 @@ export class PanelCajaVentaComponent {
     effect(() => {
       if (this.visible()) this.abrir();
     });
+  }
+
+  protected actualizarResumen(): void {
+    this.cajaService.actual().subscribe({ next: (estado) => this.estado.set(estado) });
   }
 
   abrir(): void {

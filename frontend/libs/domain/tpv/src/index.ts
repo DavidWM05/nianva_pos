@@ -7,3 +7,4 @@ export * from './lib/metodo-pago.service';
 export type * from './lib/metodo-pago.types';
 export * from './lib/venta.service';
 export type * from './lib/venta.types';
+export * from './lib/movimiento-efectivo.service';
