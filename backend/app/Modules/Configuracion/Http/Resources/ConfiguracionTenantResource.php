@@ -44,6 +44,7 @@ class ConfiguracionTenantResource extends JsonResource
             'peso_variable_digitos_plu' => $this->peso_variable_digitos_plu,
             /** @var 'peso'|'importe' */
             'peso_variable_valor' => $this->peso_variable_valor,
+            'cierre_ciego' => $this->cierre_ciego,
             'perfil_giro' => $this->perfil_giro,
         ];
     }

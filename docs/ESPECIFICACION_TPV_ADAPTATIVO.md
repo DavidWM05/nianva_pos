@@ -278,6 +278,8 @@ productos, atributos, categorías ni unidades.
 - **Ancho del ticket (T7):** hoy vive en el navegador (`nv-ancho-ticket`). Se mantiene ahí hasta
   que exista la configuración de impresión; la migración y la precedencia se definen en H5-7 o
   antes si entran en B1. El ancho del carrito y el del ticket son cosas distintas.
+  Actualización (Tren D, D26): la preferencia del navegador se retiró; todos los impresos usan
+  `formato_impresion` de la terminal.
 - **Configurador (H5-7):** secciones de perfil, catálogo, carrito, herramientas, cobro,
   impresión, apariencia y accesibilidad, y comportamiento.
   - Vista previa sin transacciones.
@@ -419,7 +421,7 @@ suyos.
 | Mayoreo por cantidad | Dónde vive el escalón y cómo convive con prioridad y combinación (`PricingService`, PRO-07) | T5 |
 | Lotes y caducidad | Modelo y reglas de inventario | T2 |
 | Buscador global (command palette) | Proyecto aparte; UI-21 le reserva el hueco | I2 |
-| Ancho del ticket por terminal | Puede entrar en B1 si es sencillo | T7 |
+| Ancho del ticket por terminal | Puede entrar en B1 si es sencillo. Hecho en TPV-D6 (D26) | T7 |
 | Preferencias por usuario | Tema y tamaño de texto por usuario con respaldo local | T8 |
 | Persistencia del carrito tras recargar | Alcance, privacidad, vencimiento y recuperación | — |
 | Apartado y venta a plazos desde el cobro | Integración sin duplicar los módulos | — |

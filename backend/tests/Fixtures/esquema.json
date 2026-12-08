@@ -2792,6 +2792,12 @@
                 "default": null
             },
             {
+                "nombre": "cierre_ciego",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": "'0'"
+            },
+            {
                 "nombre": "codigo_barras_automatico",
                 "tipo": "tinyint",
                 "nullable": false,
@@ -8255,6 +8261,77 @@
             }
         ],
         "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
+    "metodos_pago_orden": {
+        "columnas": [
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "metodo_pago_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "orden",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "metodos_pago_orden_tenant_id_metodo_pago_id_unique",
+                "columnas": [
+                    "tenant_id",
+                    "metodo_pago_id"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "metodo_pago_id"
+                ],
+                "tabla_foranea": "metodos_pago",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            },
             {
                 "nombre": null,
                 "columnas": [

@@ -45,7 +45,7 @@ import { CONSULTA_SALDO_GIFT_CARD } from '../../consulta-saldo-gift-card.token';
 import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
 import { esErrorNegocio } from '@nianva/ui-shared';
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
-import { AnchoTicket, PreferenciaTicketService } from '../../../../core/impresos/preferencia-ticket.service';
+import { AnchoTicketTerminalService } from '../../../../core/impresos/ancho-ticket-terminal.service';
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 import { NotaCreditoService } from '@nianva/domain-notas-credito';
@@ -116,7 +116,7 @@ export class VentaComponent implements OnInit {
   private readonly confirmar = inject(ConfirmDialogService);
   private confirmandoDescarte = false;
   private readonly supervisor = inject(AutorizacionSupervisorService);
-  private readonly preferenciaTicket = inject(PreferenciaTicketService);
+  private readonly anchoTicketTerminal = inject(AnchoTicketTerminalService);
   /** UI-12: el ticket de la venta recién registrada, con el ancho de papel de esta terminal. */
   protected readonly impresion = inject(ImprimirDocumentoService);
   /**
@@ -748,17 +748,10 @@ export class VentaComponent implements OnInit {
   }
   /** Imprime el ticket desde la foto de la venta: no la registra ni la cobra otra vez. */
   imprimirTicket(venta: Venta): void {
-    this.impresion.imprimir({ tipo: 'venta', venta: venta.id }, this.anchoTicket()).subscribe({
+    this.impresion.imprimir({ tipo: 'venta', venta: venta.id }, this.anchoTicketTerminal.ancho()).subscribe({
       next: () => this.toast.success('Impresión solicitada.'),
       error: () => this.toast.error('No se pudo solicitar la impresión.'),
     });
-  }
-
-  private anchoTicket(): AnchoTicket {
-    const formato = this.configuracionTpv()?.formato_impresion;
-    if (formato === '58mm') return 'ticket-58';
-    if (formato === '80mm') return 'ticket-80';
-    return this.preferenciaTicket.ancho();
   }
 
   protected cambioDeVenta(venta: Venta): number {

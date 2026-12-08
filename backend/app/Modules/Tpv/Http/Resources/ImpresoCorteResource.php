@@ -7,6 +7,7 @@ namespace App\Modules\Tpv\Http\Resources;
 use App\Modules\Nucleo\Http\Resources\DatosImpreso;
 use App\Modules\Nucleo\Support\DecimalApi;
 use App\Modules\Tpv\Models\CajaSesion;
+use App\Modules\Tpv\Support\EsperadoDeCaja;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -30,9 +31,10 @@ final class ImpresoCorteResource extends JsonResource
             'encabezado' => $datos['encabezado'],
             'lineas' => CajaCierreMetodoResource::collection($caja->cierreMetodos),
             'totales' => [
-                'total_teorico' => $teorico === null ? null : DecimalApi::dinero($teorico),
+                // D25: con el cierre ciego el impreso solo trae lo declarado.
+                'total_teorico' => $this->when(EsperadoDeCaja::visible($request), fn () => $teorico === null ? null : DecimalApi::dinero($teorico)),
                 'monto_contado' => $contado === null ? null : DecimalApi::dinero($contado),
-                'diferencia' => $diferencia === null ? null : DecimalApi::dinero($diferencia),
+                'diferencia' => $this->when(EsperadoDeCaja::visible($request), fn () => $diferencia === null ? null : DecimalApi::dinero($diferencia)),
             ],
             /** @var list<never> */
             'pagos' => [],

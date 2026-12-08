@@ -1,6 +1,6 @@
 import type { ImpresoAbonoResource, ImpresoCorteResource, ImpresoVentaResource } from '@nianva/api-contrato';
 import { fechaSolo } from '@nianva/ui-format';
-import type { EncabezadoImpreso, Impreso, PagoImpreso, RenglonImpreso } from '@nianva/ui-print';
+import type { CeldaImpreso, EncabezadoImpreso, Impreso, PagoImpreso, RenglonImpreso } from '@nianva/ui-print';
 
 /**
  * Traduce la foto de cada documento (A6, `GET .../impreso`) al impreso genérico de `ui/print`. No
@@ -56,6 +56,8 @@ export function impresoDeVenta(venta: ImpresoVentaResource): Impreso {
 
 export function impresoDeCorte(corte: ImpresoCorteResource): Impreso {
   const { totales } = corte;
+  // D25: con el cierre ciego el servidor omite el teórico y la diferencia; el corte trae solo lo contado.
+  const conEsperado = 'total_teorico' in totales;
 
   return {
     titulo: 'Corte de caja',
@@ -63,15 +65,15 @@ export function impresoDeCorte(corte: ImpresoCorteResource): Impreso {
     tabla: {
       columnas: [
         { titulo: 'Método', numerica: false },
-        { titulo: 'Teórico', numerica: true },
+        ...(conEsperado ? [{ titulo: 'Teórico', numerica: true }] : []),
         { titulo: 'Contado', numerica: true },
-        { titulo: 'Diferencia', numerica: true },
+        ...(conEsperado ? [{ titulo: 'Diferencia', numerica: true }] : []),
       ],
-      filas: corte.lineas.map((metodo) => [
+      filas: corte.lineas.map((metodo): CeldaImpreso[] => [
         { texto: metodo.nombre },
-        { dinero: metodo.total_teorico },
+        ...dineroSiHay(metodo.total_teorico),
         { dinero: metodo.monto_contado },
-        { dinero: metodo.diferencia },
+        ...dineroSiHay(metodo.diferencia),
       ]),
     },
     totales: [
@@ -128,6 +130,11 @@ function renglonSiNoEsCero(etiqueta: string, importe: string): RenglonImpreso[] 
   return Number(importe) === 0 ? [] : [{ etiqueta, importe, destacado: false }];
 }
 
-function renglonSiHay(etiqueta: string, importe: string | null, destacado = false): RenglonImpreso[] {
-  return importe === null ? [] : [{ etiqueta, importe, destacado }];
+function renglonSiHay(etiqueta: string, importe: string | null | undefined, destacado = false): RenglonImpreso[] {
+  return importe === null || importe === undefined ? [] : [{ etiqueta, importe, destacado }];
+}
+
+/** D25: una celda de dinero que el servidor puede omitir (cierre ciego). */
+function dineroSiHay(importe: string | undefined): CeldaImpreso[] {
+  return importe === undefined ? [] : [{ dinero: importe }];
 }

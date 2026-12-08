@@ -69,6 +69,8 @@ export class ConfiguracionFormComponent implements OnChanges {
   protected readonly margenObjetivo = new FormControl<number | null>(null, [
     Validators.min(LIMITES.margen_objetivo.minimum), Validators.max(LIMITES.margen_objetivo.maximum),
   ]);
+  /** D25: solo se manda si se tocó. */
+  protected readonly cierreCiego = new FormControl(false, { nonNullable: true });
   /** D20: etiquetas de báscula. Prefijos de circulación restringida (20 a 29); el rango no se invierte. */
   protected readonly pesoVariable = new FormGroup({
     activo: new FormControl(false, { nonNullable: true }),
@@ -94,6 +96,7 @@ export class ConfiguracionFormComponent implements OnChanges {
     this.descuento.reset(Number(this.valorInicial.margen_descuento_supervisor ?? 50));
     this.descuadre.reset(Number(this.valorInicial.umbral_descuadre_supervisor ?? 100));
     this.margenObjetivo.reset(this.valorInicial.margen_objetivo == null ? null : Number(this.valorInicial.margen_objetivo));
+    this.cierreCiego.reset(this.valorInicial.cierre_ciego ?? false);
     this.pesoVariable.reset({
       activo: this.valorInicial.peso_variable_activo ?? false,
       desde: this.valorInicial.peso_variable_prefijo_desde ?? 20,
@@ -204,6 +207,7 @@ export class ConfiguracionFormComponent implements OnChanges {
       ...(descuadre.dirty && descuadre.value !== null ? { umbral_descuadre_supervisor: descuadre.value } : {}),
       ...(this.margenObjetivo.dirty ? { margen_objetivo: this.margenObjetivo.value } : {}),
       ...(this.pesoVariable.dirty ? this.datosPesoVariable() : {}),
+      ...(this.cierreCiego.dirty ? { cierre_ciego: this.cierreCiego.value } : {}),
       cupon_combinable_con_promociones: Boolean(
         value['cupon_combinable_con_promociones'],
       ),

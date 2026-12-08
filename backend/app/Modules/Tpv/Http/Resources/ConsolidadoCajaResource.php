@@ -8,6 +8,7 @@ use App\Modules\Nucleo\Http\Resources\DatosImpreso;
 use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Support\DecimalApi;
 use App\Modules\Tpv\Models\CajaConsolidado;
+use App\Modules\Tpv\Support\EsperadoDeCaja;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -26,9 +27,9 @@ final class ConsolidadoCajaResource extends JsonResource
             'encabezado' => $impreso['encabezado'],
             'fecha_operativa' => (string) $this->resource['fecha_operativa'],
             'documentos' => DocumentoConsolidadoCajaResource::collection($this->resource['documentos']),
-            'total_teorico' => DecimalApi::dinero($this->resource['total_teorico']),
+            'total_teorico' => $this->when(EsperadoDeCaja::visible($request), fn () => DecimalApi::dinero($this->resource['total_teorico'])),
             'total_contado' => DecimalApi::dinero($this->resource['total_contado']),
-            'diferencia' => DecimalApi::dinero($this->resource['diferencia']),
+            'diferencia' => $this->when(EsperadoDeCaja::visible($request), fn () => DecimalApi::dinero($this->resource['diferencia'])),
         ];
     }
 }

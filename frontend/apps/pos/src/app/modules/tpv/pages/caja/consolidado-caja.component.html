@@ -18,9 +18,10 @@
       <p>{{ dia.encabezado.sucursal }}</p>
       <h3 id="total-caja-dia">Total del día · {{ dia.fecha_operativa }}</h3>
       <dl uiDatos>
-        <dt>Teórico</dt><dd>{{ dia.total_teorico | dinero }}</dd>
+        <!-- D25: con el cierre ciego, sin caja.ver_esperado el servidor omite el teórico y la diferencia. -->
+        @if (dia.total_teorico !== undefined) { <dt>Teórico</dt><dd>{{ dia.total_teorico | dinero }}</dd> }
         <dt>Contado</dt><dd>{{ dia.total_contado | dinero }}</dd>
-        <dt>Diferencia</dt><dd>{{ dia.diferencia | dinero }}</dd>
+        @if (dia.diferencia !== undefined) { <dt>Diferencia</dt><dd>{{ dia.diferencia | dinero }}</dd> }
       </dl>
       <button matButton type="button" (click)="imprimir()">Imprimir comprobante</button>
     </section>
@@ -32,16 +33,16 @@
           @if (documento.supervisor_apertura) {
             <dt>Supervisor de apertura</dt><dd>{{ documento.supervisor_apertura }}</dd>
           }
-          <dt>Teórico</dt><dd>{{ documento.total_teorico | dinero }}</dd>
+          @if (documento.total_teorico !== undefined) { <dt>Teórico</dt><dd>{{ documento.total_teorico | dinero }}</dd> }
           <dt>Contado</dt><dd>{{ documento.total_contado | dinero }}</dd>
-          <dt>Diferencia</dt><dd>{{ documento.diferencia | dinero }}</dd>
+          @if (documento.diferencia !== undefined) { <dt>Diferencia</dt><dd>{{ documento.diferencia | dinero }}</dd> }
         </dl>
         @for (corte of documento.cortes; track corte.id) {
           <h4>{{ corte.terminal }} · Corte {{ corte.folio }}</h4>
           <dl uiDatos>
-            <dt>Teórico</dt><dd>{{ corte.total_teorico | dinero }}</dd>
+            @if (corte.total_teorico !== undefined) { <dt>Teórico</dt><dd>{{ corte.total_teorico | dinero }}</dd> }
             <dt>Contado</dt><dd>{{ corte.monto_contado | dinero }}</dd>
-            <dt>Diferencia</dt><dd>{{ corte.diferencia | dinero }}</dd>
+            @if (corte.diferencia !== undefined) { <dt>Diferencia</dt><dd>{{ corte.diferencia | dinero }}</dd> }
           </dl>
         }
       </section>

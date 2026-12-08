@@ -35,6 +35,7 @@ final readonly class ConfiguracionTenantDto
         public ?int $pesoVariablePrefijoHasta = null,
         public ?int $pesoVariableDigitosPlu = null,
         public ?string $pesoVariableValor = null,
+        public ?bool $cierreCiego = null,
     ) {}
 
     /**
@@ -109,13 +110,14 @@ final readonly class ConfiguracionTenantDto
             $datos['dias_aviso_caducidad'] = $this->diasAvisoCaducidad;
         }
 
-        // D20: ninguno admite null; si llegó, trae valor.
+        // D20 y D25: ninguno admite null; si llegó, trae valor.
         foreach ([
             'peso_variable_activo' => $this->pesoVariableActivo,
             'peso_variable_prefijo_desde' => $this->pesoVariablePrefijoDesde,
             'peso_variable_prefijo_hasta' => $this->pesoVariablePrefijoHasta,
             'peso_variable_digitos_plu' => $this->pesoVariableDigitosPlu,
             'peso_variable_valor' => $this->pesoVariableValor,
+            'cierre_ciego' => $this->cierreCiego,
         ] as $campo => $valor) {
             if (in_array($campo, $this->presentes, true)) {
                 $datos[$campo] = $valor;

@@ -14,28 +14,33 @@
         <dl uiDatos>
           <dt>Monto de apertura</dt>
           <dd>{{ cerrada.monto_apertura | dinero }}</dd>
-          <dt>Ventas del sistema</dt>
-          <dd>{{ cerrada.total_ventas_sistema | dinero }}</dd>
+          <!-- D25: con el cierre ciego, sin caja.ver_esperado el servidor omite las ventas del sistema y la diferencia. -->
+          @if (cerrada.total_ventas_sistema !== undefined) {
+            <dt>Ventas del sistema</dt>
+            <dd>{{ cerrada.total_ventas_sistema | dinero }}</dd>
+          }
           <dt>Total contado</dt>
           <dd>{{ cerrada.monto_cierre | dinero }}</dd>
-          <dt>Diferencia</dt>
-          <dd
-            [class.caja__diferencia--positiva]="compararDinero(cerrada.diferencia ?? '0.00', 0) > 0"
-            [class.caja__diferencia--negativa]="compararDinero(cerrada.diferencia ?? '0.00', 0) < 0"
-          >
-            {{ cerrada.diferencia | dinero }}
-          </dd>
+          @if (cerrada.diferencia !== undefined) {
+            <dt>Diferencia</dt>
+            <dd
+              [class.caja__diferencia--positiva]="compararDinero(cerrada.diferencia ?? '0.00', 0) > 0"
+              [class.caja__diferencia--negativa]="compararDinero(cerrada.diferencia ?? '0.00', 0) < 0"
+            >
+              {{ cerrada.diferencia | dinero }}
+            </dd>
+          }
         </dl>
 
         @for (metodo of cerrada.metodos ?? []; track metodo.metodo_pago_id) {
           <h4>{{ metodo.nombre }}</h4>
           <dl uiDatos>
-            <dt>Teórico</dt><dd>{{ metodo.total_teorico | dinero }}</dd>
+            @if (metodo.total_teorico !== undefined) { <dt>Teórico</dt><dd>{{ metodo.total_teorico | dinero }}</dd> }
             <dt>Contado</dt><dd>{{ metodo.monto_contado | dinero }}</dd>
-            <dt>Diferencia</dt><dd>{{ metodo.diferencia | dinero }}</dd>
+            @if (metodo.diferencia !== undefined) { <dt>Diferencia</dt><dd>{{ metodo.diferencia | dinero }}</dd> }
           </dl>
         }
-        @if (desgloseCierre(); as desglose) {
+        @if (cerrada.diferencia !== undefined && desgloseCierre(); as desglose) {
           <h4>Desglose del total teórico</h4>
           <dl uiDatos>
             <dt>Gastos</dt>
@@ -68,8 +73,11 @@
           <dd>{{ sesion.monto_apertura | dinero }}</dd>
           <dt>Ventas de la sesión</dt>
           <dd>{{ estadoActual.resumen?.ventas_count ?? 0 }}</dd>
-          <dt>Total acumulado</dt>
-          <dd>{{ estadoActual.resumen?.total_ventas ?? 0 | dinero }}</dd>
+          <!-- D25: con el cierre ciego, sin caja.ver_esperado el acumulado llega null (con el fondo da el esperado). -->
+          @if (estadoActual.resumen?.total_ventas; as totalVentas) {
+            <dt>Total acumulado</dt>
+            <dd>{{ totalVentas | dinero }}</dd>
+          }
           <dt>Gastos</dt>
           <dd>{{ estadoActual.resumen?.total_gastos ?? 0 | dinero }}</dd>
         </dl>
@@ -85,14 +93,16 @@
           <div class="caja__form">
             @for (metodo of metodos(); track metodo.metodo_pago_id) {
               <h4>{{ metodo.nombre }}</h4>
-              <p>Teórico: {{ metodo.total_teorico | dinero }}</p>
+              @if (metodo.total_teorico !== undefined) { <p>Teórico: {{ metodo.total_teorico | dinero }}</p> }
               <label [for]="'caja-conteo-' + metodo.metodo_pago_id">Contado · {{ metodo.nombre }}</label>
               <input type="number" [id]="'caja-conteo-' + metodo.metodo_pago_id"
                 [min]="limitesCierre.conteos.elemento.monto.minimum"
                 [max]="limitesCierre.conteos.elemento.monto.maximum" step="0.01"
                 [ngModel]="conteos()[metodo.metodo_pago_id]"
                 (ngModelChange)="actualizarConteo(metodo.metodo_pago_id, $event)" />
-              <p>Diferencia: {{ diferenciaMetodo(metodo.total_teorico, conteos()[metodo.metodo_pago_id]) | dinero }}</p>
+              @if (metodo.total_teorico !== undefined) {
+                <p>Diferencia: {{ diferenciaMetodo(metodo.total_teorico, conteos()[metodo.metodo_pago_id]) | dinero }}</p>
+              }
             }
             <div>
               <ui-btn-enviar etiqueta="Cerrar caja" [enviando]="cerrando()" [deshabilitado]="!conteosValidos()" (click)="cerrarCaja()" />

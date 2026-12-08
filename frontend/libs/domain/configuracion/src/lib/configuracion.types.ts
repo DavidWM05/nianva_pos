@@ -20,6 +20,8 @@ export interface ConfiguracionTenant {
   peso_variable_prefijo_hasta?: number;
   peso_variable_digitos_plu?: 4 | 5;
   peso_variable_valor?: 'peso' | 'importe';
+  /** D25: el cajero cierra sin ver el esperado; lo ve quien tenga caja.ver_esperado. */
+  cierre_ciego?: boolean;
   umbral_descuadre_supervisor?: string;
   mensaje_ticket: string | null;
   /** Solo texto (URL) por ahora -- sin subida de archivo, ver el reporte. */

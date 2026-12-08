@@ -10,7 +10,7 @@ import { AuditLogViewerComponent, RecordTabConfig, RecordTabsComponent } from '@
 import { Venta, VentaDetalle, VentaService } from '@nianva/domain-tpv';
 import { FormatoImpreso } from '@nianva/ui-print';
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
-import { PreferenciaTicketService } from '../../../../core/impresos/preferencia-ticket.service';
+import { AnchoTicketTerminalService } from '../../../../core/impresos/ancho-ticket-terminal.service';
 
 /**
  * Vista de registro de Venta -- General (resumen + cliente + pago, ver el
@@ -44,7 +44,7 @@ import { PreferenciaTicketService } from '../../../../core/impresos/preferencia-
 export class VentaDetalleComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly ventaService = inject(VentaService);
-  private readonly preferenciaTicket = inject(PreferenciaTicketService);
+  private readonly anchoTicket = inject(AnchoTicketTerminalService);
   /** UI-12: reimpresión del ticket o la versión carta, desde la foto de la venta. */
   protected readonly impresion = inject(ImprimirDocumentoService);
 
@@ -110,7 +110,7 @@ export class VentaDetalleComponent implements OnInit {
 
   /** Ticket con el ancho de esta terminal, o la versión carta. */
   protected imprimir(venta: Venta, formato: FormatoImpreso | 'ticket'): void {
-    const destino = formato === 'ticket' ? this.preferenciaTicket.ancho() : formato;
+    const destino = formato === 'ticket' ? this.anchoTicket.ancho() : formato;
     this.impresion.imprimir({ tipo: 'venta', venta: venta.id }, destino).subscribe({ error: () => undefined });
   }
 }

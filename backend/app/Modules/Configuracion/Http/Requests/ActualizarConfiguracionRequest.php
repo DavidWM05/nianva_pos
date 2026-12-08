@@ -46,6 +46,8 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
             'peso_variable_prefijo_hasta' => ['sometimes', 'integer', 'between:20,29'],
             'peso_variable_digitos_plu' => ['sometimes', 'integer', 'in:4,5'],
             'peso_variable_valor' => ['sometimes', 'string', 'in:peso,importe'],
+            // D25: el cajero cierra sin ver el esperado; lo ve quien tenga caja.ver_esperado.
+            'cierre_ciego' => ['sometimes', 'boolean'],
             'umbral_descuadre_supervisor' => ['sometimes', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'zona_horaria' => ['sometimes', 'string', 'timezone:all'],
             'mensaje_ticket' => ['nullable', 'string'],
@@ -110,6 +112,7 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
             pesoVariablePrefijoHasta: isset($v['peso_variable_prefijo_hasta']) ? (int) $v['peso_variable_prefijo_hasta'] : null,
             pesoVariableDigitosPlu: isset($v['peso_variable_digitos_plu']) ? (int) $v['peso_variable_digitos_plu'] : null,
             pesoVariableValor: isset($v['peso_variable_valor']) ? (string) $v['peso_variable_valor'] : null,
+            cierreCiego: isset($v['cierre_ciego']) ? (bool) $v['cierre_ciego'] : null,
             margenDescuentoSupervisor: isset($v['margen_descuento_supervisor']) ? (string) $v['margen_descuento_supervisor'] : null,
             diasAvisoCaducidad: isset($v['dias_aviso_caducidad']) ? (int) $v['dias_aviso_caducidad'] : null,
             umbralDescuadreSupervisor: isset($v['umbral_descuadre_supervisor']) ? (string) $v['umbral_descuadre_supervisor'] : null,

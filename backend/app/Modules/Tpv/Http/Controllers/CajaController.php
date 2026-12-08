@@ -19,6 +19,7 @@ use App\Modules\Tpv\Http\Requests\CerrarCajaRequest;
 use App\Modules\Tpv\Http\Resources\CajaSaldoResource;
 use App\Modules\Tpv\Http\Resources\CajaSesionResource;
 use App\Modules\Tpv\Models\CajaSesion;
+use App\Modules\Tpv\Support\EsperadoDeCaja;
 use Dedoc\Scramble\Attributes\HeaderParameter;
 use Illuminate\Http\Request;
 
@@ -52,11 +53,15 @@ class CajaController extends Controller
                 'resumen' => $resultado['sesion'] === null || $resultado['resumen'] === null ? null : [
                     /** @var non-negative-int */
                     'ventas_count' => (int) $resultado['resumen']['ventas_count'],
-                    'total_ventas' => DecimalApi::dinero($resultado['resumen']['total_ventas']),
+                    // D25: con el cierre ciego, sin caja.ver_esperado llega null (con el fondo dan el esperado).
+                    // Es null y no se omite: meta es un arreglo literal y el contrato lo describe campo por campo.
+                    'total_ventas' => EsperadoDeCaja::visible($request) ? DecimalApi::dinero($resultado['resumen']['total_ventas']) : null,
                     'total_gastos' => DecimalApi::dinero($resultado['resumen']['total_gastos']),
                     'metodos' => CajaSaldoResource::collection($resultado['sesion']->saldos),
                 ],
                 'permisos' => $resultado['permisos'],
+                // D25: false solo con el cierre ciego encendido y sin caja.ver_esperado.
+                'ver_esperado' => EsperadoDeCaja::visible($request),
                 'suspendidas_terminal' => $resultado['sesion'] === null || $terminal === null
                     ? 0
                     : $suspendidas->contarDeTerminal($terminal->id),

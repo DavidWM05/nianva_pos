@@ -1745,6 +1745,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/metodos-pago/orden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * D27: el negocio ordena sus métodos de cobro (también los globales). Devuelve la lista
+         *     activa ya en ese orden
+         */
+        put: operations["metodoPago.ordenar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metodos-pago/{metodoPago}/desactivar": {
         parameters: {
             query?: never;
@@ -3189,6 +3209,8 @@ export interface components {
             peso_variable_digitos_plu?: "4" | "5";
             /** @enum {string} */
             peso_variable_valor?: "peso" | "importe";
+            /** @description D25: el cajero cierra sin ver el esperado; lo ve quien tenga caja.ver_esperado. */
+            cierre_ciego?: boolean;
             umbral_descuadre_supervisor?: number;
             zona_horaria?: string;
             mensaje_ticket?: string | null;
@@ -3375,9 +3397,9 @@ export interface components {
         CajaCierreMetodoResource: {
             metodo_pago_id: number;
             nombre: string;
-            total_teorico: string;
+            total_teorico?: string;
             monto_contado: string;
-            diferencia: string;
+            diferencia?: string;
         };
         /** CajaRemotaResource */
         CajaRemotaResource: {
@@ -3390,7 +3412,7 @@ export interface components {
         CajaSaldoResource: {
             metodo_pago_id: number;
             nombre: string;
-            total_teorico: string;
+            total_teorico?: string;
         };
         /** CajaSesionResource */
         CajaSesionResource: {
@@ -3400,11 +3422,11 @@ export interface components {
             sucursal_id: number;
             usuario_id: number;
             monto_apertura: string;
-            total_teorico: string | null;
+            total_teorico?: string | null;
             metodos?: components["schemas"]["CajaCierreMetodoResource"][];
             monto_cierre: string | null;
-            total_ventas_sistema: string | null;
-            diferencia: string | null;
+            total_ventas_sistema?: string | null;
+            diferencia?: string | null;
             /** Format: date-time */
             fecha_apertura: string;
             /** Format: date-time */
@@ -3535,6 +3557,7 @@ export interface components {
             peso_variable_digitos_plu: 4 | 5;
             /** @enum {string} */
             peso_variable_valor: "peso" | "importe";
+            cierre_ciego: boolean;
             perfil_giro: string | null;
         };
         /** ConfiguracionTpvResource */
@@ -3580,9 +3603,9 @@ export interface components {
             };
             fecha_operativa: string;
             documentos: components["schemas"]["DocumentoConsolidadoCajaResource"][];
-            total_teorico: string;
+            total_teorico?: string;
             total_contado: string;
-            diferencia: string;
+            diferencia?: string;
         };
         /** ConteoInventarioLineaResource */
         ConteoInventarioLineaResource: {
@@ -3625,8 +3648,8 @@ export interface components {
             folio: string;
             terminal: string;
             monto_contado: string;
-            total_teorico: string;
-            diferencia: string;
+            total_teorico?: string;
+            diferencia?: string;
         };
         /** CotizacionDetalleResource */
         CotizacionDetalleResource: {
@@ -4086,8 +4109,8 @@ export interface components {
             supervisor_apertura: string | null;
             fecha_cierre: string;
             total_contado: string;
-            total_teorico: string;
-            diferencia: string;
+            total_teorico?: string;
+            diferencia?: string;
             cortes: components["schemas"]["CorteConsolidadoCajaResource"][];
         };
         /** ElegirTerminalRequest */
@@ -4477,9 +4500,10 @@ export interface components {
             };
             lineas: components["schemas"]["CajaCierreMetodoResource"][];
             totales: {
-                total_teorico: string | null;
+                /** @description D25: con el cierre ciego el impreso solo trae lo declarado. */
+                total_teorico?: string | null;
                 monto_contado: string | null;
-                diferencia: string | null;
+                diferencia?: string | null;
             };
             pagos: Record<string, never>[];
             pie: {
@@ -4764,6 +4788,14 @@ export interface components {
             fecha_completada: string | null;
             /** Format: date-time */
             created_at: string;
+        };
+        /**
+         * OrdenarMetodosPagoRequest
+         * @description D27: la lista completa, en el orden del cobro. Admite los métodos globales y los del
+         *     negocio; los que no vienen quedan al final, por nombre.
+         */
+        OrdenarMetodosPagoRequest: {
+            metodos: number[];
         };
         /** PagarCuotaRequest */
         PagarCuotaRequest: {
@@ -5678,6 +5710,7 @@ export type NominaDetalleResource = components['schemas']['NominaDetalleResource
 export type NominaResource = components['schemas']['NominaResource'];
 export type NotaCreditoResource = components['schemas']['NotaCreditoResource'];
 export type OrdenProduccionResource = components['schemas']['OrdenProduccionResource'];
+export type OrdenarMetodosPagoRequest = components['schemas']['OrdenarMetodosPagoRequest'];
 export type PagarCuotaRequest = components['schemas']['PagarCuotaRequest'];
 export type PagoImpresoResource = components['schemas']['PagoImpresoResource'];
 export type Paleta = components['schemas']['Paleta'];
@@ -6374,7 +6407,11 @@ export interface operations {
                         meta: {
                             resumen: {
                                 ventas_count: number;
-                                total_ventas: string;
+                                /**
+                                 * @description D25: con el cierre ciego, sin caja.ver_esperado llega null (con el fondo dan el esperado).
+                                 *     Es null y no se omite: meta es un arreglo literal y el contrato lo describe campo por campo.
+                                 */
+                                total_ventas: string | null;
                                 total_gastos: string;
                                 metodos: components["schemas"]["CajaSaldoResource"][];
                             } | null;
@@ -6384,6 +6421,8 @@ export interface operations {
                                 gastos_ver: boolean;
                                 gastos_crear: boolean;
                             };
+                            /** @description D25: false solo con el cierre ciego encendido y sin caja.ver_esperado. */
+                            ver_esperado: boolean;
                             suspendidas_terminal: number;
                         };
                     };
@@ -10497,6 +10536,34 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "metodoPago.ordenar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrdenarMetodosPagoRequest"];
+            };
+        };
+        responses: {
+            /** @description Array of `MetodoPagoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MetodoPagoResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
         };
     };
