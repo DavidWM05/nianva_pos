@@ -1,11 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   inject,
+  Injector,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { Router, RouterLink } from '@angular/router';
+import { BtnEnviarComponent } from '@nianva/ui-forms';
 import {
   BotonCrearComponent,
   AccionEmitida,
@@ -38,6 +43,7 @@ import {
 import { Subject, of, switchMap } from 'rxjs';
 import {
   FiltrosProductos,
+  FormatoCatalogo,
   Producto,
   ProductoService,
   ProductosPermisos,
@@ -47,6 +53,8 @@ import {
   BUSCADOR_CATEGORIA,
   BUSCADOR_DEPARTAMENTO,
 } from '../../../../core/buscadores-entidad.tokens';
+
+import { DescargarCatalogoService } from '../../importacion/descargar-catalogo.service';
 
 interface FilaProducto extends Producto {
   categoriaTexto: string;
@@ -121,6 +129,10 @@ const buscadorVacio: BuscadorEntidad = {
   standalone: true,
   imports: [
     BotonCrearComponent,
+    BtnEnviarComponent,
+    FormsModule,
+    MatButton,
+    RouterLink,
     FilterBarComponent,
     FiltroBusquedaComponent,
     FiltroOrdenComponent,
@@ -136,6 +148,17 @@ const buscadorVacio: BuscadorEntidad = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductosListComponent {
+  private readonly injector = inject(Injector);
+  private readonly destruir = inject(DestroyRef);
+  protected readonly formatoExportacion = signal<FormatoCatalogo>('csv');
+  protected readonly exportando = signal(false);
+
+  protected exportar(): void {
+    if (!this.permisos().editar || this.exportando()) return;
+    this.exportando.set(true);
+    this.injector.get(DescargarCatalogoService).ejecutar('exportacion', this.formatoExportacion(), this.destruir, () => this.exportando.set(false));
+  }
+
   private readonly productoService = inject(ProductoService);
   private readonly router = inject(Router);
   private readonly confirmDialog = inject(ConfirmDialogService);

@@ -6,6 +6,22 @@
       ruta="/inventario/productos/nuevo"
     />
   }
+  <!-- D3: un @if por elemento; un bloque con varias raíces no se proyecta en el slot acciones. -->
+  @if (permisos().crear) {
+    <a acciones matButton routerLink="/inventario/importar">Importar</a>
+  }
+  @if (permisos().editar) {
+    <label acciones for="formato-exportacion">Formato de exportación</label>
+  }
+  @if (permisos().editar) {
+    <select acciones id="formato-exportacion" [ngModel]="formatoExportacion()" (ngModelChange)="formatoExportacion.set($event)">
+      <option value="csv">CSV</option>
+      <option value="xlsx">XLSX</option>
+    </select>
+  }
+  @if (permisos().editar) {
+    <ui-btn-enviar acciones etiqueta="Exportar" [enviando]="exportando()" [permiteSoloLectura]="true" (click)="exportar()" />
+  }
 </ui-page-header>
 <ui-page [estado]="estado()" forma="listado" (reintentar)="reintentar()"
   ><ui-filter-bar

@@ -211,6 +211,15 @@ export const appRoutes: Route[] = [
         children: [
           { path: '', pathMatch: 'full', redirectTo: 'productos' },
           {
+            path: 'importar',
+            title: 'Importar catálogo',
+            data: { breadcrumb: 'Importar catálogo' },
+            canActivate: [() => inject(SesionActualService).visible('inventario.crear', undefined, 'catalogo')
+              || inject(Router).createUrlTree(['/inventario/productos'])],
+            loadComponent: () => import('./modules/inventario/importacion/importacion-catalogo.component')
+              .then((m) => m.ImportacionCatalogoComponent),
+          },
+          {
             path: 'etiquetas',
             data: { breadcrumb: 'Etiquetas' },
             loadComponent: () => import('./modules/inventario/etiquetas/etiquetas-inventario.component')
