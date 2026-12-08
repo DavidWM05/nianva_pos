@@ -52,6 +52,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `empleado_ya_existe` | 422 | `App\Modules\Payroll\Exceptions\EmpleadoYaExisteException` | Payroll | — |
 | `error_interno` | 500 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `escalones_invalidos` | 422 | `App\Modules\Precios\Exceptions\EscalonesInvalidosException` | Precios | indice |
+| `etiqueta_bascula_invalida` | 422 | `App\Modules\Tpv\Exceptions\EtiquetaBasculaInvalidaException` | Tpv | motivo, plu |
 | `feature_no_concedida` | 403 | `App\Modules\Nucleo\Exceptions\FeatureNoConcedidaException` | Nucleo | feature |
 | `foto_incompleta` | 422 | `App\Modules\Nucleo\Exceptions\FotoIncompletaException` | Nucleo | campo, variante_id |
 | `gift_card_cancelada` | 422 | `App\Modules\GiftCards\Exceptions\GiftCardCanceladaException` | GiftCards | — |
@@ -137,9 +138,11 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `traspaso_no_cancelable` | 422 | `App\Modules\Inventario\Exceptions\TraspasoNoCancelableException` | Inventario | ver clase |
 | `traspaso_no_recibible` | 422 | `App\Modules\Inventario\Exceptions\TraspasoNoRecibibleException` | Inventario | ver clase |
 | `ultimo_admin` | 422 | `App\Modules\Nucleo\Exceptions\UltimoAdminException` | Nucleo | usuario_id |
+| `unidad_con_cantidades_fraccionarias` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadConCantidadesFraccionariasException` | UnidadesMedida | unidad_medida_id, apartados, ventas_suspendidas |
 | `unidad_en_uso` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadEnUsoException` | UnidadesMedida | — |
 | `unidad_medida_inactiva` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadMedidaInactivaException` | UnidadesMedida | — |
 | `unidad_pieza_no_existe` | 409 | `App\Modules\Inventario\Exceptions\UnidadPiezaNoExisteException` | Inventario | variante_id |
+| `unidad_variante_con_movimientos` | 422 | `App\Modules\Inventario\Exceptions\UnidadVarianteConMovimientosException` | Inventario | variante_id |
 | `variante_inactiva` | 422 | `App\Modules\Inventario\Exceptions\VarianteInactivaException` | Inventario | — |
 | `venta_suspendida_no_disponible` | 422 | `App\Modules\Tpv\Exceptions\VentaSuspendidaNoDisponibleException` | Tpv | — |
 | `venta_total_negativo` | 422 | `App\Modules\Tpv\Exceptions\VentaTotalNegativoException` | Tpv | subtotal, descuento_manual, descuento_cupon |

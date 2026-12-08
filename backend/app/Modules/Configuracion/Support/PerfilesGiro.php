@@ -10,8 +10,10 @@ namespace App\Modules\Configuracion\Support;
  * sugeridos. Configuracion solo los lee: crearlos en el catalogo es de App\Aplicacion.
  *
  * Fábrica de Inventario: cada perfil también incluye inventario.dias_aviso_caducidad.
+ * D24: inventario.peso_variable_activo (opcional) enciende las etiquetas de báscula; avisos son
+ * notas para quien elige el perfil (lista vacía si no hay).
  *
- * @phpstan-type Perfil array{inventario: array{dias_aviso_caducidad: int}, clave: string, nombre: string, atributos: list<array{nombre: string, valores: list<string>}>, unidades: list<array{nombre: string, abreviatura: string, tipo: string}>, categorias: list<string>, modulos_sugeridos: list<string>, tpv: array{perfil_operativo: string, vista_catalogo: string, densidad: string}}
+ * @phpstan-type Perfil array{inventario: array{dias_aviso_caducidad: int, peso_variable_activo?: bool}, clave: string, nombre: string, atributos: list<array{nombre: string, valores: list<string>}>, unidades: list<array{nombre: string, abreviatura: string, tipo: string}>, categorias: list<string>, modulos_sugeridos: list<string>, tpv: array{perfil_operativo: string, vista_catalogo: string, densidad: string}, avisos: list<string>}
  */
 final class PerfilesGiro
 {
@@ -52,5 +54,17 @@ final class PerfilesGiro
         }
 
         return null;
+    }
+
+    /**
+     * D5: la unidad con que nace una variante en la pantalla: la primera del perfil del negocio
+     * (kg en carnicería) o, sin perfil o sin unidades, la pieza. Es la abreviatura; la pantalla
+     * la busca entre las unidades activas.
+     */
+    public static function unidadPorDefecto(?string $clave): string
+    {
+        $perfil = $clave === null ? null : self::buscar($clave);
+
+        return $perfil['unidades'][0]['abreviatura'] ?? 'pz';
     }
 }

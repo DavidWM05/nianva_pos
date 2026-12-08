@@ -67,7 +67,7 @@ final class ExportarCatalogo
                     $escalones->get(0)?->getAttribute('precio'),
                     $escalones->get(1)?->getAttribute('cantidad_minima'),
                     $escalones->get(1)?->getAttribute('precio'),
-                    null,
+                    $variante->plu,
                 ];
                 foreach ($atributos as $id) {
                     $fila[] = $variante->valoresAtributo->firstWhere('atributo_id', $id)?->valor?->valor;

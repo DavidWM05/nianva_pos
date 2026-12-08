@@ -3181,6 +3181,14 @@ export interface components {
             dias_aviso_caducidad?: number;
             /** @description D18: null apaga el precio sugerido; 100 dividiría entre cero en costo / (1 - margen). */
             margen_objetivo?: number | null;
+            /** @description D20: el rango de prefijos de circulación restringida (20 a 29) y cómo se lee el valor. */
+            peso_variable_activo?: boolean;
+            peso_variable_prefijo_desde?: number;
+            peso_variable_prefijo_hasta?: number;
+            /** @enum {integer} */
+            peso_variable_digitos_plu?: "4" | "5";
+            /** @enum {string} */
+            peso_variable_valor?: "peso" | "importe";
             umbral_descuadre_supervisor?: number;
             zona_horaria?: string;
             mensaje_ticket?: string | null;
@@ -3234,6 +3242,7 @@ export interface components {
             precio_venta: number;
             precio_compra: number;
             codigo_barras?: string | null;
+            unidad_medida_id?: number | null;
             existencia?: number | null;
         };
         /** AnularVentaRequest */
@@ -3301,7 +3310,7 @@ export interface components {
         /** AplicarPerfilGiroRequest */
         AplicarPerfilGiroRequest: {
             /** @enum {string} */
-            perfil: "generico" | "abarrotes" | "ferreteria" | "ropa-calzado";
+            perfil: "generico" | "abarrotes" | "articulos-limpieza" | "carniceria" | "cremeria" | "dulceria" | "ferreteria" | "mascotas" | "papeleria" | "ropa-calzado";
         };
         /** App.Modules.CuentasCobrar.Http.Requests.RegistrarAbonoRequest */
         "App.Modules.CuentasCobrar.Http.Requests.RegistrarAbonoRequest": {
@@ -3489,6 +3498,7 @@ export interface components {
             presentacion_nombre: string | null;
             factor: string;
             stock_actual?: string;
+            cantidad?: string;
         };
         /** ConfiguracionSeguridadResource */
         ConfiguracionSeguridadResource: {
@@ -3518,6 +3528,13 @@ export interface components {
             backup_ultimo: string | null;
             codigo_barras_automatico: boolean;
             dias_aviso_caducidad: number;
+            peso_variable_activo: boolean;
+            peso_variable_prefijo_desde: number;
+            peso_variable_prefijo_hasta: number;
+            /** @enum {integer} */
+            peso_variable_digitos_plu: 4 | 5;
+            /** @enum {string} */
+            peso_variable_valor: "peso" | "importe";
             perfil_giro: string | null;
         };
         /** ConfiguracionTpvResource */
@@ -4328,6 +4345,16 @@ export interface components {
             generar_codigo_barras?: boolean;
             codigo_barras?: string | null;
             /**
+             * @description D21: número de 1 a 5 dígitos sin ceros a la izquierda; la etiqueta de báscula lo
+             *     rellena con ceros según los dígitos configurados.
+             */
+            plu?: string | null;
+            /**
+             * @description D5: la unidad decide si la variante acepta decimales (es_granel). Global o del
+             *     tenant, y activa; null es pieza.
+             */
+            unidad_medida_id?: number | null;
+            /**
              * @description ARQ-07: ids de atributo_valores, a lo mas uno por atributo. Si llega, reemplaza los
              *     valores de la variante; si no llega, se conservan.
              */
@@ -4799,6 +4826,7 @@ export interface components {
             unidades: string[];
             categorias: string[];
             modulos_sugeridos: string[];
+            avisos: string[];
         };
         /**
          * PerfilOperativoTpv
@@ -4946,6 +4974,9 @@ export interface components {
             id: number;
             producto_id: number;
             codigo_barras: string | null;
+            plu: string | null;
+            /** @description D5: null es pieza; la unidad decide si acepta cantidades con decimales. */
+            unidad_medida_id: number | null;
             precio_venta: string | null;
             costo: string | null;
             activo: boolean;
@@ -6938,6 +6969,7 @@ export interface operations {
                         dias_aviso_caducidad?: number;
                         margen_objetivo: string | null;
                         tasa_iva_default: string;
+                        unidad_por_defecto: string;
                     };
                 };
             };

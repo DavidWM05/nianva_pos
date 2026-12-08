@@ -16,7 +16,7 @@ class PerfilGiroResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        /** @var array{clave: string, nombre: string, atributos: list<array{nombre: string, valores: list<string>}>, unidades: list<array{nombre: string, abreviatura: string, tipo: string}>, categorias: list<string>, modulos_sugeridos: list<string>} $perfil */
+        /** @var array{clave: string, nombre: string, atributos: list<array{nombre: string, valores: list<string>}>, unidades: list<array{nombre: string, abreviatura: string, tipo: string}>, categorias: list<string>, modulos_sugeridos: list<string>, avisos: list<string>} $perfil */
         $perfil = $this->resource;
 
         return [
@@ -30,6 +30,8 @@ class PerfilGiroResource extends JsonResource
             'categorias' => $perfil['categorias'],
             /** @var list<string> */
             'modulos_sugeridos' => $perfil['modulos_sugeridos'],
+            /** @var list<string> */
+            'avisos' => $perfil['avisos'],
         ];
     }
 }

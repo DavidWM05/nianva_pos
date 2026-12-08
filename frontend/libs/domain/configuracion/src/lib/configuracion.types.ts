@@ -14,6 +14,12 @@ export interface ConfiguracionTenant {
   margen_descuento_supervisor?: string;
   /** D18: porcentaje sobre el precio sin IVA para el precio sugerido; null = apagado. */
   margen_objetivo?: string | null;
+  /** D20: etiquetas de báscula; apagado por defecto. */
+  peso_variable_activo?: boolean;
+  peso_variable_prefijo_desde?: number;
+  peso_variable_prefijo_hasta?: number;
+  peso_variable_digitos_plu?: 4 | 5;
+  peso_variable_valor?: 'peso' | 'importe';
   umbral_descuadre_supervisor?: string;
   mensaje_ticket: string | null;
   /** Solo texto (URL) por ahora -- sin subida de archivo, ver el reporte. */
@@ -30,9 +36,11 @@ export interface ConfiguracionTenant {
 
 export type ConfiguracionTenantFormPayload = Omit<
   ConfiguracionTenant,
-  'backup_ultimo' | 'tasa_iva_default' | 'margen_descuento_supervisor' | 'umbral_descuadre_supervisor' | 'margen_objetivo'
+  'backup_ultimo' | 'tasa_iva_default' | 'margen_descuento_supervisor' | 'umbral_descuadre_supervisor' | 'margen_objetivo' | 'peso_variable_digitos_plu'
 > & {
   margen_objetivo?: number | null;
+  /** D20: el contrato de escritura lo tipa como texto (regla in:4,5). */
+  peso_variable_digitos_plu?: '4' | '5';
   tasa_iva_default?: number;
   margen_descuento_supervisor?: number;
   umbral_descuadre_supervisor?: number;

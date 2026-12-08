@@ -1,0 +1,20 @@
+@if (puedeProbar) {
+  <ui-campo #campoPrueba [enlazarSinNgControl]="true" etiqueta="Probar una etiqueta" ayuda="Pega o escanea un código; usa la configuración ya guardada.">
+    <input name="codigo_prueba" [id]="campoPrueba.controlId()" autocomplete="off" inputmode="numeric" [value]="codigo()"
+      (input)="codigo.set($any($event.target).value)" (keydown.enter)="$event.preventDefault(); probar()" />
+  </ui-campo>
+  <button matButton="outlined" type="button" [disabled]="probando()" (click)="probar()">Probar</button>
+  <p role="status">
+    @if (resultado(); as dato) {
+      @if (dato.cantidad === null) {
+        {{ dato.nombre }}: código normal, cantidad 1.
+      } @else {
+        Etiqueta de báscula: {{ dato.nombre }}, cantidad {{ dato.cantidad | cantidad }}.
+      }
+    } @else if (error()) {
+      {{ error() }}
+    }
+  </p>
+} @else {
+  <p>La prueba usa el escaneo del TPV y requiere el permiso ventas.crear.</p>
+}

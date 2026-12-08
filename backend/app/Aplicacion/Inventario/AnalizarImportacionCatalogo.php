@@ -18,6 +18,7 @@ use App\Modules\Inventario\Models\ProductoVariante;
 use App\Modules\Inventario\SoporteImportacion\FormatosCatalogo;
 use App\Modules\Inventario\Support\CamposProducto;
 use App\Modules\Inventario\Support\CamposProductoVariante;
+use App\Modules\Inventario\Support\UnidadDeVariante;
 use App\Modules\Nucleo\Support\Cantidad;
 use App\Modules\Precios\Exceptions\EscalonesInvalidosException;
 use App\Modules\Precios\Models\PrecioEscalon;
@@ -56,6 +57,7 @@ final class AnalizarImportacionCatalogo
         $lector = FormatosCatalogo::abrir($extension);
         $cabecera = null;
         $vistos = [];
+        $plusVistos = [];
         $datosComunes = [];
         $productosPorAccion = [];
         $numero = 0;
@@ -109,6 +111,13 @@ final class AnalizarImportacionCatalogo
                 $validacion['codigo_barras'] = 'La variante está repetida en el archivo.';
             }
             $vistos[$clave] = true;
+            // D21: el índice único no ve dos filas nuevas con el mismo PLU; se avisa aquí.
+            if (isset($campos['plu'])) {
+                if (isset($plusVistos[$campos['plu']])) {
+                    $validacion['plu'] = 'El PLU está repetido en el archivo.';
+                }
+                $plusVistos[$campos['plu']] = true;
+            }
 
             if ($producto !== null && ! $producto->getAttribute('activo')) {
                 $validacion['nombre'] = 'El producto está inactivo.';
@@ -122,6 +131,12 @@ final class AnalizarImportacionCatalogo
             $unidad = isset($campos['unidad']) ? $unidades->get($campos['unidad']) : null;
             if (isset($campos['unidad']) && $unidad === null) {
                 $validacion['unidad'] = 'La unidad de medida debe existir y estar activa.';
+            }
+            // D5: con movimientos en el kardex, la unidad de la variante ya no cambia.
+            if ($unidad !== null && $variante !== null
+                && (int) $variante->getAttribute('unidad_medida_id') !== (int) $unidad->getKey()
+                && UnidadDeVariante::tieneMovimientos((int) $variante->getKey())) {
+                $validacion['unidad'] = 'La variante ya tiene movimientos de inventario; su unidad de medida no se puede cambiar.';
             }
             foreach (['categoria' => $categorias, 'departamento' => $departamentos] as $columna => $catalogo) {
                 if (isset($campos[$columna]) && $catalogo->get($campos[$columna])?->getAttribute('activo') === false) {
@@ -139,6 +154,7 @@ final class AnalizarImportacionCatalogo
             ], static fn ($dato): bool => $dato !== null);
             $datosVariante = array_filter([
                 'codigo_barras' => $codigo,
+                'plu' => $campos['plu'] ?? null,
                 'costo' => $campos['costo'] ?? null,
                 'precio_venta' => $campos['precio_venta'] ?? null,
                 'unidad_medida_id' => $unidad?->id,

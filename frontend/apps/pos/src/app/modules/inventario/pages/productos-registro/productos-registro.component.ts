@@ -32,8 +32,10 @@ import {
   RecordTabsComponent,
   ToastService,
   leerErrorNegocio,
+  mensajeError,
 } from '@nianva/ui-shared';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Observable, of, switchMap, tap } from 'rxjs';
 
 import {
   CompraFormComponent,
@@ -48,6 +50,8 @@ import { ProveedorFormComponent } from '../../proveedor-form/proveedor-form.comp
 import { VarianteFormComponent } from '../../variante-form/variante-form.component';
 import { VariantesListComponent } from '../../variantes-list/variantes-list.component';
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
+import { BUSCADOR_UNIDAD_MEDIDA } from '../../../../core/buscadores-entidad.tokens';
+import { AYUDA_UNIDAD, UnidadElegible, aUnidadesElegibles, idPorAbreviatura, opcionesUnidad } from '../../unidad-variante/unidades-variante';
 
 /**
  * Vista dedicada, no modal (ver el reporte del punto 1): producto es una
@@ -93,6 +97,7 @@ import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion
     BotonCrearComponent,
     CampoComponent,
     SelectFiltroComponent,
+    ReactiveFormsModule,
     DatosComponent,
     RegistroCabeceraComponent,
     RegistroComponent,
@@ -174,6 +179,21 @@ export class ProductosRegistroComponent implements OnInit {
   protected readonly mostrarFormularioVariante = signal(false);
   protected readonly varianteEnEdicion = signal<ProductoVariante | null>(null);
   protected readonly codigoBarrasAutomatico = signal(false);
+
+  /** D5: unidades para la variante (sin el catálogo de unidades queda vacía y no se ofrece). */
+  private readonly buscadorUnidad = inject(BUSCADOR_UNIDAD_MEDIDA, { optional: true });
+  protected readonly unidades = signal<UnidadElegible[]>([]);
+  private readonly abreviaturaPorDefecto = signal<string | null>(null);
+  protected readonly unidadPorDefecto = computed(() => idPorAbreviatura(this.unidades(), this.abreviaturaPorDefecto()));
+  protected readonly opcionesUnidad = computed(() => opcionesUnidad(this.unidades()));
+  protected readonly ayudaUnidad = AYUDA_UNIDAD;
+  /** D5: con una sola variante, su unidad se elige en el formulario del producto. */
+  protected readonly varianteUnica = computed(() => {
+    const variantes = this.producto()?.variantes ?? [];
+
+    return variantes.length === 1 ? variantes[0] : null;
+  });
+  protected readonly unidadUnica = new FormControl<number | null>(null);
   /** ARQ-07: atributos con sus valores para el formulario de variante (resolver de la ruta). */
   protected readonly atributosVariante: Atributo[] =
     this.route.snapshot.data?.['atributos'] ?? [];
@@ -203,9 +223,15 @@ export class ProductosRegistroComponent implements OnInit {
     this.configuracionService.publica(true).subscribe({
       next: (config) => {
         this.codigoBarrasAutomatico.set(config.codigo_barras_automatico);
+        this.abreviaturaPorDefecto.set(config.unidad_por_defecto ?? null);
         this.diasAvisoNegocio.set(config.dias_aviso_caducidad ?? 30);
       },
       error: () => this.diasAvisoNegocio.set(30),
+    });
+
+    this.buscadorUnidad?.buscar('').subscribe({
+      next: (lista) => this.unidades.set(aUnidadesElegibles(lista)),
+      error: () => this.unidades.set([]),
     });
 
     if (this.nuevo) return;
@@ -223,12 +249,13 @@ export class ProductosRegistroComponent implements OnInit {
     this.productoService.obtener(this.productoId).subscribe({
       next: ({ producto, permisos }) => {
         this.producto.set(producto);
+        const variantes = producto.variantes ?? [];
+        this.unidadUnica.reset(variantes.length === 1 ? (variantes[0].unidad_medida_id ?? null) : null);
         this.puedeEditar.set(permisos.editar);
         this.puedeEliminar.set(permisos.eliminar);
         this.puedeRegistrarCompra.set(permisos.compras_crear ?? false);
         this.cargando.set(false);
 
-        const variantes = producto.variantes ?? [];
         if (variantes.length > 0 && this.varianteSeleccionadaId() === null) {
           this.seleccionarVariante(variantes[0].id);
         }
@@ -286,7 +313,28 @@ export class ProductosRegistroComponent implements OnInit {
 
     this.guardando.set(true);
 
-    this.productoService.actualizar(producto.id, payload).subscribe({
+    const unica = this.varianteUnica();
+    const unidad = this.unidadUnica.value;
+    const varianteACambiar = unica !== null && this.unidades().length > 0 && unidad !== (unica.unidad_medida_id ?? null) ? unica.id : null;
+
+    let unidadGuardada = false;
+    // D5: la unidad es de la variante; se guarda antes del producto y solo si cambió. Es lo único
+    // que puede rechazarse por unidad_variante_con_movimientos: si falla, no se guardó nada.
+    const unidadPrimero: Observable<unknown> = varianteACambiar === null
+      ? of(null)
+      : this.productoService.actualizarVariante(varianteACambiar, { unidad_medida_id: unidad }).pipe(
+        tap(() => {
+          unidadGuardada = true;
+          this.producto.update((actual) => actual && {
+            ...actual,
+            variantes: actual.variantes?.map((v) => (v.id === varianteACambiar ? { ...v, unidad_medida_id: unidad } : v)),
+          });
+        }),
+      );
+
+    unidadPrimero.pipe(
+      switchMap(() => this.productoService.actualizar(producto.id, payload)),
+    ).subscribe({
       next: () => {
         this.guardando.set(false);
         this.toast.success('Cambios guardados.');
@@ -296,11 +344,14 @@ export class ProductosRegistroComponent implements OnInit {
       error: (error: HttpErrorResponse) => {
         this.guardando.set(false);
 
+        if (unidadGuardada) {
+          this.toast.error(`La unidad de medida se guardó, pero el producto no: ${mensajeError(error, 'No se pudo guardar el producto.')}`);
+        }
         if (error.status === 422 && error.error?.errors) {
           this.formularioProducto?.setServerErrors(error.error.errors);
-        } else {
+        } else if (!unidadGuardada) {
           const negocio = leerErrorNegocio(error);
-          this.toast.error(negocio?.codigo === 'producto_con_existencia_en_lotes'
+          this.toast.error(negocio?.codigo === 'producto_con_existencia_en_lotes' || negocio?.codigo === 'unidad_variante_con_movimientos'
             ? negocio.mensaje
             : 'No se pudo guardar el producto.');
         }

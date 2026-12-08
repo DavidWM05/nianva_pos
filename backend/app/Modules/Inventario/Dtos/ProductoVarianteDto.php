@@ -18,6 +18,9 @@ final readonly class ProductoVarianteDto
         /** ARQ-07: ids de atributo_valores; null = no llego (se conservan los de la variante). */
         public ?array $valores = null,
         public bool $generarCodigoBarras = false,
+        public ?string $plu = null,
+        /** D5: null es pieza; solo cuenta si llegó (ver datosPresentes). */
+        public ?int $unidadMedidaId = null,
     ) {}
 
     /**
@@ -45,6 +48,14 @@ final readonly class ProductoVarianteDto
 
         if (in_array('costo', $this->presentes, true)) {
             $datos['costo'] = $this->costo;
+        }
+
+        if (in_array('plu', $this->presentes, true)) {
+            $datos['plu'] = $this->plu;
+        }
+
+        if (in_array('unidad_medida_id', $this->presentes, true)) {
+            $datos['unidad_medida_id'] = $this->unidadMedidaId;
         }
 
         return $datos;

@@ -9,6 +9,7 @@ use App\Modules\Configuracion\Models\ConfiguracionTenant;
 use App\Modules\Nucleo\Http\Requests\SolicitudNegocio;
 use App\Modules\Nucleo\Support\Paleta;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ActualizarConfiguracionRequest extends SolicitudNegocio
 {
@@ -39,6 +40,12 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
             'dias_aviso_caducidad' => ['sometimes', 'integer', 'min:0', 'max:65535'],
             // D18: null apaga el precio sugerido; 100 dividiría entre cero en costo / (1 - margen).
             'margen_objetivo' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99.99'],
+            // D20: el rango de prefijos de circulación restringida (20 a 29) y cómo se lee el valor.
+            'peso_variable_activo' => ['sometimes', 'boolean'],
+            'peso_variable_prefijo_desde' => ['sometimes', 'integer', 'between:20,29'],
+            'peso_variable_prefijo_hasta' => ['sometimes', 'integer', 'between:20,29'],
+            'peso_variable_digitos_plu' => ['sometimes', 'integer', 'in:4,5'],
+            'peso_variable_valor' => ['sometimes', 'string', 'in:peso,importe'],
             'umbral_descuadre_supervisor' => ['sometimes', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'zona_horaria' => ['sometimes', 'string', 'timezone:all'],
             'mensaje_ticket' => ['nullable', 'string'],
@@ -50,6 +57,25 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
             'backup_frecuencia' => ['required', Rule::in(['diario', 'semanal', 'mensual'])],
             'codigo_barras_automatico' => ['required', 'boolean'],
         ];
+    }
+
+    /** @return list<callable(Validator): void> */
+    public function after(): array
+    {
+        return [function (Validator $validador): void {
+            $datos = $validador->getData();
+            $llegaDesde = array_key_exists('peso_variable_prefijo_desde', $datos);
+            $llegaHasta = array_key_exists('peso_variable_prefijo_hasta', $datos);
+            if ((! $llegaDesde && ! $llegaHasta) || $validador->errors()->hasAny(['peso_variable_prefijo_desde', 'peso_variable_prefijo_hasta'])) {
+                return;
+            }
+            // Si llega un solo extremo, el otro es el guardado.
+            $desde = $llegaDesde ? (int) $datos['peso_variable_prefijo_desde'] : $this->configuracion()->peso_variable_prefijo_desde;
+            $hasta = $llegaHasta ? (int) $datos['peso_variable_prefijo_hasta'] : $this->configuracion()->peso_variable_prefijo_hasta;
+            if ($hasta < $desde) {
+                $validador->errors()->add($llegaHasta ? 'peso_variable_prefijo_hasta' : 'peso_variable_prefijo_desde', 'El prefijo final no puede ser menor que el inicial.');
+            }
+        }];
     }
 
     public function configuracion(): ConfiguracionTenant
@@ -79,6 +105,11 @@ class ActualizarConfiguracionRequest extends SolicitudNegocio
             codigoBarrasAutomatico: (bool) $v['codigo_barras_automatico'],
             presentes: array_keys($v),
             margenObjetivo: isset($v['margen_objetivo']) ? (string) $v['margen_objetivo'] : null,
+            pesoVariableActivo: isset($v['peso_variable_activo']) ? (bool) $v['peso_variable_activo'] : null,
+            pesoVariablePrefijoDesde: isset($v['peso_variable_prefijo_desde']) ? (int) $v['peso_variable_prefijo_desde'] : null,
+            pesoVariablePrefijoHasta: isset($v['peso_variable_prefijo_hasta']) ? (int) $v['peso_variable_prefijo_hasta'] : null,
+            pesoVariableDigitosPlu: isset($v['peso_variable_digitos_plu']) ? (int) $v['peso_variable_digitos_plu'] : null,
+            pesoVariableValor: isset($v['peso_variable_valor']) ? (string) $v['peso_variable_valor'] : null,
             margenDescuentoSupervisor: isset($v['margen_descuento_supervisor']) ? (string) $v['margen_descuento_supervisor'] : null,
             diasAvisoCaducidad: isset($v['dias_aviso_caducidad']) ? (int) $v['dias_aviso_caducidad'] : null,
             umbralDescuadreSupervisor: isset($v['umbral_descuadre_supervisor']) ? (string) $v['umbral_descuadre_supervisor'] : null,

@@ -20,4 +20,5 @@ return [
     ],
     'categorias' => ['Abarrotes', 'Bebidas', 'Granel'],
     'modulos_sugeridos' => ['cxc'],
+    'avisos' => [],
 ];

@@ -20,6 +20,11 @@
         formulario="form-producto"
         (guardar)="onGuardar($event)"
       />
+      @if (varianteUnica() && unidades().length > 0) {
+        <ui-campo etiqueta="Unidad de medida" [ayuda]="ayudaUnidad">
+          <ui-select-filtro [todas]="false" ariaLabel="Unidad de medida" [opciones]="opcionesUnidad()" [formControl]="unidadUnica" />
+        </ui-campo>
+      }
     } @else if (producto(); as actual) {
       @if (!puedeEditar()) {
         <ui-alert tono="info">No tienes permiso para editar productos -- solo visualizar.</ui-alert>
@@ -148,6 +153,8 @@
       [codigoBarrasAutomatico]="codigoBarrasAutomatico()"
       [referencia]="producto()"
       [atributos]="atributosVariante"
+      [unidades]="unidades()"
+      [unidadPorDefecto]="unidadPorDefecto()"
       [enviando]="guardandoVariante()"
       [submitLabel]="varianteEnEdicion() ? 'Guardar cambios' : 'Crear variante'"
       (guardar)="onGuardarVariante($event)"

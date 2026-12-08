@@ -32,6 +32,10 @@ export interface ProductoVariante {
   id: number;
   producto_id: number;
   codigo_barras: string | null;
+  /** D21: PLU para las etiquetas de báscula. */
+  plu?: string | null;
+  /** D5: la unidad decide si acepta cantidades con decimales; null es pieza. */
+  unidad_medida_id?: number | null;
   activo: boolean;
   /** ARQ-07: con los valores de atributo cargados (show()), el nombre armado y cada valor. */
   nombre?: string | null;

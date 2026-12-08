@@ -21,6 +21,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $umbral_descuadre_supervisor
  * @property string|null $margen_objetivo D18: porcentaje sobre el precio sin IVA; null = apagado
  * @property int $dias_aviso_caducidad
+ * @property bool $peso_variable_activo D20: interpreta etiquetas de báscula en el TPV
+ * @property int $peso_variable_prefijo_desde
+ * @property int $peso_variable_prefijo_hasta
+ * @property int $peso_variable_digitos_plu 4 o 5
+ * @property string $peso_variable_valor 'peso' (gramos) o 'importe' (centavos)
  * @property Paleta $paleta
  * @property string $moneda
  * @property string $zona_horaria
@@ -31,6 +36,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'mostrar_telefono', 'mostrar_correo', 'backup_auto', 'backup_frecuencia', 'backup_ultimo',
     'codigo_barras_automatico', 'modulos_activos', 'tasa_iva_default', 'margen_objetivo', 'cupon_combinable_con_promociones',
     'perfil_giro', 'margen_descuento_supervisor', 'umbral_descuadre_supervisor', 'dias_aviso_caducidad',
+    'peso_variable_activo', 'peso_variable_prefijo_desde', 'peso_variable_prefijo_hasta', 'peso_variable_digitos_plu',
+    'peso_variable_valor',
 ])]
 class ConfiguracionTenant extends Model
 {
@@ -64,6 +71,10 @@ class ConfiguracionTenant extends Model
             'margen_objetivo' => 'decimal:2',
             'umbral_descuadre_supervisor' => 'decimal:2',
             'dias_aviso_caducidad' => 'integer',
+            'peso_variable_activo' => 'boolean',
+            'peso_variable_prefijo_desde' => 'integer',
+            'peso_variable_prefijo_hasta' => 'integer',
+            'peso_variable_digitos_plu' => 'integer',
         ];
     }
 

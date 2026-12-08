@@ -29,6 +29,7 @@ import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
 
 import { PrecioSugeridoComponent } from '../precio-sugerido/precio-sugerido.component';
 import { ReferenciaPrecio, importeDe } from '../precio-sugerido/precio-sugerido';
+import { AYUDA_UNIDAD, UnidadElegible, opcionesUnidad } from '../unidad-variante/unidades-variante';
 
 
 /** Límites del cuerpo de la petición, leídos del contrato (UI-11b). */
@@ -78,6 +79,15 @@ export class VarianteFormComponent implements OnChanges {
    */
   @Input() atributos: Atributo[] = [];
 
+  /**
+   * D5: unidades activas para elegir (las carga la pantalla). Sin catálogo de unidades no se
+   * muestra el selector y la variante conserva la suya.
+   */
+  @Input() unidades: UnidadElegible[] = [];
+
+  /** D5: con la que nace una variante nueva: la del perfil del negocio, o pieza. */
+  @Input() unidadPorDefecto: number | null = null;
+
   @Output() guardar = new EventEmitter<VarianteFormPayload>();
 
   @ViewChild(DynamicFormComponent) private formComponent!: DynamicFormComponent;
@@ -96,6 +106,9 @@ export class VarianteFormComponent implements OnChanges {
   /** Un control por atributo, con la clave del id del atributo y el id del valor elegido. */
   protected readonly valoresElegidos = new FormRecord<FormControl<number | null>>({});
 
+  protected readonly unidad = new FormControl<number | null>(null);
+  protected readonly ayudaUnidad = AYUDA_UNIDAD;
+
   protected fields: DynamicFormField[] = [];
 
   protected costoEfectivo(): number | null {
@@ -109,6 +122,10 @@ export class VarianteFormComponent implements OnChanges {
   ngOnChanges(cambios?: SimpleChanges): void {
     if (!cambios || cambios['atributos'] || cambios['valorInicial']) {
       this.armarValores();
+    }
+    // La unidad por defecto puede llegar después (se carga aparte); no pisa lo que ya se eligió.
+    if ((!cambios || cambios['valorInicial'] || cambios['unidadPorDefecto']) && !this.unidad.dirty) {
+      this.unidad.reset(this.valorInicial ? (this.valorInicial.unidad_medida_id ?? null) : this.unidadPorDefecto);
     }
     if (
       cambios &&
@@ -140,6 +157,15 @@ export class VarianteFormComponent implements OnChanges {
         limite: LIMITES.codigo_barras,
         readonly: this.codigoBarrasAutomatico,
       },
+      {
+        // D5 (D21): número de 1 a 5 dígitos para las etiquetas de báscula.
+        name: 'plu',
+        label: 'PLU de báscula',
+        type: 'text',
+        placeholder: 'Opcional, p. ej. 123',
+        defaultValue: this.valorInicial?.plu ?? '',
+        maxLength: LIMITES.plu.maxLength,
+      },
     ];
   }
 
@@ -148,6 +174,8 @@ export class VarianteFormComponent implements OnChanges {
     this.guardar.emit({
       ...this.importes.getRawValue(),
       codigo_barras: value['codigo_barras'] as string | null,
+      plu: (value['plu'] as string | null) || null,
+      ...this.unidadElegida(),
       // Sin atributos en el catálogo no se manda `valores`: el backend conserva los de la variante.
       ...(this.atributos.length > 0 ? { valores: this.idsElegidos() } : {}),
     });
@@ -158,6 +186,19 @@ export class VarianteFormComponent implements OnChanges {
       { label: 'Sin valor', value: null },
       ...(atributo.valores ?? []).map((valor) => ({ label: valor.nombre, value: valor.id })),
     ];
+  }
+
+  protected opcionesUnidad(): SelectFiltroOpcion[] {
+    return opcionesUnidad(this.unidades);
+  }
+
+  /** D5: nueva, siempre; al editar, solo si cambió (con movimientos el servidor la rechaza). */
+  private unidadElegida(): { unidad_medida_id?: number | null } {
+    if (this.unidades.length === 0) return {};
+    const elegida = this.unidad.value;
+    if (this.valorInicial !== null && elegida === (this.valorInicial.unidad_medida_id ?? null)) return {};
+
+    return { unidad_medida_id: elegida };
   }
 
   protected controlDe(atributo: Atributo): FormControl<number | null> {

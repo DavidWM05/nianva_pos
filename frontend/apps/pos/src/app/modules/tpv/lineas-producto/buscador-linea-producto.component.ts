@@ -161,15 +161,17 @@ export class BuscadorLineaProductoComponent {
     this.ventaService.resolverCodigo(codigo.trim()).subscribe({
       next: (dato) => {
         const disponible = dato.stock_actual === undefined ? undefined : maximoEnPresentaciones(dato.stock_actual, dato.factor);
-        if (disponible !== undefined && disponible < 1) {
-          this.toast.warn('No hay stock suficiente para esta presentacion.');
+        // D5 (D22): una etiqueta de báscula trae su cantidad (el peso); un código normal es 1.
+        const cantidad = dato.cantidad === undefined ? 1 : Number(dato.cantidad);
+        if (disponible !== undefined && disponible < cantidad) {
+          this.toast.warn(dato.cantidad === undefined ? 'No hay stock suficiente para esta presentacion.' : 'No hay stock suficiente para el peso de la etiqueta.');
 
           return;
         }
         this.agregada.emit({
           variante_id: dato.variante_id,
           ...(dato.presentacion_id === null ? {} : { presentacion_id: dato.presentacion_id }),
-          cantidad: 1,
+          cantidad,
           etiqueta: dato.producto_nombre + (dato.presentacion_nombre ? ' - ' + dato.presentacion_nombre : ''),
           stockDisponible: disponible,
         });

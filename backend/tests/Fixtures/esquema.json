@@ -2882,6 +2882,36 @@
                 "default": null
             },
             {
+                "nombre": "peso_variable_activo",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": "'0'"
+            },
+            {
+                "nombre": "peso_variable_digitos_plu",
+                "tipo": "integer",
+                "nullable": false,
+                "default": "'5'"
+            },
+            {
+                "nombre": "peso_variable_prefijo_desde",
+                "tipo": "integer",
+                "nullable": false,
+                "default": "'20'"
+            },
+            {
+                "nombre": "peso_variable_prefijo_hasta",
+                "tipo": "integer",
+                "nullable": false,
+                "default": "'29'"
+            },
+            {
+                "nombre": "peso_variable_valor",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": "'peso'"
+            },
+            {
                 "nombre": "tasa_iva_default",
                 "tipo": "numeric",
                 "nullable": false,
@@ -10382,6 +10412,12 @@
                 "default": null
             },
             {
+                "nombre": "plu",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "precio_venta",
                 "tipo": "numeric",
                 "nullable": true,
@@ -10419,6 +10455,14 @@
                 "columnas": [
                     "tenant_id",
                     "codigo_barras"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "producto_variantes_tenant_id_plu_unique",
+                "columnas": [
+                    "tenant_id",
+                    "plu"
                 ],
                 "unico": true
             }

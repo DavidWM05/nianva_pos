@@ -15,6 +15,7 @@ use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\TenantContext;
 use App\Modules\UnidadesMedida\Models\UnidadMedida;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -54,7 +55,7 @@ class PerfilGiroTest extends TestCase
     {
         $this->getJson('/api/v1/perfiles-giro')
             ->assertOk()
-            ->assertJsonCount(4, 'data')
+            ->assertJsonCount(10, 'data')
             ->assertJsonPath('data.0.clave', 'generico')
             ->assertJsonPath('meta.actual', null);
     }
@@ -110,5 +111,60 @@ class PerfilGiroTest extends TestCase
 
         $this->assertSame('abarrotes', ConfiguracionTenant::sinTenant()->where('tenant_id', $this->tenant->id)->firstOrFail()->perfil_giro);
         $this->assertSame(3, Categoria::sinTenant()->where('tenant_id', $this->tenant->id)->count());
+    }
+
+    /** @return array<string, array{0: list<string>, 1: list<string>, 2: int, 3: bool}> */
+    public static function perfilesNuevos(): array
+    {
+        return [
+            'carniceria' => [['Cerdo', 'Embutidos', 'Otros', 'Pollo', 'Res'], ['kg', 'pz'], 3, true],
+            'cremeria' => [['Abarrotes', 'Cremas y lácteos', 'Embutidos', 'Quesos'], ['kg', 'l', 'pz'], 7, true],
+            'dulceria' => [['Botanas', 'Chocolates', 'Desechables', 'Dulces', 'Granel'], ['kg', 'pz'], 30, false],
+            'mascotas' => [['Accesorios', 'Alimento', 'Alimento a granel', 'Higiene', 'Medicamento veterinario'], ['kg', 'pz'], 30, false],
+            'papeleria' => [['Escolar', 'Oficina', 'Papelería', 'Regalos', 'Servicios'], ['paq', 'pz'], 30, false],
+            'articulos-limpieza' => [['A granel', 'Aromatizantes', 'Desechables', 'Limpieza del hogar'], ['kg', 'l', 'pz'], 30, false],
+        ];
+    }
+
+    /**
+     * D5 (D24): los seis perfiles nuevos siembran sus categorías y unidades, fijan el aviso de
+     * caducidad y, en carnicería y cremería, encienden el peso variable.
+     *
+     * @param  list<string>  $categorias
+     * @param  list<string>  $unidades
+     */
+    #[DataProvider('perfilesNuevos')]
+    public function test_los_perfiles_nuevos_siembran_su_catalogo(array $categorias, array $unidades, int $dias, bool $pesoVariable): void
+    {
+        $clave = (string) $this->dataName();
+        $this->putJson('/api/v1/configuracion/perfil-giro', ['perfil' => $clave])
+            ->assertOk()
+            ->assertJsonPath('meta.actual', $clave);
+
+        $this->assertSame($categorias, Categoria::query()->orderBy('nombre')->pluck('nombre')->all());
+        // Las globales (tenant_id null) cuentan: el perfil no las duplica.
+        $abreviaturas = UnidadMedida::sinTenant()->where(fn ($q) => $q->whereNull('tenant_id')->orWhere('tenant_id', $this->tenant->id))
+            ->whereIn('abreviatura', $unidades)->orderBy('abreviatura')->pluck('abreviatura')->unique()->values()->all();
+        $this->assertSame($unidades, $abreviaturas);
+        $configuracion = ConfiguracionTenant::sinTenant()->where('tenant_id', $this->tenant->id)->firstOrFail();
+        $this->assertSame($dias, $configuracion->dias_aviso_caducidad);
+        $this->assertSame($pesoVariable, $configuracion->peso_variable_activo);
+    }
+
+    public function test_papeleria_avisa_que_las_copias_son_servicios_y_los_demas_no_avisan(): void
+    {
+        $perfiles = collect($this->getJson('/api/v1/perfiles-giro')->assertOk()->json('data'))->keyBy('clave');
+
+        $this->assertStringContainsString('servicio', $perfiles['papeleria']['avisos'][0]);
+        $this->assertSame([], $perfiles['abarrotes']['avisos']);
+    }
+
+    public function test_un_perfil_sin_peso_variable_no_apaga_el_que_ya_estaba(): void
+    {
+        ConfiguracionTenant::sinTenant()->where('tenant_id', $this->tenant->id)->update(['peso_variable_activo' => true]);
+
+        $this->putJson('/api/v1/configuracion/perfil-giro', ['perfil' => 'dulceria'])->assertOk();
+
+        $this->assertTrue(ConfiguracionTenant::sinTenant()->where('tenant_id', $this->tenant->id)->firstOrFail()->peso_variable_activo);
     }
 }

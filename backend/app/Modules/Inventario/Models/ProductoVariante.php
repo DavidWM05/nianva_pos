@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Inventario\Models;
 
 use App\Modules\Inventario\Database\Factories\ProductoVarianteFactory;
+use App\Modules\Inventario\Support\UnidadDeVariante;
 use App\Modules\Nucleo\Models\Concerns\BelongsToTenantViaRelacion;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,12 +18,14 @@ use InvalidArgumentException;
  * @property string|null $precio_venta
  * @property string|null $costo
  * @property string|null $codigo_barras
+ * @property string|null $plu D21: para las etiquetas de báscula
+ * @property int|null $unidad_medida_id D5: null es pieza
  *
  * Conserva BelongsToTenantViaRelacion para las consultas (el scope sigue
  * resolviendose via producto.tenant_id). tenant_id se copia del producto al
  * crear la variante y sirve para el UNIQUE(tenant_id, codigo_barras).
  */
-#[Fillable(['tenant_id', 'producto_id', 'codigo_barras', 'activo', 'unidad_medida_id', 'es_granel', 'precio_venta', 'costo'])]
+#[Fillable(['tenant_id', 'producto_id', 'codigo_barras', 'activo', 'unidad_medida_id', 'es_granel', 'precio_venta', 'costo', 'plu'])]
 class ProductoVariante extends Model
 {
     use BelongsToTenantViaRelacion;
@@ -62,6 +65,20 @@ class ProductoVariante extends Model
                 throw new InvalidArgumentException(
                     "La variante y el producto {$producto->id} pertenecen a tenants distintos."
                 );
+            }
+        });
+
+        // D5: es_granel sale del tipo de la unidad. Sin unidad (pieza) se conserva lo que traiga,
+        // así una variante creada con es_granel explícito no cambia.
+        static::saving(function (self $variante): void {
+            if ($variante->exists && ! $variante->isDirty('unidad_medida_id')) {
+                return;
+            }
+            $unidad = $variante->getAttribute('unidad_medida_id');
+            if ($unidad !== null) {
+                $variante->setAttribute('es_granel', UnidadDeVariante::esFraccionaria((int) $unidad));
+            } elseif ($variante->exists) {
+                $variante->setAttribute('es_granel', false);
             }
         });
     }

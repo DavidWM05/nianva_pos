@@ -11,6 +11,11 @@
     <ui-input-dinero [min]="0" [formControl]="importes.controls.costo" />
   </ui-campo>
   <nucleo-precio-sugerido [costo]="costoEfectivo()" [precio]="precioEfectivo()" [tasaIva]="referencia?.tasa_iva ?? null" [exento]="referencia?.exento_iva ?? false" />
+  @if (unidades.length > 0) {
+    <ui-campo etiqueta="Unidad de medida" [ayuda]="ayudaUnidad">
+      <ui-select-filtro [todas]="false" ariaLabel="Unidad de medida" [opciones]="opcionesUnidad()" [formControl]="unidad" />
+    </ui-campo>
+  }
   @for (atributo of atributos; track atributo.id) {
     <ui-campo [etiqueta]="atributo.nombre">
       <ui-select-filtro

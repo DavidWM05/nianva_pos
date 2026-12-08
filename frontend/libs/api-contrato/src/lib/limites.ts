@@ -323,6 +323,25 @@ export const LIMITES = {
         "maximum": 99.99,
         "decimales": 2
       },
+      "peso_variable_activo": {
+        "requerido": false
+      },
+      "peso_variable_prefijo_desde": {
+        "requerido": false,
+        "minimum": 20,
+        "maximum": 29
+      },
+      "peso_variable_prefijo_hasta": {
+        "requerido": false,
+        "minimum": 20,
+        "maximum": 29
+      },
+      "peso_variable_digitos_plu": {
+        "requerido": false
+      },
+      "peso_variable_valor": {
+        "requerido": false
+      },
       "umbral_descuadre_supervisor": {
         "requerido": false,
         "minimum": 0,
@@ -1611,6 +1630,9 @@ export const LIMITES = {
         "requerido": false,
         "maxLength": 50
       },
+      "unidad_medida_id": {
+        "requerido": false
+      },
       "existencia": {
         "requerido": false,
         "minimum": 0,
@@ -1695,6 +1717,13 @@ export const LIMITES = {
         "requerido": false,
         "maxLength": 50
       },
+      "plu": {
+        "requerido": false,
+        "maxLength": 5
+      },
+      "unidad_medida_id": {
+        "requerido": false
+      },
       "valores": {
         "requerido": false
       }
@@ -1720,6 +1749,13 @@ export const LIMITES = {
       "codigo_barras": {
         "requerido": false,
         "maxLength": 50
+      },
+      "plu": {
+        "requerido": false,
+        "maxLength": 5
+      },
+      "unidad_medida_id": {
+        "requerido": false
       },
       "valores": {
         "requerido": false

@@ -23,4 +23,5 @@ return [
     ],
     'categorias' => ['Herramientas', 'Tornillería', 'Plomería', 'Eléctrico'],
     'modulos_sugeridos' => ['cotizaciones', 'cxc'],
+    'avisos' => [],
 ];

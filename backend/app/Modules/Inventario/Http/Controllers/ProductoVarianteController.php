@@ -11,6 +11,7 @@ use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
 use App\Modules\Inventario\Support\ReglasProducto;
+use App\Modules\Inventario\Support\UnidadDeVariante;
 
 /**
  * Anidado bajo un Producto (POST) -- producto_id nunca viene del payload,
@@ -52,6 +53,9 @@ class ProductoVarianteController extends Controller
     {
         $dto = $request->toDto();
         $datos = $dto->datosPresentes();
+        if (array_key_exists('unidad_medida_id', $datos)) {
+            UnidadDeVariante::exigirCambioPermitido($variante, $dto->unidadMedidaId);
+        }
         if ($dto->generarCodigoBarras && $variante->codigo_barras === null) {
             $datos['codigo_barras'] = $this->generarCodigoBarrasUnico((int) $variante->getAttribute('tenant_id'));
         }

@@ -16,4 +16,5 @@ return [
     'unidades' => [],
     'categorias' => [],
     'modulos_sugeridos' => [],
+    'avisos' => [],
 ];

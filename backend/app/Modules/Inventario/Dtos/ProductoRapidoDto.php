@@ -18,5 +18,7 @@ final readonly class ProductoRapidoDto
         public ?int $categoriaId,
         public ?string $codigoBarras,
         public int|float|null $existencia,
+        /** D5: la unidad de la variante; null es pieza. */
+        public ?int $unidadMedidaId = null,
     ) {}
 }

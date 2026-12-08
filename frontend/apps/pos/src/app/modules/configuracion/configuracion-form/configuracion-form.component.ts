@@ -12,11 +12,12 @@ import {
   ViewChild,
   input,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { CampoComponent, InputDineroComponent } from '@nianva/ui-forms';
 import { SectionComponent } from '@nianva/ui-layout';
 import { limitesDe } from '@nianva/api-contrato';
 import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
+import { PruebaEtiquetaBasculaComponent } from '../prueba-etiqueta/prueba-etiqueta-bascula.component';
 
 import {
   ConfiguracionTenant,
@@ -45,7 +46,7 @@ const OPCIONES_BACKUP_FRECUENCIA: { label: string; value: FrecuenciaBackup }[] =
 @Component({
   selector: 'nucleo-configuracion-form',
   standalone: true,
-  imports: [CampoComponent, DineroPipe, DynamicFormComponent, InputDineroComponent, ReactiveFormsModule, SectionComponent, PaletaSelectorComponent],
+  imports: [CampoComponent, DineroPipe, DynamicFormComponent, InputDineroComponent, ReactiveFormsModule, SectionComponent, PaletaSelectorComponent, PruebaEtiquetaBasculaComponent],
   templateUrl: './configuracion-form.component.html',
   styleUrl: './configuracion-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,6 +69,18 @@ export class ConfiguracionFormComponent implements OnChanges {
   protected readonly margenObjetivo = new FormControl<number | null>(null, [
     Validators.min(LIMITES.margen_objetivo.minimum), Validators.max(LIMITES.margen_objetivo.maximum),
   ]);
+  /** D20: etiquetas de báscula. Prefijos de circulación restringida (20 a 29); el rango no se invierte. */
+  protected readonly pesoVariable = new FormGroup({
+    activo: new FormControl(false, { nonNullable: true }),
+    desde: new FormControl<number>(LIMITES.peso_variable_prefijo_desde.minimum, { nonNullable: true, validators: [
+      Validators.required, Validators.min(LIMITES.peso_variable_prefijo_desde.minimum), Validators.max(LIMITES.peso_variable_prefijo_desde.maximum),
+    ] }),
+    hasta: new FormControl<number>(LIMITES.peso_variable_prefijo_hasta.maximum, { nonNullable: true, validators: [
+      Validators.required, Validators.min(LIMITES.peso_variable_prefijo_hasta.minimum), Validators.max(LIMITES.peso_variable_prefijo_hasta.maximum),
+    ] }),
+    digitos: new FormControl<'4' | '5'>('5', { nonNullable: true }),
+    valor: new FormControl<'peso' | 'importe'>('peso', { nonNullable: true }),
+  }, { validators: rangoDePrefijos });
 
   @Output() guardar = new EventEmitter<ConfiguracionTenantFormPayload>();
 
@@ -81,6 +94,13 @@ export class ConfiguracionFormComponent implements OnChanges {
     this.descuento.reset(Number(this.valorInicial.margen_descuento_supervisor ?? 50));
     this.descuadre.reset(Number(this.valorInicial.umbral_descuadre_supervisor ?? 100));
     this.margenObjetivo.reset(this.valorInicial.margen_objetivo == null ? null : Number(this.valorInicial.margen_objetivo));
+    this.pesoVariable.reset({
+      activo: this.valorInicial.peso_variable_activo ?? false,
+      desde: this.valorInicial.peso_variable_prefijo_desde ?? 20,
+      hasta: this.valorInicial.peso_variable_prefijo_hasta ?? 29,
+      digitos: this.valorInicial.peso_variable_digitos_plu === 4 ? '4' : '5',
+      valor: this.valorInicial.peso_variable_valor ?? 'peso',
+    });
     this.fields = [
       {
         name: 'cupon_combinable_con_promociones',
@@ -171,7 +191,7 @@ export class ConfiguracionFormComponent implements OnChanges {
 
   onSubmit(value: Record<string, unknown>): void {
     const { descuento, descuadre } = this;
-    if (descuento.invalid || descuadre.invalid || this.diasAvisoCaducidad.invalid || this.margenObjetivo.invalid || this.enviando()) {
+    if (descuento.invalid || descuadre.invalid || this.diasAvisoCaducidad.invalid || this.margenObjetivo.invalid || this.pesoVariable.invalid || this.enviando()) {
       return;
     }
 
@@ -183,6 +203,7 @@ export class ConfiguracionFormComponent implements OnChanges {
       ...(descuento.dirty && descuento.value !== null ? { margen_descuento_supervisor: descuento.value } : {}),
       ...(descuadre.dirty && descuadre.value !== null ? { umbral_descuadre_supervisor: descuadre.value } : {}),
       ...(this.margenObjetivo.dirty ? { margen_objetivo: this.margenObjetivo.value } : {}),
+      ...(this.pesoVariable.dirty ? this.datosPesoVariable() : {}),
       cupon_combinable_con_promociones: Boolean(
         value['cupon_combinable_con_promociones'],
       ),
@@ -199,6 +220,19 @@ export class ConfiguracionFormComponent implements OnChanges {
     });
   }
 
+  /** Los cinco juntos: el servidor valida el rango completo. */
+  private datosPesoVariable() {
+    const { activo, desde, hasta, digitos, valor } = this.pesoVariable.getRawValue();
+
+    return {
+      peso_variable_activo: activo,
+      peso_variable_prefijo_desde: Number(desde),
+      peso_variable_prefijo_hasta: Number(hasta),
+      peso_variable_digitos_plu: digitos,
+      peso_variable_valor: valor,
+    };
+  }
+
   private controlUmbral(limites: { minimum: number; maximum: number; decimales: number }): FormControl<number | null> {
     return new FormControl<number | null>(null, [
       Validators.required,
@@ -211,4 +245,11 @@ export class ConfiguracionFormComponent implements OnChanges {
   setServerErrors(errors: Record<string, string | string[]>): void {
     this.formComponent.setServerErrors(errors);
   }
+}
+
+function rangoDePrefijos(grupo: AbstractControl): ValidationErrors | null {
+  const desde = Number(grupo.get('desde')?.value);
+  const hasta = Number(grupo.get('hasta')?.value);
+
+  return hasta < desde ? { rangoInvertido: true } : null;
 }

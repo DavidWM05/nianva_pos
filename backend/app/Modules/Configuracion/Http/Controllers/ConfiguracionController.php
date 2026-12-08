@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Configuracion\Http\Requests\ActualizarConfiguracionRequest;
 use App\Modules\Configuracion\Http\Resources\ConfiguracionTenantResource;
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use App\Modules\Configuracion\Support\PerfilesGiro;
 use App\Modules\Nucleo\Support\DecimalApi;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
@@ -52,13 +53,15 @@ class ConfiguracionController extends Controller
     {
         $configuracion = ConfiguracionTenant::actual();
 
-        /** @var array{codigo_barras_automatico: bool, dias_aviso_caducidad?: int, margen_objetivo?: string|null, tasa_iva_default?: string} $datos */
+        /** @var array{codigo_barras_automatico: bool, dias_aviso_caducidad?: int, margen_objetivo?: string|null, tasa_iva_default?: string, unidad_por_defecto?: string} $datos */
         $datos = ['codigo_barras_automatico' => (bool) ($configuracion?->codigo_barras_automatico ?? false)];
         if ($request->boolean('inventario')) {
             $datos['dias_aviso_caducidad'] = $configuracion->dias_aviso_caducidad ?? 30;
             // D18: el precio sugerido de inventario necesita el margen objetivo y el IVA del negocio.
             $datos['margen_objetivo'] = $configuracion?->margen_objetivo === null ? null : DecimalApi::dinero($configuracion->margen_objetivo);
             $datos['tasa_iva_default'] = DecimalApi::tasa($configuracion->tasa_iva_default ?? '16.0000');
+            // D5: abreviatura de la unidad con que nace una variante: la del perfil, o pieza.
+            $datos['unidad_por_defecto'] = PerfilesGiro::unidadPorDefecto($configuracion?->perfil_giro);
         }
 
         return response()->json($datos);

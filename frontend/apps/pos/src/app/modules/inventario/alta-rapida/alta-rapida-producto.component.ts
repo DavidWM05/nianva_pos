@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { AltaRapidaProducto as CuerpoAltaRapida, AltaRapidaProductoApiService } from '@nianva/domain-inventario';
@@ -8,9 +8,11 @@ import { ModalComponent } from '@nianva/ui-overlays';
 import { BuscadorEntidad, EntidadSelectorComponent, ToastService, mensajeError } from '@nianva/ui-shared';
 import { finalize, of } from 'rxjs';
 
-import { BUSCADOR_CATEGORIA } from '../../../core/buscadores-entidad.tokens';
+import { BUSCADOR_CATEGORIA, BUSCADOR_UNIDAD_MEDIDA } from '../../../core/buscadores-entidad.tokens';
 import { IntentoOperacion } from '../../../core/operaciones/intento-operacion';
+import { ParametrosPrecioService } from '../precio-sugerido/parametros-precio.service';
 import { PrecioSugeridoComponent } from '../precio-sugerido/precio-sugerido.component';
+import { UnidadElegible, aUnidadesElegibles, etiquetaUnidad, idPorAbreviatura } from '../unidad-variante/unidades-variante';
 import { AltaRapidaProductoService } from './alta-rapida-producto.service';
 
 type Tipo = CuerpoAltaRapida['tipo'];
@@ -44,6 +46,12 @@ export class AltaRapidaProductoComponent {
   private intento = new IntentoOperacion();
 
   protected readonly buscadorCategoria = inject(BUSCADOR_CATEGORIA, { optional: true }) ?? buscadorVacio;
+  /** D5: sin el catálogo de unidades no se ofrece la unidad y la variante nace en pieza. */
+  private readonly buscadorUnidad = inject(BUSCADOR_UNIDAD_MEDIDA, { optional: true });
+  private readonly parametros = inject(ParametrosPrecioService).parametros;
+  protected readonly unidades = signal<UnidadElegible[]>([]);
+  protected readonly unidad = signal<number | null>(null);
+  protected readonly etiquetaUnidad = etiquetaUnidad;
   protected readonly peticion = this.servicio.pendiente;
   protected readonly nombre = signal('');
   protected readonly tipo = signal<Tipo>('inventariable');
@@ -71,6 +79,20 @@ export class AltaRapidaProductoComponent {
       this.costo.set(null);
       this.categoria.set(null);
       this.existencia.set(null);
+      this.unidad.set(null);
+      untracked(() => this.cargarUnidades());
+    });
+  }
+
+  /** D5: la unidad nace con la del perfil del negocio, o pieza. */
+  private cargarUnidades(): void {
+    this.buscadorUnidad?.buscar('').subscribe({
+      next: (lista) => {
+        const unidades = aUnidadesElegibles(lista);
+        this.unidades.set(unidades);
+        this.unidad.set(idPorAbreviatura(unidades, this.parametros().unidadPorDefecto ?? 'pz'));
+      },
+      error: () => this.unidades.set([]),
     });
   }
 
@@ -93,6 +115,7 @@ export class AltaRapidaProductoComponent {
       precio_venta: precio,
       precio_compra: costo,
       ...(existencia === null || existencia <= 0 ? {} : { existencia }),
+      ...(this.unidades().length === 0 ? {} : { unidad_medida_id: this.unidad() }),
     };
     this.enviando.set(true);
     this.intento.ejecutar(cuerpo, (llave) => this.api.crear(cuerpo, llave)).pipe(

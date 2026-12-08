@@ -48,6 +48,8 @@ class GuardarProductoVarianteRequest extends SolicitudNegocio
             costo: isset($v['costo']) ? (string) $v['costo'] : null,
             valores: $valores,
             generarCodigoBarras: $this->boolean('generar_codigo_barras'),
+            plu: isset($v['plu']) ? (string) $v['plu'] : null,
+            unidadMedidaId: isset($v['unidad_medida_id']) ? (int) $v['unidad_medida_id'] : null,
         );
     }
 }

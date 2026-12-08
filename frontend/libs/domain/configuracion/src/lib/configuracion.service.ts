@@ -36,6 +36,8 @@ export class ConfiguracionService {
    */
   publica(inventario = false): Observable<{
     codigo_barras_automatico: boolean; dias_aviso_caducidad?: number; margen_objetivo?: string | null; tasa_iva_default?: string;
+    /** D5: abreviatura de la unidad con que nace una variante (la del perfil, o pieza). */
+    unidad_por_defecto?: string;
   }> {
     return this.http.get<RespuestaDe<'/configuracion/publica', 'get'>>(urlApi('/configuracion/publica'),
       inventario ? { params: { inventario: 1 } } : undefined);

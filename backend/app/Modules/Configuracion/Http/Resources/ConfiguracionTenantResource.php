@@ -37,6 +37,13 @@ class ConfiguracionTenantResource extends JsonResource
             'backup_ultimo' => $this->backup_ultimo,
             'codigo_barras_automatico' => $this->codigo_barras_automatico,
             'dias_aviso_caducidad' => $this->dias_aviso_caducidad,
+            'peso_variable_activo' => $this->peso_variable_activo,
+            'peso_variable_prefijo_desde' => $this->peso_variable_prefijo_desde,
+            'peso_variable_prefijo_hasta' => $this->peso_variable_prefijo_hasta,
+            /** @var 4|5 */
+            'peso_variable_digitos_plu' => $this->peso_variable_digitos_plu,
+            /** @var 'peso'|'importe' */
+            'peso_variable_valor' => $this->peso_variable_valor,
             'perfil_giro' => $this->perfil_giro,
         ];
     }
