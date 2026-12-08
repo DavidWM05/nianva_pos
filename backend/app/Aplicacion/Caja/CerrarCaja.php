@@ -17,6 +17,7 @@ use App\Modules\Nucleo\Support\AccionSupervisor;
 use App\Modules\Nucleo\Support\Dinero;
 use App\Modules\Tpv\Models\CajaSesion;
 use App\Modules\Tpv\Services\CajaService;
+use App\Modules\Tpv\Support\TotalesMovimientosEfectivo;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -76,6 +77,7 @@ class CerrarCaja
             return [
                 'sesion' => $sesion,
                 'desglose' => [
+                    ...TotalesMovimientosEfectivo::de($sesion),
                     'total_gastos' => $totalGastos,
                     'total_abonos_cxc' => $totalAbonosCxc,
                     'total_recargas_gc' => $totalRecargasGc,

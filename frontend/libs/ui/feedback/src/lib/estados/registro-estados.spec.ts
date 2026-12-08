@@ -8,6 +8,7 @@ import { EntidadConEstado, REGISTRO_ESTADOS, estadoVisual } from './registro-est
 // Tabla de la migracion -> entidad del registro. Una tabla con columna
 // `estado` que no esta aqui ni en SIN_REGISTRO hace fallar el test.
 const TABLAS: Record<string, EntidadConEstado> = {
+  movimientos_efectivo: 'movimientoEfectivo',
   conteos_inventario: 'conteoInventario',
   ventas: 'venta',
   apartados: 'apartado',

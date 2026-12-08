@@ -20,9 +20,16 @@ final class TerminalDeSesion
 
     public function actual(Usuario $usuario, ?Session $sesion): ?Terminal
     {
+        $terminalId = $this->idSeleccionado($sesion);
+
+        return $terminalId === null ? null : $this->buscar($usuario, $terminalId);
+    }
+
+    public function idSeleccionado(?Session $sesion): ?int
+    {
         $terminalId = $sesion?->get(self::CLAVE);
 
-        return is_int($terminalId) ? $this->buscar($usuario, $terminalId) : null;
+        return is_int($terminalId) ? $terminalId : null;
     }
 
     /** @return Collection<int, Terminal> */

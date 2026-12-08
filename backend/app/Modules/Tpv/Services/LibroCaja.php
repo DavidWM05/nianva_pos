@@ -12,6 +12,8 @@ use App\Modules\Tpv\Exceptions\CajaSesionNoAbiertaException;
 use App\Modules\Tpv\Models\CajaMovimiento;
 use App\Modules\Tpv\Models\CajaSesion;
 use App\Modules\Tpv\Models\CajaSesionSaldo;
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -24,7 +26,7 @@ use InvalidArgumentException;
  */
 class LibroCaja
 {
-    public const TIPOS = ['venta', 'anulacion', 'gasto', 'abono_cxc', 'pago_cxp', 'abono_apartado', 'recarga_gc', 'devolucion'];
+    public const TIPOS = ['venta', 'anulacion', 'gasto', 'abono_cxc', 'pago_cxp', 'abono_apartado', 'recarga_gc', 'devolucion', 'retiro', 'deposito', 'reverso'];
 
     public function esMonetario(int $metodoId): bool
     {
@@ -62,14 +64,7 @@ class LibroCaja
         if ($importe->aCadena() === '0.00') {
             throw new InvalidArgumentException('Un movimiento de caja necesita un monto distinto de cero.');
         }
-        if (! CajaSesionSaldo::query()->where('caja_sesion_id', $caja->id)->exists()) {
-            $this->saldoInicial($caja, $usuarioId);
-        }
-        $saldo = CajaSesionSaldo::query()->where('caja_sesion_id', $caja->id)->where('metodo_pago_id', $metodoId)->first();
-        if ($saldo === null) {
-            $this->iniciarMetodo($caja, $metodoId, '0.00', $usuarioId);
-            $saldo = CajaSesionSaldo::query()->where('caja_sesion_id', $caja->id)->where('metodo_pago_id', $metodoId)->firstOrFail();
-        }
+        $saldo = $this->asegurarSaldo($caja, $metodoId, $usuarioId);
         $antes = (string) $saldo->getAttribute('saldo_teorico');
         $despues = Dinero::desde($antes)->sumar($importe)->aCadena();
         Proyeccion::actualizar($saldo, 'saldo_teorico', $antes, ['saldo_teorico' => $despues]);
@@ -77,6 +72,39 @@ class LibroCaja
         Proyeccion::actualizar($caja, 'saldo_teorico', $totalAntes, ['saldo_teorico' => Dinero::desde($totalAntes)->sumar($importe)->aCadena()]);
 
         return CajaMovimiento::query()->create(['caja_sesion_id' => $caja->id, 'metodo_pago_id' => $metodoId, 'tipo' => $tipo, 'referencia_tabla' => $referenciaTabla, 'referencia_id' => $referenciaId, 'monto' => $importe->aCadena(), 'saldo_antes' => $antes, 'saldo_despues' => $despues, 'usuario_id' => $usuarioId]);
+    }
+
+    /**
+     * La Action llamadora mantiene bloqueada la caja y puede aplicar bloqueo de fila al consultar.
+     *
+     * @param  (Closure(Builder<CajaSesionSaldo>): Builder<CajaSesionSaldo>)|null  $bloquear
+     */
+    public function asegurarSaldo(CajaSesion $caja, int $metodoId, int $usuarioId, ?Closure $bloquear = null): CajaSesionSaldo
+    {
+        $this->exigirTransaccion();
+        $saldos = CajaSesionSaldo::query()->where('caja_sesion_id', $caja->id);
+        $porMetodo = (clone $saldos)->where('metodo_pago_id', $metodoId);
+        if ($bloquear !== null) {
+            $saldos = $bloquear($saldos);
+            $porMetodo = $bloquear($porMetodo);
+        }
+        $saldo = $porMetodo->first();
+        if ($saldo !== null) {
+            return $saldo;
+        }
+
+        if ($saldos->first(['id']) === null) {
+            $this->saldoInicial($caja, $usuarioId);
+        }
+
+        $saldo = $porMetodo->first();
+        if ($saldo !== null) {
+            return $saldo;
+        }
+
+        $this->iniciarMetodo($caja, $metodoId, '0.00', $usuarioId);
+
+        return $porMetodo->firstOrFail();
     }
 
     private function iniciarMetodo(CajaSesion $caja, int $metodoId, string $monto, int $usuarioId): CajaMovimiento

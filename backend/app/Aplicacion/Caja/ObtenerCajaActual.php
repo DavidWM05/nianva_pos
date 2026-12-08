@@ -24,7 +24,7 @@ class ObtenerCajaActual
     /**
      * @return array{
      *     sesion: ?CajaSesion,
-     *     resumen: ?array{ventas_count: int, total_ventas: float, total_gastos: float},
+     *     resumen: ?array{ventas_count: int, total_ventas: float, total_gastos: float, total_retiros: float, total_depositos: float},
      *     permisos: array{abrir: bool, cerrar: bool, gastos_ver: bool, gastos_crear: bool}
      * }
      */

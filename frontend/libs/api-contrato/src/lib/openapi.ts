@@ -1829,6 +1829,54 @@ export interface paths {
         patch: operations["motivoAjuste.desactivar"];
         trace?: never;
     };
+    "/caja/movimientos-efectivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["movimientoEfectivo.porCaja"];
+        put?: never;
+        post: operations["movimientoEfectivo.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/movimientos-efectivo/{movimiento}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["movimientoEfectivo.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/movimientos-efectivo/{movimiento}/anular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["movimientoEfectivo.anular"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inventario/movimientos": {
         parameters: {
             query?: never;
@@ -3233,7 +3281,7 @@ export interface components {
          * AccionSupervisor
          * @enum {string}
          */
-        AccionSupervisor: "ventas.anular" | "ventas.descuento" | "ventas.credito_excedido" | "apartados.cancelar" | "caja.cerrar" | "caja.cerrar_remota" | "caja.abrir_tardia" | "devoluciones.reembolsar";
+        AccionSupervisor: "ventas.anular" | "ventas.descuento" | "ventas.credito_excedido" | "apartados.cancelar" | "caja.cerrar" | "caja.cerrar_remota" | "caja.abrir_tardia" | "devoluciones.reembolsar" | "caja.movimiento_efectivo";
         /** ActivarLicenciaRequest */
         ActivarLicenciaRequest: {
             codigo: string;
@@ -3314,6 +3362,10 @@ export interface components {
             codigo_barras?: string | null;
             unidad_medida_id?: number | null;
             existencia?: number | null;
+        };
+        /** AnularMovimientoEfectivoRequest */
+        AnularMovimientoEfectivoRequest: {
+            motivo: string;
         };
         /** AnularVentaRequest */
         AnularVentaRequest: {
@@ -4557,6 +4609,8 @@ export interface components {
             lineas: components["schemas"]["CajaCierreMetodoResource"][];
             totales: {
                 /** @description D25: con el cierre ciego el impreso solo trae lo declarado. */
+                total_retiros?: string;
+                total_depositos?: string;
                 total_teorico?: string | null;
                 monto_contado: string | null;
                 diferencia?: string | null;
@@ -4565,6 +4619,26 @@ export interface components {
             pie: {
                 mensaje_ticket: string | null;
             };
+        };
+        /** ImpresoMovimientoEfectivoResource */
+        ImpresoMovimientoEfectivoResource: {
+            id: string;
+            encabezado: {
+                empresa: string;
+                rfc: string | null;
+                telefono: string | null;
+                logo_url: string | null;
+                sucursal: string;
+                folio: string | null;
+                fecha: string | null;
+                usuario: string | null;
+            };
+            /** @enum {string} */
+            tipo: "retiro" | "deposito";
+            monto: string;
+            motivo: string;
+            /** @enum {string} */
+            estado: "activo" | "anulado";
         };
         /** ImpresoTraspasoResource */
         ImpresoTraspasoResource: {
@@ -4761,6 +4835,24 @@ export interface components {
             /** @enum {string} */
             tipo: "ajuste" | "merma";
             activo: boolean;
+        };
+        /** MovimientoEfectivoResource */
+        MovimientoEfectivoResource: {
+            id: string;
+            folio: string;
+            /** @enum {string} */
+            tipo: "retiro" | "deposito";
+            monto: string;
+            motivo: string;
+            /** @enum {string} */
+            estado: "activo" | "anulado";
+            fecha: string | null;
+            usuario_id: number;
+            supervisor_id: number | null;
+            anulado_por: number | null;
+            anulado_en: string | null;
+            motivo_anulacion: string | null;
+            impreso?: components["schemas"]["ImpresoMovimientoEfectivoResource"];
         };
         /** MovimientoInventarioResource */
         MovimientoInventarioResource: {
@@ -5171,6 +5263,13 @@ export interface components {
                 fecha_caducidad?: string | null;
                 precio_compra: number;
             }[];
+        };
+        /** RegistrarMovimientoEfectivoRequest */
+        RegistrarMovimientoEfectivoRequest: {
+            /** @enum {string} */
+            tipo: "retiro" | "deposito";
+            monto: number;
+            motivo: string;
         };
         /** RegistrarMovimientoRequest */
         RegistrarMovimientoRequest: {
@@ -5657,6 +5756,7 @@ export type ActualizarConfiguracionSeguridadRequest = components['schemas']['Act
 export type ActualizarCotizacionRequest = components['schemas']['ActualizarCotizacionRequest'];
 export type AjustarPuntosRequest = components['schemas']['AjustarPuntosRequest'];
 export type AltaRapidaProductoRequest = components['schemas']['AltaRapidaProductoRequest'];
+export type AnularMovimientoEfectivoRequest = components['schemas']['AnularMovimientoEfectivoRequest'];
 export type AnularVentaRequest = components['schemas']['AnularVentaRequest'];
 export type ApartadoResource = components['schemas']['ApartadoResource'];
 export type AplicarPerfilGiroRequest = components['schemas']['AplicarPerfilGiroRequest'];
@@ -5763,6 +5863,7 @@ export type HerramientaTpv = components['schemas']['HerramientaTpv'];
 export type ImportacionCatalogoResource = components['schemas']['ImportacionCatalogoResource'];
 export type ImpresoAbonoResource = components['schemas']['ImpresoAbonoResource'];
 export type ImpresoCorteResource = components['schemas']['ImpresoCorteResource'];
+export type ImpresoMovimientoEfectivoResource = components['schemas']['ImpresoMovimientoEfectivoResource'];
 export type ImpresoTraspasoResource = components['schemas']['ImpresoTraspasoResource'];
 export type ImpresoVentaLineaResource = components['schemas']['ImpresoVentaLineaResource'];
 export type ImpresoVentaResource = components['schemas']['ImpresoVentaResource'];
@@ -5778,6 +5879,7 @@ export type LoyaltyTransaccion = components['schemas']['LoyaltyTransaccion'];
 export type MetodoCajaRemotaResource = components['schemas']['MetodoCajaRemotaResource'];
 export type MetodoPagoResource = components['schemas']['MetodoPagoResource'];
 export type MotivoAjusteResource = components['schemas']['MotivoAjusteResource'];
+export type MovimientoEfectivoResource = components['schemas']['MovimientoEfectivoResource'];
 export type MovimientoInventarioResource = components['schemas']['MovimientoInventarioResource'];
 export type NominaDetalleResource = components['schemas']['NominaDetalleResource'];
 export type NominaResource = components['schemas']['NominaResource'];
@@ -5807,6 +5909,7 @@ export type RecetaResource = components['schemas']['RecetaResource'];
 export type RecibirTraspasoRequest = components['schemas']['RecibirTraspasoRequest'];
 export type RegistrarAbonoRequest = components['schemas']['RegistrarAbonoRequest'];
 export type RegistrarCompraRequest = components['schemas']['RegistrarCompraRequest'];
+export type RegistrarMovimientoEfectivoRequest = components['schemas']['RegistrarMovimientoEfectivoRequest'];
 export type RegistrarMovimientoRequest = components['schemas']['RegistrarMovimientoRequest'];
 export type RegistrarPagoPrestamoRequest = components['schemas']['RegistrarPagoPrestamoRequest'];
 export type RegistrarPagoRequest = components['schemas']['RegistrarPagoRequest'];
@@ -6485,6 +6588,8 @@ export interface operations {
                                  *     Es null y no se omite: meta es un arreglo literal y el contrato lo describe campo por campo.
                                  */
                                 total_ventas: string | null;
+                                total_retiros: string | null;
+                                total_depositos: string | null;
                                 total_gastos: string;
                                 metodos: components["schemas"]["CajaSaldoResource"][];
                             } | null;
@@ -6566,6 +6671,8 @@ export interface operations {
                     "application/json": {
                         data: components["schemas"]["CajaSesionResource"] & Record<string, never>;
                         desglose: {
+                            total_retiros: string | null;
+                            total_depositos: string | null;
                             total_gastos: string;
                             total_abonos_cxc: string;
                             total_recargas_gc: string;
@@ -10846,6 +10953,125 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "movimientoEfectivo.porCaja": {
+        parameters: {
+            query: {
+                caja_sesion_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `MovimientoEfectivoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MovimientoEfectivoResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "movimientoEfectivo.store": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Autorización si el solicitante no tiene caja.retirar. */
+                "X-Autorizacion-Supervisor"?: string;
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegistrarMovimientoEfectivoRequest"];
+            };
+        };
+        responses: {
+            /** @description `MovimientoEfectivoResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MovimientoEfectivoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "movimientoEfectivo.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The movimiento ulid */
+                movimiento: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `MovimientoEfectivoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MovimientoEfectivoResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "movimientoEfectivo.anular": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                movimiento: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnularMovimientoEfectivoRequest"];
+            };
+        };
+        responses: {
+            /** @description `MovimientoEfectivoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MovimientoEfectivoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "movimientoInventario.store": {

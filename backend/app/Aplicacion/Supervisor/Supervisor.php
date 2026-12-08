@@ -156,7 +156,7 @@ final class Supervisor
             AccionSupervisor::CancelarApartado => Apartado::query(),
             AccionSupervisor::CerrarCaja, AccionSupervisor::CerrarCajaRemota => CajaSesion::query(),
             AccionSupervisor::AbrirCajaTardia => CajaConsolidado::query()->whereNull('original_id'),
-            AccionSupervisor::DescuentoVenta, AccionSupervisor::CreditoExcedido => null,
+            AccionSupervisor::DescuentoVenta, AccionSupervisor::CreditoExcedido, AccionSupervisor::MovimientoEfectivo => null,
         };
         $documento = $consulta?->where('ulid', $recurso)->firstOrFail();
 

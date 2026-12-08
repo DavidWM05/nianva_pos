@@ -56,6 +56,8 @@ class CajaController extends Controller
                     // D25: con el cierre ciego, sin caja.ver_esperado llega null (con el fondo dan el esperado).
                     // Es null y no se omite: meta es un arreglo literal y el contrato lo describe campo por campo.
                     'total_ventas' => EsperadoDeCaja::visible($request) ? DecimalApi::dinero($resultado['resumen']['total_ventas']) : null,
+                    'total_retiros' => EsperadoDeCaja::visible($request) ? DecimalApi::dinero($resultado['resumen']['total_retiros']) : null,
+                    'total_depositos' => EsperadoDeCaja::visible($request) ? DecimalApi::dinero($resultado['resumen']['total_depositos']) : null,
                     'total_gastos' => DecimalApi::dinero($resultado['resumen']['total_gastos']),
                     'metodos' => CajaSaldoResource::collection($resultado['sesion']->saldos),
                 ],
@@ -106,6 +108,8 @@ class CajaController extends Controller
         return response()->json([
             'data' => new CajaSesionResource($resultado['sesion']),
             'desglose' => [
+                'total_retiros' => EsperadoDeCaja::visible($request) ? DecimalApi::dinero($resultado['desglose']['total_retiros']) : null,
+                'total_depositos' => EsperadoDeCaja::visible($request) ? DecimalApi::dinero($resultado['desglose']['total_depositos']) : null,
                 'total_gastos' => DecimalApi::dinero($resultado['desglose']['total_gastos']),
                 'total_abonos_cxc' => DecimalApi::dinero($resultado['desglose']['total_abonos_cxc']),
                 'total_recargas_gc' => DecimalApi::dinero($resultado['desglose']['total_recargas_gc']),

@@ -1129,6 +1129,31 @@ export const LIMITES = {
       }
     }
   },
+  "/caja/movimientos-efectivo": {
+    "post": {
+      "tipo": {
+        "requerido": true
+      },
+      "monto": {
+        "requerido": true,
+        "minimum": 0.01,
+        "maximum": 9999999999.99,
+        "decimales": 2
+      },
+      "motivo": {
+        "requerido": true,
+        "maxLength": 500
+      }
+    }
+  },
+  "/caja/movimientos-efectivo/{movimiento}/anular": {
+    "post": {
+      "motivo": {
+        "requerido": true,
+        "maxLength": 500
+      }
+    }
+  },
   "/inventario/movimientos": {
     "post": {
       "variante_id": {

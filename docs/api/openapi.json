@@ -1520,6 +1520,20 @@
                                                             "description": "D25: con el cierre ciego, sin caja.ver_esperado llega null (con el fondo dan el esperado).\nEs null y no se omite: meta es un arreglo literal y el contrato lo describe campo por campo.",
                                                             "pattern": "^-?[0-9]+\\.[0-9]{2}$"
                                                         },
+                                                        "total_retiros": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ],
+                                                            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                                                        },
+                                                        "total_depositos": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ],
+                                                            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                                                        },
                                                         "total_gastos": {
                                                             "type": "string",
                                                             "pattern": "^-?[0-9]+\\.[0-9]{2}$"
@@ -1534,6 +1548,8 @@
                                                     "required": [
                                                         "ventas_count",
                                                         "total_ventas",
+                                                        "total_retiros",
+                                                        "total_depositos",
                                                         "total_gastos",
                                                         "metodos"
                                                     ]
@@ -1723,6 +1739,20 @@
                                         "desglose": {
                                             "type": "object",
                                             "properties": {
+                                                "total_retiros": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                                                },
+                                                "total_depositos": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                                                },
                                                 "total_gastos": {
                                                     "type": "string",
                                                     "pattern": "^-?[0-9]+\\.[0-9]{2}$"
@@ -1741,6 +1771,8 @@
                                                 }
                                             },
                                             "required": [
+                                                "total_retiros",
+                                                "total_depositos",
                                                 "total_gastos",
                                                 "total_abonos_cxc",
                                                 "total_recargas_gc",
@@ -11251,6 +11283,232 @@
                 }
             }
         },
+        "/caja/movimientos-efectivo": {
+            "get": {
+                "operationId": "movimientoEfectivo.porCaja",
+                "tags": [
+                    "MovimientoEfectivo"
+                ],
+                "parameters": [
+                    {
+                        "name": "caja_sesion_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `MovimientoEfectivoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MovimientoEfectivoResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "movimientoEfectivo.store",
+                "tags": [
+                    "MovimientoEfectivo"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-Autorizacion-Supervisor",
+                        "in": "header",
+                        "description": "Autorizaci\u00f3n si el solicitante no tiene caja.retirar.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegistrarMovimientoEfectivoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`MovimientoEfectivoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MovimientoEfectivoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/caja/movimientos-efectivo/{movimiento}": {
+            "get": {
+                "operationId": "movimientoEfectivo.show",
+                "tags": [
+                    "MovimientoEfectivo"
+                ],
+                "parameters": [
+                    {
+                        "name": "movimiento",
+                        "in": "path",
+                        "required": true,
+                        "description": "The movimiento ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MovimientoEfectivoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/MovimientoEfectivoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "impreso"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/caja/movimientos-efectivo/{movimiento}/anular": {
+            "post": {
+                "operationId": "movimientoEfectivo.anular",
+                "tags": [
+                    "MovimientoEfectivo"
+                ],
+                "parameters": [
+                    {
+                        "name": "movimiento",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnularMovimientoEfectivoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MovimientoEfectivoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MovimientoEfectivoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/inventario/movimientos": {
             "post": {
                 "operationId": "movimientoInventario.store",
@@ -19464,7 +19722,8 @@
                     "caja.cerrar",
                     "caja.cerrar_remota",
                     "caja.abrir_tardia",
-                    "devoluciones.reembolsar"
+                    "devoluciones.reembolsar",
+                    "caja.movimiento_efectivo"
                 ],
                 "title": "AccionSupervisor"
             },
@@ -19813,6 +20072,19 @@
                     "precio_compra"
                 ],
                 "title": "AltaRapidaProductoRequest"
+            },
+            "AnularMovimientoEfectivoRequest": {
+                "type": "object",
+                "properties": {
+                    "motivo": {
+                        "type": "string",
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "motivo"
+                ],
+                "title": "AnularMovimientoEfectivoRequest"
             },
             "AnularVentaRequest": {
                 "type": "object",
@@ -25072,12 +25344,20 @@
                     "totales": {
                         "type": "object",
                         "properties": {
+                            "total_retiros": {
+                                "type": "string",
+                                "description": "D25: con el cierre ciego el impreso solo trae lo declarado.",
+                                "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                            },
+                            "total_depositos": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                            },
                             "total_teorico": {
                                 "type": [
                                     "string",
                                     "null"
                                 ],
-                                "description": "D25: con el cierre ciego el impreso solo trae lo declarado.",
                                 "pattern": "^-?[0-9]+\\.[0-9]{2}$"
                             },
                             "monto_contado": {
@@ -25128,6 +25408,101 @@
                     "pie"
                 ],
                 "title": "ImpresoCorteResource"
+            },
+            "ImpresoMovimientoEfectivoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "encabezado": {
+                        "type": "object",
+                        "properties": {
+                            "empresa": {
+                                "type": "string"
+                            },
+                            "rfc": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "telefono": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "logo_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sucursal": {
+                                "type": "string"
+                            },
+                            "folio": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fecha": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "usuario": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "empresa",
+                            "rfc",
+                            "telefono",
+                            "logo_url",
+                            "sucursal",
+                            "folio",
+                            "fecha",
+                            "usuario"
+                        ]
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "retiro",
+                            "deposito"
+                        ]
+                    },
+                    "monto": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "motivo": {
+                        "type": "string"
+                    },
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "activo",
+                            "anulado"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "encabezado",
+                    "tipo",
+                    "monto",
+                    "motivo",
+                    "estado"
+                ],
+                "title": "ImpresoMovimientoEfectivoResource"
             },
             "ImpresoTraspasoResource": {
                 "type": "object",
@@ -25980,6 +26355,89 @@
                     "activo"
                 ],
                 "title": "MotivoAjusteResource"
+            },
+            "MovimientoEfectivoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "folio": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "retiro",
+                            "deposito"
+                        ]
+                    },
+                    "monto": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "motivo": {
+                        "type": "string"
+                    },
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "activo",
+                            "anulado"
+                        ]
+                    },
+                    "fecha": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "usuario_id": {
+                        "type": "integer"
+                    },
+                    "supervisor_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "anulado_por": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "anulado_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "motivo_anulacion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "impreso": {
+                        "$ref": "#/components/schemas/ImpresoMovimientoEfectivoResource"
+                    }
+                },
+                "required": [
+                    "id",
+                    "folio",
+                    "tipo",
+                    "monto",
+                    "motivo",
+                    "estado",
+                    "fecha",
+                    "usuario_id",
+                    "supervisor_id",
+                    "anulado_por",
+                    "anulado_en",
+                    "motivo_anulacion"
+                ],
+                "title": "MovimientoEfectivoResource"
             },
             "MovimientoInventarioResource": {
                 "type": "object",
@@ -27589,6 +28047,34 @@
                     "items"
                 ],
                 "title": "RegistrarCompraRequest"
+            },
+            "RegistrarMovimientoEfectivoRequest": {
+                "type": "object",
+                "properties": {
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "retiro",
+                            "deposito"
+                        ]
+                    },
+                    "monto": {
+                        "type": "number",
+                        "minimum": 0.01,
+                        "maximum": 9999999999.99,
+                        "multipleOf": 0.01
+                    },
+                    "motivo": {
+                        "type": "string",
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "tipo",
+                    "monto",
+                    "motivo"
+                ],
+                "title": "RegistrarMovimientoEfectivoRequest"
             },
             "RegistrarMovimientoRequest": {
                 "type": "object",
