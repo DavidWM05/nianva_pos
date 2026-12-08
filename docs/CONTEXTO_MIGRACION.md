@@ -43,8 +43,8 @@ Un solo POS funcional y adaptable:
    - **se rehacen** el catálogo, los precios, las cantidades (de `int` a decimal), el TPV y toda
      la capa de UI.
 2. **SaaS** con BD compartida y `tenant_id` (la que ya trae el repo).
-3. **Esquema nuevo** bien diseñado. El cliente de ropa se migra desde Lite con un ETL en la
-   Fase 9, sin montar Laravel sobre la BD de Lite.
+3. **Esquema nuevo** bien diseñado. El cliente de ropa se iba a migrar desde Lite con un ETL en la
+   Fase 9; la fase se omitió el 2026-12-07 (ver la tabla de fases).
 4. **Lite** solo recibe la Fase 0 y mantenimiento. El precio y el costo por variante, y las
    compras que sugieren el precio de venta, se hacen **aquí** (Fases 3 y 5).
 5. **Módulos congelados** (opcionales y sin inversión): Nómina, Préstamos, Delivery y CRM
@@ -126,7 +126,7 @@ Un solo POS funcional y adaptable:
 | 8 | Entornos: escritorio, LAN, servidor, SaaS; instalador y actualizador | — |
 
 
-| 9 | ETL del cliente de ropa (Lite → nueva base), ensayo y corte; `usuarios.pin_hash` se copia tal cual (bcrypt, compatible con `Hash::check`) para que los cajeros conserven su PIN | — |
+| 9 | ETL del cliente de ropa (Lite → nueva base), ensayo y corte; `usuarios.pin_hash` se copia tal cual (bcrypt, compatible con `Hash::check`) para que los cajeros conserven su PIN | **Omitida** el 2026-12-07: el cliente de ropa se queda en Lite, su sistema a medida en producción; nianva_pos se entrega a clientes nuevos |
 | 10 | Módulo Agenda | — |
 | 11 | CFDI 4.0 (Full) | — |
 
