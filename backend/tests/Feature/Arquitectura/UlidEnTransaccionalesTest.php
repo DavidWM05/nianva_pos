@@ -38,6 +38,9 @@ class UlidEnTransaccionalesTest extends TestCase
         // Documento de conteo consultado por ruta y líneas identificadas en el recurso.
         'conteos_inventario',
         'conteo_inventario_lineas',
+        // Documento de traspaso consultado por ruta y líneas con identificador público.
+        'traspasos',
+        'traspaso_lineas',
         'caja_consolidados',
         // Documentos
         'ventas', 'caja_sesiones', 'apartados', 'devoluciones', 'cotizaciones', 'compras',

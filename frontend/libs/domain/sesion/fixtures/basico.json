@@ -99,6 +99,8 @@
             "inventario.crear",
             "inventario.editar",
             "inventario.eliminar",
+            "inventario.recibir_traspaso",
+            "inventario.traspasar",
             "inventario.ver",
             "licencia.activar",
             "listas_precio.crear",

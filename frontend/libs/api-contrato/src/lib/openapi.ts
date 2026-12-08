@@ -2654,6 +2654,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventario/traspasos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["traspaso.index"];
+        put?: never;
+        post: operations["traspaso.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/traspasos/{traspaso}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["traspaso.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/traspasos/{traspaso}/recibir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["traspaso.recibir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/traspasos/{traspaso}/cancelar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["traspaso.cancelar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/two-factor/qr-code": {
         parameters: {
             query?: never;
@@ -3911,6 +3975,15 @@ export interface components {
             asunto: string;
             mensaje: string;
         };
+        /** EnviarTraspasoRequest */
+        EnviarTraspasoRequest: {
+            sucursal_id?: number | null;
+            sucursal_destino_id: number;
+            lineas: {
+                variante_id: number;
+                cantidad: number;
+            }[];
+        };
         /** FechaConsolidadoCajaRequest */
         FechaConsolidadoCajaRequest: {
             /** Format: date */
@@ -4354,6 +4427,12 @@ export interface components {
             items?: components["schemas"]["ListaPrecioItemResource"][];
             clientes?: components["schemas"]["ListaPrecioClienteResource"][];
         };
+        /** LoteEnviadoResource */
+        LoteEnviadoResource: {
+            codigo: string | null;
+            fecha_caducidad: string | null;
+            cantidad: string;
+        };
         /** LoyaltyTransaccion */
         LoyaltyTransaccion: {
             id: number;
@@ -4743,6 +4822,13 @@ export interface components {
             rendimiento: string;
             ingredientes?: components["schemas"]["RecetaIngrediente"][];
         };
+        /** RecibirTraspasoRequest */
+        RecibirTraspasoRequest: {
+            lineas: {
+                variante_id: number;
+                cantidad: number;
+            }[];
+        };
         /** RegistrarAbonoRequest */
         RegistrarAbonoRequest: {
             monto: number;
@@ -5002,6 +5088,30 @@ export interface components {
             notas: string | null;
             /** Format: date-time */
             created_at: string;
+        };
+        /** TraspasoLineaResource */
+        TraspasoLineaResource: {
+            id: string;
+            variante_id: number;
+            cantidad_enviada: string;
+            cantidad_recibida: string | null;
+            cantidad_faltante: string | null;
+            costo_unitario: string;
+            valor_faltante: string | null;
+            lotes?: components["schemas"]["LoteEnviadoResource"][];
+        };
+        /** TraspasoResource */
+        TraspasoResource: {
+            id: string;
+            folio: string;
+            /** @enum {string} */
+            estado: "en_transito" | "recibido" | "cancelado";
+            sucursal_origen_id: number;
+            sucursal_destino_id: number;
+            enviado_en: string | null;
+            recibido_en: string | null;
+            cancelado_en: string | null;
+            lineas?: components["schemas"]["TraspasoLineaResource"][];
         };
         /** UnidadMedidaResource */
         UnidadMedidaResource: {
@@ -5264,6 +5374,7 @@ export type ElegirTerminalRequest = components['schemas']['ElegirTerminalRequest
 export type EmitirGiftCardRequest = components['schemas']['EmitirGiftCardRequest'];
 export type EmpleadoResource = components['schemas']['EmpleadoResource'];
 export type EnviarCampanaRequest = components['schemas']['EnviarCampanaRequest'];
+export type EnviarTraspasoRequest = components['schemas']['EnviarTraspasoRequest'];
 export type FechaConsolidadoCajaRequest = components['schemas']['FechaConsolidadoCajaRequest'];
 export type FormatoImpresionTpv = components['schemas']['FormatoImpresionTpv'];
 export type GastoResource = components['schemas']['GastoResource'];
@@ -5304,6 +5415,7 @@ export type LicenciaLocalResource = components['schemas']['LicenciaLocalResource
 export type ListaPrecioClienteResource = components['schemas']['ListaPrecioClienteResource'];
 export type ListaPrecioItemResource = components['schemas']['ListaPrecioItemResource'];
 export type ListaPrecioResource = components['schemas']['ListaPrecioResource'];
+export type LoteEnviadoResource = components['schemas']['LoteEnviadoResource'];
 export type LoyaltyTransaccion = components['schemas']['LoyaltyTransaccion'];
 export type MetodoCajaRemotaResource = components['schemas']['MetodoCajaRemotaResource'];
 export type MetodoPagoResource = components['schemas']['MetodoPagoResource'];
@@ -5331,6 +5443,7 @@ export type ProveedorResource = components['schemas']['ProveedorResource'];
 export type RecargarGiftCardRequest = components['schemas']['RecargarGiftCardRequest'];
 export type RecetaIngrediente = components['schemas']['RecetaIngrediente'];
 export type RecetaResource = components['schemas']['RecetaResource'];
+export type RecibirTraspasoRequest = components['schemas']['RecibirTraspasoRequest'];
 export type RegistrarAbonoRequest = components['schemas']['RegistrarAbonoRequest'];
 export type RegistrarCompraRequest = components['schemas']['RegistrarCompraRequest'];
 export type RegistrarMovimientoRequest = components['schemas']['RegistrarMovimientoRequest'];
@@ -5349,6 +5462,8 @@ export type SupervisorDisponibleResource = components['schemas']['SupervisorDisp
 export type SuspenderVentaRequest = components['schemas']['SuspenderVentaRequest'];
 export type TerminalResource = components['schemas']['TerminalResource'];
 export type TransformacionResource = components['schemas']['TransformacionResource'];
+export type TraspasoLineaResource = components['schemas']['TraspasoLineaResource'];
+export type TraspasoResource = components['schemas']['TraspasoResource'];
 export type UnidadMedidaResource = components['schemas']['UnidadMedidaResource'];
 export type UsuarioAdminResource = components['schemas']['UsuarioAdminResource'];
 export type UsuarioResource = components['schemas']['UsuarioResource'];
@@ -12688,6 +12803,170 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "traspaso.index": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                q?: string;
+                sort_field?: string;
+                sort_order?: string;
+                filtro_estado?: string;
+                filtro_sucursal_origen_id?: number;
+                filtro_sucursal_destino_id?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `TraspasoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TraspasoResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: {
+                                ver: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "traspaso.store": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnviarTraspasoRequest"];
+            };
+        };
+        responses: {
+            /** @description `TraspasoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TraspasoResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "traspaso.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The traspaso ulid */
+                traspaso: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TraspasoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TraspasoResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "traspaso.recibir": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The traspaso ulid */
+                traspaso: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecibirTraspasoRequest"];
+            };
+        };
+        responses: {
+            /** @description `TraspasoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TraspasoResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "traspaso.cancelar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The traspaso ulid */
+                traspaso: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TraspasoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TraspasoResource"] & Record<string, never>;
+                    };
+                };
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];

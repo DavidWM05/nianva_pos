@@ -1930,6 +1930,48 @@ export const LIMITES = {
       }
     }
   },
+  "/inventario/traspasos": {
+    "post": {
+      "sucursal_id": {
+        "requerido": false
+      },
+      "sucursal_destino_id": {
+        "requerido": true
+      },
+      "lineas": {
+        "requerido": true,
+        "elemento": {
+          "variante_id": {
+            "requerido": true
+          },
+          "cantidad": {
+            "requerido": true,
+            "minimum": 0.001,
+            "maximum": 99999999999.999,
+            "decimales": 3
+          }
+        }
+      }
+    }
+  },
+  "/inventario/traspasos/{traspaso}/recibir": {
+    "post": {
+      "lineas": {
+        "requerido": true,
+        "elemento": {
+          "variante_id": {
+            "requerido": true
+          },
+          "cantidad": {
+            "requerido": true,
+            "minimum": 0,
+            "maximum": 99999999999.999,
+            "decimales": 3
+          }
+        }
+      }
+    }
+  },
   "/two-factor/confirm": {
     "post": {
       "code": {

@@ -15919,6 +15919,391 @@
                 }
             }
         },
+        "/inventario/traspasos": {
+            "get": {
+                "operationId": "traspaso.index",
+                "tags": [
+                    "Traspaso"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_estado",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_sucursal_origen_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_sucursal_destino_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `TraspasoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TraspasoResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
+                                                "permisos": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ver": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ver"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
+                                                "permisos"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "traspaso.store",
+                "tags": [
+                    "Traspaso"
+                ],
+                "parameters": [
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EnviarTraspasoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`TraspasoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TraspasoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventario/traspasos/{traspaso}": {
+            "get": {
+                "operationId": "traspaso.show",
+                "tags": [
+                    "Traspaso"
+                ],
+                "parameters": [
+                    {
+                        "name": "traspaso",
+                        "in": "path",
+                        "required": true,
+                        "description": "The traspaso ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`TraspasoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TraspasoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventario/traspasos/{traspaso}/recibir": {
+            "post": {
+                "operationId": "traspaso.recibir",
+                "tags": [
+                    "Traspaso"
+                ],
+                "parameters": [
+                    {
+                        "name": "traspaso",
+                        "in": "path",
+                        "required": true,
+                        "description": "The traspaso ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RecibirTraspasoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`TraspasoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TraspasoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventario/traspasos/{traspaso}/cancelar": {
+            "post": {
+                "operationId": "traspaso.cancelar",
+                "tags": [
+                    "Traspaso"
+                ],
+                "parameters": [
+                    {
+                        "name": "traspaso",
+                        "in": "path",
+                        "required": true,
+                        "description": "The traspaso ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`TraspasoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/TraspasoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "lineas"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/two-factor/qr-code": {
             "get": {
                 "operationId": "twoFactor.setup",
@@ -22203,6 +22588,48 @@
                 ],
                 "title": "EnviarCampanaRequest"
             },
+            "EnviarTraspasoRequest": {
+                "type": "object",
+                "properties": {
+                    "sucursal_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "sucursal_destino_id": {
+                        "type": "integer"
+                    },
+                    "lineas": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "variante_id": {
+                                    "type": "integer"
+                                },
+                                "cantidad": {
+                                    "type": "number",
+                                    "minimum": 0.001,
+                                    "maximum": 99999999999.999,
+                                    "multipleOf": 0.001
+                                }
+                            },
+                            "required": [
+                                "variante_id",
+                                "cantidad"
+                            ]
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "sucursal_destino_id",
+                    "lineas"
+                ],
+                "title": "EnviarTraspasoRequest"
+            },
             "FechaConsolidadoCajaRequest": {
                 "type": "object",
                 "properties": {
@@ -24150,6 +24577,33 @@
                 ],
                 "title": "ListaPrecioResource"
             },
+            "LoteEnviadoResource": {
+                "type": "object",
+                "properties": {
+                    "codigo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fecha_caducidad": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cantidad": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    }
+                },
+                "required": [
+                    "codigo",
+                    "fecha_caducidad",
+                    "cantidad"
+                ],
+                "title": "LoteEnviadoResource"
+            },
             "LoyaltyTransaccion": {
                 "type": "object",
                 "properties": {
@@ -25633,6 +26087,38 @@
                 ],
                 "title": "RecetaResource"
             },
+            "RecibirTraspasoRequest": {
+                "type": "object",
+                "properties": {
+                    "lineas": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "variante_id": {
+                                    "type": "integer"
+                                },
+                                "cantidad": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 99999999999.999,
+                                    "multipleOf": 0.001
+                                }
+                            },
+                            "required": [
+                                "variante_id",
+                                "cantidad"
+                            ]
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    }
+                },
+                "required": [
+                    "lineas"
+                ],
+                "title": "RecibirTraspasoRequest"
+            },
             "RegistrarAbonoRequest": {
                 "type": "object",
                 "properties": {
@@ -26772,6 +27258,122 @@
                     "created_at"
                 ],
                 "title": "TransformacionResource"
+            },
+            "TraspasoLineaResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "variante_id": {
+                        "type": "integer"
+                    },
+                    "cantidad_enviada": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "cantidad_recibida": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "cantidad_faltante": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{3}$"
+                    },
+                    "costo_unitario": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "valor_faltante": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "lotes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LoteEnviadoResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "variante_id",
+                    "cantidad_enviada",
+                    "cantidad_recibida",
+                    "cantidad_faltante",
+                    "costo_unitario",
+                    "valor_faltante"
+                ],
+                "title": "TraspasoLineaResource"
+            },
+            "TraspasoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "folio": {
+                        "type": "string"
+                    },
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "en_transito",
+                            "recibido",
+                            "cancelado"
+                        ]
+                    },
+                    "sucursal_origen_id": {
+                        "type": "integer"
+                    },
+                    "sucursal_destino_id": {
+                        "type": "integer"
+                    },
+                    "enviado_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "recibido_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancelado_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lineas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TraspasoLineaResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "folio",
+                    "estado",
+                    "sucursal_origen_id",
+                    "sucursal_destino_id",
+                    "enviado_en",
+                    "recibido_en",
+                    "cancelado_en"
+                ],
+                "title": "TraspasoResource"
             },
             "UnidadMedidaResource": {
                 "type": "object",
