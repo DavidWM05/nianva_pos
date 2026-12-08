@@ -9,6 +9,7 @@ use App\Aplicacion\Clientes\ExigirClienteActivo;
 use App\Aplicacion\Folios\Folios;
 use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
+use App\Aplicacion\Inventario\VariantesDeServicio;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
 use App\Modules\Crm\Models\Cliente;
@@ -196,12 +197,14 @@ class RegistrarVenta
             $stocks = [];
             $variantes = array_values(array_unique(array_column($items, 'variante_id')));
             sort($variantes);
+            $servicios = VariantesDeServicio::de($variantes, $tenantId);
             if ($caja !== null) {
-                foreach ($variantes as $varianteId) {
+                foreach (array_diff($variantes, $servicios->modelKeys()) as $varianteId) {
                     $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, (int) $usuario->getAttribute('sucursal_id'), 'salida', 1, 'venta', $usuario->id));
                 }
             }
 
+            VariantesDeServicio::confirmar($servicios);
             $lotes = $this->bloqueosLotes->paraStocks($stocks, $tenantId);
 
             $cuentas = $dto->montoCredito > 0 ? app(CuentasCobrarService::class) : null;
@@ -243,6 +246,7 @@ class RegistrarVenta
                 folio: Folios::asignar($tenantId, (int) $usuario->getAttribute('sucursal_id'), 'V'),
                 montoCredito: $dto->montoCredito,
                 lotes: $lotes,
+                costosServicios: VariantesDeServicio::costos($servicios, (int) $usuario->getAttribute('sucursal_id')),
             );
 
             if ($montoNC > 0 && $notaCredito !== null) {

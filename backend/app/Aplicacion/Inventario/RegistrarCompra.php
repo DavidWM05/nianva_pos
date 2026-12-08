@@ -35,6 +35,7 @@ final class RegistrarCompra
             }
             $variantes = array_values(array_unique(array_column($items, 'variante_id')));
             sort($variantes);
+            VariantesDeServicio::rechazar($variantes, $tenantId);
             $stocks = [];
             foreach ($variantes as $varianteId) {
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'compra', $usuario->id));

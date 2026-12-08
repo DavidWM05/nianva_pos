@@ -3389,7 +3389,7 @@ export interface components {
             presentacion_id: number | null;
             presentacion_nombre: string | null;
             factor: string;
-            stock_actual: string;
+            stock_actual?: string;
         };
         /** ConfiguracionSeguridadResource */
         ConfiguracionSeguridadResource: {
@@ -4771,6 +4771,8 @@ export interface components {
         ProductoResource: {
             id: number;
             nombre: string;
+            /** @enum {string} */
+            tipo: "inventariable" | "servicio";
             descripcion: string | null;
             categoria?: {
                 id: number;
@@ -11772,6 +11774,8 @@ export interface operations {
             content: {
                 "application/json": {
                     nombre: string;
+                    /** @enum {string} */
+                    tipo?: "inventariable" | "servicio";
                     descripcion?: string | null;
                     categoria_id?: number | null;
                     departamento_id?: number | null;
@@ -11856,6 +11860,8 @@ export interface operations {
             content: {
                 "application/json": {
                     nombre: string;
+                    /** @enum {string} */
+                    tipo?: "inventariable" | "servicio";
                     descripcion?: string | null;
                     categoria_id?: number | null;
                     departamento_id?: number | null;

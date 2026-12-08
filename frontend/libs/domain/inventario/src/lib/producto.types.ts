@@ -47,8 +47,11 @@ export interface ProductoVariante {
   stock_actual?: string;
 }
 
+export type TipoProducto = 'inventariable' | 'servicio';
+
 /** Espejo de ProductoResource. */
 export interface Producto {
+  tipo?: TipoProducto;
   maneja_lotes?: boolean;
   dias_aviso_caducidad?: number | null;
   tasa_iva?: string | null;

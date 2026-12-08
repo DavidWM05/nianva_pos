@@ -24,6 +24,7 @@ final readonly class ProductoDto
         public ?bool $exentoIva = null,
         public ?bool $manejaLotes = null,
         public ?int $diasAvisoCaducidad = null,
+        public ?string $tipo = null,
     ) {}
 
     /**
@@ -40,6 +41,9 @@ final readonly class ProductoDto
     public function datosPresentes(): array
     {
         $datos = [];
+        if ($this->tipo !== null) {
+            $datos['tipo'] = $this->tipo;
+        }
 
         if (in_array('nombre', $this->presentes, true)) {
             $datos['nombre'] = $this->nombre;

@@ -78,8 +78,9 @@ class ApartadoService
      * @param  array{tenant_id:int, sucursal_id:int, lista_precio_id?:?int, cliente_id:int, usuario_id:int, fecha_vencimiento?:?string, notas?:?string}  $datosApartado
      * @param  list<array{variante_id:int, cantidad:int|float}>  $items
      * @param  array<int, InventarioStock>  $stocks
+     * @param  array<int, string>  $costosServicios
      */
-    public function crearApartadoConStocks(array $datosApartado, array $items, array $stocks, ?string $folio = null, ?LotesBloqueados $lotes = null): Apartado
+    public function crearApartadoConStocks(array $datosApartado, array $items, array $stocks, ?string $folio = null, ?LotesBloqueados $lotes = null, array $costosServicios = []): Apartado
     {
         $this->exigirTransaccion();
         if ($items === []) {
@@ -119,7 +120,7 @@ class ApartadoService
                 'mayoreo_desde' => $linea['mayoreo_desde'],
                 'regla_precio_id' => $linea['regla_precio_id'],
                 'regla_nombre' => $linea['regla_nombre'],
-                'costo_unitario' => $stocks[$linea['variante_id']]->getAttribute('costo_promedio'),
+                'costo_unitario' => $costosServicios[$linea['variante_id']] ?? $stocks[$linea['variante_id']]->getAttribute('costo_promedio'),
                 'tasa_impuesto' => $linea['tasa_impuesto'],
                 'exento' => $linea['exento'],
                 'impuesto' => $linea['impuesto'],
@@ -129,6 +130,10 @@ class ApartadoService
             ]);
             foreach ($linea['reglas'] as $regla) {
                 ApartadoLineaRegla::create(['apartado_detalle_id' => $detalle->id, ...$regla]);
+            }
+
+            if (isset($costosServicios[$linea['variante_id']])) {
+                continue;
             }
 
             // Reserva: descuenta inventario_stock igual que una venta (ver docblock de clase).
@@ -218,10 +223,11 @@ class ApartadoService
      *
      * @param  array<int, InventarioStock>  $stocks
      * @param  array<int, list<array{lote_id: ?int, cantidad: int|float}>>  $salidas
+     * @param  array<int, string>  $costosServicios
      *
      * @throws ApartadoSaldoInsuficienteException si total_abonado < total.
      */
-    public function liquidarConBloqueos(Apartado $apartado, int $usuarioId, ?CajaSesion $caja, array $stocks, ?string $folioVenta = null, ?LotesBloqueados $lotes = null, array $salidas = []): Apartado
+    public function liquidarConBloqueos(Apartado $apartado, int $usuarioId, ?CajaSesion $caja, array $stocks, ?string $folioVenta = null, ?LotesBloqueados $lotes = null, array $salidas = [], array $costosServicios = []): Apartado
     {
         $this->exigirTransaccion();
         if ($apartado->estado !== 'activo') {
@@ -235,6 +241,10 @@ class ApartadoService
         $detalles = $apartado->detalles()->with('reglas')->get();
 
         foreach ($detalles as $detalle) {
+            if (isset($costosServicios[$detalle->getAttribute('variante_id')])) {
+                continue;
+            }
+
             $this->inventarioService->reintegrarSalidaConStock(
                 $stocks[$detalle->variante_id], $detalle->cantidad, $usuarioId,
                 'apartados', $apartado->id, $lotes, $salidas, preferirReservado: true,
@@ -287,6 +297,7 @@ class ApartadoService
             folio: $folioVenta,
             fotosCopiadas: $fotos,
             lotes: $lotes,
+            costosServicios: $costosServicios,
         );
 
         $apartado->update([
@@ -307,8 +318,9 @@ class ApartadoService
      *
      * @param  array<int, InventarioStock>  $stocks
      * @param  array<int, list<array{lote_id: ?int, cantidad: int|float}>>  $salidas
+     * @param  array<int, int>|null  $variantesReintegrables
      */
-    public function cancelarConStocks(Apartado $apartado, string $motivo, Usuario $usuario, array $stocks, ?LotesBloqueados $lotes = null, array $salidas = []): ResultadoCancelacion
+    public function cancelarConStocks(Apartado $apartado, string $motivo, Usuario $usuario, array $stocks, ?LotesBloqueados $lotes = null, array $salidas = [], ?array $variantesReintegrables = null): ResultadoCancelacion
     {
         $this->exigirTransaccion();
         if ($apartado->estado !== 'activo') {
@@ -316,6 +328,10 @@ class ApartadoService
         }
 
         foreach ($apartado->detalles as $detalle) {
+            if ($variantesReintegrables !== null && ! in_array($detalle->getAttribute('variante_id'), $variantesReintegrables, true)) {
+                continue;
+            }
+
             $this->inventarioService->reintegrarSalidaConStock(
                 $stocks[$detalle->variante_id], $detalle->cantidad, $usuario->id,
                 'apartados', $apartado->id, $lotes, $salidas,

@@ -6,6 +6,7 @@ namespace App\Aplicacion\Ventas;
 
 use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
+use App\Aplicacion\Inventario\VariantesDeServicio;
 use App\Aplicacion\Supervisor\Supervisor;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasCobrar\Services\CuentasCobrarService;
@@ -42,16 +43,20 @@ final class AnularVenta
                 app(CuentasCobrarService::class)->anularConCuenta($cuenta);
             }
 
-            $variantes = $venta->detalles->pluck('variante_id')->unique()->sort()->values()->all();
+            $variantes = array_values($venta->detalles->map(static fn ($detalle): int => (int) $detalle->getAttribute('variante_id'))->unique()->sort()->all());
+            $salieron = $this->bloqueosLotes->variantesConSalida('ventas', $venta->id, (int) $venta->getAttribute('sucursal_id'));
+            $servicios = VariantesDeServicio::de($variantes, (int) $venta->getAttribute('tenant_id'));
+            $variantes = array_diff(array_intersect($variantes, $salieron), $servicios->modelKeys());
             $stocks = [];
             foreach ($variantes as $varianteId) {
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, (int) $venta->getAttribute('sucursal_id'), 'entrada', 1, 'ajuste', $usuario->id));
             }
 
+            VariantesDeServicio::confirmar($servicios);
             $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $venta->getAttribute('tenant_id'));
             $salidas = $lotes->porVariante === [] ? [] : $this->bloqueosLotes->salidasDe('ventas', $venta->id, (int) $venta->getAttribute('sucursal_id'));
 
-            return $this->ventaService->anularVentaConStocks($venta, $dto->motivo, $usuario, $stocks, $caja, $lotes, $salidas);
+            return $this->ventaService->anularVentaConStocks($venta, $dto->motivo, $usuario, $stocks, $caja, $lotes, $salidas, $variantes);
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

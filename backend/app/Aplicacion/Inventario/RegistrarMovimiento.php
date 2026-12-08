@@ -22,6 +22,7 @@ final class RegistrarMovimiento
     public function ejecutar(MovimientoInventarioDto $dto): Kardex
     {
         $operacion = function () use ($dto): Kardex {
+            VariantesDeServicio::rechazar([$dto->varianteId]);
             $stock = $this->bloquearStock($dto);
 
             $producto = $this->bloqueos->productoDe($stock);

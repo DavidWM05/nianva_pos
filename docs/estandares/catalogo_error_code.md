@@ -94,6 +94,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `plan_pago_ya_activo` | 422 | `App\Modules\VentasPlazos\Exceptions\PlanPagoYaActivoException` | VentasPlazos | venta_id, plan_pago_id |
 | `prestamo_ya_pagado` | 422 | `App\Modules\Prestamos\Exceptions\PrestamoPagadoException` | Prestamos | — |
 | `producto_con_existencia_en_lotes` | 422 | `App\Modules\Inventario\Exceptions\ProductoConExistenciaEnLotesException` | Inventario | — |
+| `producto_es_servicio` | 422 | `App\Modules\Inventario\Exceptions\ProductoEsServicioException` | Inventario | variante_id |
 | `producto_inactivo` | 422 | `App\Modules\Inventario\Exceptions\ProductoInactivoException` | Inventario | — |
 | `proveedor_inactivo` | 422 | `App\Modules\Inventario\Exceptions\ProveedorInactivoException` | Inventario | — |
 | `proyeccion_no_actualizada` | 409 | `App\Modules\Nucleo\Exceptions\ProyeccionNoActualizadaException` | Nucleo | proyeccion, id |
@@ -127,6 +128,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `tiempo_agotado` | 504 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `tiene_movimientos` | 422 | `App\Modules\Nucleo\Exceptions\TieneMovimientosException` | Nucleo | entidad, id |
 | `tipo_contenido_no_soportado` | 415 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
+| `tipo_producto_no_cambiable` | 422 | `App\Modules\Inventario\Exceptions\TipoProductoNoCambiableException` | Inventario | motivo, motivo, apartados |
 | `transicion_estado_invalida` | 422 | `App\Modules\Delivery\Exceptions\TransicionEstadoInvalidaException` | Delivery | — |
 | `traspaso_misma_sucursal` | 422 | `App\Modules\Inventario\Exceptions\TraspasoMismaSucursalException` | Inventario | ver clase |
 | `traspaso_no_cancelable` | 422 | `App\Modules\Inventario\Exceptions\TraspasoNoCancelableException` | Inventario | ver clase |

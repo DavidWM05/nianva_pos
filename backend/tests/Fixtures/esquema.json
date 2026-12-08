@@ -10447,6 +10447,12 @@
                 "default": null
             },
             {
+                "nombre": "tipo",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": "'inventariable'"
+            },
+            {
                 "nombre": "updated_at",
                 "tipo": "datetime",
                 "nullable": false,

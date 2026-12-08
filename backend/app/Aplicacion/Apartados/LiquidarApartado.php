@@ -8,6 +8,7 @@ use App\Aplicacion\Caja\CajaDeTerminal;
 use App\Aplicacion\Folios\Folios;
 use App\Aplicacion\Inventario\BloqueosLotes;
 use App\Aplicacion\Inventario\RegistrarMovimiento;
+use App\Aplicacion\Inventario\VariantesDeServicio;
 use App\Modules\Apartados\Dtos\LiquidarApartadoDto;
 use App\Modules\Apartados\Models\Apartado;
 use App\Modules\Apartados\Services\ApartadoService;
@@ -37,14 +38,17 @@ final class LiquidarApartado
             $stocks = [];
             $variantes = array_values(array_unique(array_column($items, 'variante_id')));
             sort($variantes);
+            $servicios = VariantesDeServicio::de($variantes, (int) $bloqueado->getAttribute('tenant_id'));
+            $variantes = array_diff($variantes, $servicios->modelKeys());
             foreach ($variantes as $varianteId) {
                 $stocks[$varianteId] = $this->movimiento->bloquearStock(new MovimientoInventarioDto($varianteId, $sucursalId, 'entrada', 1, 'ajuste', $usuario->id));
             }
 
+            VariantesDeServicio::confirmar($servicios);
             $lotes = $this->bloqueosLotes->paraStocks($stocks, (int) $bloqueado->getAttribute('tenant_id'));
             $salidas = $lotes->porVariante === [] ? [] : $this->bloqueosLotes->salidasDe('apartados', $bloqueado->id, (int) $bloqueado->getAttribute('sucursal_id'));
 
-            return $this->service->liquidarConBloqueos($bloqueado, $usuario->id, $caja, $stocks, Folios::asignar((int) $bloqueado->getAttribute('tenant_id'), $sucursalId, 'V'), $lotes, $salidas);
+            return $this->service->liquidarConBloqueos($bloqueado, $usuario->id, $caja, $stocks, Folios::asignar((int) $bloqueado->getAttribute('tenant_id'), $sucursalId, 'V'), $lotes, $salidas, VariantesDeServicio::costos($servicios, $sucursalId));
         };
 
         return DB::transactionLevel() > 0 ? $operacion() : DB::transaction($operacion);

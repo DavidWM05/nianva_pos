@@ -28,7 +28,7 @@ import { PageComponent } from '@nianva/ui-layout';
 import { forkJoin } from 'rxjs';
 import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
 
-import { CatalogoSimple, Producto, ProductoFormPayload, ProductoService } from '@nianva/domain-inventario';
+import { CatalogoSimple, Producto, ProductoFormPayload, ProductoService, TipoProducto } from '@nianva/domain-inventario';
 
 /** Límites del cuerpo de la petición, leídos del contrato (UI-11b). */
 const LIMITES = limitesDe('/productos', 'post');
@@ -74,6 +74,7 @@ export class ProductoFormComponent implements OnInit, OnChanges {
   @ViewChild(DynamicFormComponent) private formComponent!: DynamicFormComponent;
 
   protected readonly limiteDiasAviso = LIMITES_EDICION.dias_aviso_caducidad;
+  protected readonly tipo = new FormControl<TipoProducto>('inventariable', { nonNullable: true });
   protected readonly lote = new FormGroup({
     maneja_lotes: new FormControl(false, { nonNullable: true }),
     dias_aviso_caducidad: new FormControl<number | null>(null, [
@@ -131,12 +132,15 @@ export class ProductoFormComponent implements OnInit, OnChanges {
       if (this.readonly) {
         this.numericos.disable({ emitEvent: false });
         this.lote.disable({ emitEvent: false });
+        this.tipo.disable({ emitEvent: false });
       } else {
         this.numericos.enable({ emitEvent: false });
         this.lote.enable({ emitEvent: false });
+        this.tipo.enable({ emitEvent: false });
       }
     }
     if (cambios && this.fields.length > 0 && !cambios['valorInicial']) return;
+    this.tipo.reset(this.valorInicial?.tipo ?? 'inventariable');
     this.lote.reset({
       maneja_lotes: this.valorInicial?.maneja_lotes ?? false,
       dias_aviso_caducidad: this.valorInicial?.dias_aviso_caducidad ?? null,
@@ -224,7 +228,8 @@ export class ProductoFormComponent implements OnInit, OnChanges {
     }
     const manejo = this.lote.controls.maneja_lotes;
     const aviso = this.lote.controls.dias_aviso_caducidad;
-    if (manejo.value && aviso.invalid) {
+    const inventariable = this.tipo.value === 'inventariable';
+    if (inventariable && manejo.value && aviso.invalid) {
       aviso.markAsTouched();
       return;
     }
@@ -240,8 +245,9 @@ export class ProductoFormComponent implements OnInit, OnChanges {
                 : tasaANumero(String(value['tasa_iva'])),
           }),
       nombre: value['nombre'] as string,
-      ...(manejo.dirty ? { maneja_lotes: manejo.value } : {}),
-      ...(manejo.value && aviso.dirty ? { dias_aviso_caducidad: aviso.value } : {}),
+      ...(this.tipo.value !== (this.valorInicial?.tipo ?? 'inventariable') ? { tipo: this.tipo.value } : {}),
+      ...(inventariable && manejo.dirty ? { maneja_lotes: manejo.value } : {}),
+      ...(inventariable && manejo.value && aviso.dirty ? { dias_aviso_caducidad: aviso.value } : {}),
       ...precios,
       ...(precio_compra === null ? {} : { precio_compra }),
     });

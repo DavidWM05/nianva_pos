@@ -78,6 +78,7 @@
         }
         <nucleo-variantes-list
           [variantes]="actual.variantes ?? []"
+          [inventariable]="actual.tipo !== 'servicio'"
           [puedeEditar]="puedeEditar()"
           [puedeDesactivar]="puedeEliminar()"
           [puedeRegistrarCompra]="puedeRegistrarCompra() && actual.activo !== false"

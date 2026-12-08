@@ -36,6 +36,7 @@ final class EnviarTraspaso
 
             $cantidades = $dto->lineas->cantidadesPorVariante;
             ksort($cantidades, SORT_NUMERIC);
+            VariantesDeServicio::rechazar(array_keys($cantidades), $dto->tenantId);
             [$stocks, $lotes] = $this->bloqueos->ejecutar($dto->tenantId, $dto->usuarioId, $dto->origen, $dto->destino, array_keys($cantidades));
             $configuracion = ConfiguracionTenant::actual();
             $hoy = today($configuracion?->zona_horaria)->toDateString();

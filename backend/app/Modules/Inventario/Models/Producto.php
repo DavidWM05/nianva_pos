@@ -20,12 +20,14 @@ use Illuminate\Support\Facades\Storage;
  * @property bool $exento_iva
  * @property int $tenant_id
  * @property bool $maneja_lotes
+ * @property 'inventariable'|'servicio' $tipo
  * @property int|null $dias_aviso_caducidad
  * @property string|null $imagen_url
  * @property string|null $imagen_archivo
  */
 #[Fillable([
     'tenant_id', 'categoria_id', 'departamento_id', 'nombre', 'descripcion',
+    'tipo',
     'tasa_iva', 'exento_iva', 'precio_compra', 'precio_venta', 'imagen_url', 'no_resurtible', 'sin_descuento', 'activo', 'maneja_lotes', 'dias_aviso_caducidad',
 ])]
 class Producto extends Model

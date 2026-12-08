@@ -220,13 +220,14 @@ class CotizacionService
      *
      * @param  array{usuario_id:int, metodo_pago_id:int}  $dataVenta
      * @param  array<int, InventarioStock>  $stocks
+     * @param  array<int, string>  $costosServicios
      *
      * @throws CotizacionVencidaException
      * @throws CotizacionYaConvertidaException
      * @throws SinClienteException
      * @throws StockInsuficienteException
      */
-    public function convertirConBloqueos(Cotizacion $cotizacion, array $dataVenta, ?CajaSesion $caja, array $stocks, ?string $folioVenta = null, ?LotesBloqueados $lotes = null): Venta
+    public function convertirConBloqueos(Cotizacion $cotizacion, array $dataVenta, ?CajaSesion $caja, array $stocks, ?string $folioVenta = null, ?LotesBloqueados $lotes = null, array $costosServicios = []): Venta
     {
         $this->exigirTransaccion();
 
@@ -278,6 +279,7 @@ class CotizacionService
             $stocks,
             folio: $folioVenta,
             lotes: $lotes,
+            costosServicios: $costosServicios,
         );
 
         $cotizacion->update([

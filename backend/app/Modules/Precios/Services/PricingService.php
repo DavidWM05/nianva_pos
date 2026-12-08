@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Precios\Services;
 
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use App\Modules\Inventario\Exceptions\ProductoEsServicioException;
 use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
@@ -78,6 +79,10 @@ final class PricingService
             $cantidadBase = $linea->cantidad;
             $presentacion = null;
             if ($linea->presentacionId !== null) {
+                if ($producto->tipo === 'servicio') {
+                    throw new ProductoEsServicioException($variante->id);
+                }
+
                 $presentacion = Presentacion::query()->withoutGlobalScope(TenantScope::class)->where('tenant_id', $contexto->tenantId)->where('variante_id', $linea->varianteId)->whereKey($linea->presentacionId)->first();
                 if ($presentacion === null) {
                     throw new InvalidArgumentException('La presentación no pertenece a la variante o al tenant.');

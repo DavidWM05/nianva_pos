@@ -13684,6 +13684,13 @@
                                         "type": "string",
                                         "maxLength": 200
                                     },
+                                    "tipo": {
+                                        "type": "string",
+                                        "enum": [
+                                            "inventariable",
+                                            "servicio"
+                                        ]
+                                    },
                                     "descripcion": {
                                         "type": [
                                             "string",
@@ -13906,6 +13913,13 @@
                                     "nombre": {
                                         "type": "string",
                                         "maxLength": 200
+                                    },
+                                    "tipo": {
+                                        "type": "string",
+                                        "enum": [
+                                            "inventariable",
+                                            "servicio"
+                                        ]
                                     },
                                     "descripcion": {
                                         "type": [
@@ -19968,8 +19982,7 @@
                     "producto_nombre",
                     "presentacion_id",
                     "presentacion_nombre",
-                    "factor",
-                    "stock_actual"
+                    "factor"
                 ],
                 "title": "CodigoVentaResource"
             },
@@ -25892,6 +25905,13 @@
                     "nombre": {
                         "type": "string"
                     },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "inventariable",
+                            "servicio"
+                        ]
+                    },
                     "descripcion": {
                         "type": [
                             "string",
@@ -25991,6 +26011,7 @@
                 "required": [
                     "id",
                     "nombre",
+                    "tipo",
                     "descripcion",
                     "precio_compra",
                     "precio_venta",

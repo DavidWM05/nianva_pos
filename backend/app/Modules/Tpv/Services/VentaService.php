@@ -65,12 +65,13 @@ class VentaService
      * @param  array<int, InventarioStock>  $stocks
      * @param  list<array<string, mixed>>|null  $fotosCopiadas  DAT-03: lineas con su foto ya fijada (liquidar un apartado); no se recotizan.
      * @param  float  $montoCredito  TPV-A4a: parte del total que queda en cuenta por cobrar; 0 en una venta de contado.
+     * @param  array<int, string>  $costosServicios
      *
      * @throws CajaSesionNoAbiertaException si la sucursal no tiene una caja abierta.
      * @throws StockInsuficienteException si alguna linea no tiene stock suficiente.
      * @throws PagoNoCuadraException si la suma de pagos no coincide con el monto a cobrar.
      */
-    public function registrarVentaConBloqueos(array $datosVenta, array $items, array $pagos, ?CajaSesion $cajaSesion, array $stocks, ?array $fotosCopiadas = null, ?string $folio = null, float $montoCredito = 0.0, ?LotesBloqueados $lotes = null): Venta
+    public function registrarVentaConBloqueos(array $datosVenta, array $items, array $pagos, ?CajaSesion $cajaSesion, array $stocks, ?array $fotosCopiadas = null, ?string $folio = null, float $montoCredito = 0.0, ?LotesBloqueados $lotes = null, array $costosServicios = []): Venta
     {
         $this->exigirTransaccion();
         if ($items === []) {
@@ -137,7 +138,12 @@ class VentaService
         ]);
 
         foreach ($lineas as $linea) {
-            $this->crearLinea($venta, $linea, $stocks[$linea['variante_id']]);
+            $variante = $linea['variante_id'];
+            $this->crearLinea($venta, $linea, $costosServicios[$variante] ?? (string) $stocks[$variante]->getAttribute('costo_promedio'));
+
+            if (isset($costosServicios[$variante])) {
+                continue;
+            }
 
             // StockInsuficienteException aqui revierte TODA la venta (esta
             // linea, las anteriores, sus movimientos de kardex ya escritos):
@@ -192,8 +198,9 @@ class VentaService
      *
      * @param  array<int, InventarioStock>  $stocks
      * @param  array<int, list<array{lote_id: ?int, cantidad: int|float}>>  $salidas
+     * @param  array<int, int>|null  $variantesReintegrables
      */
-    public function anularVentaConStocks(Venta $venta, string $motivo, Usuario $usuario, array $stocks, ?CajaSesion $cajaDestino = null, ?LotesBloqueados $lotes = null, array $salidas = []): Venta
+    public function anularVentaConStocks(Venta $venta, string $motivo, Usuario $usuario, array $stocks, ?CajaSesion $cajaDestino = null, ?LotesBloqueados $lotes = null, array $salidas = [], ?array $variantesReintegrables = null): Venta
     {
         $this->exigirTransaccion();
         if ($venta->estado === 'anulada') {
@@ -206,6 +213,10 @@ class VentaService
         }
 
         foreach ($venta->detalles as $detalle) {
+            if ($variantesReintegrables !== null && ! in_array($detalle->getAttribute('variante_id'), $variantesReintegrables, true)) {
+                continue;
+            }
+
             $this->inventarioService->reintegrarSalidaConStock(
                 $stocks[$detalle->variante_id],
                 Cantidad::multiplicar($detalle->cantidad, $detalle->getAttribute('factor')),
@@ -356,7 +367,7 @@ class VentaService
      *
      * @param  array<string, mixed>  $linea
      */
-    private function crearLinea(Venta $venta, array $linea, InventarioStock $stock): VentaDetalle
+    private function crearLinea(Venta $venta, array $linea, string $costo): VentaDetalle
     {
         $detalle = VentaDetalle::create([
             'venta_id' => $venta->id,
@@ -371,7 +382,7 @@ class VentaService
             'mayoreo_desde' => $linea['mayoreo_desde'] ?? null,
             'regla_precio_id' => $linea['regla_precio_id'],
             'regla_nombre' => $linea['regla_nombre'],
-            'costo_unitario' => $stock->getAttribute('costo_promedio'),
+            'costo_unitario' => $costo,
             'tasa_impuesto' => $linea['tasa_impuesto'],
             'exento' => $linea['exento'],
             'impuesto' => $linea['impuesto'],

@@ -20,6 +20,7 @@ class ProductoResource extends JsonResource
         return [
             'id' => $this->id,
             'nombre' => $this->nombre,
+            'tipo' => $this->tipo,
             'descripcion' => $this->descripcion,
             'categoria' => $this->whenLoaded(
                 'categoria',
@@ -45,7 +46,7 @@ class ProductoResource extends JsonResource
             // para no disparar MissingAttributeException cuando la consulta
             // no selecciono stock_total.
             'stock_total' => $this->when(
-                array_key_exists('stock_total', $this->resource->getAttributes()),
+                $this->tipo !== 'servicio' && array_key_exists('stock_total', $this->resource->getAttributes()),
                 fn () => DecimalApi::cantidad($this->stock_total),
             ),
             'variantes' => ProductoVarianteResource::collection($this->whenLoaded('variantes')),
