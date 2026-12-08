@@ -8582,6 +8582,228 @@
                 }
             }
         },
+        "/productos/plantilla": {
+            "get": {
+                "operationId": "importacionCatalogo.plantilla",
+                "tags": [
+                    "ImportacionCatalogo"
+                ],
+                "parameters": [
+                    {
+                        "name": "formato",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "csv",
+                                "xlsx"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Plantilla del cat\u00e1logo",
+                        "content": {
+                            "text/html": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/productos/importacion": {
+            "post": {
+                "operationId": "importacionCatalogo.store",
+                "tags": [
+                    "ImportacionCatalogo"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubirImportacionCatalogoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ImportacionCatalogoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ImportacionCatalogoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/productos/importacion/{importacion}/aplicar": {
+            "post": {
+                "operationId": "importacionCatalogo.aplicar",
+                "tags": [
+                    "ImportacionCatalogo"
+                ],
+                "parameters": [
+                    {
+                        "name": "importacion",
+                        "in": "path",
+                        "required": true,
+                        "description": "The importacion ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ImportacionCatalogoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ImportacionCatalogoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/productos/exportacion": {
+            "get": {
+                "operationId": "importacionCatalogo.exportacion",
+                "tags": [
+                    "ImportacionCatalogo"
+                ],
+                "parameters": [
+                    {
+                        "name": "formato",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "csv",
+                                "xlsx"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cat\u00e1logo y existencias de la sucursal",
+                        "content": {
+                            "text/html": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            },
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/apartados/{apartado}/abonos/{abono}/impreso": {
             "get": {
                 "operationId": "apartados.impresoAbono",
@@ -23836,6 +24058,129 @@
                 ],
                 "title": "HerramientaTpv"
             },
+            "ImportacionCatalogoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "estado": {
+                        "type": "string"
+                    },
+                    "vence_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "resumen": {
+                        "type": "object",
+                        "properties": {
+                            "crear": {
+                                "type": "integer"
+                            },
+                            "actualizar": {
+                                "type": "integer"
+                            },
+                            "omitir": {
+                                "type": "integer"
+                            },
+                            "variantes": {
+                                "type": "object",
+                                "properties": {
+                                    "crear": {
+                                        "type": "integer"
+                                    },
+                                    "actualizar": {
+                                        "type": "integer"
+                                    },
+                                    "omitir": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "crear",
+                                    "actualizar",
+                                    "omitir"
+                                ]
+                            },
+                            "categorias": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "departamentos": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "avisos": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "fila": {
+                                            "type": "integer"
+                                        },
+                                        "columna": {
+                                            "type": "string"
+                                        },
+                                        "mensaje": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "fila",
+                                        "columna",
+                                        "mensaje"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "crear",
+                            "actualizar",
+                            "omitir",
+                            "variantes",
+                            "categorias",
+                            "departamentos",
+                            "avisos"
+                        ]
+                    },
+                    "errores": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "fila": {
+                                    "type": "integer"
+                                },
+                                "columna": {
+                                    "type": "string"
+                                },
+                                "mensaje": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "fila",
+                                "columna",
+                                "mensaje"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "estado",
+                    "vence_en",
+                    "resumen",
+                    "errores"
+                ],
+                "title": "ImportacionCatalogoResource"
+            },
             "ImpresoAbonoResource": {
                 "type": "object",
                 "properties": {
@@ -27239,6 +27584,28 @@
                     "perfil_giro"
                 ],
                 "title": "SesionResource"
+            },
+            "SubirImportacionCatalogoRequest": {
+                "type": "object",
+                "properties": {
+                    "archivo": {
+                        "type": "string",
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "description": "Maximum file size: 10240 kilobytes."
+                    },
+                    "modo": {
+                        "type": "string",
+                        "enum": [
+                            "crear",
+                            "actualizar"
+                        ]
+                    }
+                },
+                "required": [
+                    "archivo"
+                ],
+                "title": "SubirImportacionCatalogoRequest"
             },
             "Sucursal": {
                 "type": "object",

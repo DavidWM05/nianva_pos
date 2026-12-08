@@ -27,6 +27,28 @@ final readonly class ProductoDto
         public ?string $tipo = null,
     ) {}
 
+    /** @param array<string,mixed> $v */
+    public static function desdeDatos(array $v): self
+    {
+        return new self(
+            nombre: (string) $v['nombre'],
+            descripcion: isset($v['descripcion']) ? (string) $v['descripcion'] : null,
+            categoriaId: isset($v['categoria_id']) ? (int) $v['categoria_id'] : null,
+            departamentoId: isset($v['departamento_id']) ? (int) $v['departamento_id'] : null,
+            precioCompra: isset($v['precio_compra']) ? (float) $v['precio_compra'] : null,
+            precioVenta: isset($v['precio_venta']) ? (float) $v['precio_venta'] : null,
+            imagenUrl: isset($v['imagen_url']) ? (string) $v['imagen_url'] : null,
+            noResurtible: isset($v['no_resurtible']) ? (bool) $v['no_resurtible'] : null,
+            sinDescuento: isset($v['sin_descuento']) ? (bool) $v['sin_descuento'] : null,
+            presentes: array_keys($v),
+            tasaIva: isset($v['tasa_iva']) ? (string) $v['tasa_iva'] : null,
+            exentoIva: isset($v['exento_iva']) ? (bool) $v['exento_iva'] : null,
+            manejaLotes: isset($v['maneja_lotes']) ? (bool) $v['maneja_lotes'] : null,
+            diasAvisoCaducidad: isset($v['dias_aviso_caducidad']) ? (int) $v['dias_aviso_caducidad'] : null,
+            tipo: $v['tipo'] ?? null,
+        );
+    }
+
     /**
      * @return list<string>
      */
