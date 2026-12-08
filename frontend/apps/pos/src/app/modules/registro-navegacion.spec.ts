@@ -51,6 +51,7 @@ const SIN_ENTRADA: Record<string, string> = {
   'gift-cards/emitir': 'alta de gift card; se llega desde el listado (no sigue /nuevo, pendiente de la migracion)',
   'cotizaciones/crear': 'alta de cotizacion; se llega desde el listado (no sigue /nuevo, pendiente de la migracion)',
   'demo/vista-registro': 'demo de RecordTabsComponent para desarrollo, fuera del menu',
+  'inventario/importar': 'importación del catálogo (D3); se llega desde el botón Importar del listado de productos',
 };
 
 describe('registro de navegacion (UI-08)', () => {

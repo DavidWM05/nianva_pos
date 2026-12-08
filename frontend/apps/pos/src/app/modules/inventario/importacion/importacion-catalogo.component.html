@@ -1,0 +1,61 @@
+<h1>Importar catálogo</h1>
+<ui-section titulo="Descargar plantilla">
+  <label for="formato-plantilla">Formato de plantilla</label>
+  <select id="formato-plantilla" [ngModel]="formato()" (ngModelChange)="formato.set($event)">
+    <option value="csv">CSV</option>
+    <option value="xlsx">XLSX</option>
+  </select>
+  <ui-btn-enviar etiqueta="Descargar plantilla" [enviando]="descargando()" [permiteSoloLectura]="true"
+    (click)="descargar()" />
+</ui-section>
+
+<ui-section titulo="Subir archivo">
+  @if (puedeActualizar()) {
+    <label for="modo-importacion">Modo de importación</label>
+    <select id="modo-importacion" [ngModel]="modo()" (ngModelChange)="cambiarModo($event)"
+      [disabled]="ocupado()">
+      <option value="crear">Solo crear</option>
+      <option value="actualizar">Crear y actualizar</option>
+    </select>
+  }
+  <label for="archivo-importacion">Archivo de catálogo</label>
+  <input id="archivo-importacion" type="file" accept=".csv,.xlsx" [disabled]="ocupado()"
+    (change)="elegirArchivo($event)" />
+  <ui-btn-enviar etiqueta="Validar archivo" [enviando]="validando()" [deshabilitado]="!archivo() || aplicando()"
+    (click)="validar()" />
+</ui-section>
+
+<ui-section titulo="Vista previa">
+  @if (validando()) {
+    <ui-page estado="cargando" forma="listado" />
+  } @else if (vista(); as resultado) {
+    <dl uiDatos>
+      <dt>Productos por crear</dt><dd>{{ resultado.resumen.crear }}</dd>
+      <dt>Productos por actualizar</dt><dd>{{ resultado.resumen.actualizar }}</dd>
+      <dt>Productos por omitir</dt><dd>{{ resultado.resumen.omitir }}</dd>
+      @if (resultado.resumen.categorias.length) {
+        <dt>Categorías por crear</dt><dd>{{ resultado.resumen.categorias.join(', ') }}</dd>
+      }
+      @if (resultado.resumen.departamentos.length) {
+        <dt>Departamentos por crear</dt><dd>{{ resultado.resumen.departamentos.join(', ') }}</dd>
+      }
+    </dl>
+    @if (resultado.errores.length) {
+      <ui-alert tono="peligro">Corrige los errores y vuelve a subir el archivo.</ui-alert>
+      <ui-tabla [columnas]="columnas" [filas]="resultado.errores" [meta]="meta(resultado.errores.length)" />
+    }
+    @if (resultado.resumen.avisos.length) {
+      <ui-tabla [columnas]="columnas" [filas]="resultado.resumen.avisos" [meta]="meta(resultado.resumen.avisos.length)" />
+    }
+  } @else {
+    <p>Selecciona y valida un archivo para ver los cambios.</p>
+  }
+</ui-section>
+
+<ui-section titulo="Aplicar">
+  @if (aplicada()) {
+    <ui-alert tono="exito">Importación aplicada.</ui-alert>
+    <a matButton routerLink="/inventario/productos">Ver productos</a>
+  }
+  <ui-btn-enviar etiqueta="Aplicar" [deshabilitado]="!puedeAplicar()" [enviando]="aplicando()" (click)="aplicar()" />
+</ui-section>
