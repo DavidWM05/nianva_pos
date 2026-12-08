@@ -6,8 +6,8 @@ ENV PNPM_CONFIG_STORE_DIR=/pnpm-store
 # PHP 8.3 y extensiones de los jobs Backend y Concurrencia.
 FROM composer:2.9.5 AS composer-bin
 FROM php:8.3.30-cli-bookworm AS php-ci
-RUN apt-get update && apt-get install -y --no-install-recommends git unzip libicu-dev libonig-dev \
-    && docker-php-ext-install bcmath intl mbstring pdo_mysql \
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip libicu-dev libonig-dev libzip-dev \
+    && docker-php-ext-install bcmath intl mbstring pdo_mysql zip \
     && rm -rf /var/lib/apt/lists/*
 # El PHP CLI de CI permite consumir la memoria disponible para PHPUnit.
 RUN printf '%s\n' 'memory_limit=-1' > "$PHP_INI_DIR/conf.d/ci-cli.ini"
@@ -24,6 +24,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends git \
 # Solo el E2E de POS local añade PHP al entorno navegador.
 FROM playwright-ci AS playwright-php-ci
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    php8.3-cli php8.3-sqlite3 php8.3-bcmath php8.3-intl php8.3-mbstring php8.3-xml unzip \
+    php8.3-cli php8.3-sqlite3 php8.3-bcmath php8.3-intl php8.3-mbstring php8.3-xml php8.3-zip unzip \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=composer-bin /usr/bin/composer /usr/local/bin/composer

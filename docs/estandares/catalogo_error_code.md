@@ -62,6 +62,9 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `gift_card_ya_cancelada` | 422 | `App\Modules\GiftCards\Exceptions\GiftCardYaCanceladaException` | GiftCards | — |
 | `idempotencia_clave_invalida` | 422 | `App\Modules\Nucleo\Exceptions\ClaveIdempotenciaInvalidaException` | Nucleo | — |
 | `idempotencia_conflicto` | 409 | `App\Modules\Nucleo\Exceptions\ConflictoIdempotenciaException` | Nucleo | — |
+| `importacion_con_errores` | 422 | `App\Modules\Inventario\Exceptions\ImportacionConErroresException` | Inventario | — |
+| `importacion_excede_limite` | 422 | `App\Modules\Inventario\Exceptions\ImportacionExcedeLimiteException` | Inventario | limite |
+| `importacion_vencida` | 422 | `App\Modules\Inventario\Exceptions\ImportacionVencidaException` | Inventario | — |
 | `insumo_inactivo` | 422 | `App\Modules\Produccion\Exceptions\InsumoInactivoException` | Produccion | — |
 | `libro_inmutable` | 409 | `App\Modules\Nucleo\Exceptions\LibroInmutableException` | Nucleo | libro, operacion |
 | `licencia_activacion_fallida` | 422 | `App\Modules\Nucleo\Exceptions\LicenciaActivacionHttpException` | Nucleo | motivo |

@@ -33,6 +33,7 @@ class UlidEnTransaccionalesTest extends TestCase
      * @var list<string>
      */
     private const CON_ULID = [
+        'importaciones_catalogo', // D2: la aplicación de la importación identifica el documento por ULID.
         // El listado publica el identificador del lote para seleccionarlo en la salida manual.
         'inventario_lotes',
         // Documento de conteo consultado por ruta y líneas identificadas en el recurso.

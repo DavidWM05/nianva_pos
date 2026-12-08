@@ -45,6 +45,12 @@ class InventarioService
 
     private const MOTIVOS_VALIDOS = ['venta', 'compra', 'devolucion', 'merma', 'ajuste', 'apartado', 'conteo', 'traspaso'];
 
+    public function definirStockMinimo(InventarioStock $stock, int|float $minimo): void
+    {
+        $this->exigirTransaccion();
+        $stock->update(['stock_minimo' => $minimo]);
+    }
+
     public function registrarMovimientoConStock(
         InventarioStock $stock,
         string $tipo,

@@ -26,6 +26,7 @@ use App\Modules\Inventario\Http\Controllers\CompraController;
 use App\Modules\Inventario\Http\Controllers\ConteoInventarioController;
 use App\Modules\Inventario\Http\Controllers\DepartamentoController;
 use App\Modules\Inventario\Http\Controllers\ImagenProductoController;
+use App\Modules\Inventario\Http\Controllers\ImportacionCatalogoController;
 use App\Modules\Inventario\Http\Controllers\InventarioLoteController;
 use App\Modules\Inventario\Http\Controllers\KardexController;
 use App\Modules\Inventario\Http\Controllers\MovimientoInventarioController;
@@ -240,6 +241,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/productos', [ProductoController::class, 'index'])->middleware('permiso:inventario.ver')->middleware('feature:catalogo');
         Route::post('/productos', [ProductoController::class, 'store'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo');
+        Route::get('/productos/plantilla', [ImportacionCatalogoController::class, 'plantilla'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo');
+        Route::post('/productos/importacion', [ImportacionCatalogoController::class, 'store'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo');
+        Route::post('/productos/importacion/{importacion}/aplicar', [ImportacionCatalogoController::class, 'aplicar'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo')->middleware(Idempotencia::class);
+        Route::get('/productos/exportacion', [ImportacionCatalogoController::class, 'exportacion'])->middleware('permiso:inventario.editar')->middleware('feature:catalogo');
         Route::get('/productos/{producto}', [ProductoController::class, 'show'])->middleware('permiso:inventario.ver')->middleware('feature:catalogo');
         Route::put('/productos/{producto}', [ProductoController::class, 'update'])->middleware('permiso:inventario.editar')->middleware('feature:catalogo');
         Route::post('/productos/{producto}/imagen', [ImagenProductoController::class, 'store'])->middleware('permiso:inventario.editar')->middleware('feature:catalogo');

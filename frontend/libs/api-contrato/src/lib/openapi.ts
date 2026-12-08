@@ -1376,6 +1376,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/productos/plantilla": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["importacionCatalogo.plantilla"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/productos/importacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importacionCatalogo.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/productos/importacion/{importacion}/aplicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["importacionCatalogo.aplicar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/productos/exportacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["importacionCatalogo.exportacion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/apartados/{apartado}/abonos/{abono}/impreso": {
         parameters: {
             query?: never;
@@ -4285,6 +4349,34 @@ export interface components {
          * @enum {string}
          */
         HerramientaTpv: "consulta_precio" | "descuentos" | "devoluciones" | "historial" | "caja" | "bloqueo";
+        /** ImportacionCatalogoResource */
+        ImportacionCatalogoResource: {
+            id: string;
+            estado: string;
+            vence_en: string | null;
+            resumen: {
+                crear: number;
+                actualizar: number;
+                omitir: number;
+                variantes: {
+                    crear: number;
+                    actualizar: number;
+                    omitir: number;
+                };
+                categorias: string[];
+                departamentos: string[];
+                avisos: {
+                    fila: number;
+                    columna: string;
+                    mensaje: string;
+                }[];
+            };
+            errores: {
+                fila: number;
+                columna: string;
+                mensaje: string;
+            }[];
+        };
         /** ImpresoAbonoResource */
         ImpresoAbonoResource: {
             encabezado: {
@@ -5088,6 +5180,16 @@ export interface components {
                 nombre: string;
             } | null;
         };
+        /** SubirImportacionCatalogoRequest */
+        SubirImportacionCatalogoRequest: {
+            /**
+             * Format: binary
+             * @description Maximum file size: 10240 kilobytes.
+             */
+            archivo: string;
+            /** @enum {string} */
+            modo?: "crear" | "actualizar";
+        };
         /** Sucursal */
         Sucursal: {
             id: number;
@@ -5475,6 +5577,7 @@ export type GuardarSucursalRequest = components['schemas']['GuardarSucursalReque
 export type GuardarTerminalRequest = components['schemas']['GuardarTerminalRequest'];
 export type GuardarUnidadMedidaRequest = components['schemas']['GuardarUnidadMedidaRequest'];
 export type HerramientaTpv = components['schemas']['HerramientaTpv'];
+export type ImportacionCatalogoResource = components['schemas']['ImportacionCatalogoResource'];
 export type ImpresoAbonoResource = components['schemas']['ImpresoAbonoResource'];
 export type ImpresoCorteResource = components['schemas']['ImpresoCorteResource'];
 export type ImpresoTraspasoResource = components['schemas']['ImpresoTraspasoResource'];
@@ -5528,6 +5631,7 @@ export type RevisionConteoResource = components['schemas']['RevisionConteoResour
 export type RolResource = components['schemas']['RolResource'];
 export type SerieInicioResource = components['schemas']['SerieInicioResource'];
 export type SesionResource = components['schemas']['SesionResource'];
+export type SubirImportacionCatalogoRequest = components['schemas']['SubirImportacionCatalogoRequest'];
 export type Sucursal = components['schemas']['Sucursal'];
 export type SucursalResource = components['schemas']['SucursalResource'];
 export type SucursalTraspasoResource = components['schemas']['SucursalTraspasoResource'];
@@ -9371,6 +9475,118 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "importacionCatalogo.plantilla": {
+        parameters: {
+            query?: {
+                formato?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Plantilla del catálogo */
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "importacionCatalogo.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["SubirImportacionCatalogoRequest"];
+            };
+        };
+        responses: {
+            /** @description `ImportacionCatalogoResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportacionCatalogoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "importacionCatalogo.aplicar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The importacion ulid */
+                importacion: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ImportacionCatalogoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportacionCatalogoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "importacionCatalogo.exportacion": {
+        parameters: {
+            query?: {
+                formato?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Catálogo y existencias de la sucursal */
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "apartados.impresoAbono": {

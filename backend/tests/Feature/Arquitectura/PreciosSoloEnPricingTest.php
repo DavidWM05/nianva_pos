@@ -11,6 +11,12 @@ class PreciosSoloEnPricingTest extends TestCase
 {
     /** @var array<string, string> Catálogo: declarar, editar o mostrar un precio no es cobrarlo. */
     private const CATALOGO = [
+        'Aplicacion/Inventario/AnalizarImportacionCatalogo.php' => 'Valida y compara precios de catálogo de las filas importadas.',
+        'Aplicacion/Inventario/AplicarImportacion.php' => 'Guarda precios de catálogo importados para productos y variantes.',
+        'Aplicacion/Inventario/ColumnasCatalogo.php' => 'Declara la columna del precio de catálogo en la plantilla.',
+        'Aplicacion/Inventario/ExportarCatalogo.php' => 'Publica los precios de catálogo al exportar, sin cotizarlos.',
+        'Modules/Inventario/Support/CamposProducto.php' => 'Comparte la validación del precio de catálogo del producto.',
+        'Modules/Inventario/Support/CamposProductoVariante.php' => 'Comparte la validación del precio de catálogo propio de la variante.',
         'Modules/Inventario/Models/Presentacion.php' => 'Precio opcional del catálogo de presentaciones, sin calcular cobros.',
         'Modules/Inventario/Database/Factories/PresentacionFactory.php' => 'Precio opcional del catálogo de presentaciones, sin calcular cobros.',
         'Modules/Inventario/Database/Migrations/2026_07_21_000010_create_presentaciones_table.php' => 'Precio opcional del catálogo de presentaciones, sin calcular cobros.',

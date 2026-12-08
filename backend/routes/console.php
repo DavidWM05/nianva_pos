@@ -1,5 +1,6 @@
 <?php
 
+use App\Aplicacion\Inventario\DepurarImportaciones;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -21,3 +22,9 @@ Schedule::call(static fn (): int => DB::table('solicitudes_idempotentes')->where
     ->name('idempotencia:depurar')
     ->hourly()
     ->withoutOverlapping();
+
+Artisan::command('inventario:depurar-importaciones', function (DepurarImportaciones $depurar): void {
+    $this->info('Importaciones depuradas: '.$depurar->ejecutar());
+})->purpose('Retira archivos y registros de las importaciones de catálogo vencidas.');
+
+Schedule::command('inventario:depurar-importaciones')->hourly()->withoutOverlapping();

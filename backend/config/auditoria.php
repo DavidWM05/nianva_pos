@@ -24,6 +24,7 @@ use App\Modules\Inventario\Models\AtributoValor;
 use App\Modules\Inventario\Models\Compra;
 use App\Modules\Inventario\Models\ConteoInventario;
 use App\Modules\Inventario\Models\ConteoInventarioLinea;
+use App\Modules\Inventario\Models\ImportacionCatalogo;
 use App\Modules\Inventario\Models\InventarioLote;
 use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\Producto;
@@ -176,6 +177,7 @@ return [
         Sucursal::class,
         Producto::class,
         InventarioLote::class,
+        ImportacionCatalogo::class,
         ConteoInventario::class,
         ConteoInventarioLinea::class,
         Traspaso::class,
