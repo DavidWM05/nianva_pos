@@ -36,6 +36,8 @@ export interface CajaResumen {
   /** D25: null con el cierre ciego y sin caja.ver_esperado (oculto, no cero). */
   total_ventas: string | null;
   total_gastos: string;
+  total_retiros?: string | null;
+  total_depositos?: string | null;
 }
 
 export interface CajaPermisos {
@@ -61,6 +63,8 @@ export interface CajaActual {
  */
 export interface CajaDesglose {
   total_gastos: string;
+  total_retiros?: string | null;
+  total_depositos?: string | null;
   total_abonos_cxc: string;
   total_recargas_gc: string;
   total_pagos_cxp: string;

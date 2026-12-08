@@ -58,6 +58,10 @@ export const appRoutes: Routes = [
     loadComponent: () => import('./paginas/etiquetas.page').then((m) => m.EtiquetasPage),
   },
   {
+    path: 'print/efectivo',
+    loadComponent: () => import('./paginas/efectivo.page').then((m) => m.EfectivoPage),
+  },
+  {
     path: 'print/remision',
     loadComponent: () => import('./paginas/remision.page').then((m) => m.RemisionPage),
   },

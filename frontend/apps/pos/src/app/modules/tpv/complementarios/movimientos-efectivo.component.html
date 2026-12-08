@@ -1,0 +1,56 @@
+<section aria-label="Retiros y depósitos">
+  <h3>Retiros y depósitos</h3>
+  <button matButton="outlined" type="button" (click)="abrir('retiro')">Retiro</button>
+  <button matButton="outlined" type="button" (click)="abrir('deposito')">Depósito</button>
+
+  @if (mostrarLista()) {
+    @if (cargando()) {
+      <ui-skeleton forma="texto" [lineas]="3" etiqueta="Cargando movimientos" />
+    } @else if (errorLista()) {
+      <p role="alert">No se pudieron cargar los movimientos.</p>
+      <button matButton type="button" (click)="cargar()">Reintentar</button>
+    } @else {
+      <ul>
+        @for (movimiento of movimientos(); track movimiento.id) {
+          <li>
+            {{ movimiento.folio }} · {{ movimiento.tipo === 'retiro' ? 'Retiro' : 'Depósito' }}
+            · {{ movimiento.monto | dinero }} · {{ movimiento.motivo }}
+            @if (movimiento.estado === 'anulado') { · Anulado }
+            <button matButton type="button" (click)="imprimir(movimiento.id)">Imprimir {{ movimiento.folio }}</button>
+            @if (puedeAnular() && movimiento.estado === 'activo') {
+              <button matButton type="button" (click)="abrirAnulacion(movimiento)">Anular {{ movimiento.folio }}</button>
+            }
+          </li>
+        } @empty {
+          <li>Sin retiros ni depósitos registrados.</li>
+        }
+      </ul>
+    }
+  }
+</section>
+
+<ui-modal [titulo]="seleccion() ? 'Anular movimiento' : tipo() === 'retiro' ? 'Retiro de efectivo' : 'Depósito de efectivo'"
+  [visible]="tipo() !== null || seleccion() !== null" (visibleChange)="!$event && cerrar()">
+  @if (tipo() || seleccion()) {
+    <form (ngSubmit)="seleccion() ? anular() : guardar()">
+      @if (tipo()) {
+        <label for="efectivo-monto">Monto</label>
+        <input id="efectivo-monto" name="monto" type="number" [min]="limite.monto.minimum" [max]="limite.monto.maximum"
+          step="0.01" required [(ngModel)]="monto" />
+      }
+      <label for="efectivo-motivo">Motivo</label>
+      <textarea id="efectivo-motivo" name="motivo" required [maxlength]="limite.motivo.maxLength" [(ngModel)]="motivo"></textarea>
+      @if (error()) { <p role="alert">{{ error() }}</p> }
+      <button matButton type="button" [disabled]="enviando()" (click)="cerrar()">Cancelar</button>
+      <ui-btn-enviar [etiqueta]="seleccion() ? 'Confirmar anulación' : 'Guardar'"
+        [enviando]="enviando()" [deshabilitado]="!motivo().trim() || (tipo() !== null && !montoValido())" />
+    </form>
+  }
+</ui-modal>
+
+<ui-modal titulo="Movimiento registrado" [visible]="registrado() !== null" (visibleChange)="!$event && registrado.set(null)">
+  @if (registrado(); as id) {
+    <button matButton type="button" (click)="registrado.set(null)">Listo</button>
+    <button matButton="outlined" type="button" (click)="imprimir(id)">Imprimir comprobante</button>
+  }
+</ui-modal>

@@ -43,6 +43,8 @@
         @if (cerrada.diferencia !== undefined && desgloseCierre(); as desglose) {
           <h4>Desglose del total teórico</h4>
           <dl uiDatos>
+            @if (desglose.total_retiros; as retiros) { <dt>Retiros</dt><dd>-{{ retiros | dinero }}</dd> }
+            @if (desglose.total_depositos; as depositos) { <dt>Depósitos</dt><dd>+{{ depositos | dinero }}</dd> }
             <dt>Gastos</dt>
             <dd>-{{ desglose.total_gastos | dinero }}</dd>
             <dt>Abonos de cuentas por cobrar</dt>
@@ -78,6 +80,8 @@
             <dt>Total acumulado</dt>
             <dd>{{ totalVentas | dinero }}</dd>
           }
+          @if (estadoActual.resumen?.total_retiros; as retiros) { <dt>Retiros</dt><dd>{{ retiros | dinero }}</dd> }
+          @if (estadoActual.resumen?.total_depositos; as depositos) { <dt>Depósitos</dt><dd>{{ depositos | dinero }}</dd> }
           <dt>Gastos</dt>
           <dd>{{ estadoActual.resumen?.total_gastos ?? 0 | dinero }}</dd>
         </dl>
@@ -112,6 +116,9 @@
       </div>
 
       <div class="caja__panel">
+        @defer (on idle) {
+          <nucleo-movimientos-efectivo [caja]="sesion.id" (cambio)="actualizarResumen()" />
+        }
         <h3>Gastos de esta sesión</h3>
 
         @if (estadoActual.permisos.gastos_ver) {

@@ -14,6 +14,7 @@ export const CATALOGO_NAVEGACION = [
   { clave: 'catalogo-report', ruta: 'report', nombre: 'Reportes', icono: 'pi pi-chart-line' },
   { clave: 'catalogo-print', ruta: 'print', nombre: 'Impresos', icono: 'pi pi-print' },
   { clave: 'catalogo-etiquetas', ruta: 'print/etiquetas', nombre: 'Etiquetas', icono: 'pi pi-barcode' },
+  { clave: 'catalogo-efectivo', ruta: 'print/efectivo', nombre: 'Comprobante de efectivo', icono: 'pi pi-receipt' },
   { clave: 'catalogo-remision', ruta: 'print/remision', nombre: 'Impreso con firmas', icono: 'pi pi-file-edit' },
   { clave: 'catalogo-espacio-venta', ruta: 'espacio-venta', nombre: 'Espacio de venta', icono: 'pi pi-shopping-cart' },
 ];

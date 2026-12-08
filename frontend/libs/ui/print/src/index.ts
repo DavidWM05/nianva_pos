@@ -7,3 +7,4 @@ export * from './lib/puerto-cajon';
 export * from './lib/etiquetas/etiquetas';
 export * from './lib/etiquetas/etiquetas.component';
 export * from './lib/etiquetas/codigo-barras.component';
+export * from './lib/impreso-efectivo';

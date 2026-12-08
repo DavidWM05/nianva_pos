@@ -132,11 +132,14 @@ export function crearSupervisor(base: string, correo: string, nombre: string, pi
   conPinDeCaja(correo, pin);
 }
 
-/** Prepara una sucursal aislada con existencias del escenario de abarrotes. */
-export function prepararSucursalMulticaja(correo: string, terminales: readonly string[]): void {
+/**
+ * Prepara una sucursal aislada con existencias del escenario de abarrotes. Tren I: el nombre es
+ * único por tenant (índice de sucursales), así que cada spec pasa el suyo para no chocar con otros.
+ */
+export function prepararSucursalMulticaja(correo: string, terminales: readonly string[], nombreSucursal = 'Sucursal Multicaja'): void {
   enBackend(String.raw`
     $base = Usuario::sinTenant()->where('correo', 'vendedor@abarrotes.test')->firstOrFail();
-    $sucursal = App\Modules\Nucleo\Models\Sucursal::factory()->create(['tenant_id' => $base->tenant_id, 'nombre' => 'Sucursal Multicaja']);
+    $sucursal = App\Modules\Nucleo\Models\Sucursal::factory()->create(['tenant_id' => $base->tenant_id, 'nombre' => ${JSON.stringify(nombreSucursal)}]);
     $operador = Usuario::factory()->create([
         'tenant_id' => $base->tenant_id, 'sucursal_id' => $sucursal->id,
         'correo' => ${JSON.stringify(correo)}, 'password' => ${JSON.stringify(PASSWORD)},

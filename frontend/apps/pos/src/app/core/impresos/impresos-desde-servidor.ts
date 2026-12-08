@@ -79,6 +79,8 @@ export function impresoDeCorte(corte: ImpresoCorteResource): Impreso {
     totales: [
       ...renglonSiHay('Total teórico', totales.total_teorico),
       ...renglonSiHay('Total contado', totales.monto_contado),
+      ...renglonSiHay('Retiros', totales.total_retiros),
+      ...renglonSiHay('Depósitos', totales.total_depositos),
       ...renglonSiHay('Diferencia', totales.diferencia, true),
     ],
     pagos: [],
