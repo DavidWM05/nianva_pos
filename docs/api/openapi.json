@@ -28390,6 +28390,9 @@
                             "clave",
                             "nombre"
                         ]
+                    },
+                    "minutos_inactividad": {
+                        "type": "integer"
                     }
                 },
                 "required": [
@@ -28404,7 +28407,8 @@
                     "paleta",
                     "tpv",
                     "licencia",
-                    "perfil_giro"
+                    "perfil_giro",
+                    "minutos_inactividad"
                 ],
                 "title": "SesionResource"
             },

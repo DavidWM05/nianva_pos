@@ -23,7 +23,7 @@ class ExpirarSesionInactiva
 {
     public const CLAVE_ULTIMA_ACTIVIDAD = 'auth.ultima_actividad';
 
-    public const MINUTOS_POR_DEFECTO = 30;
+    public const MINUTOS_POR_DEFECTO = ConfiguracionSeguridad::MINUTOS_INACTIVIDAD_POR_DEFECTO;
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -76,14 +76,6 @@ class ExpirarSesionInactiva
 
     private function minutosInactividad(?int $tenantId): int
     {
-        if ($tenantId === null) {
-            return self::MINUTOS_POR_DEFECTO;
-        }
-
-        $minutos = ConfiguracionSeguridad::sinTenant()
-            ->where('tenant_id', $tenantId)
-            ->value('minutos_inactividad');
-
-        return is_numeric($minutos) ? (int) $minutos : self::MINUTOS_POR_DEFECTO;
+        return ConfiguracionSeguridad::minutosInactividadDe($tenantId);
     }
 }

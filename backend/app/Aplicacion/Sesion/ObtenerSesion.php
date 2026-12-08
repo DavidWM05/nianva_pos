@@ -10,6 +10,7 @@ use App\Modules\Configuracion\Services\ConfiguracionTpvEfectiva;
 use App\Modules\Configuracion\Support\PerfilesGiro;
 use App\Modules\Nucleo\Dtos\SesionDto;
 use App\Modules\Nucleo\Http\Middleware\ModuloActivo;
+use App\Modules\Nucleo\Models\ConfiguracionSeguridad;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\EstadoLicenciaPos;
 use App\Modules\Nucleo\Services\Planes;
@@ -58,6 +59,7 @@ class ObtenerSesion
 
         return new SesionDto(
             usuario: $usuario,
+            minutosInactividad: ConfiguracionSeguridad::minutosInactividadDe($tenantId),
             tpv: $tenantId === null ? null : $this->configuracionTpv->paraSesion($tenantId, $terminal?->id),
             terminal: $terminal === null ? null : ['id' => $terminal->id, 'nombre' => $terminal->nombre, 'sucursal_id' => $terminal->sucursal_id],
             sucursal: $sucursal === null ? null : ['id' => $sucursal->id, 'nombre' => $sucursal->nombre],

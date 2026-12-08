@@ -23,6 +23,8 @@ class ConfiguracionSeguridad extends Model
     /** @use HasFactory<ConfiguracionSeguridadFactory> */
     use HasFactory;
 
+    public const MINUTOS_INACTIVIDAD_POR_DEFECTO = 30;
+
     public $timestamps = false;
 
     protected $table = 'configuracion_seguridad';
@@ -45,5 +47,20 @@ class ConfiguracionSeguridad extends Model
         }
 
         return static::where('tenant_id', $tenantId)->first();
+    }
+
+    /**
+     * Minutos sin peticiones tras los que vence la sesión del tenant: 30 sin tenant
+     * (superadmin) o sin configuración. Lo usan ExpirarSesionInactiva y la sesión (D29).
+     */
+    public static function minutosInactividadDe(?int $tenantId): int
+    {
+        if ($tenantId === null) {
+            return self::MINUTOS_INACTIVIDAD_POR_DEFECTO;
+        }
+
+        $minutos = static::sinTenant()->where('tenant_id', $tenantId)->value('minutos_inactividad');
+
+        return is_numeric($minutos) ? (int) $minutos : self::MINUTOS_INACTIVIDAD_POR_DEFECTO;
     }
 }

@@ -7,6 +7,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { REGISTRO_NAVEGACION, TituloDesdeRegistro } from '@nianva/ui-layout';
 import { AuditLogSource } from '@nianva/ui-shared';
 import { appRoutes } from './app.routes';
+import { actividadInterceptor } from './auth/actividad.interceptor';
 import { authInterceptor } from './auth/auth.interceptor';
 import { csrfRetryInterceptor, xsrfInterceptor } from '@nianva/core-http';
 import { AuthStateService } from './auth/auth-state.service';
@@ -100,7 +101,7 @@ export const appConfig: ApplicationConfig = {
       // a proposito las URLs absolutas (ver el comentario en
       // xsrf.interceptor.ts), y todas nuestras llamadas usan urlApi
       // absoluta porque el backend vive en otro origen/puerto.
-      withInterceptors([credentialsInterceptor, xsrfInterceptor, csrfRetryInterceptor, authInterceptor, erroresInterceptor]),
+      withInterceptors([credentialsInterceptor, xsrfInterceptor, csrfRetryInterceptor, authInterceptor, actividadInterceptor, erroresInterceptor]),
     ),
     // Resuelve quien es el usuario actual (si hay cookie de sesion valida)
     // ANTES de que el router evalue authGuard en la primera navegacion --

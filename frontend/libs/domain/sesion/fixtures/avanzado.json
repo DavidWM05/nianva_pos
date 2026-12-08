@@ -229,6 +229,7 @@
         "perfil_giro": {
             "clave": "ropa-calzado",
             "nombre": "Ropa y calzado"
-        }
+        },
+        "minutos_inactividad": 30
     }
 }
