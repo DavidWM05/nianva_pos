@@ -26,6 +26,7 @@ use App\Modules\Inventario\Models\ConteoInventario;
 use App\Modules\Inventario\Models\ConteoInventarioLinea;
 use App\Modules\Inventario\Models\ImportacionCatalogo;
 use App\Modules\Inventario\Models\InventarioLote;
+use App\Modules\Inventario\Models\MotivoAjuste;
 use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
@@ -181,6 +182,7 @@ return [
         ImportacionCatalogo::class,
         ConteoInventario::class,
         ConteoInventarioLinea::class,
+        MotivoAjuste::class,
         Traspaso::class,
         TraspasoLinea::class,
         ProductoVariante::class,

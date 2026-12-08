@@ -107,6 +107,8 @@ class UlidEnTransaccionalesTest extends TestCase
             'lista_precio_clientes', 'lista_precio_items', 'listas_precio', 'metodos_pago',
             // D27: el orden del cobro de cada negocio, configuración sin identificador público.
             'metodos_pago_orden',
+            // D28: catálogo de motivos del movimiento manual; el kardex guarda su nombre, no su id.
+            'motivos_ajuste',
             'permisos', 'planes_suscripcion', 'presentaciones', 'producto_variantes', 'productos',
             'proveedores', 'receta_ingredientes', 'recetas', 'reglas_precio', 'rol_permisos', 'roles',
             'sucursales', 'tenants', 'unidades_medida', 'usuario_roles', 'usuarios',

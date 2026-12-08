@@ -279,6 +279,37 @@ export const appRoutes: Route[] = [
               .then(m => m.LotesListadoComponent),
           },
           {
+            // D28: catálogo de motivos del movimiento manual.
+            path: 'motivos-ajuste',
+            data: { breadcrumb: 'Motivos de ajuste' },
+            children: [
+              {
+                path: '',
+                data: { breadcrumb: null },
+                loadComponent: () => import('./modules/inventario/pages/motivos-ajuste-listado/motivos-ajuste-listado.component')
+                  .then((m) => m.MotivosAjusteListadoComponent),
+              },
+              {
+                // Ruta estatica ANTES de motivos-ajuste/:id -- mismo motivo que productos/nuevo.
+                path: 'nuevo',
+                title: 'Nuevo motivo de ajuste',
+                data: { breadcrumb: 'Nuevo motivo' },
+                // Crear pide inventario.editar, como la ruta del servidor.
+                canActivate: [() => inject(SesionActualService).visible('inventario.editar', undefined, 'inventario')
+                  || inject(Router).createUrlTree(['/inventario/motivos-ajuste'])],
+                loadComponent: () => import('./modules/inventario/pages/motivos-ajuste-registro/motivos-ajuste-registro.component')
+                  .then((m) => m.MotivosAjusteRegistroComponent),
+              },
+              {
+                path: ':id',
+                title: 'Detalle de motivo de ajuste',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () => import('./modules/inventario/pages/motivos-ajuste-registro/motivos-ajuste-registro.component')
+                  .then((m) => m.MotivosAjusteRegistroComponent),
+              },
+            ],
+          },
+          {
             path: 'productos',
             data: { breadcrumb: 'Productos' },
             children: [

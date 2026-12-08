@@ -29,6 +29,7 @@ use App\Modules\Inventario\Http\Controllers\ImagenProductoController;
 use App\Modules\Inventario\Http\Controllers\ImportacionCatalogoController;
 use App\Modules\Inventario\Http\Controllers\InventarioLoteController;
 use App\Modules\Inventario\Http\Controllers\KardexController;
+use App\Modules\Inventario\Http\Controllers\MotivoAjusteController;
 use App\Modules\Inventario\Http\Controllers\MovimientoInventarioController;
 use App\Modules\Inventario\Http\Controllers\PresentacionController;
 use App\Modules\Inventario\Http\Controllers\ProductoController;
@@ -298,6 +299,16 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/inventario/lotes', [InventarioLoteController::class, 'index'])
             ->middleware('permiso:inventario.ver')->middleware('feature:inventario');
+
+        // D28: catálogo de motivos del movimiento manual. Se consulta con inventario.ver; crear,
+        // editar y desactivar piden inventario.editar, el mismo permiso que registra el movimiento.
+        Route::prefix('inventario/motivos-ajuste')->middleware('feature:inventario')->group(function (): void {
+            Route::get('/', [MotivoAjusteController::class, 'index'])->middleware('permiso:inventario.ver');
+            Route::get('/{motivoAjuste}', [MotivoAjusteController::class, 'show'])->middleware('permiso:inventario.ver');
+            Route::post('/', [MotivoAjusteController::class, 'store'])->middleware('permiso:inventario.editar');
+            Route::put('/{motivoAjuste}', [MotivoAjusteController::class, 'update'])->middleware('permiso:inventario.editar');
+            Route::patch('/{motivoAjuste}/desactivar', [MotivoAjusteController::class, 'desactivar'])->middleware('permiso:inventario.editar');
+        });
 
         Route::post('/inventario/movimientos', [MovimientoInventarioController::class, 'store'])
             ->middleware('permiso:inventario.editar')->middleware(Idempotencia::class)->middleware('feature:inventario');

@@ -48,6 +48,7 @@ class KardexController extends Controller
                 'cantidad' => DecimalApi::cantidad($movimiento->cantidad),
                 /** @var 'saldo_inicial'|'venta'|'compra'|'devolucion'|'merma'|'ajuste'|'apartado' */
                 'motivo' => $movimiento->motivo,
+                'motivo_detalle' => $movimiento->motivo_detalle,
                 'sucursal_nombre' => $movimiento->sucursal?->nombre,
                 /** @var string|null */
                 'lote_codigo' => $movimiento->lote === null ? null : ($movimiento->lote->codigo ?? 'Sin lote'),

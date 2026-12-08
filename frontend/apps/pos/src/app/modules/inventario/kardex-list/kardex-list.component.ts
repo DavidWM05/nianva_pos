@@ -30,6 +30,12 @@ const MOTIVOS: Record<MovimientoKardex['motivo'], string> = {
 
 type FilaKardex = MovimientoKardex & { motivoVisible: string };
 
+/** D28: el movimiento manual muestra también el motivo del catálogo con que se registró. */
+function motivoVisible(movimiento: MovimientoKardex): string {
+  const motivo = MOTIVOS[movimiento.motivo];
+  return movimiento.motivo_detalle ? `${motivo} · ${movimiento.motivo_detalle}` : motivo;
+}
+
 /**
  * Historial de movimientos de una variante -- solo lectura (kardex nunca
  * se escribe desde el frontend, solo desde InventarioService en el
@@ -65,7 +71,7 @@ export class KardexListComponent {
     return this.movimientos.slice(
       (this.pagina() - 1) * this.cantidadFilas(),
       this.pagina() * this.cantidadFilas(),
-    ).map((movimiento) => ({ ...movimiento, motivoVisible: MOTIVOS[movimiento.motivo] }));
+    ).map((movimiento) => ({ ...movimiento, motivoVisible: motivoVisible(movimiento) }));
   }
   protected cambiar(evento: CambioListado): void {
     this.pagina.set(evento.page);

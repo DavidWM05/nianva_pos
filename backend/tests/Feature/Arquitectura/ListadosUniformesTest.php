@@ -17,6 +17,7 @@ use App\Modules\Inventario\Models\Compra;
 use App\Modules\Inventario\Models\ConteoInventario;
 use App\Modules\Inventario\Models\Departamento;
 use App\Modules\Inventario\Models\InventarioLote;
+use App\Modules\Inventario\Models\MotivoAjuste;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\Proveedor;
 use App\Modules\Inventario\Models\Traspaso;
@@ -196,6 +197,7 @@ class ListadosUniformesTest extends TestCase
         InventarioLote::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'codigo' => $token]);
         Categoria::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Categoria '.$token]);
         Departamento::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Departamento '.$token]);
+        MotivoAjuste::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Motivo '.$token]);
         MetodoPago::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Metodo '.$token]);
         UnidadMedida::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Unidad '.$token]);
         Cupon::factory()->create(['tenant_id' => $tenant->id, 'codigo' => 'CUP-'.$token, 'nombre' => 'Cupon '.$token]);

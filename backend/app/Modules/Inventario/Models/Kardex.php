@@ -25,11 +25,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Solo se escribe desde InventarioService (registrarMovimientoConStock() y el saldo inicial);
  * actualizar o borrar un renglón lanza una excepción (EsLibroDeMovimientos).
  *
+ * @property string|null $motivo_detalle
  * @property int|float $stock_antes
  * @property int|float $stock_despues
  */
 #[Fillable([
-    'variante_id', 'sucursal_id', 'tipo', 'cantidad', 'motivo',
+    'variante_id', 'sucursal_id', 'tipo', 'cantidad', 'motivo', 'motivo_detalle',
     'referencia_tabla', 'referencia_id', 'stock_antes', 'stock_despues', 'usuario_id', 'lote_id',
 ])]
 class Kardex extends Model

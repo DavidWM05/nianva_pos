@@ -9,6 +9,7 @@ use App\Modules\Configuracion\Support\PerfilesGiro;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\AtributoValor;
 use App\Modules\Inventario\Models\Categoria;
+use App\Modules\Inventario\Support\MotivosAjusteBase;
 use App\Modules\UnidadesMedida\Models\UnidadMedida;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -65,6 +66,10 @@ final class AplicarPerfilGiro
                     $creados['unidades']++;
                 }
             }
+
+            // D28: los motivos de ajuste base valen para cualquier giro; no entran en el conteo
+            // de creados, que describe lo propio del perfil.
+            MotivosAjusteBase::sembrar($tenantId);
 
             ConfiguracionTenant::sinTenant()->updateOrCreate(
                 ['tenant_id' => $tenantId],

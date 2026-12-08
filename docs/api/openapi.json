@@ -9614,6 +9614,12 @@
                                                             "apartado"
                                                         ]
                                                     },
+                                                    "motivo_detalle": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "sucursal_nombre": {
                                                         "type": "string"
                                                     },
@@ -9647,6 +9653,7 @@
                                                     "tipo",
                                                     "cantidad",
                                                     "motivo",
+                                                    "motivo_detalle",
                                                     "sucursal_nombre",
                                                     "lote_codigo",
                                                     "usuario_nombre",
@@ -10842,6 +10849,390 @@
                                     "properties": {
                                         "data": {
                                             "$ref": "#/components/schemas/MetodoPagoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventario/motivos-ajuste": {
+            "get": {
+                "operationId": "motivoAjuste.index",
+                "tags": [
+                    "MotivoAjuste"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Pagina solicitada.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por pagina (1 a 100).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "solo_activos",
+                        "in": "query",
+                        "description": "Lista plana de los activos, por nombre, para el selector.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "filtro_nombre",
+                        "in": "query",
+                        "description": "Nombre.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_tipo",
+                        "in": "query",
+                        "description": "ajuste o merma; vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_activo",
+                        "in": "query",
+                        "description": "Activo (1), inactivo (0); vacio para todos.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_field",
+                        "in": "query",
+                        "description": "Campo de orden: nombre o created_at.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort_order",
+                        "in": "query",
+                        "description": "Direccion del orden: asc o desc.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `MotivoAjusteResource`\n\nArray of `MotivoAjusteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/MotivoAjusteResource"
+                                                    }
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "page": {
+                                                            "type": "integer"
+                                                        },
+                                                        "rows": {},
+                                                        "filtros_aplicados": {
+                                                            "type": "object"
+                                                        },
+                                                        "permisos": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "crear": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "editar": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "eliminar": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "crear",
+                                                                "editar",
+                                                                "eliminar"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "total",
+                                                        "page",
+                                                        "rows",
+                                                        "filtros_aplicados",
+                                                        "permisos"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "data",
+                                                "meta"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/MotivoAjusteResource"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "motivoAjuste.store",
+                "tags": [
+                    "MotivoAjuste"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardarMotivoAjusteRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`MotivoAjusteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MotivoAjusteResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventario/motivos-ajuste/{motivoAjuste}": {
+            "get": {
+                "operationId": "motivoAjuste.show",
+                "tags": [
+                    "MotivoAjuste"
+                ],
+                "parameters": [
+                    {
+                        "name": "motivoAjuste",
+                        "in": "path",
+                        "required": true,
+                        "description": "The motivo ajuste ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MotivoAjusteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MotivoAjusteResource"
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "permisos": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "crear": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "editar": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "eliminar": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "crear",
+                                                        "editar",
+                                                        "eliminar"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "permisos"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "motivoAjuste.update",
+                "tags": [
+                    "MotivoAjuste"
+                ],
+                "parameters": [
+                    {
+                        "name": "motivoAjuste",
+                        "in": "path",
+                        "required": true,
+                        "description": "The motivo ajuste ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GuardarMotivoAjusteRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MotivoAjusteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MotivoAjusteResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventario/motivos-ajuste/{motivoAjuste}/desactivar": {
+            "patch": {
+                "operationId": "motivoAjuste.desactivar",
+                "tags": [
+                    "MotivoAjuste"
+                ],
+                "parameters": [
+                    {
+                        "name": "motivoAjuste",
+                        "in": "path",
+                        "required": true,
+                        "description": "The motivo ajuste ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MotivoAjusteResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MotivoAjusteResource"
                                         }
                                     },
                                     "required": [
@@ -24006,6 +24397,31 @@
                 ],
                 "title": "GuardarMetodoPagoRequest"
             },
+            "GuardarMotivoAjusteRequest": {
+                "type": "object",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 80
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "ajuste",
+                            "merma"
+                        ]
+                    },
+                    "activo": {
+                        "type": "boolean",
+                        "description": "Reactivar un motivo inactivo es editarlo con activo=true, como en los dem\u00e1s maestros."
+                    }
+                },
+                "required": [
+                    "nombre",
+                    "tipo"
+                ],
+                "title": "GuardarMotivoAjusteRequest"
+            },
             "GuardarPinSesionRequest": {
                 "type": "object",
                 "properties": {
@@ -25536,6 +25952,34 @@
                     "es_global"
                 ],
                 "title": "MetodoPagoResource"
+            },
+            "MotivoAjusteResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "ajuste",
+                            "merma"
+                        ]
+                    },
+                    "activo": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "nombre",
+                    "tipo",
+                    "activo"
+                ],
+                "title": "MotivoAjusteResource"
             },
             "MovimientoInventarioResource": {
                 "type": "object",
@@ -27171,6 +27615,10 @@
                         "maximum": 99999999999.999,
                         "multipleOf": 0.001
                     },
+                    "motivo_ajuste_id": {
+                        "type": "integer",
+                        "description": "D28: el motivo sale del cat\u00e1logo y de \u00e9l se deriva ajuste o merma. `motivo` suelto\nsigue acept\u00e1ndose por compatibilidad con los clientes que a\u00fan lo mandan, sin foto en el\nkardex; los dos a la vez se rechazan."
+                    },
                     "motivo": {
                         "type": "string",
                         "enum": [
@@ -27202,8 +27650,7 @@
                 "required": [
                     "variante_id",
                     "tipo",
-                    "cantidad",
-                    "motivo"
+                    "cantidad"
                 ],
                 "title": "RegistrarMovimientoRequest"
             },

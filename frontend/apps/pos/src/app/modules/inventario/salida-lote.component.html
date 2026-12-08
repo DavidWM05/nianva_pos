@@ -10,10 +10,19 @@
         [ngModel]="cantidad()" (ngModelChange)="cantidad.set($event)" />
     </ui-campo>
     <ui-campo #razon etiqueta="Motivo">
-      <select [id]="razon.controlId()" name="motivo" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)">
-        <option value="merma">Merma</option>
-        <option value="ajuste">Ajuste</option>
-      </select>
+      @if (motivos().length > 0) {
+        <select [id]="razon.controlId()" name="motivo_ajuste_id" [ngModel]="motivoAjusteId()" (ngModelChange)="motivoAjusteId.set($event)">
+          <option [ngValue]="null" disabled>Elige un motivo</option>
+          @for (opcion of opcionesMotivo(); track opcion.value) {
+            <option [ngValue]="opcion.value">{{ opcion.label }}</option>
+          }
+        </select>
+      } @else {
+        <select [id]="razon.controlId()" name="motivo" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)">
+          <option value="merma">Merma</option>
+          <option value="ajuste">Ajuste</option>
+        </select>
+      }
     </ui-campo>
     @if (error()) { <p role="alert">{{ error() }}</p> }
   </form>

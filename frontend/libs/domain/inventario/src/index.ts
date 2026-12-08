@@ -18,3 +18,6 @@ export type { LineaTraspaso, SucursalTraspaso, Traspaso } from './lib/traspaso.t
 export * from './lib/traspaso.service';
 export * from './lib/importacion-catalogo.service';
 export * from './lib/alta-rapida-producto.service';
+export { MotivoAjusteListadoService, type FiltrosMotivoAjusteListado } from './lib/motivo-ajuste-listado.service';
+export type { MotivoAjuste, MotivoAjustePayload, MotivosAjustePermisos } from './lib/motivo-ajuste.types';
+export { MotivoAjusteService } from './lib/motivo-ajuste.service';

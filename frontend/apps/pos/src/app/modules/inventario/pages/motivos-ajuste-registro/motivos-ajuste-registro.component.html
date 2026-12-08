@@ -1,0 +1,36 @@
+<ui-registro variante="maestro" [modo]="modo()" [nuevo]="nuevo" [estado]="estado()"
+  [puedeEditar]="puedeEditar()" [enviando]="guardando()" formulario="form-motivo-ajuste"
+  (editar)="editar()" (cancelar)="cancelar()" (reintentar)="reintentar()">
+  <ui-registro-cabecera cabecera clave="motivos-ajuste" [titulo]="titulo()" />
+  <ui-section cuerpo titulo="Datos generales">
+    @if (modo() === 'edicion') {
+      <nucleo-dynamic-form [fields]="campos()" formulario="form-motivo-ajuste" [enviando]="guardando()"
+        (formSubmit)="guardar($event)" />
+    } @else if (registro(); as actual) {
+      @if (!puedeEditar()) {
+        <ui-alert tono="info">No tienes permiso para editar motivos de ajuste; solo puedes consultarlos.</ui-alert>
+      }
+      <dl uiDatos>
+        <dt>Tipo</dt>
+        <dd>{{ tipoTexto() }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ actual.activo ? 'Activo' : 'Inactivo' }}</dd>
+      </dl>
+    }
+  </ui-section>
+  <div pestanas>
+    <nucleo-record-tabs [tabs]="tabs" [iniciarCerrada]="true">
+      <ng-template>
+        @if (registro(); as actual) {
+          @defer (on viewport) {
+            <nucleo-audit-log-viewer tabla="motivos_ajuste" [registroId]="actual.id" />
+          } @placeholder {
+            <ui-skeleton forma="bloque" />
+          } @loading (minimum 200ms) {
+            <ui-skeleton forma="bloque" />
+          }
+        }
+      </ng-template>
+    </nucleo-record-tabs>
+  </div>
+</ui-registro>

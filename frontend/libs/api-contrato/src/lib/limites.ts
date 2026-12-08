@@ -1101,6 +1101,34 @@ export const LIMITES = {
       }
     }
   },
+  "/inventario/motivos-ajuste": {
+    "post": {
+      "nombre": {
+        "requerido": true,
+        "maxLength": 80
+      },
+      "tipo": {
+        "requerido": true
+      },
+      "activo": {
+        "requerido": false
+      }
+    }
+  },
+  "/inventario/motivos-ajuste/{motivoAjuste}": {
+    "put": {
+      "nombre": {
+        "requerido": true,
+        "maxLength": 80
+      },
+      "tipo": {
+        "requerido": true
+      },
+      "activo": {
+        "requerido": false
+      }
+    }
+  },
   "/inventario/movimientos": {
     "post": {
       "variante_id": {
@@ -1118,8 +1146,11 @@ export const LIMITES = {
         "maximum": 99999999999.999,
         "decimales": 3
       },
+      "motivo_ajuste_id": {
+        "requerido": false
+      },
       "motivo": {
-        "requerido": true
+        "requerido": false
       },
       "lote_id": {
         "requerido": false
