@@ -37,6 +37,15 @@ import { FormatoImpreso, Impreso } from '../impreso.types';
         }
       </header>
 
+      @if (documento.datos?.length) {
+        <dl class="ui-impreso__datos">
+          @for (dato of documento.datos; track $index) {
+            <dt>{{ dato.etiqueta }}</dt>
+            <dd>{{ dato.valor }}</dd>
+          }
+        </dl>
+      }
+
       @if (documento.tabla; as tabla) {
         <hr class="ui-impreso__separador" />
         <table class="ui-impreso__tabla">
@@ -73,23 +82,39 @@ import { FormatoImpreso, Impreso } from '../impreso.types';
         </table>
       }
 
-      <hr class="ui-impreso__separador" />
-      <table class="ui-impreso__totales">
-        <tbody>
-          @for (renglon of documento.totales; track $index) {
-            <tr [class.ui-impreso__destacado]="renglon.destacado">
-              <td>{{ renglon.etiqueta }}</td>
-              <td class="ui-impreso__num">{{ renglon.importe | dinero }}</td>
-            </tr>
+      @if (documento.totales.length || documento.pagos.length) {
+        <hr class="ui-impreso__separador" />
+        <table class="ui-impreso__totales">
+          <tbody>
+            @for (renglon of documento.totales; track $index) {
+              <tr [class.ui-impreso__destacado]="renglon.destacado">
+                <td>{{ renglon.etiqueta }}</td>
+                <td class="ui-impreso__num">{{ renglon.importe | dinero }}</td>
+              </tr>
+            }
+            @for (pago of documento.pagos; track $index) {
+              <tr>
+                <td>{{ pago.etiqueta }}</td>
+                <td class="ui-impreso__num">{{ pago.importe | dinero }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (documento.firmas?.length) {
+        <div class="ui-impreso__firmas">
+          @for (firma of documento.firmas; track $index) {
+            <div class="ui-impreso__firma">
+              <span class="ui-impreso__linea-firma"></span>
+              <p>{{ firma.etiqueta }}</p>
+              @if (firma.nombre) {
+                <p>{{ firma.nombre }}</p>
+              }
+            </div>
           }
-          @for (pago of documento.pagos; track $index) {
-            <tr>
-              <td>{{ pago.etiqueta }}</td>
-              <td class="ui-impreso__num">{{ pago.importe | dinero }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+        </div>
+      }
 
       <footer class="ui-impreso__pie">
         <hr class="ui-impreso__separador" />

@@ -97,6 +97,16 @@ export class InicioComponent implements OnInit {
     && this.sesionActual.visible('inventario.ver', undefined, 'inventario'));
   protected readonly puedeVerReporteVentas = computed(() =>
     this.sesionActual.sesion() !== null && this.sesionActual.visible('reportes.ver', undefined, 'reportes'));
+  // C4: el servidor solo manda el conteo con multisucursal y el permiso de recibir; la tarjeta
+  // lleva al listado filtrado por los traspasos en tránsito hacia la sucursal del usuario.
+  protected readonly traspasosPorRecibir = computed(() => this.resumen()?.traspasos_por_recibir ?? null);
+  protected readonly filtroTraspasos = computed(() => {
+    const sucursal = this.sesionActual.sesion()?.sucursal?.id;
+
+    return sucursal === undefined
+      ? { filtro_estado: 'en_transito' }
+      : { filtro_estado: 'en_transito', filtro_sucursal_destino_id: sucursal };
+  });
   protected readonly columnasRanking: ColumnaListado<VarianteRankingInicio>[] = [
     { tipo: 'principal', campo: 'producto_nombre', encabezado: 'Producto' },
     { tipo: 'texto', campo: 'variante_id', encabezado: 'Variante' },

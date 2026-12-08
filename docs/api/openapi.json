@@ -9019,6 +9019,10 @@
                                                     "type": "integer",
                                                     "minimum": 0
                                                 },
+                                                "traspasos_por_recibir": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
                                                 "rentabilidad_mes": {
                                                     "type": [
                                                         "object",
@@ -16086,6 +16090,7 @@
                                                 {
                                                     "type": "object",
                                                     "required": [
+                                                        "valor_faltante",
                                                         "lineas"
                                                     ]
                                                 }
@@ -16104,6 +16109,41 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/inventario/traspasos/sucursales": {
+            "get": {
+                "operationId": "traspaso.sucursales",
+                "summary": "C4: sucursales activas para elegir el destino y filtrar el listado",
+                "tags": [
+                    "Traspaso"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `SucursalTraspasoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SucursalTraspasoResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
                     }
                 }
             }
@@ -16141,10 +16181,57 @@
                                                 {
                                                     "type": "object",
                                                     "required": [
+                                                        "valor_faltante",
                                                         "lineas"
                                                     ]
                                                 }
                                             ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/inventario/traspasos/{traspaso}/impreso": {
+            "get": {
+                "operationId": "traspaso.impreso",
+                "summary": "C4 (UI-12): la foto para imprimir la remisi\u00f3n, con la misma visibilidad que el detalle",
+                "tags": [
+                    "Traspaso"
+                ],
+                "parameters": [
+                    {
+                        "name": "traspaso",
+                        "in": "path",
+                        "required": true,
+                        "description": "The traspaso ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ImpresoTraspasoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ImpresoTraspasoResource"
                                         }
                                     },
                                     "required": [
@@ -16215,6 +16302,7 @@
                                                 {
                                                     "type": "object",
                                                     "required": [
+                                                        "valor_faltante",
                                                         "lineas"
                                                     ]
                                                 }
@@ -16282,6 +16370,7 @@
                                                 {
                                                     "type": "object",
                                                     "required": [
+                                                        "valor_faltante",
                                                         "lineas"
                                                     ]
                                                 }
@@ -23976,6 +24065,91 @@
                 ],
                 "title": "ImpresoCorteResource"
             },
+            "ImpresoTraspasoResource": {
+                "type": "object",
+                "properties": {
+                    "encabezado": {
+                        "type": "object",
+                        "properties": {
+                            "empresa": {
+                                "type": "string"
+                            },
+                            "rfc": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "telefono": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "logo_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sucursal": {
+                                "type": "string"
+                            },
+                            "folio": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fecha": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "usuario": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "empresa",
+                            "rfc",
+                            "telefono",
+                            "logo_url",
+                            "sucursal",
+                            "folio",
+                            "fecha",
+                            "usuario"
+                        ]
+                    },
+                    "traspaso": {
+                        "$ref": "#/components/schemas/TraspasoResource"
+                    },
+                    "pie": {
+                        "type": "object",
+                        "properties": {
+                            "mensaje_ticket": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "mensaje_ticket"
+                        ]
+                    }
+                },
+                "required": [
+                    "encabezado",
+                    "traspaso",
+                    "pie"
+                ],
+                "title": "ImpresoTraspasoResource"
+            },
             "ImpresoVentaLineaResource": {
                 "type": "object",
                 "properties": {
@@ -27120,6 +27294,22 @@
                 ],
                 "title": "SucursalResource"
             },
+            "SucursalTraspasoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "nombre"
+                ],
+                "title": "SucursalTraspasoResource"
+            },
             "SupervisorDisponibleResource": {
                 "type": "object",
                 "properties": {
@@ -27268,6 +27458,22 @@
                     "variante_id": {
                         "type": "integer"
                     },
+                    "producto_nombre": {
+                        "type": "string",
+                        "description": "C4: lo que identifica la l\u00ednea en pantalla y en la remisi\u00f3n."
+                    },
+                    "variante_nombre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "codigo_barras": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "cantidad_enviada": {
                         "type": "string",
                         "pattern": "^-?[0-9]+\\.[0-9]{3}$"
@@ -27307,6 +27513,9 @@
                 "required": [
                     "id",
                     "variante_id",
+                    "producto_nombre",
+                    "variante_nombre",
+                    "codigo_barras",
                     "cantidad_enviada",
                     "cantidad_recibida",
                     "cantidad_faltante",
@@ -27356,6 +27565,37 @@
                             "null"
                         ]
                     },
+                    "sucursal_origen_nombre": {
+                        "type": "string",
+                        "description": "C4: los nombres que pintan las pantallas y la remisi\u00f3n, sin otra consulta."
+                    },
+                    "sucursal_destino_nombre": {
+                        "type": "string"
+                    },
+                    "enviado_por_nombre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "recibido_por_nombre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancelado_por_nombre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "valor_faltante": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "lineas": {
                         "type": "array",
                         "items": {
@@ -27371,7 +27611,12 @@
                     "sucursal_destino_id",
                     "enviado_en",
                     "recibido_en",
-                    "cancelado_en"
+                    "cancelado_en",
+                    "sucursal_origen_nombre",
+                    "sucursal_destino_nombre",
+                    "enviado_por_nombre",
+                    "recibido_por_nombre",
+                    "cancelado_por_nombre"
                 ],
                 "title": "TraspasoResource"
             },

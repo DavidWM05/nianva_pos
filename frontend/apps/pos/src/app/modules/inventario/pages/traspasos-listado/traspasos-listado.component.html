@@ -1,0 +1,43 @@
+<ui-page-header clave="traspasos-inventario">
+  @if (puedeCrear()) {
+    <ui-btn-crear acciones objeto="traspaso" [ruta]="['nuevo']" />
+  }
+</ui-page-header>
+
+<ui-page [estado]="fallo() ? 'error' : 'listo'" forma="listado" (reintentar)="cargar()">
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="3"
+    (limpiar)="limpiar()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por folio"
+      placeholder="Buscar por folio"
+      [valor]="busqueda()"
+      (cambio)="buscar($event)"
+    />
+    <ui-filtro-seleccion etiqueta="Estado" [opciones]="estados" [valor]="filtros().filtro_estado ?? ''" (cambio)="cambiarEstado($event)" />
+    @if (miSucursal() !== null) {
+      <button type="button" [matButton]="enCaminoAMiSucursal() ? 'filled' : 'outlined'"
+        [attr.aria-pressed]="enCaminoAMiSucursal()" (click)="alternarEnCamino()">En tránsito hacia mi sucursal</button>
+    }
+    <ui-filtro-seleccion secundario etiqueta="Origen" [opciones]="opcionesSucursal()"
+      [valor]="filtros().filtro_sucursal_origen_id ?? ''" (cambio)="cambiarOrigen($event)" />
+    <ui-filtro-seleccion secundario etiqueta="Destino" [opciones]="opcionesSucursal()"
+      [valor]="filtros().filtro_sucursal_destino_id ?? ''" (cambio)="cambiarDestino($event)" />
+    <ui-filtro-orden secundario [opciones]="ordenes" [valor]="fichaOrden()" (cambio)="cambiarOrden($event)" />
+  </ui-filter-bar>
+
+  <ui-tabla
+    [columnas]="columnas"
+    [filas]="filas()"
+    [meta]="meta()"
+    [cargando]="cargando()"
+    [mostrarOrdenTarjetas]="false"
+    mensajeVacio="No hay traspasos que coincidan con la búsqueda."
+    (cambio)="alCambiar($event)"
+    (accion)="ejecutar($event)"
+  />
+</ui-page>

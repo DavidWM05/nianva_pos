@@ -25,6 +25,8 @@ class InicioController extends Controller
         $resumen = $obtenerResumenInicio->ejecutar($request->toDto(),
             $usuario instanceof Usuario && $usuario->tienePermiso('reportes.costos'),
             $usuario instanceof Usuario && $usuario->tienePermiso('inventario.ver'),
+            $usuario instanceof Usuario && $usuario->tienePermiso('inventario.recibir_traspaso') && $usuario->getAttribute('sucursal_id') !== null
+                ? (int) $usuario->getAttribute('sucursal_id') : null,
         );
 
         return response()->json(['data' => [

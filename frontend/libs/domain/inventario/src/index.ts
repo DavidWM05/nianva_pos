@@ -13,3 +13,6 @@ export type { LoteInventario } from './lib/lote-inventario.types';
 export { ConteoInventarioListadoService, type FiltrosConteoInventarioListado } from './lib/conteo-inventario-listado.service';
 export type { ConteoInventario } from './lib/conteo-inventario.types';
 export * from './lib/conteo-inventario.service';
+export { TraspasoListadoService, type FiltrosTraspasoListado } from './lib/traspaso-listado.service';
+export type { LineaTraspaso, SucursalTraspaso, Traspaso } from './lib/traspaso.types';
+export * from './lib/traspaso.service';

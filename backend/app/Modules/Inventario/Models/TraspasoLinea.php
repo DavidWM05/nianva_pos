@@ -12,6 +12,7 @@ use App\Modules\Nucleo\Models\Concerns\TieneUlid;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string $ulid
@@ -29,6 +30,12 @@ final class TraspasoLinea extends Model
     use HasFactory;
 
     protected $table = 'traspaso_lineas';
+
+    /** @return BelongsTo<ProductoVariante, $this> */
+    public function variante(): BelongsTo
+    {
+        return $this->belongsTo(ProductoVariante::class, 'variante_id');
+    }
 
     protected function casts(): array
     {

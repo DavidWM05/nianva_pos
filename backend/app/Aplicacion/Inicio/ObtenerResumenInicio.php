@@ -2,6 +2,7 @@
 
 namespace App\Aplicacion\Inicio;
 
+use App\Aplicacion\Inventario\ConsultarTraspaso;
 use App\Aplicacion\Inventario\ListarLotes;
 use App\Aplicacion\Ventas\PresentarRankingVariantes;
 use App\Modules\Apartados\Models\Apartado;
@@ -12,6 +13,7 @@ use App\Modules\Metricas\Services\RentabilidadComercial;
 use App\Modules\Metricas\Services\VentasComerciales;
 use App\Modules\Metricas\Valores\ContextoMetricas;
 use App\Modules\Nucleo\Dtos\ConsultarInicioDto;
+use App\Modules\Nucleo\Services\Planes;
 use App\Modules\Nucleo\Support\DecimalApi;
 use App\Modules\Nucleo\Support\Dinero;
 use DateTimeImmutable;
@@ -32,6 +34,8 @@ class ObtenerResumenInicio
         private readonly ExistenciasMetricas $existencias,
         private readonly RentabilidadComercial $rentabilidad,
         private readonly ListarLotes $lotes,
+        private readonly ConsultarTraspaso $traspasos,
+        private readonly Planes $planes,
     ) {}
 
     /**
@@ -39,9 +43,13 @@ class ObtenerResumenInicio
      * un apartado sin cliente lo deja en null. fecha_vencimiento nunca es null aqui (la consulta
      * filtra whereNotNull); el `?? throw` se lo dice al contrato (ARQ-12b).
      *
-     * @return array{fecha_corte: string, zona_horaria: string, sucursal_id: ?int, ventas_hoy: array{cantidad: int, total: string}, gastos_hoy: string, ventas_netas_comerciales_mes: string, rentabilidad_mes?: array{ingreso_sin_iva: string, costo_neto_ventas: string, utilidad_bruta: string, margen_porcentaje: ?string, merma: string, resultado_despues_merma: string, lineas_sin_costo: int}, productos_activos: int, alertas_stock_bajo: int, lotes_por_caducar?: int, comparaciones: array{ventas_hoy: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}, tickets_hoy: array{anterior: int, variacion_porcentaje: ?string, desde: string, hasta: string}, gastos_hoy: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}, ventas_netas_comerciales_mes: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}}, ventas_ultimos_siete_dias: list<array{fecha: string, vendido: string, ventas_netas_comerciales: string}>, ranking_variantes: list<array{unidad: array{id: int, nombre: ?string}, variantes: list<array{variante_id: int, producto_nombre: ?string, cantidad_base: string}>}>, apartados_por_vencer: Collection<int, array{id: string, folio: ?string, cliente_nombre: ?string, fecha_vencimiento: string, dias_para_vencer: int, total: string, total_abonado: string}>}
+     * C4: `$sucursalReceptora` es la sucursal del usuario si puede recibir traspasos (null si no).
+     * La tarjeta «Traspasos por recibir» cuenta los que van hacia la sucursal del resumen, o hacia
+     * la del usuario cuando el resumen es de todas, y solo con la feature multisucursal.
+     *
+     * @return array{fecha_corte: string, zona_horaria: string, sucursal_id: ?int, ventas_hoy: array{cantidad: int, total: string}, gastos_hoy: string, ventas_netas_comerciales_mes: string, rentabilidad_mes?: array{ingreso_sin_iva: string, costo_neto_ventas: string, utilidad_bruta: string, margen_porcentaje: ?string, merma: string, resultado_despues_merma: string, lineas_sin_costo: int}, productos_activos: int, alertas_stock_bajo: int, lotes_por_caducar?: int, traspasos_por_recibir?: int, comparaciones: array{ventas_hoy: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}, tickets_hoy: array{anterior: int, variacion_porcentaje: ?string, desde: string, hasta: string}, gastos_hoy: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}, ventas_netas_comerciales_mes: array{anterior: string, variacion_porcentaje: ?string, desde: string, hasta: string}}, ventas_ultimos_siete_dias: list<array{fecha: string, vendido: string, ventas_netas_comerciales: string}>, ranking_variantes: list<array{unidad: array{id: int, nombre: ?string}, variantes: list<array{variante_id: int, producto_nombre: ?string, cantidad_base: string}>}>, apartados_por_vencer: Collection<int, array{id: string, folio: ?string, cliente_nombre: ?string, fecha_vencimiento: string, dias_para_vencer: int, total: string, total_abonado: string}>}
      */
-    public function ejecutar(ConsultarInicioDto $consulta, bool $puedeVerCostos = false, bool $puedeVerLotes = false): array
+    public function ejecutar(ConsultarInicioDto $consulta, bool $puedeVerCostos = false, bool $puedeVerLotes = false, ?int $sucursalReceptora = null): array
     {
         $mes = $this->contextos->paraReporte($consulta->sucursalId);
         $dia = $mes->enPeriodo($mes->fechaCorte, $mes->fechaCorte);
@@ -99,6 +107,9 @@ class ObtenerResumenInicio
         ];
         if ($puedeVerLotes) {
             $resumen['lotes_por_caducar'] = $this->lotes->contarPorCaducar($mes->tenantId, $mes->sucursalId, $mes->fechaCorte);
+        }
+        if ($sucursalReceptora !== null && $this->planes->deTenant($mes->tenantId)->incluye('multisucursal')) {
+            $resumen['traspasos_por_recibir'] = $this->traspasos->contarPorRecibir($mes->tenantId, $mes->sucursalId ?? $sucursalReceptora);
         }
         if ($puedeVerCostos) {
             $resumen['rentabilidad_mes'] = $this->rentabilidad->totales($mes, $netoMes);

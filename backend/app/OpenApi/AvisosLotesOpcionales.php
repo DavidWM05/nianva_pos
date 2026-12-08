@@ -16,12 +16,13 @@ final class AvisosLotesOpcionales implements OperationTransformer
     public function handle(Operation $operation, RouteInfo $routeInfo): void
     {
         $ruta = $routeInfo->route->uri();
-        $campo = match ($ruta) {
-            'api/v1/inicio/resumen' => 'lotes_por_caducar',
-            'api/v1/configuracion/publica' => 'dias_aviso_caducidad',
-            default => null,
+        // C4: traspasos_por_recibir también depende del permiso y la feature del usuario.
+        $campos = match ($ruta) {
+            'api/v1/inicio/resumen' => ['lotes_por_caducar', 'traspasos_por_recibir'],
+            'api/v1/configuracion/publica' => ['dias_aviso_caducidad'],
+            default => [],
         };
-        if ($campo === null) {
+        if ($campos === []) {
             return;
         }
 
@@ -35,7 +36,7 @@ final class AvisosLotesOpcionales implements OperationTransformer
                 $tipo = $tipo->properties['data'] ?? null;
             }
             if ($tipo instanceof ObjectType) {
-                $tipo->setRequired(array_values(array_diff($tipo->required, [$campo])));
+                $tipo->setRequired(array_values(array_diff($tipo->required, $campos)));
             }
         }
     }

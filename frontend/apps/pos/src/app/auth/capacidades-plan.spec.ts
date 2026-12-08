@@ -35,7 +35,7 @@ const MENU_AVANZADO = [
 ];
 const MENU_PRO = [
   'cuentas-pagar', 'ventas-plazos', 'insumos', 'recetas', 'ordenes-produccion', 'sucursales',
-  'transformaciones', 'reporte-cuentas-pagar',
+  'transformaciones', 'reporte-cuentas-pagar', 'traspasos-inventario',
 ];
 
 describe('Capacidades por plan', () => {

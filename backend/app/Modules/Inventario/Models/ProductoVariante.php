@@ -16,6 +16,7 @@ use InvalidArgumentException;
 /**
  * @property string|null $precio_venta
  * @property string|null $costo
+ * @property string|null $codigo_barras
  *
  * Conserva BelongsToTenantViaRelacion para las consultas (el scope sigue
  * resolviendose via producto.tenant_id). tenant_id se copia del producto al

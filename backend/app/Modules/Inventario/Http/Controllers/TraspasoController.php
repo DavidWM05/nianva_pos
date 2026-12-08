@@ -11,6 +11,8 @@ use App\Aplicacion\Inventario\RecibirTraspaso;
 use App\Http\Controllers\Controller;
 use App\Modules\Inventario\Http\Requests\EnviarTraspasoRequest;
 use App\Modules\Inventario\Http\Requests\RecibirTraspasoRequest;
+use App\Modules\Inventario\Http\Resources\ImpresoTraspasoResource;
+use App\Modules\Inventario\Http\Resources\SucursalTraspasoResource;
 use App\Modules\Inventario\Http\Resources\TraspasoResource;
 use App\Modules\Inventario\Models\Traspaso;
 use App\Modules\Nucleo\Models\Usuario;
@@ -45,6 +47,18 @@ final class TraspasoController extends Controller
     public function show(Request $request, Traspaso $traspaso, ConsultarTraspaso $consulta): TraspasoResource
     {
         return new TraspasoResource($consulta->ejecutar($this->usuario($request), $traspaso->ulid));
+    }
+
+    /** C4: sucursales activas para elegir el destino y filtrar el listado. */
+    public function sucursales(Request $request, ConsultarTraspaso $consulta): AnonymousResourceCollection
+    {
+        return SucursalTraspasoResource::collection($consulta->sucursales($this->usuario($request)));
+    }
+
+    /** C4 (UI-12): la foto para imprimir la remisión, con la misma visibilidad que el detalle. */
+    public function impreso(Request $request, Traspaso $traspaso, ConsultarTraspaso $consulta): ImpresoTraspasoResource
+    {
+        return new ImpresoTraspasoResource($consulta->ejecutar($this->usuario($request), $traspaso->ulid));
     }
 
     public function store(EnviarTraspasoRequest $request, EnviarTraspaso $enviar): TraspasoResource
