@@ -278,7 +278,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::prefix('inventario/traspasos')->middleware('feature:multisucursal')->group(function (): void {
             Route::get('/', [TraspasoController::class, 'index'])->middleware('permiso:inventario.ver');
+            // C4: antes de /{traspaso}, que tomaría "sucursales" como un ULID.
+            Route::get('/sucursales', [TraspasoController::class, 'sucursales'])->middleware('permiso:inventario.ver');
             Route::get('/{traspaso}', [TraspasoController::class, 'show'])->middleware('permiso:inventario.ver');
+            Route::get('/{traspaso}/impreso', [TraspasoController::class, 'impreso'])->middleware('permiso:inventario.ver');
             Route::post('/', [TraspasoController::class, 'store'])
                 ->middleware('permiso:inventario.traspasar')->middleware(Idempotencia::class);
             Route::post('/{traspaso}/recibir', [TraspasoController::class, 'recibir'])

@@ -2749,12 +2749,6 @@ parameters:
 			path: app/Modules/Inventario/Http/Resources/ProductoVarianteResource.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Inventario\\Http\\Resources\\ProductoVarianteResource\:\:\$codigo_barras\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Inventario/Http/Resources/ProductoVarianteResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Inventario\\Http\\Resources\\ProductoVarianteResource\:\:\$producto_id\.$#'
 			identifier: property.notFound
 			count: 1

@@ -156,6 +156,26 @@ export function prepararSucursalMulticaja(correo: string, terminales: readonly s
   `);
 }
 
+/**
+ * C4: `correo` en la sucursal activa `nombreSucursal` del tenant de `base` (la crea si no existe),
+ * con los roles de `base` y su mismo secreto 2FA ya confirmado (el rol lo exige; el spec entra con
+ * `codigoTotp(secretoDosFactor(correo))`). Así un traspaso tiene a quién llegar.
+ */
+export function crearUsuarioEnSucursal(base: string, correo: string, nombreSucursal: string): void {
+  crearUsuarioComo(base, correo);
+  enBackend(String.raw`
+    $base = ${usuario(base)};
+    $sucursal = App\Modules\Nucleo\Models\Sucursal::sinTenant()
+        ->where('tenant_id', $base->tenant_id)->where('nombre', ${JSON.stringify(nombreSucursal)})->first()
+        ?? App\Modules\Nucleo\Models\Sucursal::factory()->create(['tenant_id' => $base->tenant_id, 'nombre' => ${JSON.stringify(nombreSucursal)}]);
+    ${usuario(correo)}->forceFill([
+        'sucursal_id' => $sucursal->id,
+        'two_factor_secret' => $base->two_factor_secret,
+        'two_factor_confirmed_at' => now(),
+    ])->save();
+  `);
+}
+
 /** Codigo TOTP de 6 digitos (RFC 6238, SHA-1, 30 s), como el de una app de autenticacion. */
 export function codigoTotp(secreto: string, instante = Date.now()): string {
   const alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';

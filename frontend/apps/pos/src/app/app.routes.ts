@@ -234,6 +234,30 @@ export const appRoutes: Route[] = [
             ],
           },
           {
+            // C4: traspasos entre sucursales; el servidor exige la concesión multisucursal.
+            path: 'traspasos',
+            data: { breadcrumb: 'Traspasos' },
+            children: [
+              {
+                path: '',
+                loadComponent: () => import('./modules/inventario/pages/traspasos-listado/traspasos-listado.component')
+                  .then((m) => m.TraspasosListadoComponent),
+              },
+              {
+                path: 'nuevo',
+                data: { breadcrumb: 'Nuevo traspaso' },
+                loadComponent: () => import('./modules/inventario/traspasos/traspaso-registro.component')
+                  .then((m) => m.TraspasoRegistroComponent),
+              },
+              {
+                path: ':id',
+                data: { breadcrumb: 'Detalle' },
+                loadComponent: () => import('./modules/inventario/traspasos/traspaso-registro.component')
+                  .then((m) => m.TraspasoRegistroComponent),
+              },
+            ],
+          },
+          {
             path: 'lotes',
             data: { breadcrumb: 'Lotes y caducidad' },
             loadComponent: () => import('./modules/inventario/pages/lotes-listado/lotes-listado.component')

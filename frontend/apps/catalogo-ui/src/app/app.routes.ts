@@ -54,6 +54,10 @@ export const appRoutes: Routes = [
     loadComponent: () => import('./paginas/print.page').then((m) => m.PrintPage),
   },
   {
+    path: 'print/remision',
+    loadComponent: () => import('./paginas/remision.page').then((m) => m.RemisionPage),
+  },
+  {
     path: 'report',
     loadComponent: () => import('./paginas/report.page').then((m) => m.ReportPage),
   },

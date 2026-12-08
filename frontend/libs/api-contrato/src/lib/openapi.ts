@@ -2670,6 +2670,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventario/traspasos/sucursales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** C4: sucursales activas para elegir el destino y filtrar el listado */
+        get: operations["traspaso.sucursales"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inventario/traspasos/{traspaso}": {
         parameters: {
             query?: never;
@@ -2678,6 +2695,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["traspaso.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/traspasos/{traspaso}/impreso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** C4 (UI-12): la foto para imprimir la remisión, con la misma visibilidad que el detalle */
+        get: operations["traspaso.impreso"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4296,6 +4330,23 @@ export interface components {
                 mensaje_ticket: string | null;
             };
         };
+        /** ImpresoTraspasoResource */
+        ImpresoTraspasoResource: {
+            encabezado: {
+                empresa: string;
+                rfc: string | null;
+                telefono: string | null;
+                logo_url: string | null;
+                sucursal: string;
+                folio: string | null;
+                fecha: string | null;
+                usuario: string | null;
+            };
+            traspaso: components["schemas"]["TraspasoResource"];
+            pie: {
+                mensaje_ticket: string | null;
+            };
+        };
         /** ImpresoVentaLineaResource */
         ImpresoVentaLineaResource: {
             id: string;
@@ -5054,6 +5105,11 @@ export interface components {
             telefono: string | null;
             activo: boolean;
         };
+        /** SucursalTraspasoResource */
+        SucursalTraspasoResource: {
+            id: number;
+            nombre: string;
+        };
         /** SupervisorDisponibleResource */
         SupervisorDisponibleResource: {
             id: number;
@@ -5093,6 +5149,10 @@ export interface components {
         TraspasoLineaResource: {
             id: string;
             variante_id: number;
+            /** @description C4: lo que identifica la línea en pantalla y en la remisión. */
+            producto_nombre: string;
+            variante_nombre: string | null;
+            codigo_barras: string | null;
             cantidad_enviada: string;
             cantidad_recibida: string | null;
             cantidad_faltante: string | null;
@@ -5111,6 +5171,13 @@ export interface components {
             enviado_en: string | null;
             recibido_en: string | null;
             cancelado_en: string | null;
+            /** @description C4: los nombres que pintan las pantallas y la remisión, sin otra consulta. */
+            sucursal_origen_nombre: string;
+            sucursal_destino_nombre: string;
+            enviado_por_nombre: string | null;
+            recibido_por_nombre: string | null;
+            cancelado_por_nombre: string | null;
+            valor_faltante?: string | null;
             lineas?: components["schemas"]["TraspasoLineaResource"][];
         };
         /** UnidadMedidaResource */
@@ -5406,6 +5473,7 @@ export type GuardarUnidadMedidaRequest = components['schemas']['GuardarUnidadMed
 export type HerramientaTpv = components['schemas']['HerramientaTpv'];
 export type ImpresoAbonoResource = components['schemas']['ImpresoAbonoResource'];
 export type ImpresoCorteResource = components['schemas']['ImpresoCorteResource'];
+export type ImpresoTraspasoResource = components['schemas']['ImpresoTraspasoResource'];
 export type ImpresoVentaLineaResource = components['schemas']['ImpresoVentaLineaResource'];
 export type ImpresoVentaResource = components['schemas']['ImpresoVentaResource'];
 export type InsumoResource = components['schemas']['InsumoResource'];
@@ -5458,6 +5526,7 @@ export type SerieInicioResource = components['schemas']['SerieInicioResource'];
 export type SesionResource = components['schemas']['SesionResource'];
 export type Sucursal = components['schemas']['Sucursal'];
 export type SucursalResource = components['schemas']['SucursalResource'];
+export type SucursalTraspasoResource = components['schemas']['SucursalTraspasoResource'];
 export type SupervisorDisponibleResource = components['schemas']['SupervisorDisponibleResource'];
 export type SuspenderVentaRequest = components['schemas']['SuspenderVentaRequest'];
 export type TerminalResource = components['schemas']['TerminalResource'];
@@ -9460,6 +9529,7 @@ export interface operations {
                                 total_abonado: string;
                             }[];
                             lotes_por_caducar?: number;
+                            traspasos_por_recibir?: number;
                             rentabilidad_mes?: {
                                 ingreso_sin_iva: string;
                                 costo_neto_ventas: string;
@@ -12880,6 +12950,29 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "traspaso.sucursales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `SucursalTraspasoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SucursalTraspasoResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
     "traspaso.show": {
         parameters: {
             query?: never;
@@ -12900,6 +12993,33 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["TraspasoResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "traspaso.impreso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The traspaso ulid */
+                traspaso: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ImpresoTraspasoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImpresoTraspasoResource"];
                     };
                 };
             };

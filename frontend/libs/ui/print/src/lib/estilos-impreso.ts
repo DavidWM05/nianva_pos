@@ -32,6 +32,13 @@ export const ESTILOS_IMPRESO = `
 .ui-impreso__totales .ui-impreso__num { text-align: right; white-space: nowrap; }
 .ui-impreso__destacado td { font-weight: 700; font-size: 1.15em; }
 .ui-impreso__pie p { margin: 0; white-space: pre-line; }
+.ui-impreso__datos { display: grid; grid-template-columns: auto 1fr; gap: 0 2mm; margin: 2mm 0 0; }
+.ui-impreso__datos dt { font-weight: 700; }
+.ui-impreso__datos dd { margin: 0; }
+.ui-impreso__firmas { display: flex; flex-wrap: wrap; gap: 6mm 10mm; margin-top: 12mm; }
+.ui-impreso__firma { flex: 1 1 40mm; text-align: center; }
+.ui-impreso__firma p { margin: 0; }
+.ui-impreso__linea-firma { display: block; border-top: 1px solid #000; margin-bottom: 1mm; }
 @page { margin: 0; }
 @media print {
   body { margin: 0; }

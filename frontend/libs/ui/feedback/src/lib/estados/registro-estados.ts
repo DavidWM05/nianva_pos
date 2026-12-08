@@ -105,6 +105,12 @@ export const REGISTRO_ESTADOS = {
     vencida: { etiqueta: 'Vencida', tono: 'advertencia', icono: 'pi pi-clock' },
     revocada: { etiqueta: 'Revocada', tono: 'peligro', icono: 'pi pi-ban' },
   },
+  // Tren C (C4): la columna no tiene valor por defecto; los tres estados llevan badge.
+  traspaso: {
+    en_transito: { etiqueta: 'En tránsito', tono: 'info', icono: 'pi pi-truck' },
+    recibido: { etiqueta: 'Recibido', tono: 'exito', icono: 'pi pi-check' },
+    cancelado: { etiqueta: 'Cancelado', tono: 'peligro', icono: 'pi pi-times' },
+  },
 } as const satisfies Record<string, Record<string, EstadoVisual | null>>;
 
 export type EntidadConEstado = keyof typeof REGISTRO_ESTADOS;

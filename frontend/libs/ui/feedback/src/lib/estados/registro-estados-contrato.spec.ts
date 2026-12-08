@@ -58,6 +58,8 @@ const FUENTES: Record<EntidadConEstado, () => Esquema | undefined> = {
   licencia: () => deEsquema('LicenciaLocalResource'),
   conteoInventario: () => deEsquema('ConteoInventarioResource'),
   loteInventario: () => deEsquema('InventarioLoteResource', 'estado_caducidad'),
+  // Tren C (C4): el traspaso entre sucursales publica su estado en TraspasoResource.
+  traspaso: () => deEsquema('TraspasoResource'),
 };
 
 describe('REGISTRO_ESTADOS contra el contrato OpenAPI', () => {

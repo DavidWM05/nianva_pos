@@ -1,0 +1,210 @@
+<ui-registro
+  variante="documento"
+  [modo]="id ? 'lectura' : 'edicion'"
+  [nuevo]="!id"
+  [estado]="estado()"
+  [puedeEditar]="false"
+  [enviando]="enviando()"
+  formulario="traspaso-alta"
+  [guardarDeshabilitado]="!puedeEnviar() || destino() === null || !lineas().length"
+  (cancelar)="volver()"
+  (reintentar)="cargar()"
+>
+  <div cabecera>
+    @if (traspaso(); as documento) {
+      <ui-registro-cabecera
+        clave="traspasos-inventario"
+        [titulo]="'Traspaso ' + documento.folio"
+        [folio]="documento.folio"
+        [estado]="documento.estado"
+        entidadEstado="traspaso"
+        [metadatos]="[{ etiqueta: 'Origen', valor: documento.sucursal_origen_nombre }, { etiqueta: 'Destino', valor: documento.sucursal_destino_nombre }]"
+      />
+    } @else {
+      <ui-registro-cabecera clave="traspasos-inventario" [titulo]="id ? 'Detalle de traspaso' : 'Nuevo traspaso'" />
+    }
+  </div>
+
+  <div cuerpo>
+    @if (!id) {
+      <form id="traspaso-alta" (ngSubmit)="enviar()">
+        <ui-section titulo="Sucursales">
+          @if (puedeElegirOrigen()) {
+            <ui-campo #campoOrigen etiqueta="Origen">
+              <select name="origen" [id]="campoOrigen.controlId()" [ngModel]="origenId()" (ngModelChange)="elegirOrigen($event)">
+                @for (sucursal of sucursales(); track sucursal.id) {
+                  <option [ngValue]="sucursal.id">{{ sucursal.nombre }}</option>
+                }
+              </select>
+            </ui-campo>
+          } @else {
+            <dl uiDatos>
+              <dt>Origen</dt>
+              <dd>{{ origen()?.nombre ?? 'Sin sucursal asignada' }}</dd>
+            </dl>
+          }
+          <ui-campo #campoDestino etiqueta="Destino">
+            <select name="destino" [id]="campoDestino.controlId()" [ngModel]="destino()" (ngModelChange)="destino.set($event)">
+              <option [ngValue]="null">Selecciona el destino</option>
+              @for (sucursal of opcionesDestino(); track sucursal.id) {
+                <option [ngValue]="sucursal.id">{{ sucursal.nombre }}</option>
+              }
+            </select>
+          </ui-campo>
+        </ui-section>
+
+        <ui-lineas
+          titulo="Mercancía por enviar"
+          [columnas]="columnasAlta"
+          [filas]="filasAlta()"
+          [modo]="puedeEnviar() ? 'edicion' : 'lectura'"
+          [etiquetaLinea]="etiquetaAlta"
+          (quitar)="quitar($event.indice)"
+        >
+          <ng-template uiLineaCelda="producto" let-linea>{{ linea.etiqueta }}</ng-template>
+          <ng-template uiLineaCelda="existencia" let-linea>
+            @if (linea.existencia === null) { Sin dato } @else { {{ linea.existencia | cantidad }} }
+          </ng-template>
+          <ng-template uiLineaCelda="cantidad" let-linea let-i="indice">
+            <ui-campo etiqueta="Cantidad">
+              <ui-input-cantidad [name]="'cantidad-' + i" [ngModel]="linea.cantidad" (ngModelChange)="cambiarCantidad(i, $event)" />
+            </ui-campo>
+          </ng-template>
+
+          <div agregar>
+            <ui-campo #campoCodigo etiqueta="Código de barras">
+              <input
+                name="codigo"
+                [id]="campoCodigo.controlId()"
+                autocomplete="off"
+                [ngModel]="codigo()"
+                (ngModelChange)="codigo.set($event)"
+                (keydown.enter)="escanear($event)"
+              />
+            </ui-campo>
+            <nucleo-entidad-selector [buscador]="buscadorProducto" label="Producto" (seleccionado)="elegirProducto($event)" />
+            <ui-campo #campoVariante etiqueta="Variante">
+              <select name="variante" [id]="campoVariante.controlId()" [ngModel]="variante()" (ngModelChange)="variante.set($event)">
+                <option [ngValue]="null">Selecciona la variante</option>
+                @for (opcion of variantes(); track opcion.id) {
+                  <option [ngValue]="opcion.id">{{ opcion.nombre }}</option>
+                }
+              </select>
+            </ui-campo>
+            @if (elegida()) {
+              @if (existenciaElegida() === null) {
+                <p>Existencia en origen: sin dato</p>
+              } @else {
+                <p>Existencia en origen: {{ existenciaElegida() | cantidad }}</p>
+              }
+            }
+            <ui-campo etiqueta="Cantidad por enviar">
+              <ui-input-cantidad name="cantidadNueva" [ngModel]="cantidad()" (ngModelChange)="cantidad.set($event)" />
+            </ui-campo>
+            <button matButton="outlined" type="button" [disabled]="elegida() === null || resolviendo()" (click)="agregar()">Agregar línea</button>
+          </div>
+        </ui-lineas>
+      </form>
+    } @else if (traspaso(); as documento) {
+      <ui-section titulo="Datos generales">
+        <dl uiDatos>
+          <dt>Enviado</dt>
+          <dd>{{ documento.enviado_en | fechaHora }} · {{ documento.enviado_por_nombre ?? 'Sin dato' }}</dd>
+          @if (documento.recibido_en) {
+            <dt>Recibido</dt>
+            <dd>{{ documento.recibido_en | fechaHora }} · {{ documento.recibido_por_nombre ?? 'Sin dato' }}</dd>
+            <dt>Valor del faltante</dt>
+            <dd>{{ documento.valor_faltante | dinero }}</dd>
+          }
+          @if (documento.cancelado_en) {
+            <dt>Cancelado</dt>
+            <dd>{{ documento.cancelado_en | fechaHora }} · {{ documento.cancelado_por_nombre ?? 'Sin dato' }}</dd>
+          }
+        </dl>
+      </ui-section>
+
+      @if (recibiendo()) {
+        <ui-section titulo="Recepción" class="traspaso-recepcion">
+          <ui-lineas
+            titulo="Lo que llegó"
+            [columnas]="columnasRecepcion"
+            [filas]="captura()"
+            [etiquetaLinea]="etiquetaRecepcion"
+          >
+            <ng-template uiLineaCelda="producto" let-linea>{{ linea.etiqueta }}</ng-template>
+            <ng-template uiLineaCelda="enviada" let-linea>{{ linea.enviada | cantidad }}</ng-template>
+            <ng-template uiLineaCelda="recibida" let-linea let-i="indice">
+              <ui-campo etiqueta="Recibido">
+                <ui-input-cantidad [ngModel]="linea.recibida" [ngModelOptions]="{ standalone: true }" (ngModelChange)="cambiarRecibida(i, $event)" />
+              </ui-campo>
+            </ng-template>
+            <ng-template uiLineaCelda="faltante" let-linea>
+              @if (faltanteDe(linea); as faltante) {
+                @if (faltante.cantidad > 0) {
+                  <strong>{{ faltante.cantidad | cantidad }} · {{ faltante.valor | dinero }}</strong>
+                } @else {
+                  Sin faltante
+                }
+              }
+            </ng-template>
+          </ui-lineas>
+          @if (resumen().lineas > 0) {
+            <ui-alert tono="advertencia" titulo="Recepción con faltante">
+              Faltan {{ resumen().cantidad | cantidad }} piezas en {{ resumen().lineas }} líneas, con valor de {{ resumen().valor | dinero }}.
+            </ui-alert>
+          }
+          <button matButton="filled" type="button" [disabled]="enviando()" (click)="recibir()">Confirmar recepción</button>
+          <button matButton="outlined" type="button" [disabled]="enviando()" (click)="recibiendo.set(false)">Volver</button>
+        </ui-section>
+      }
+    }
+  </div>
+
+  <div lineas>
+    @if (traspaso(); as documento) {
+      <ui-lineas titulo="Líneas del traspaso" [columnas]="columnasRecepcion" [filas]="documento.lineas ?? []" [etiquetaLinea]="etiquetaDetalle">
+        <ng-template uiLineaCelda="producto" let-linea>{{ descripcion(linea) }}</ng-template>
+        <ng-template uiLineaCelda="enviada" let-linea>{{ linea.cantidad_enviada | cantidad }}</ng-template>
+        <ng-template uiLineaCelda="recibida" let-linea>
+          @if (linea.cantidad_recibida === null) { Pendiente } @else { {{ linea.cantidad_recibida | cantidad }} }
+        </ng-template>
+        <ng-template uiLineaCelda="faltante" let-linea>
+          @if (linea.cantidad_faltante === null) { Pendiente } @else { {{ linea.cantidad_faltante | cantidad }} · {{ linea.valor_faltante | dinero }} }
+        </ng-template>
+      </ui-lineas>
+    }
+  </div>
+
+  <div pestanas>
+    @if (traspaso()) {
+      <nucleo-record-tabs [tabs]="tabs">
+        <ng-template>
+          @if (lotes().length) {
+            <ul>
+              @for (lote of lotes(); track $index) {
+                <li>{{ lote.producto }} · Lote {{ lote.codigo }} · {{ lote.caducidad }} · {{ lote.cantidad | cantidad }}</li>
+              }
+            </ul>
+          } @else {
+            <p>Sin lotes registrados.</p>
+          }
+        </ng-template>
+      </nucleo-record-tabs>
+    }
+  </div>
+
+  <div acciones-extra>
+    @if (traspaso()) {
+      @if (impresion.disponible) {
+        <button matButton="outlined" type="button" [disabled]="impresion.imprimiendo()" (click)="imprimir('ticket')">Imprimir ticket</button>
+        <button matButton="outlined" type="button" [disabled]="impresion.imprimiendo()" (click)="imprimir('carta')">Imprimir carta</button>
+      }
+      @if (disponibles().cancelar) {
+        <button matButton="outlined" type="button" [disabled]="enviando()" (click)="cancelar()">Cancelar traspaso</button>
+      }
+      @if (disponibles().recibir && !recibiendo()) {
+        <button matButton="filled" type="button" [disabled]="enviando()" (click)="iniciarRecepcion()">Recibir</button>
+      }
+    }
+  </div>
+</ui-registro>

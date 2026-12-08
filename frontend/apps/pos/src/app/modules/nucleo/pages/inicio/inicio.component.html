@@ -7,9 +7,10 @@
     @let hayAlertas = datos.alertas_stock_bajo !== null && datos.alertas_stock_bajo !== undefined;
     @let hayLotes = puedeVerLotes() && datos.lotes_por_caducar !== undefined;
     @let hayGastos = datos.gastos_hoy !== null && datos.gastos_hoy !== undefined;
+    @let traspasos = traspasosPorRecibir();
 
     @if (datos.ventas_hoy || hayIngresos ||
-      hayProductos || hayAlertas || hayLotes || hayGastos) {
+      hayProductos || hayAlertas || hayLotes || hayGastos || traspasos !== null) {
       <ui-section titulo="Resumen del día">
         @if (datos.ventas_hoy || hayIngresos) {
           <ui-section titulo="Ventas" [nivel]="3">
@@ -51,7 +52,7 @@
           </ui-section>
         }
 
-        @if (hayProductos || hayAlertas || hayLotes) {
+        @if (hayProductos || hayAlertas || hayLotes || traspasos !== null) {
           <ui-section titulo="Inventario" [nivel]="3">
             <ul uiTarjetas disposicion="resumen" role="list">
               @if (hayProductos) {
@@ -66,6 +67,13 @@
               }
               @if (hayAlertas) {
                 <li uiTarjeta><ui-kpi etiqueta="Stock bajo" [valor]="datos.alertas_stock_bajo" formato="cantidad" /></li>
+              }
+              @if (traspasos !== null) {
+                <li uiTarjeta>
+                  <a routerLink="/inventario/traspasos" [queryParams]="filtroTraspasos()">
+                    <ui-kpi etiqueta="Traspasos por recibir" [valor]="traspasos" formato="cantidad" />
+                  </a>
+                </li>
               }
             </ul>
           </ui-section>

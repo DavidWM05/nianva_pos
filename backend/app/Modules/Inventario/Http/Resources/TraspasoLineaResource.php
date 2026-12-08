@@ -22,6 +22,10 @@ final class TraspasoLineaResource extends JsonResource
         return [
             'id' => (string) $this->ulid,
             'variante_id' => (int) $this->variante_id,
+            // C4: lo que identifica la línea en pantalla y en la remisión.
+            'producto_nombre' => (string) $this->variante?->producto?->getAttribute('nombre'),
+            'variante_nombre' => $this->variante?->nombreDeAtributos(),
+            'codigo_barras' => $this->variante?->codigo_barras,
             'cantidad_enviada' => DecimalApi::cantidad($this->cantidad_enviada),
             'cantidad_recibida' => $this->cantidad_recibida === null ? null : DecimalApi::cantidad($this->cantidad_recibida),
             'cantidad_faltante' => $faltante === null ? null : DecimalApi::cantidad($faltante),

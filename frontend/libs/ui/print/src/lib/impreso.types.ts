@@ -13,6 +13,22 @@ export interface Impreso {
   pagos: PagoImpreso[];
   /** El mensaje del ticket de la configuración. */
   pie: string | null;
+  /** Líneas de firma al pie, en orden (la remisión de un traspaso: quien envía y quien recibe). */
+  firmas?: FirmaImpreso[];
+  /** Datos propios del documento bajo el encabezado (el origen y el destino de un traspaso). */
+  datos?: DatoImpreso[];
+}
+
+/** Un dato del documento con su etiqueta, ya en texto. */
+export interface DatoImpreso {
+  etiqueta: string;
+  valor: string;
+}
+
+/** Una línea de firma: para qué es y, si ya se sabe, el nombre de quien firma. */
+export interface FirmaImpreso {
+  etiqueta: string;
+  nombre: string | null;
 }
 
 /**
