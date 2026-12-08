@@ -41,7 +41,7 @@ class A5ContratoEstrictoTest extends TestCase
         $rutas = collect(Route::getRoutes())->filter(
             fn ($ruta) => in_array(Idempotencia::class, $ruta->gatherMiddleware(), true),
         );
-        $this->assertCount(26, $rutas);
+        $this->assertCount(29, $rutas);
         $this->assertTrue($rutas->contains(fn ($ruta) => $ruta->uri() === 'api/v1/caja/consolidado' && in_array('POST', $ruta->methods(), true)));
         $permisos = $rutas->flatMap(fn ($ruta) => $ruta->gatherMiddleware())
             ->filter(fn ($middleware) => is_string($middleware) && str_starts_with($middleware, 'permiso:'))

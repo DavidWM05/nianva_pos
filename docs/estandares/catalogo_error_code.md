@@ -100,6 +100,8 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `puntos_insuficientes` | 422 | `App\Modules\CrmAvanzado\Exceptions\PuntosInsuficientesException` | CrmAvanzado | — |
 | `puntos_no_generados` | 422 | `App\Modules\CrmAvanzado\Exceptions\PuntosNoGeneradosException` | CrmAvanzado | — |
 | `recarga_pago_no_cuadra` | 422 | `App\Modules\GiftCards\Exceptions\RecargaPagoNoCuadraException` | GiftCards | monto, suma_pagos |
+| `recepcion_excede_envio` | 422 | `App\Modules\Inventario\Exceptions\RecepcionExcedeEnvioException` | Inventario | ver clase |
+| `recepcion_lineas_invalidas` | 422 | `App\Modules\Inventario\Exceptions\RecepcionLineasInvalidasException` | Inventario | ver clase |
 | `reporte_exportacion_limite` | 422 | `App\Modules\Metricas\Exceptions\LimiteExportacionReporteException` | Metricas | limite |
 | `servicio_no_disponible` | 503 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `sesion_bloqueada` | 423 | `App\Modules\Nucleo\Exceptions\SesionBloqueadaException` | Nucleo | — |
@@ -126,6 +128,9 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `tiene_movimientos` | 422 | `App\Modules\Nucleo\Exceptions\TieneMovimientosException` | Nucleo | entidad, id |
 | `tipo_contenido_no_soportado` | 415 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `transicion_estado_invalida` | 422 | `App\Modules\Delivery\Exceptions\TransicionEstadoInvalidaException` | Delivery | — |
+| `traspaso_misma_sucursal` | 422 | `App\Modules\Inventario\Exceptions\TraspasoMismaSucursalException` | Inventario | ver clase |
+| `traspaso_no_cancelable` | 422 | `App\Modules\Inventario\Exceptions\TraspasoNoCancelableException` | Inventario | ver clase |
+| `traspaso_no_recibible` | 422 | `App\Modules\Inventario\Exceptions\TraspasoNoRecibibleException` | Inventario | ver clase |
 | `ultimo_admin` | 422 | `App\Modules\Nucleo\Exceptions\UltimoAdminException` | Nucleo | usuario_id |
 | `unidad_en_uso` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadEnUsoException` | UnidadesMedida | — |
 | `unidad_medida_inactiva` | 422 | `App\Modules\UnidadesMedida\Exceptions\UnidadMedidaInactivaException` | UnidadesMedida | — |

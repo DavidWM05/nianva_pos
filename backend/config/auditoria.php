@@ -28,6 +28,8 @@ use App\Modules\Inventario\Models\InventarioLote;
 use App\Modules\Inventario\Models\Presentacion;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
+use App\Modules\Inventario\Models\Traspaso;
+use App\Modules\Inventario\Models\TraspasoLinea;
 use App\Modules\Inventario\Models\VarianteAtributoValor;
 use App\Modules\NotasCredito\Models\NotaCredito;
 use App\Modules\Nucleo\Models\MetodoPago;
@@ -176,6 +178,8 @@ return [
         InventarioLote::class,
         ConteoInventario::class,
         ConteoInventarioLinea::class,
+        Traspaso::class,
+        TraspasoLinea::class,
         ProductoVariante::class,
         Atributo::class,
         AtributoValor::class,

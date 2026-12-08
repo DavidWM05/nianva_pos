@@ -33,6 +33,7 @@ use App\Modules\Inventario\Http\Controllers\PresentacionController;
 use App\Modules\Inventario\Http\Controllers\ProductoController;
 use App\Modules\Inventario\Http\Controllers\ProductoVarianteController;
 use App\Modules\Inventario\Http\Controllers\ProveedorController;
+use App\Modules\Inventario\Http\Controllers\TraspasoController;
 use App\Modules\NotasCredito\Http\Controllers\NotaCreditoController;
 use App\Modules\Nucleo\Http\Controllers\AutorizacionSupervisorController;
 use App\Modules\Nucleo\Http\Controllers\ConfiguracionSeguridadController;
@@ -273,6 +274,17 @@ Route::middleware('auth:sanctum')->group(function () {
                 ->middleware('permiso:inventario.aplicar_conteo')->middleware(Idempotencia::class);
             Route::post('/{conteo}/cancelar', [ConteoInventarioController::class, 'cancelar'])
                 ->middleware('permiso:inventario.aplicar_conteo')->middleware(Idempotencia::class);
+        });
+
+        Route::prefix('inventario/traspasos')->middleware('feature:multisucursal')->group(function (): void {
+            Route::get('/', [TraspasoController::class, 'index'])->middleware('permiso:inventario.ver');
+            Route::get('/{traspaso}', [TraspasoController::class, 'show'])->middleware('permiso:inventario.ver');
+            Route::post('/', [TraspasoController::class, 'store'])
+                ->middleware('permiso:inventario.traspasar')->middleware(Idempotencia::class);
+            Route::post('/{traspaso}/recibir', [TraspasoController::class, 'recibir'])
+                ->middleware('permiso:inventario.recibir_traspaso')->middleware(Idempotencia::class);
+            Route::post('/{traspaso}/cancelar', [TraspasoController::class, 'cancelar'])
+                ->middleware('permiso:inventario.traspasar')->middleware(Idempotencia::class);
         });
 
         Route::get('/inventario/lotes', [InventarioLoteController::class, 'index'])

@@ -92,7 +92,7 @@ export interface MovimientoKardex {
   id: number;
   tipo: 'entrada' | 'salida';
   cantidad: string;
-  motivo: 'saldo_inicial' | 'venta' | 'compra' | 'devolucion' | 'merma' | 'ajuste' | 'apartado' | 'conteo';
+  motivo: 'saldo_inicial' | 'venta' | 'compra' | 'devolucion' | 'merma' | 'ajuste' | 'apartado' | 'conteo' | 'traspaso';
   sucursal_nombre: string | null;
   usuario_nombre: string | null;
   stock_despues: string;

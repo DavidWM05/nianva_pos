@@ -25,6 +25,7 @@ const MOTIVOS: Record<MovimientoKardex['motivo'], string> = {
   ajuste: 'Ajuste',
   apartado: 'Apartado',
   conteo: 'Conteo',
+  traspaso: 'Traspaso',
 };
 
 type FilaKardex = MovimientoKardex & { motivoVisible: string };
