@@ -17,6 +17,7 @@ final readonly class ProductoVarianteDto
         public ?string $costo = null,
         /** ARQ-07: ids de atributo_valores; null = no llego (se conservan los de la variante). */
         public ?array $valores = null,
+        public bool $generarCodigoBarras = false,
     ) {}
 
     /**

@@ -5,6 +5,7 @@
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
     "@nianva/ui-format": "*",
+    "jsbarcode": "^3.12.3",
     "vitest": "^4.0.8"
   },
   "sideEffects": false

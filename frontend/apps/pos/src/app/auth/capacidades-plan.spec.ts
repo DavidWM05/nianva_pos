@@ -25,7 +25,7 @@ const basico = conTpv(basicoJson);
 const pro = conTpv(proJson);
 
 const MENU_BASICO = [
-  'inventario', 'conteos-inventario', 'lotes-inventario', 'categorias', 'departamentos', 'atributos', 'unidades-medida', 'listas-precio',
+  'inventario', 'etiquetas-inventario', 'conteos-inventario', 'lotes-inventario', 'categorias', 'departamentos', 'atributos', 'unidades-medida', 'listas-precio',
   'tpv-venta', 'tpv-caja', 'tpv-ventas', 'devoluciones', 'reporte-ventas',
   'usuarios', 'roles', 'empresa', 'configuracion-tpv', 'terminales', 'metodos-pago', 'auditoria', 'preferencias',
 ];

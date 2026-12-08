@@ -4,3 +4,6 @@ export * from './lib/impreso/impreso.component';
 export * from './lib/impresion.service';
 export * from './lib/impreso-de-ejemplo';
 export * from './lib/puerto-cajon';
+export * from './lib/etiquetas/etiquetas';
+export * from './lib/etiquetas/etiquetas.component';
+export * from './lib/etiquetas/codigo-barras.component';

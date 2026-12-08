@@ -1,0 +1,76 @@
+<ui-page-header clave="etiquetas-inventario" />
+<ui-section titulo="Agregar etiquetas">
+  <form (ngSubmit)="buscarCodigo()">
+    <ui-campo #escaneo etiqueta="Código de barras">
+      <input [id]="escaneo.controlId()" name="codigo" [(ngModel)]="codigo" />
+    </ui-campo>
+    <ui-btn-enviar etiqueta="Buscar código" [enviando]="cargando()" [deshabilitado]="!codigo().trim()" />
+  </form>
+  <nucleo-entidad-selector [buscador]="buscadorProducto" label="Producto" (seleccionado)="elegirProducto($event)" />
+  @if (producto(); as elegido) {
+    <form (ngSubmit)="agregar()">
+      <ui-campo #opcion etiqueta="Variante">
+        <select [id]="opcion.controlId()" name="variante" [ngModel]="variante()" (ngModelChange)="elegirVariante($event)">
+          <option [ngValue]="null">Selecciona una variante</option>
+          @for (fila of elegido.variantes; track fila.id) {
+            <option [ngValue]="fila">{{ fila.nombre || elegido.nombre }}</option>
+          }
+        </select>
+      </ui-campo>
+      @if (presentaciones().length) {
+        <ui-campo #envase etiqueta="Presentación">
+          <select [id]="envase.controlId()" name="presentacion" [(ngModel)]="presentacion">
+            <option [ngValue]="null">Unidad base</option>
+            @for (fila of presentaciones(); track fila.id) {
+              <option [ngValue]="fila">{{ fila.nombre }}</option>
+            }
+          </select>
+        </ui-campo>
+      }
+      <ui-campo #unidades etiqueta="Cantidad de etiquetas">
+        <input type="number" min="1" step="1" [id]="unidades.controlId()" name="cantidad" [(ngModel)]="cantidad" />
+      </ui-campo>
+      <ui-btn-enviar etiqueta="Agregar etiquetas" [enviando]="cargando()" [deshabilitado]="!variante()" />
+    </form>
+  }
+</ui-section>
+<ui-section titulo="Vista previa">
+  <ui-campo #salida etiqueta="Formato">
+    <select [id]="salida.controlId()" [(ngModel)]="formato">
+      <option value="carta">Hoja carta · 30 etiquetas</option>
+      <option value="termica">Térmica · 50 × 25 mm</option>
+    </select>
+  </ui-campo>
+  @if (formato() === 'carta') {
+    <label><input type="checkbox" [(ngModel)]="agrupadas" /> Agrupar por categoría</label>
+  }
+  @if (puedeMayoreo) {
+    <label><input type="checkbox" [(ngModel)]="mostrarMayoreo" /> Mostrar precio de mayoreo</label>
+  }
+  @if (lineas().length) {
+    <ul>
+      @for (linea of lineas(); track $index) {
+        <li>
+          {{ linea.nombre }} · {{ linea.cantidad | cantidad }}
+          @if (!linea.codigo) {
+            · Sin código de barras
+            @if (linea.productoId) {
+              <a [routerLink]="['/inventario/productos', linea.productoId]">Editar producto</a>
+            }
+            @if (puedeGenerar() && !linea.presentacionId) {
+              <button type="button" (click)="generar(linea)" [disabled]="cargando()">Generar código</button>
+            }
+          }
+          <button type="button" (click)="quitar($index)">Quitar {{ linea.nombre }}</button>
+        </li>
+      }
+    </ul>
+  }
+  @if (plan().excedeLimite) {
+    <p role="alert">El máximo es de 2000 etiquetas por impresión. Reduce la cantidad y vuelve a intentar.</p>
+  } @else {
+    <p>{{ plan().total | cantidad }} etiquetas para imprimir</p>
+    <ui-etiquetas [paginas]="plan().paginas" [formato]="formato()" />
+  }
+  <button type="button" (click)="imprimir()" [disabled]="plan().excedeLimite || !plan().total">Imprimir</button>
+</ui-section>

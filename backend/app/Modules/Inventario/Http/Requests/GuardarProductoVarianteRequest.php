@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Inventario\Http\Requests;
 
+use App\Modules\Configuracion\Models\ConfiguracionTenant;
 use App\Modules\Inventario\Dtos\ProductoVarianteDto;
 use App\Modules\Inventario\Models\AtributoValor;
 use App\Modules\Inventario\Models\ProductoVariante;
@@ -26,6 +27,9 @@ class GuardarProductoVarianteRequest extends SolicitudNegocio
         return [
             'precio_venta' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
             'costo' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
+            'generar_codigo_barras' => ['sometimes', 'boolean', 'prohibits:codigo_barras', Rule::prohibitedIf(
+                ! $variante instanceof ProductoVariante || ! ConfiguracionTenant::actual()?->getAttribute('codigo_barras_automatico'),
+            )],
             'codigo_barras' => [
                 'nullable', 'string', 'max:50',
                 new CodigoEnOtroCatalogo('presentaciones', $this->tenantId()),
@@ -59,6 +63,7 @@ class GuardarProductoVarianteRequest extends SolicitudNegocio
             precioVenta: isset($v['precio_venta']) ? (string) $v['precio_venta'] : null,
             costo: isset($v['costo']) ? (string) $v['costo'] : null,
             valores: $valores,
+            generarCodigoBarras: $this->boolean('generar_codigo_barras'),
         );
     }
 }

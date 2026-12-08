@@ -4225,6 +4225,7 @@ export interface components {
         GuardarProductoVarianteRequest: {
             precio_venta?: number | null;
             costo?: number | null;
+            generar_codigo_barras?: boolean;
             codigo_barras?: string | null;
             /**
              * @description ARQ-07: ids de atributo_valores, a lo mas uno por atributo. Si llega, reemplaza los
@@ -4736,6 +4737,7 @@ export interface components {
             factor: string;
             codigo_barras: string | null;
             precio_venta: string | null;
+            precio_con_iva?: string;
         };
         /** PrestamoPago */
         PrestamoPago: {

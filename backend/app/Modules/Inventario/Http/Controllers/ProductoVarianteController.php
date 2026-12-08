@@ -51,7 +51,11 @@ class ProductoVarianteController extends Controller
     public function update(GuardarProductoVarianteRequest $request, ProductoVariante $variante, AsignarAtributosVariante $asignarAtributos)
     {
         $dto = $request->toDto();
-        $variante->update($dto->datosPresentes());
+        $datos = $dto->datosPresentes();
+        if ($dto->generarCodigoBarras && $variante->codigo_barras === null) {
+            $datos['codigo_barras'] = $this->generarCodigoBarrasUnico((int) $variante->getAttribute('tenant_id'));
+        }
+        $variante->update($datos);
         $variante = $dto->valores === null
             ? $variante->load('valoresAtributo.valor.atributo')
             : $asignarAtributos->ejecutar($variante, $dto->valores);

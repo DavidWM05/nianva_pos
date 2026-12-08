@@ -6,6 +6,7 @@ namespace App\Modules\Inventario\Services;
 
 use App\Modules\Inventario\Dtos\GuardarPresentacionDto;
 use App\Modules\Inventario\Models\Presentacion;
+use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -14,7 +15,13 @@ final class PresentacionService
     /** @return Collection<int,Presentacion> */
     public function listar(ProductoVariante $variante): Collection
     {
-        return Presentacion::query()->where('variante_id', $variante->id)->orderBy('nombre')->get();
+        $producto = Producto::query()->findOrFail((int) $variante->getAttribute('producto_id'));
+        $presentaciones = Presentacion::query()->where('variante_id', $variante->id)->orderBy('nombre')->get();
+        foreach ($presentaciones as $presentacion) {
+            $presentacion->setAttribute('precio_con_iva', $presentacion->precioDeCatalogo($variante, $producto));
+        }
+
+        return $presentaciones;
     }
 
     public function crear(ProductoVariante $variante, GuardarPresentacionDto $dto): Presentacion
