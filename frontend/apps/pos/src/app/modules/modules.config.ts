@@ -66,6 +66,7 @@ export const NUCLEO_NAV_GROUPS: NucleoNavGroup[] = [
     label: 'Catálogo',
     items: [
       { key: 'inventario', concesion: 'catalogo', label: 'Productos', path: 'inventario/productos', icon: 'pi pi-box', permiso: 'inventario.ver' },
+      { key: 'etiquetas-inventario', concesion: 'inventario', label: 'Etiquetas', path: 'inventario/etiquetas', icon: 'pi pi-barcode', permiso: 'inventario.ver' },
       { key: 'conteos-inventario', concesion: 'inventario', label: 'Conteos físicos', path: 'inventario/conteos', icon: 'pi pi-list-check', permiso: 'inventario.ver' },
       { key: 'lotes-inventario', concesion: 'inventario', label: 'Lotes y caducidad', path: 'inventario/lotes', icon: 'pi pi-calendar', permiso: 'inventario.ver' },
       // C4: solo con varias sucursales (concesión multisucursal).

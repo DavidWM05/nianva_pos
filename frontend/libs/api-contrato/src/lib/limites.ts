@@ -1642,6 +1642,9 @@ export const LIMITES = {
         "maximum": 9999999999.99,
         "decimales": 2
       },
+      "generar_codigo_barras": {
+        "requerido": false
+      },
       "codigo_barras": {
         "requerido": false,
         "maxLength": 50
@@ -1664,6 +1667,9 @@ export const LIMITES = {
         "minimum": 0,
         "maximum": 9999999999.99,
         "decimales": 2
+      },
+      "generar_codigo_barras": {
+        "requerido": false
       },
       "codigo_barras": {
         "requerido": false,

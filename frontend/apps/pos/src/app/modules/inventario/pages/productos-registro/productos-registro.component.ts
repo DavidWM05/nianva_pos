@@ -39,6 +39,7 @@ import {
   CompraFormComponent,
   CompraFormValue,
 } from '../../compra-form/compra-form.component';
+import { etiquetasDeCompra, type LineaEtiquetaProducto } from '../../etiquetas/etiquetas-compra';
 import { type Atributo, CompraFormPayload, CompraService, MovimientoKardex, Producto, ProductoFormPayload, ProductoService, ProductoVariante, ProveedorFormPayload, ProveedorSimple, VarianteFormPayload } from '@nianva/domain-inventario';
 import { ConfiguracionService } from '@nianva/domain-configuracion';
 import { KardexListComponent } from '../../kardex-list/kardex-list.component';
@@ -149,6 +150,7 @@ export class ProductosRegistroComponent implements OnInit {
   protected readonly varianteEnSalida = signal<ProductoVariante | null>(null);
   protected readonly diasAvisoNegocio = signal(30);
 
+  protected readonly etiquetasCompra = signal<LineaEtiquetaProducto[]>([]);
   protected readonly producto = signal<Producto | null>(null);
   protected readonly puedeEditar = signal(false);
   protected readonly puedeEliminar = signal(false);
@@ -386,6 +388,10 @@ export class ProductosRegistroComponent implements OnInit {
     if (variante) this.seleccionarVariante(variante.id);
   }
 
+  protected imprimirEtiquetasCompra(): void {
+    void this.router.navigate(['/inventario/etiquetas'], { state: { etiquetasCompra: this.etiquetasCompra() } });
+  }
+
   onGuardarCompra(valor: CompraFormValue): void {
     const variante = this.varianteEnCompra();
     if (!variante) {
@@ -413,6 +419,8 @@ export class ProductosRegistroComponent implements OnInit {
         this.registrandoCompra.set(false);
         this.mostrarFormularioCompra.set(false);
         this.toast.success('Compra registrada.');
+        const producto = this.producto();
+        if (producto) this.etiquetasCompra.set([etiquetasDeCompra(producto, variante, valor.cantidad)]);
         // Refresca stock (Variantes) y kardex (pestaña Kardex) de la misma
         // variante -- cargarProducto() solo re-selecciona una variante
         // automaticamente si NINGUNA estaba seleccionada todavia.

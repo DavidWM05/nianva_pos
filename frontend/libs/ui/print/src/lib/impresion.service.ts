@@ -1,6 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { EnvironmentInjector, Injectable, createComponent, inject } from '@angular/core';
 
+import { EtiquetasComponent } from './etiquetas/etiquetas.component';
+import { ESTILOS_ETIQUETAS } from './etiquetas/estilos-etiquetas';
+import type { EtiquetaInventario, FormatoEtiquetas } from './etiquetas/etiquetas';
 import { ESTILOS_IMPRESO } from './estilos-impreso';
 import { ImpresoComponent } from './impreso/impreso.component';
 import { FormatoImpreso, Impreso } from './impreso.types';
@@ -37,6 +40,27 @@ export class ImpresionService {
     );
     destino.close();
 
+    marco.contentWindow?.focus();
+    marco.contentWindow?.print();
+  }
+
+  imprimirEtiquetas(paginas: readonly (readonly EtiquetaInventario[])[], formato: FormatoEtiquetas): void {
+    const marco = this.marco();
+    const destino = marco.contentDocument;
+    if (!destino) return;
+
+    const referencia = createComponent(EtiquetasComponent, { environmentInjector: this.entorno });
+    referencia.setInput('paginas', paginas);
+    referencia.setInput('formato', formato);
+    referencia.changeDetectorRef.detectChanges();
+    const html = (referencia.location.nativeElement as HTMLElement).innerHTML;
+    referencia.destroy();
+
+    const papel = formato === 'termica' ? '50mm 25mm' : 'letter';
+    destino.open();
+    destino.write('<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Etiquetas</title>' +
+      '<style>@page{margin:0;size:' + papel + '}' + ESTILOS_ETIQUETAS + '</style></head><body>' + html + '</body></html>');
+    destino.close();
     marco.contentWindow?.focus();
     marco.contentWindow?.print();
   }

@@ -39,6 +39,7 @@ export interface VarianteFormPayload {
   precio_venta?: number | null;
   costo?: number | null;
   codigo_barras?: string | null;
+  generar_codigo_barras?: boolean;
   /** ARQ-07: ids de valores de atributo, uno por atributo; si llega, reemplaza los de la variante. */
   valores?: number[];
 }
