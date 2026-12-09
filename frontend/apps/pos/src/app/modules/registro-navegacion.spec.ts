@@ -48,6 +48,7 @@ function esPantallaRaiz(ruta: RutaPlana): boolean {
 
 // Pantallas raiz que no van en el menu, con su razon.
 const SIN_ENTRADA: Record<string, string> = {
+  'gastos/categorias': 'catálogo de categorías accesible desde el listado de Gastos',
   'gift-cards/emitir': 'alta de gift card; se llega desde el listado (no sigue /nuevo, pendiente de la migracion)',
   'cotizaciones/crear': 'alta de cotizacion; se llega desde el listado (no sigue /nuevo, pendiente de la migracion)',
   'demo/vista-registro': 'demo de RecordTabsComponent para desarrollo, fuera del menu',

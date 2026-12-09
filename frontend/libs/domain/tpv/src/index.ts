@@ -8,3 +8,7 @@ export type * from './lib/metodo-pago.types';
 export * from './lib/venta.service';
 export type * from './lib/venta.types';
 export * from './lib/movimiento-efectivo.service';
+export { GastoHistorialListadoService, type FiltrosGastoHistorialListado } from './lib/gasto-historial-listado.service';
+export type { GastoHistorial } from './lib/gasto-historial.types';
+export { GastoCategoriaListadoService, type FiltrosGastoCategoriaListado } from './lib/gasto-categoria-listado.service';
+export type { GastoCategoria } from './lib/gasto-categoria.types';

@@ -717,9 +717,15 @@ export const appRoutes: Route[] = [
         // menu (UI-08: Caja y Gastos eran la misma pantalla con dos
         // nombres); la ruta se conserva para enlaces guardados y se
         // redirige a donde el usuario registra y ve los gastos.
+        // TPV-I4: el historial y el alta de gastos ya tienen pantallas propias.
         path: 'gastos',
-        pathMatch: 'full',
-        redirectTo: 'tpv/caja',
+        data: { breadcrumb: 'Gastos' },
+        children: [
+          { path: '', pathMatch: 'full', loadComponent: () => import('./modules/gastos/pages/gastos-listado/gastos-listado.component').then((m) => m.GastosListadoComponent) },
+          { path: 'nuevo', data: { breadcrumb: 'Nuevo' }, loadComponent: () => import('./modules/gastos/gasto-registro.component').then((m) => m.GastoRegistroComponent) },
+          { path: 'categorias', data: { breadcrumb: 'Categorías' }, loadComponent: () => import('./modules/gastos/pages/gasto-categorias-listado/gasto-categorias-listado.component').then((m) => m.GastoCategoriasListadoComponent) },
+          { path: ':id', data: { breadcrumb: 'Detalle' }, loadComponent: () => import('./modules/gastos/gasto-registro.component').then((m) => m.GastoRegistroComponent) },
+        ],
       },
       {
         // Solo lectura -- NotaCreditoController no tiene store()/update()/

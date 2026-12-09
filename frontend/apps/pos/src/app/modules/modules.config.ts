@@ -104,6 +104,7 @@ export const NUCLEO_NAV_GROUPS: NucleoNavGroup[] = [
     items: [
       { key: 'tpv-venta', concesion: 'tpv', destacado: true, label: 'Venta', path: 'tpv/venta', icon: 'pi pi-shopping-cart', permiso: 'ventas.crear' },
       { key: 'tpv-caja', concesion: 'caja', label: 'Caja', path: 'tpv/caja', rutaExacta: true, icon: 'pi pi-wallet', permiso: 'caja.ver' },
+      { key: 'gastos', concesion: 'caja', label: 'Gastos', path: 'gastos', icon: 'pi pi-receipt', permiso: 'gastos.ver' },
       { key: 'tpv-caja-remota', concesion: 'multicaja', label: 'Cierre remoto de caja', path: 'tpv/caja/remotas', icon: 'pi pi-lock', permiso: 'caja.cerrar_remota' },
       { key: 'tpv-caja-consolidado', concesion: 'multicaja', label: 'Consolidado de caja', path: 'tpv/caja/consolidado', icon: 'pi pi-file', permiso: 'caja.cerrar_remota' },
       { key: 'tpv-ventas', concesion: 'tpv', label: 'Ventas', path: 'tpv/ventas', icon: 'pi pi-receipt', permiso: 'ventas.ver' },

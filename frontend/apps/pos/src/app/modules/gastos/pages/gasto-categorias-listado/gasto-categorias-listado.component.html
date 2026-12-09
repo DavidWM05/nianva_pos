@@ -1,0 +1,45 @@
+<ui-page-header clave="gastos" subtitulo="Categorías de gasto">
+  @if (meta()?.permisos?.['crear']) {
+    <button acciones matButton="filled" type="button" (click)="abrir(null)">Nueva categoría</button>
+  }
+</ui-page-header>
+
+<ui-page [estado]="fallo() ? 'error' : 'listo'" forma="listado" (reintentar)="cargar()">
+  <ui-filter-bar
+    [meta]="meta()"
+    [hayFiltros]="hayFiltros()"
+    [filtrosAplicados]="resumenFiltros()"
+    [secundarios]="1"
+    (limpiar)="limpiar()"
+  >
+    <ui-filtro-busqueda
+      etiqueta="Buscar por nombre"
+      placeholder="Buscar por nombre"
+      [valor]="busqueda()"
+      (cambio)="buscar($event)"
+    />
+    <ui-filtro-seleccion etiqueta="Estado" [opciones]="estados" [valor]="filtros().filtro_activo ?? ''" (cambio)="cambiarEstado($event)" />
+    <ui-filtro-orden secundario [opciones]="ordenes" [valor]="fichaOrden()" (cambio)="cambiarOrden($event)" />
+  </ui-filter-bar>
+
+  <ui-tabla
+    [columnas]="columnas"
+    [filas]="filas()"
+    [meta]="meta()"
+    [cargando]="cargando()"
+    [mostrarOrdenTarjetas]="false"
+    [filaInactiva]="esInactiva"
+    mensajeVacio="No hay categorías de gasto que coincidan con la búsqueda."
+    (cambio)="alCambiar($event)"
+    (accion)="ejecutar($event)"
+  />
+</ui-page>
+<ui-modal [titulo]="fila() ? 'Editar categoría' : 'Nueva categoría'" [visible]="editar()" (visibleChange)="editar.set($event)">
+  <form (ngSubmit)="guardar()">
+    <label>Nombre <input name="nombre" [maxlength]="limites.nombre.maxLength" [(ngModel)]="nombre" required /></label>
+    <label>Orden <input name="orden" type="number" [min]="limites.orden.minimum" [max]="limites.orden.maximum" [(ngModel)]="ordenCategoria" required /></label>
+    <label><input name="activa" type="checkbox" [(ngModel)]="activa" /> Activa</label>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    <ui-btn-enviar [enviando]="enviando()" [deshabilitado]="!nombre().trim()" />
+  </form>
+</ui-modal>

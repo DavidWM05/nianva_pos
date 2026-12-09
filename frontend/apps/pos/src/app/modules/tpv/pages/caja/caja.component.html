@@ -152,7 +152,8 @@
 
         @if (estadoActual.permisos.gastos_crear) {
           <div>
-            <button matButton type="button" (click)="abrirModalGasto()"><i class="pi pi-plus" aria-hidden="true"></i> Registrar gasto</button>
+            <a matButton routerLink="/gastos/nuevo"><i class="pi pi-plus" aria-hidden="true"></i> Registrar gasto</a>
+            <button matButton type="button" (click)="abrirModalGasto()">Registro rápido de gasto</button>
           </div>
         }
       </div>
@@ -191,6 +192,9 @@
 </div>
 
 <ui-modal titulo="Registrar gasto" tamano="sm" [visible]="mostrarModalGasto()" (visibleChange)="cerrarModalGasto()">
+  @if (mostrarModalGasto()) {
+    <nucleo-gasto-categoria-campo [(valor)]="categoriaGasto" />
+  }
   <ui-campo #descripcion etiqueta="Descripción">
     <input
       type="text"
@@ -214,7 +218,7 @@
     <ui-btn-enviar
       etiqueta="Registrar"
       [enviando]="registrandoGasto()"
-      [deshabilitado]="!descripcionGasto().trim() || montoGasto() === null || montoGasto()! <= 0"
+      [deshabilitado]="categoriaGasto() === null || !descripcionGasto().trim() || montoGasto() === null || montoGasto()! <= 0"
       (click)="registrarGasto()"
     />
   </ui-form-actions>

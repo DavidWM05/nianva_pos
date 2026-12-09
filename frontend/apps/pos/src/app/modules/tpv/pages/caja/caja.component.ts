@@ -17,6 +17,7 @@ import { EMPTY, catchError, finalize, switchMap, throwError } from 'rxjs';
 import { ImprimirDocumentoService } from '../../../../core/impresos/imprimir-documento.service';
 import { AnchoTicketTerminalService } from '../../../../core/impresos/ancho-ticket-terminal.service';
 import { MovimientosEfectivoComponent } from '../../complementarios/movimientos-efectivo.component';
+import { GastoCategoriaCampoComponent, type SeleccionGastoCategoria } from '../../../gastos/gasto-categoria-campo.component';
 import { IntentoOperacion } from '../../../../core/operaciones/intento-operacion';
 import { AutorizacionSupervisorService } from '../../../../core/supervisor/autorizacion-supervisor.service';
 
@@ -53,6 +54,7 @@ import { AutorizacionSupervisorService } from '../../../../core/supervisor/autor
     FormActionsComponent,
     ModalComponent,
     MovimientosEfectivoComponent,
+    GastoCategoriaCampoComponent,
   ],
   templateUrl: './caja.component.html',
   styleUrl: './caja.component.scss',
@@ -117,6 +119,7 @@ export class CajaComponent implements OnInit {
   protected readonly mostrarModalGasto = signal(false);
   protected readonly descripcionGasto = signal('');
   protected readonly montoGasto = signal<number | null>(null);
+  protected readonly categoriaGasto = signal<SeleccionGastoCategoria>('otros');
   protected readonly registrandoGasto = signal(false);
 
   ngOnInit(): void {
@@ -244,6 +247,7 @@ export class CajaComponent implements OnInit {
   abrirModalGasto(): void {
     this.descripcionGasto.set('');
     this.montoGasto.set(null);
+    this.categoriaGasto.set('otros');
     this.mostrarModalGasto.set(true);
   }
 
@@ -254,11 +258,15 @@ export class CajaComponent implements OnInit {
   registrarGasto(): void {
     const descripcion = this.descripcionGasto().trim();
     const monto = this.montoGasto();
-    if (!descripcion || monto === null || monto <= 0) return;
+    const categoria = this.categoriaGasto();
+    if (this.registrandoGasto() || !descripcion || monto === null || monto <= 0 || categoria === null) return;
 
     this.registrandoGasto.set(true);
 
-    this.intentoGasto.ejecutar({ descripcion, monto }, (llave) => this.gastoService.registrar(descripcion, monto, llave)).subscribe({
+    const categoriaId = typeof categoria === 'number' ? categoria : undefined;
+    this.intentoGasto.ejecutar({ descripcion, monto, categoria_id: categoriaId }, (llave) => categoriaId === undefined
+      ? this.gastoService.registrar(descripcion, monto, llave)
+      : this.gastoService.registrar(descripcion, monto, llave, categoriaId)).subscribe({
       next: () => {
         this.registrandoGasto.set(false);
         this.mostrarModalGasto.set(false);
