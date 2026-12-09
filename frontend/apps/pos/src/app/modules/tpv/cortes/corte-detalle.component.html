@@ -1,0 +1,82 @@
+<ui-page [estado]="estado()" forma="detalle" (reintentar)="cargar()">
+  @if (corte(); as actual) {
+    <ui-registro-cabecera clave="tpv-cortes" [titulo]="actual.folio ?? 'Detalle de corte'" />
+    @if (actual.estado === 'cerrada') {
+      <button matButton="outlined" type="button" (click)="imprimir()">Imprimir corte</button>
+    }
+    @if (puedeConciliar()) {
+      <button matButton="outlined" type="button" (click)="abrirRevision()">Marcar como revisado</button>
+    }
+    <nucleo-record-tabs [tabs]="tabs">
+      <ng-template>
+        <ui-section titulo="Resumen del corte">
+          <dl uiDatos>
+            <dt>Terminal</dt><dd>{{ actual.terminal ?? 'Sin definir' }}</dd>
+            <dt>Cajero</dt><dd>{{ actual.cajero ?? 'Sin definir' }}</dd>
+            <dt>Apertura</dt><dd>{{ actual.fecha_apertura | fechaHora }}</dd>
+            @if (actual.fecha_cierre) { <dt>Cierre</dt><dd>{{ actual.fecha_cierre | fechaHora }}</dd> }
+            @if (actual.total_teorico !== null && actual.total_teorico !== undefined) { <dt>Total esperado</dt><dd>{{ actual.total_teorico | dinero }}</dd> }
+            @if (actual.monto_cierre !== null && actual.monto_cierre !== undefined) { <dt>Total contado</dt><dd>{{ actual.monto_cierre | dinero }}</dd> }
+            @if (actual.diferencia !== null && actual.diferencia !== undefined) { <dt>Diferencia</dt><dd>{{ actual.diferencia | dinero }}</dd> }
+            @if (actual.nota_revision) { <dt>Revisado</dt><dd>{{ actual.nota_revision }}</dd> }
+          </dl>
+          @for (fila of actual.metodos ?? []; track fila.metodo_pago_id) {
+            <ui-section [titulo]="fila.nombre">
+              <dl uiDatos>
+                <dt>Contado</dt><dd>{{ fila.monto_contado | dinero }}</dd>
+                @if (fila.total_teorico !== null && fila.total_teorico !== undefined) { <dt>Esperado</dt><dd>{{ fila.total_teorico | dinero }}</dd> }
+                @if (fila.diferencia !== null && fila.diferencia !== undefined) { <dt>Diferencia</dt><dd>{{ fila.diferencia | dinero }}</dd> }
+                @if (fila.monto_conciliado !== null && fila.monto_conciliado !== undefined) { <dt>Conciliado</dt><dd>{{ fila.monto_conciliado | dinero }}</dd> }
+                @if (fila.diferencia_conciliada !== null && fila.diferencia_conciliada !== undefined) { <dt>Diferencia conciliada</dt><dd>{{ fila.diferencia_conciliada | dinero }}</dd> }
+              </dl>
+              @if (puedeConciliar() && fila.tipo !== 'efectivo') {
+                <button matButton="outlined" type="button" (click)="abrirConciliacion(fila)">Conciliar {{ fila.nombre }}</button>
+              }
+            </ui-section>
+          }
+        </ui-section>
+      </ng-template>
+      <ng-template>
+        @if (actual.movimientos; as movimientos) {
+          <ul>@for (fila of movimientos; track fila.id) { <li>{{ fila.tipo }} · {{ fila.monto | dinero }} · {{ fila.fecha | fechaHora }}</li> }
+            @empty { <li>Sin movimientos.</li> }</ul>
+        } @else { <p>Movimientos ocultos por cierre ciego.</p> }
+      </ng-template>
+      <ng-template>
+        @if (actual.ventas; as ventas) {
+          <ul>@for (fila of ventas; track fila.id) { <li>{{ fila.folio }} · {{ fila.total | dinero }}</li> }
+            @empty { <li>Sin ventas.</li> }</ul>
+        } @else { <p>Ventas ocultas por cierre ciego.</p> }
+      </ng-template>
+      <ng-template>
+        <ul>@for (fila of actual.gastos ?? []; track fila.id) { <li>{{ fila.descripcion }} · {{ fila.categoria_nombre }} · {{ fila.monto | dinero }}</li> }
+          @empty { <li>Sin gastos.</li> }</ul>
+      </ng-template>
+      <ng-template>
+        @if (actual.retiros_depositos; as efectivo) {
+          <ul>@for (fila of efectivo; track fila.id) { <li>{{ fila.folio }} · {{ fila.motivo }} · {{ fila.monto | dinero }}</li> }
+            @empty { <li>Sin retiros ni depósitos.</li> }</ul>
+        } @else { <p>Retiros y depósitos ocultos por cierre ciego.</p> }
+      </ng-template>
+      <ng-template>
+        @if (actual.devoluciones_abonos; as movimientos) {
+          <ul>@for (fila of movimientos; track fila.id) { <li>{{ fila.tipo }} · {{ fila.monto | dinero }} · {{ fila.fecha | fechaHora }}</li> }
+            @empty { <li>Sin devoluciones ni abonos.</li> }</ul>
+        } @else { <p>Devoluciones y abonos ocultos por cierre ciego.</p> }
+      </ng-template>
+    </nucleo-record-tabs>
+  }
+</ui-page>
+
+<ui-modal [titulo]="metodo() ? 'Conciliar ' + metodo()!.nombre : 'Marcar como revisado'" [visible]="metodo() !== null || revisando()"
+  (visibleChange)="!$event && cerrar()">
+  <form (ngSubmit)="guardar()">
+    @if (metodo()) {
+      <label>Monto confirmado <input name="monto" type="number" step="0.01" [min]="limites.monto.minimum" [max]="limites.monto.maximum" [(ngModel)]="monto" required /></label>
+    }
+    <label>Nota <textarea name="nota" [required]="revisando()" [maxlength]="metodo() ? limites.nota.maxLength : limitesRevision.nota.maxLength" [(ngModel)]="nota"></textarea></label>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    <button matButton type="button" [disabled]="enviando()" (click)="cerrar()">Cancelar</button>
+    <ui-btn-enviar [enviando]="enviando()" [deshabilitado]="metodo() ? monto() === null : !nota().trim()" />
+  </form>
+</ui-modal>
