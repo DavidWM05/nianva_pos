@@ -17,7 +17,7 @@ final class ActividadOperativa
 {
     public function gastos(ContextoMetricas $contexto): string
     {
-        return DecimalApi::dinero(Gasto::query()
+        return DecimalApi::dinero(Gasto::query()->where('estado', 'activo')
             ->whereHas('sucursal', fn (Builder $consulta) => $consulta->where('tenant_id', $contexto->tenantId))
             ->when($contexto->sucursalId !== null, fn ($consulta) => $consulta->where('sucursal_id', $contexto->sucursalId))
             ->where('fecha', '>=', $contexto->periodo->inicioUtc)

@@ -15,6 +15,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `caja_no_abierta` | 422 | `App\Modules\Tpv\Exceptions\CajaSesionNoAbiertaException` | Tpv | sucursal_id |
 | `caja_ya_abierta` | 422 | `App\Modules\Tpv\Exceptions\CajaYaAbiertaException` | Tpv | sucursal_id, terminal_id |
 | `caja_ya_cerrada` | 422 | `App\Modules\Tpv\Exceptions\CajaYaCerradaException` | Tpv | caja_sesion_id |
+| `categoria_gasto_protegida` | 422 | `App\Modules\Gastos\Exceptions\CategoriaGastoProtegidaException` | Gastos | — |
 | `categoria_inactiva` | 422 | `App\Modules\Inventario\Exceptions\CategoriaInactivaException` | Inventario | — |
 | `cliente_inactivo` | 422 | `App\Modules\Crm\Exceptions\ClienteInactivoException` | Crm | — |
 | `cliente_sistema` | 403 | `App\Modules\Crm\Exceptions\ClienteSistemaException` | Crm | cliente_id |
@@ -55,6 +56,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `etiqueta_bascula_invalida` | 422 | `App\Modules\Tpv\Exceptions\EtiquetaBasculaInvalidaException` | Tpv | motivo, plu |
 | `feature_no_concedida` | 403 | `App\Modules\Nucleo\Exceptions\FeatureNoConcedidaException` | Nucleo | feature |
 | `foto_incompleta` | 422 | `App\Modules\Nucleo\Exceptions\FotoIncompletaException` | Nucleo | campo, variante_id |
+| `gasto_no_anulable` | 422 | `App\Modules\Gastos\Exceptions\GastoNoAnulableException` | Gastos | motivo |
 | `gift_card_cancelada` | 422 | `App\Modules\GiftCards\Exceptions\GiftCardCanceladaException` | GiftCards | — |
 | `gift_card_expirada` | 422 | `App\Modules\GiftCards\Exceptions\GiftCardExpiradaException` | GiftCards | — |
 | `gift_card_saldo_insuficiente` | 422 | `App\Modules\GiftCards\Exceptions\GiftCardSaldoInsuficienteException` | GiftCards | — |

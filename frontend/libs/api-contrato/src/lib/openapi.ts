@@ -1244,6 +1244,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/gastos/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gasto.csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gastos/{gasto}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gasto.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gastos/{gasto}/anular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["gasto.anular"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/gastos": {
         parameters: {
             query?: never;
@@ -1255,6 +1303,54 @@ export interface paths {
         put?: never;
         post: operations["gasto.store"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gastos/categorias": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gastoCategoria.index"];
+        put?: never;
+        post: operations["gastoCategoria.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gastos/categorias/opciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gastoCategoria.opciones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/gastos/categorias/{categoria}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["gastoCategoria.show"];
+        put: operations["gastoCategoria.update"];
+        post?: never;
+        delete: operations["gastoCategoria.destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3363,6 +3459,10 @@ export interface components {
             unidad_medida_id?: number | null;
             existencia?: number | null;
         };
+        /** AnularGastoRequest */
+        AnularGastoRequest: {
+            motivo: string;
+        };
         /** AnularMovimientoEfectivoRequest */
         AnularMovimientoEfectivoRequest: {
             motivo: string;
@@ -3902,6 +4002,7 @@ export interface components {
         /** CrearGastoRequest */
         CrearGastoRequest: {
             descripcion: string;
+            categoria_id?: number;
             monto: number;
         };
         /** CrearInsumoRequest */
@@ -4268,6 +4369,14 @@ export interface components {
          * @enum {string}
          */
         FormatoImpresionTpv: "58mm" | "80mm" | "carta";
+        /** GastoCategoriaResource */
+        GastoCategoriaResource: {
+            id: number;
+            nombre: string;
+            activo: boolean;
+            es_sistema: boolean;
+            orden: number;
+        };
         /** GastoResource */
         GastoResource: {
             /** @description DAT-08: el identificador público es el ulid. */
@@ -4276,6 +4385,17 @@ export interface components {
             monto: string;
             /** Format: date-time */
             fecha: string;
+            caja_sesion_id: string;
+            sucursal_id: number;
+            usuario_id: number;
+            categoria_id: number;
+            categoria_nombre: string;
+            /** @enum {string} */
+            estado: "activo" | "anulado";
+            anulado_por: number | null;
+            /** Format: date-time */
+            anulado_en: string | null;
+            motivo_anulacion: string | null;
         };
         /** GenerarNominaRequest */
         GenerarNominaRequest: {
@@ -4414,6 +4534,12 @@ export interface components {
                 cantidad_minima: number;
                 precio: number;
             }[];
+        };
+        /** GuardarGastoCategoriaRequest */
+        GuardarGastoCategoriaRequest: {
+            nombre: string;
+            activo: boolean;
+            orden: number;
         };
         /** GuardarImagenProductoRequest */
         GuardarImagenProductoRequest: {
@@ -5756,6 +5882,7 @@ export type ActualizarConfiguracionSeguridadRequest = components['schemas']['Act
 export type ActualizarCotizacionRequest = components['schemas']['ActualizarCotizacionRequest'];
 export type AjustarPuntosRequest = components['schemas']['AjustarPuntosRequest'];
 export type AltaRapidaProductoRequest = components['schemas']['AltaRapidaProductoRequest'];
+export type AnularGastoRequest = components['schemas']['AnularGastoRequest'];
 export type AnularMovimientoEfectivoRequest = components['schemas']['AnularMovimientoEfectivoRequest'];
 export type AnularVentaRequest = components['schemas']['AnularVentaRequest'];
 export type ApartadoResource = components['schemas']['ApartadoResource'];
@@ -5832,6 +5959,7 @@ export type EnviarCampanaRequest = components['schemas']['EnviarCampanaRequest']
 export type EnviarTraspasoRequest = components['schemas']['EnviarTraspasoRequest'];
 export type FechaConsolidadoCajaRequest = components['schemas']['FechaConsolidadoCajaRequest'];
 export type FormatoImpresionTpv = components['schemas']['FormatoImpresionTpv'];
+export type GastoCategoriaResource = components['schemas']['GastoCategoriaResource'];
 export type GastoResource = components['schemas']['GastoResource'];
 export type GenerarNominaRequest = components['schemas']['GenerarNominaRequest'];
 export type GiftCardResource = components['schemas']['GiftCardResource'];
@@ -5845,6 +5973,7 @@ export type GuardarConfiguracionTpvTerminalRequest = components['schemas']['Guar
 export type GuardarCuponRequest = components['schemas']['GuardarCuponRequest'];
 export type GuardarDepartamentoRequest = components['schemas']['GuardarDepartamentoRequest'];
 export type GuardarEscalonesRequest = components['schemas']['GuardarEscalonesRequest'];
+export type GuardarGastoCategoriaRequest = components['schemas']['GuardarGastoCategoriaRequest'];
 export type GuardarImagenProductoRequest = components['schemas']['GuardarImagenProductoRequest'];
 export type GuardarInsumoStockRequest = components['schemas']['GuardarInsumoStockRequest'];
 export type GuardarListaPrecioItemRequest = components['schemas']['GuardarListaPrecioItemRequest'];
@@ -9384,10 +9513,104 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "gasto.csv": {
+        parameters: {
+            query?: {
+                /** @description DAT-08: la sesión de caja llega por su ulid publicado; toDto() la traduce al id. */
+                filtro_estado?: "activo" | "anulado" | null;
+                filtro_categoria_id?: number | null;
+                filtro_usuario_id?: number | null;
+                caja_sesion_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "gasto.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The gasto ulid */
+                gasto: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `GastoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GastoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "gasto.anular": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The gasto ulid */
+                gasto: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnularGastoRequest"];
+            };
+        };
+        responses: {
+            /** @description `GastoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GastoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "gasto.index": {
         parameters: {
             query?: {
                 /** @description DAT-08: la sesión de caja llega por su ulid publicado; toDto() la traduce al id. */
+                filtro_estado?: "activo" | "anulado" | null;
+                filtro_categoria_id?: number | null;
+                filtro_usuario_id?: number | null;
                 caja_sesion_id?: string | null;
                 /** @description Pagina solicitada. */
                 page?: number;
@@ -9465,6 +9688,191 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "gastoCategoria.index": {
+        parameters: {
+            query?: {
+                /** @description Filtra categorías activas. Vacío incluye todas. */
+                filtro_activo?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `GastoCategoriaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GastoCategoriaResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: {
+                                crear: boolean;
+                                editar: boolean;
+                                eliminar: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "gastoCategoria.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarGastoCategoriaRequest"];
+            };
+        };
+        responses: {
+            /** @description `GastoCategoriaResource` */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GastoCategoriaResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+            /** @description An error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "gastoCategoria.opciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `GastoCategoriaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GastoCategoriaResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "gastoCategoria.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The categoria ID */
+                categoria: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `GastoCategoriaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GastoCategoriaResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "gastoCategoria.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The categoria ID */
+                categoria: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarGastoCategoriaRequest"];
+            };
+        };
+        responses: {
+            /** @description `GastoCategoriaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GastoCategoriaResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "gastoCategoria.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The categoria ID */
+                categoria: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "giftCard.index": {

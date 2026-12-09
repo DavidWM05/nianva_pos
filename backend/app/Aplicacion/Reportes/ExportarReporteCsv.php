@@ -19,6 +19,13 @@ final class ExportarReporteCsv
 {
     public const LIMITE = 10000;
 
+    public function exigirLimite(int $total): void
+    {
+        if ($total > self::LIMITE) {
+            throw new LimiteExportacionReporteException(self::LIMITE);
+        }
+    }
+
     /**
      * @param  array{data: array<string, mixed>, meta: array{total: int}}  $reporte
      * @param  list<string>  $columnas
@@ -27,9 +34,7 @@ final class ExportarReporteCsv
      */
     public function ejecutar(string $reporteNombre, array $reporte, array $columnas, array $numericas, array $totales): BinaryFileResponse
     {
-        if ($reporte['meta']['total'] > self::LIMITE) {
-            throw new LimiteExportacionReporteException(self::LIMITE);
-        }
+        $this->exigirLimite($reporte['meta']['total']);
 
         $nombre = $reporteNombre.'-'.Str::uuid().'.csv';
         $ruta = Storage::disk('local')->path('exportaciones/'.$nombre);

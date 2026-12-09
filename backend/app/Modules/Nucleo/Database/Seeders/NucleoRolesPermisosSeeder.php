@@ -45,7 +45,7 @@ class NucleoRolesPermisosSeeder extends Seeder
         'caja' => ['ver', 'abrir', 'cerrar', 'cerrar_remota', 'ver_esperado', 'retirar', 'anular_movimiento'],
         'apartados' => ['ver', 'crear', 'abonar', 'cancelar'],
         'devoluciones' => ['ver', 'crear'],
-        'gastos' => ['ver', 'crear'],
+        'gastos' => ['ver', 'crear', 'anular'],
         'listas_precio' => ['ver', 'crear', 'editar', 'eliminar'],
         'precios' => ['elegir_lista'],
         'reglas_precio' => ['ver', 'crear', 'editar', 'eliminar'],

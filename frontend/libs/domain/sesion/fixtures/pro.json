@@ -103,6 +103,7 @@
             "cupones.ver",
             "devoluciones.crear",
             "devoluciones.ver",
+            "gastos.anular",
             "gastos.crear",
             "gastos.ver",
             "gift_cards.cancelar",

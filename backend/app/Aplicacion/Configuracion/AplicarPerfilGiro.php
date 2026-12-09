@@ -6,6 +6,7 @@ namespace App\Aplicacion\Configuracion;
 
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
 use App\Modules\Configuracion\Support\PerfilesGiro;
+use App\Modules\Gastos\Support\CategoriasGastoBase;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\AtributoValor;
 use App\Modules\Inventario\Models\Categoria;
@@ -70,6 +71,8 @@ final class AplicarPerfilGiro
             // D28: los motivos de ajuste base valen para cualquier giro; no entran en el conteo
             // de creados, que describe lo propio del perfil.
             MotivosAjusteBase::sembrar($tenantId);
+
+            CategoriasGastoBase::sembrar($tenantId);
 
             ConfiguracionTenant::sinTenant()->updateOrCreate(
                 ['tenant_id' => $tenantId],

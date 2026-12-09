@@ -19,7 +19,7 @@ use InvalidArgumentException;
  */
 class GastoService
 {
-    public function registrarGastoConCaja(?CajaSesion $cajaSesion, int $sucursalId, int $usuarioId, string $descripcion, float $monto): Gasto
+    public function registrarGastoConCaja(?CajaSesion $cajaSesion, int $sucursalId, int $usuarioId, string $descripcion, float $monto, ?int $categoriaId = null): Gasto
     {
         if (DB::connection()->transactionLevel() === 0) {
             throw new \LogicException('GastoService requiere una transacción abierta por una Action.');
@@ -37,6 +37,7 @@ class GastoService
         }
 
         return Gasto::query()->create([
+            'categoria_id' => $categoriaId,
             'caja_sesion_id' => $cajaSesion->id,
             'sucursal_id' => $sucursalId,
             'usuario_id' => $usuarioId,
@@ -53,6 +54,6 @@ class GastoService
      */
     public function totalGastos(int $cajaSesionId): float
     {
-        return round((float) Gasto::sinTenant()->where('caja_sesion_id', $cajaSesionId)->sum('monto'), 2);
+        return round((float) Gasto::sinTenant()->where('caja_sesion_id', $cajaSesionId)->where('estado', 'activo')->sum('monto'), 2);
     }
 }
