@@ -1,0 +1,54 @@
+<ui-registro variante="documento" [modo]="nuevo && cajaAbierta() ? 'edicion' : 'lectura'" [nuevo]="nuevo"
+  [estado]="estado()" formulario="form-gasto" [enviando]="enviando()" [guardarDeshabilitado]="!altaValida()"
+  (cancelar)="volverCaja()" (reintentar)="reintentar()">
+  <ui-registro-cabecera cabecera clave="gastos" [titulo]="nuevo ? 'Nuevo gasto' : (gasto()?.descripcion ?? 'Detalle de gasto')" />
+
+  <ui-section cuerpo titulo="Datos del gasto">
+    @if (nuevo) {
+      @if (errorAlta()) { <p role="alert">{{ errorAlta() }}</p> }
+      @if (cajaAbierta()) {
+        <form id="form-gasto" (ngSubmit)="guardar()">
+          <nucleo-gasto-categoria-campo [(valor)]="categoria" />
+          <ui-campo #desc etiqueta="Descripción">
+            <input [id]="desc.controlId()" name="descripcion" [(ngModel)]="descripcion" [maxlength]="limitesAlta.descripcion.maxLength" required />
+          </ui-campo>
+          <ui-campo #importe etiqueta="Monto">
+            <input [id]="importe.controlId()" name="monto" type="number" [(ngModel)]="monto" [min]="limitesAlta.monto.minimum" step="0.01" required />
+          </ui-campo>
+        </form>
+      } @else {
+        <p>Abre la caja de esta terminal para registrar un gasto.</p>
+        <a routerLink="/tpv/caja">Ir a Caja</a>
+      }
+    } @else if (gasto(); as registro) {
+      <dl uiDatos>
+        <dt>Categoría</dt><dd>{{ registro.categoria_nombre }}</dd>
+        <dt>Monto</dt><dd>{{ registro.monto | dinero }}</dd>
+        <dt>Fecha</dt><dd>{{ registro.fecha | fechaHora }}</dd>
+        <dt>Estado</dt><dd>{{ registro.estado === 'activo' ? 'Activo' : 'Anulado' }}</dd>
+        @if (registro.motivo_anulacion) { <dt>Motivo de anulación</dt><dd>{{ registro.motivo_anulacion }}</dd> }
+      </dl>
+    }
+  </ui-section>
+
+  @if (gasto(); as registro) {
+    <nucleo-record-tabs pestanas [tabs]="tabs" [iniciarCerrada]="true">
+      <ng-template>
+        @defer (on viewport) { <nucleo-audit-log-viewer tabla="gastos" [registroId]="registro.id" /> }
+        @placeholder { <ui-skeleton forma="texto" etiqueta="Cargando auditoría" /> }
+      </ng-template>
+    </nucleo-record-tabs>
+  }
+  @if (puedeAnular()) {
+    <button acciones-extra matButton="outlined" type="button" (click)="mostrarAnulacion.set(true)">Anular</button>
+  }
+</ui-registro>
+<ui-modal titulo="Anular gasto" [visible]="mostrarAnulacion()" (visibleChange)="mostrarAnulacion.set($event)">
+  <form (ngSubmit)="anular()">
+    <ui-campo #campo etiqueta="Motivo de anulación">
+      <textarea [id]="campo.controlId()" name="motivo" [(ngModel)]="motivo" [maxlength]="limites.motivo.maxLength" required></textarea>
+    </ui-campo>
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+    <ui-btn-enviar etiqueta="Confirmar anulación" [enviando]="enviando()" [deshabilitado]="!motivo().trim()" />
+  </form>
+</ui-modal>

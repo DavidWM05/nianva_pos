@@ -40,7 +40,7 @@ const EXCEPCIONES: Record<string, string> = {
 const PENDIENTES: Record<string, string> = {
 };
 
-const MIGRADAS = new Set(['sucursales', 'cotizaciones', 'metodos-pago', 'inventario/categorias', 'inventario/departamentos', 'inventario/atributos', 'terminales', 'crm/clientes', 'usuarios', 'roles', 'inventario/productos', 'precios/listas', 'precios/reglas', 'precios/cupones', 'apartados', 'devoluciones', 'gift-cards', 'ventas-plazos', 'prestamos', 'pedidos', 'inventario/traspasos', 'inventario/motivos-ajuste']);
+const MIGRADAS = new Set(['sucursales', 'cotizaciones', 'metodos-pago', 'inventario/categorias', 'inventario/departamentos', 'inventario/atributos', 'terminales', 'crm/clientes', 'usuarios', 'roles', 'inventario/productos', 'precios/listas', 'precios/reglas', 'precios/cupones', 'apartados', 'devoluciones', 'gift-cards', 'ventas-plazos', 'prestamos', 'pedidos', 'inventario/traspasos', 'inventario/motivos-ajuste', 'gastos']);
 
 function texto(node: ts.Node | undefined): string | null {
   return node !== undefined && ts.isStringLiteral(node) ? node.text : null;
