@@ -71,6 +71,7 @@ class UlidEnTransaccionalesTest extends TestCase
      * @var array<string, list<string>>
      */
     private const SIN_ULID = [
+        'Categorías de gasto: catálogo administrativo con ID entero' => ['gasto_categorias'],
         'Configuración del TPV por negocio y terminal; preferencias y listas, sin transacciones de venta' => [
             'configuracion_tpv_tenant', 'configuracion_tpv_terminal',
             'configuracion_tpv_atributos_tenant', 'configuracion_tpv_atributos_terminal',

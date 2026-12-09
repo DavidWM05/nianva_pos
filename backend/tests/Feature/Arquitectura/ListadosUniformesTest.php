@@ -10,6 +10,7 @@ use App\Modules\CuentasPagar\Models\CuentaPagar;
 use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Gastos\Models\Gasto;
+use App\Modules\Gastos\Models\GastoCategoria;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\Inventario\Models\Atributo;
 use App\Modules\Inventario\Models\Categoria;
@@ -269,6 +270,11 @@ class ListadosUniformesTest extends TestCase
             'tenant_id' => $tenant->id,
             'cliente_id' => $cliente->id,
         ]);
+        GastoCategoria::factory()->create([
+            'tenant_id' => $tenant->id,
+            'nombre' => 'Categoría '.$token,
+        ]);
+
         Gasto::factory()->create([
             'sucursal_id' => $sucursal->id,
             'usuario_id' => $auth->id,

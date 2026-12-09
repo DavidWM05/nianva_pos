@@ -945,16 +945,59 @@ export const LIMITES = {
       }
     }
   },
+  "/gastos/{gasto}/anular": {
+    "post": {
+      "motivo": {
+        "requerido": true,
+        "maxLength": 500
+      }
+    }
+  },
   "/gastos": {
     "post": {
       "descripcion": {
         "requerido": true,
         "maxLength": 255
       },
+      "categoria_id": {
+        "requerido": false
+      },
       "monto": {
         "requerido": true,
         "minimum": 0.01,
         "decimales": 2
+      }
+    }
+  },
+  "/gastos/categorias": {
+    "post": {
+      "nombre": {
+        "requerido": true,
+        "maxLength": 120
+      },
+      "activo": {
+        "requerido": true
+      },
+      "orden": {
+        "requerido": true,
+        "minimum": 0,
+        "maximum": 2147483647
+      }
+    }
+  },
+  "/gastos/categorias/{categoria}": {
+    "put": {
+      "nombre": {
+        "requerido": true,
+        "maxLength": 120
+      },
+      "activo": {
+        "requerido": true
+      },
+      "orden": {
+        "requerido": true,
+        "minimum": 0,
+        "maximum": 2147483647
       }
     }
   },

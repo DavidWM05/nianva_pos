@@ -2167,31 +2167,13 @@ parameters:
 			path: app/Modules/Devoluciones/Services/DevolucionService.php
 
 		-
-			message: '#^Method App\\Modules\\Gastos\\Http\\Controllers\\GastoController\:\:index\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Gastos/Http/Controllers/GastoController.php
-
-		-
 			message: '#^Method App\\Modules\\Gastos\\Http\\Controllers\\GastoController\:\:store\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: app/Modules/Gastos/Http/Controllers/GastoController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Gastos\\Http\\Resources\\GastoResource\:\:\$descripcion\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Gastos/Http/Resources/GastoResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Gastos\\Http\\Resources\\GastoResource\:\:\$fecha\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Gastos/Http/Resources/GastoResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Gastos\\Http\\Resources\\GastoResource\:\:\$monto\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Gastos/Http/Resources/GastoResource.php
@@ -2201,12 +2183,6 @@ parameters:
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Modules/Gastos/Http/Resources/GastoResource.php
-
-		-
-			message: '#^Method App\\Modules\\Gastos\\Models\\Gasto\:\:cajaSesion\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Gastos/Models/Gasto.php
 
 		-
 			message: '#^Method App\\Modules\\Gastos\\Models\\Gasto\:\:sinTenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'

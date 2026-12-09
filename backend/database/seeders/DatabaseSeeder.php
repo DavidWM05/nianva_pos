@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Modules\Configuracion\Models\ConfiguracionTenant;
+use App\Modules\Gastos\Support\CategoriasGastoBase;
 use App\Modules\Inventario\Database\Seeders\MotivosAjusteSeeder;
 use App\Modules\Nucleo\Database\Seeders\MetodosPagoSeeder;
 use App\Modules\Nucleo\Database\Seeders\NucleoRolesPermisosSeeder;
@@ -33,6 +34,7 @@ class DatabaseSeeder extends Seeder
         $defaults = ModuloActivo::MODULOS_DEFAULT;
 
         foreach (Tenant::all() as $tenant) {
+            CategoriasGastoBase::sembrar($tenant->id);
             $config = ConfiguracionTenant::firstOrCreate(
                 ['tenant_id' => $tenant->id],
             );

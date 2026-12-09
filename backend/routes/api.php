@@ -17,6 +17,7 @@ use App\Modules\CuentasCobrar\Http\Controllers\CuentaCobrarController;
 use App\Modules\CuentasPagar\Http\Controllers\CuentaPagarController;
 use App\Modules\Delivery\Http\Controllers\PedidoController;
 use App\Modules\Devoluciones\Http\Controllers\DevolucionController;
+use App\Modules\Gastos\Http\Controllers\GastoCategoriaController;
 use App\Modules\Gastos\Http\Controllers\GastoController;
 use App\Modules\GiftCards\Http\Controllers\GiftCardController;
 use App\Modules\Inventario\Http\Controllers\AtributoController;
@@ -438,6 +439,15 @@ Route::middleware('auth:sanctum')->group(function () {
         // Gastos: septimo modulo real. Sin pantalla propia -- vive dentro
         // de la vista de caja de TPV (ver el reporte). index() siempre
         // exige caja_sesion_id (no pagina un historial general).
+        Route::get('/gastos/categorias', [GastoCategoriaController::class, 'index'])->middleware('permiso:gastos.ver')->middleware('feature:caja');
+        Route::get('/gastos/categorias/opciones', [GastoCategoriaController::class, 'opciones'])->middleware('permiso:gastos.crear')->middleware('feature:caja');
+        Route::get('/gastos/categorias/{categoria}', [GastoCategoriaController::class, 'show'])->middleware('permiso:gastos.ver')->middleware('feature:caja');
+        Route::post('/gastos/categorias', [GastoCategoriaController::class, 'store'])->middleware('permiso:configuracion.editar')->middleware('feature:caja');
+        Route::put('/gastos/categorias/{categoria}', [GastoCategoriaController::class, 'update'])->middleware('permiso:configuracion.editar')->middleware('feature:caja');
+        Route::delete('/gastos/categorias/{categoria}', [GastoCategoriaController::class, 'destroy'])->middleware('permiso:configuracion.editar')->middleware('feature:caja');
+        Route::get('/gastos/csv', [GastoController::class, 'csv'])->middleware('permiso:gastos.ver')->middleware('feature:caja');
+        Route::get('/gastos/{gasto}', [GastoController::class, 'show'])->middleware('permiso:gastos.ver')->middleware('feature:caja');
+        Route::post('/gastos/{gasto}/anular', [GastoController::class, 'anular'])->middleware('permiso:gastos.anular')->middleware(Idempotencia::class)->middleware('feature:caja');
         Route::get('/gastos', [GastoController::class, 'index'])->middleware('permiso:gastos.ver')->middleware('feature:caja');
         Route::post('/gastos', [GastoController::class, 'store'])->middleware('permiso:gastos.crear')->middleware(Idempotencia::class)->middleware('feature:caja');
 

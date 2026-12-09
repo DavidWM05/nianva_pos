@@ -6190,10 +6190,111 @@
             }
         ]
     },
+    "gasto_categorias": {
+        "columnas": [
+            {
+                "nombre": "activo",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": "'1'"
+            },
+            {
+                "nombre": "created_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "es_sistema",
+                "tipo": "tinyint",
+                "nullable": false,
+                "default": "'0'"
+            },
+            {
+                "nombre": "id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "nombre",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "orden",
+                "tipo": "integer",
+                "nullable": false,
+                "default": "'0'"
+            },
+            {
+                "nombre": "tenant_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "updated_at",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            }
+        ],
+        "indices": [
+            {
+                "nombre": "gasto_categorias_tenant_id_nombre_unique",
+                "columnas": [
+                    "tenant_id",
+                    "nombre"
+                ],
+                "unico": true
+            },
+            {
+                "nombre": "primary",
+                "columnas": [
+                    "id"
+                ],
+                "unico": true
+            }
+        ],
+        "llaves_foraneas": [
+            {
+                "nombre": null,
+                "columnas": [
+                    "tenant_id"
+                ],
+                "tabla_foranea": "tenants",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "cascade"
+            }
+        ]
+    },
     "gastos": {
         "columnas": [
             {
+                "nombre": "anulado_en",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "anulado_por",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "caja_sesion_id",
+                "tipo": "integer",
+                "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "categoria_id",
                 "tipo": "integer",
                 "nullable": false,
                 "default": null
@@ -6203,6 +6304,12 @@
                 "tipo": "varchar",
                 "nullable": false,
                 "default": null
+            },
+            {
+                "nombre": "estado",
+                "tipo": "varchar",
+                "nullable": false,
+                "default": "'activo'"
             },
             {
                 "nombre": "fecha",
@@ -6220,6 +6327,12 @@
                 "nombre": "monto",
                 "tipo": "numeric",
                 "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "motivo_anulacion",
+                "tipo": "varchar",
+                "nullable": true,
                 "default": null
             },
             {
@@ -6261,6 +6374,18 @@
             {
                 "nombre": null,
                 "columnas": [
+                    "anulado_por"
+                ],
+                "tabla_foranea": "usuarios",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
                     "caja_sesion_id"
                 ],
                 "tabla_foranea": "caja_sesiones",
@@ -6269,6 +6394,18 @@
                 ],
                 "on_update": "no action",
                 "on_delete": "cascade"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "categoria_id"
+                ],
+                "tabla_foranea": "gasto_categorias",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
             },
             {
                 "nombre": null,

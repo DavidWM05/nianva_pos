@@ -192,6 +192,13 @@ class MatrizPermisosTest extends TestCase
             ]);
         }
 
+        if ($clase === 'App\Modules\Gastos\Models\Gasto') {
+            return $clase::factory()->create([
+                'sucursal_id' => $this->sucursal->id,
+                'usuario_id' => $this->usuario->id,
+            ]);
+        }
+
         $atributos = ['tenant_id' => $this->tenant->id];
 
         if (Schema::hasColumn((new $clase)->getTable(), 'sucursal_id')) {

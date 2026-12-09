@@ -299,6 +299,13 @@ class AislamientoBindingTest extends TestCase
             return Usuario::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id]);
         }
 
+        if ($clase === Gasto::class) {
+            return Gasto::factory()->create([
+                'sucursal_id' => $sucursal->id,
+                'usuario_id' => $usuario->id,
+            ]);
+        }
+
         if ($clase === CajaSesion::class) {
             return CajaSesion::factory()->create(['sucursal_id' => $sucursal->id, 'usuario_id' => $usuario->id]);
         }

@@ -17,6 +17,7 @@ use App\Modules\CuentasPagar\Models\CuentaPagar;
 use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Gastos\Models\Gasto;
+use App\Modules\Gastos\Models\GastoCategoria;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\GiftCards\Models\GiftCardRecargaPago;
 use App\Modules\Inventario\Models\Atributo;
@@ -224,6 +225,7 @@ return [
         Apartado::class,
         Devolucion::class,
         Gasto::class,
+        GastoCategoria::class,
         UnidadMedida::class,
         MetodoPago::class,
         OrdenMetodoPago::class,
