@@ -608,6 +608,16 @@ export const appRoutes: Route[] = [
             loadComponent: () => import('./modules/tpv/pages/venta/venta.component').then((m) => m.VentaComponent),
           },
           {
+            path: 'cortes',
+            data: { breadcrumb: 'Cortes de caja' },
+            loadComponent: () => import('./modules/tpv/pages/cortes-listado/cortes-listado.component').then((m) => m.CortesListadoComponent),
+          },
+          {
+            path: 'cortes/:id',
+            data: { breadcrumb: 'Detalle de corte' },
+            loadComponent: () => import('./modules/tpv/cortes/corte-detalle.component').then((m) => m.CorteDetalleComponent),
+          },
+          {
             path: 'caja',
             data: { breadcrumb: 'Caja' },
             loadComponent: () => import('./modules/tpv/pages/caja/caja.component').then((m) => m.CajaComponent),

@@ -12,3 +12,5 @@ export { GastoHistorialListadoService, type FiltrosGastoHistorialListado } from 
 export type { GastoHistorial } from './lib/gasto-historial.types';
 export { GastoCategoriaListadoService, type FiltrosGastoCategoriaListado } from './lib/gasto-categoria-listado.service';
 export type { GastoCategoria } from './lib/gasto-categoria.types';
+export { CorteCajaListadoService, type FiltrosCorteCajaListado } from './lib/corte-caja-listado.service';
+export type { CorteCaja, CorteMetodo } from './lib/corte-caja.types';
