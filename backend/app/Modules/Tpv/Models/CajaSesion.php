@@ -17,14 +17,32 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Sin tenant_id propio: el aislamiento se resuelve via BelongsToTenantViaRelacion
  * consultando sucursal.tenant_id (ver tenantRelacion()).
+ *
+ * @property string $ulid
+ * @property string|null $folio
+ * @property int $sucursal_id
+ * @property int $usuario_id
+ * @property string $monto_apertura
+ * @property string|null $monto_cierre
+ * @property string|null $total_teorico
+ * @property string|null $total_ventas_sistema
+ * @property string|null $diferencia
+ * @property string $fecha_operativa
+ * @property Carbon $fecha_apertura
+ * @property Carbon|null $fecha_cierre
+ * @property 'abierta'|'cerrada' $estado
+ * @property Carbon|null $revisado_en
+ * @property int|null $revisado_por
+ * @property string|null $nota_revision
  */
 #[Fillable(['folio',
     'sucursal_id', 'terminal_id', 'caja_consolidado_id', 'supervisor_apertura_id', 'usuario_id', 'usuario_cierre_id', 'monto_apertura', 'saldo_teorico', 'monto_cierre',
-    'total_ventas_sistema', 'total_teorico', 'diferencia', 'fecha_apertura', 'fecha_operativa', 'fecha_cierre', 'estado',
+    'total_ventas_sistema', 'total_teorico', 'diferencia', 'fecha_apertura', 'fecha_operativa', 'fecha_cierre', 'estado', 'revisado_por', 'revisado_en', 'nota_revision',
 ])]
 class CajaSesion extends Model
 {
@@ -52,6 +70,7 @@ class CajaSesion extends Model
             'total_teorico' => 'decimal:2',
             'fecha_apertura' => 'datetime',
             'fecha_cierre' => 'datetime',
+            'revisado_en' => 'datetime',
         ];
     }
 

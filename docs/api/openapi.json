@@ -3786,6 +3786,370 @@
                 }
             }
         },
+        "/caja/cortes": {
+            "get": {
+                "operationId": "corteCaja.index",
+                "tags": [
+                    "CorteCaja"
+                ],
+                "parameters": [
+                    {
+                        "name": "filtro_fecha_operativa_desde",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_fecha_operativa_hasta",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "filtro_sucursal_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_terminal_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_usuario_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filtro_estado",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filtro_con_diferencia",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "filtro_por_conciliar",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `CorteCajaResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CorteCajaResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "rows": {},
+                                                "filtros_aplicados": {
+                                                    "type": "object"
+                                                },
+                                                "permisos": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "conciliar": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "ver_esperado": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "conciliar",
+                                                        "ver_esperado"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "page",
+                                                "rows",
+                                                "filtros_aplicados",
+                                                "permisos"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/caja/cortes/csv": {
+            "get": {
+                "operationId": "corteCaja.csv",
+                "tags": [
+                    "CorteCaja"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string"
+                                },
+                                "example": "attachment; filename=.csv"
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/caja/cortes/{corte}": {
+            "get": {
+                "operationId": "corteCaja.show",
+                "tags": [
+                    "CorteCaja"
+                ],
+                "parameters": [
+                    {
+                        "name": "corte",
+                        "in": "path",
+                        "required": true,
+                        "description": "The corte ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`CorteCajaResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/CorteCajaResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "metodos"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/caja/cortes/{corte}/conciliar": {
+            "post": {
+                "operationId": "corteCaja.conciliar",
+                "tags": [
+                    "CorteCaja"
+                ],
+                "parameters": [
+                    {
+                        "name": "corte",
+                        "in": "path",
+                        "required": true,
+                        "description": "The corte ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ConciliarCorteRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CorteMetodoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CorteMetodoResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/caja/cortes/{corte}/revisar": {
+            "post": {
+                "operationId": "corteCaja.revisar",
+                "tags": [
+                    "CorteCaja"
+                ],
+                "parameters": [
+                    {
+                        "name": "corte",
+                        "in": "path",
+                        "required": true,
+                        "description": "The corte ulid",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "Idempotency-Key",
+                        "in": "header",
+                        "required": true,
+                        "description": "ULID obligatorio. Repetir la misma operaci\u00f3n conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RevisarCorteRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`CorteCajaResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/CorteCajaResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "metodos"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
         "/cotizaciones": {
             "get": {
                 "operationId": "cotizacion.index",
@@ -21666,6 +22030,32 @@
                 ],
                 "title": "CodigoVentaResource"
             },
+            "ConciliarCorteRequest": {
+                "type": "object",
+                "properties": {
+                    "metodo_pago_id": {
+                        "type": "integer"
+                    },
+                    "monto": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 9999999999.99,
+                        "multipleOf": 0.01
+                    },
+                    "nota": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "metodo_pago_id",
+                    "monto"
+                ],
+                "title": "ConciliarCorteRequest"
+            },
             "ConfiguracionSeguridadResource": {
                 "type": "object",
                 "properties": {
@@ -22201,6 +22591,168 @@
                 ],
                 "title": "CopiarConfiguracionTpvRequest"
             },
+            "CorteCajaResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "folio": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sucursal_id": {
+                        "type": "integer"
+                    },
+                    "usuario_id": {
+                        "type": "integer"
+                    },
+                    "monto_apertura": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "monto_cierre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "total_teorico": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "total_ventas_sistema": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "diferencia": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "fecha_apertura": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "fecha_cierre": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "abierta",
+                            "cerrada"
+                        ]
+                    },
+                    "metodos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CorteMetodoResource"
+                        }
+                    },
+                    "terminal": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cajero": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "fecha_operativa": {
+                        "type": "string"
+                    },
+                    "por_conciliar": {
+                        "type": "boolean"
+                    },
+                    "revisado_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "revisado_por": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "nota_revision": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "movimientos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MovimientoLibroCorteResource"
+                        }
+                    },
+                    "ventas": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VentaResource"
+                        }
+                    },
+                    "gastos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GastoDelCorteResource"
+                        }
+                    },
+                    "retiros_depositos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MovimientoEfectivoResource"
+                        }
+                    },
+                    "devoluciones_abonos": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MovimientoLibroCorteResource"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "folio",
+                    "sucursal_id",
+                    "usuario_id",
+                    "monto_apertura",
+                    "monto_cierre",
+                    "fecha_apertura",
+                    "fecha_cierre",
+                    "estado",
+                    "terminal",
+                    "cajero",
+                    "fecha_operativa",
+                    "por_conciliar",
+                    "revisado_en",
+                    "revisado_por",
+                    "nota_revision"
+                ],
+                "title": "CorteCajaResource"
+            },
             "CorteConsolidadoCajaResource": {
                 "type": "object",
                 "properties": {
@@ -22233,6 +22785,76 @@
                     "monto_contado"
                 ],
                 "title": "CorteConsolidadoCajaResource"
+            },
+            "CorteMetodoResource": {
+                "type": "object",
+                "properties": {
+                    "metodo_pago_id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "total_teorico": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "monto_contado": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "diferencia": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "tipo": {
+                        "type": "string"
+                    },
+                    "monto_conciliado": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "diferencia_conciliada": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "conciliado_por": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "conciliado_en": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "nota_conciliacion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "metodo_pago_id",
+                    "nombre",
+                    "monto_contado",
+                    "tipo",
+                    "monto_conciliado",
+                    "conciliado_por",
+                    "conciliado_en",
+                    "nota_conciliacion"
+                ],
+                "title": "CorteMetodoResource"
             },
             "CotizacionDetalleResource": {
                 "type": "object",
@@ -24498,6 +25120,35 @@
                     "orden"
                 ],
                 "title": "GastoCategoriaResource"
+            },
+            "GastoDelCorteResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "descripcion": {
+                        "type": "string"
+                    },
+                    "categoria_nombre": {
+                        "type": "string"
+                    },
+                    "monto": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "estado": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "descripcion",
+                    "categoria_nombre",
+                    "monto",
+                    "estado"
+                ],
+                "title": "GastoDelCorteResource"
             },
             "GastoResource": {
                 "type": "object",
@@ -27127,6 +27778,46 @@
                 ],
                 "title": "MovimientoInventarioResource"
             },
+            "MovimientoLibroCorteResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string"
+                    },
+                    "metodo_pago_id": {
+                        "type": "integer"
+                    },
+                    "monto": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "saldo_antes": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "saldo_despues": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+                    },
+                    "fecha": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "tipo",
+                    "metodo_pago_id",
+                    "monto",
+                    "saldo_antes",
+                    "saldo_despues",
+                    "fecha"
+                ],
+                "title": "MovimientoLibroCorteResource"
+            },
             "NominaDetalleResource": {
                 "type": "object",
                 "properties": {
@@ -29056,6 +29747,19 @@
                     "valor_neto"
                 ],
                 "title": "ResumenConteoResource"
+            },
+            "RevisarCorteRequest": {
+                "type": "object",
+                "properties": {
+                    "nota": {
+                        "type": "string",
+                        "maxLength": 500
+                    }
+                },
+                "required": [
+                    "nota"
+                ],
+                "title": "RevisarCorteRequest"
             },
             "RevisionConteoLineaResource": {
                 "type": "object",

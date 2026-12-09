@@ -24,6 +24,7 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `conteo_metodo_faltante` | 422 | `App\Modules\Tpv\Exceptions\ConteoMetodoFaltanteException` | Tpv | caja_sesion_id, metodo_pago_id |
 | `conteo_no_editable` | 422 | `App\Modules\Inventario\Exceptions\ConteoNoEditableException` | Inventario | estado |
 | `conteo_no_total` | 422 | `App\Modules\Inventario\Exceptions\ConteoNoTotalException` | Inventario | ver clase |
+| `corte_no_conciliable` | 422 | `App\Modules\Tpv\Exceptions\CorteNoConciliableException` | Tpv | motivo |
 | `costo_no_disponible` | 422 | `App\Modules\Inventario\Exceptions\CostoNoDisponibleException` | Inventario | variante_id, sucursal_id |
 | `cotizacion_no_editable` | 422 | `App\Modules\Cotizaciones\Exceptions\CotizacionNoEditableException` | Cotizaciones | — |
 | `cotizacion_total_negativo` | 422 | `App\Modules\Cotizaciones\Exceptions\CotizacionTotalNegativoException` | Cotizaciones | subtotal, descuento |

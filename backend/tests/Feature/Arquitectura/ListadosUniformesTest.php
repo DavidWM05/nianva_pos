@@ -35,6 +35,7 @@ use App\Modules\Precios\Models\Cupon;
 use App\Modules\Precios\Models\ListaPrecio;
 use App\Modules\Precios\Models\ReglaPrecio;
 use App\Modules\Prestamos\Models\Prestamo;
+use App\Modules\Tpv\Models\CajaSesion;
 use App\Modules\Tpv\Models\Venta;
 use App\Modules\Tpv\Models\VentaSuspendida;
 use App\Modules\UnidadesMedida\Models\UnidadMedida;
@@ -168,7 +169,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         $ids = [];
 
-        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'ventas.crear', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver', 'devoluciones.ver', 'gastos.ver', 'ventas_plazos.ver', 'metodos_pago.ver', 'cupones.ver', 'reglas_precio.ver', 'pedidos.ver', 'prestamos.ver'] as $nombre) {
+        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'ventas.crear', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver', 'devoluciones.ver', 'gastos.ver', 'caja.ver', 'ventas_plazos.ver', 'metodos_pago.ver', 'cupones.ver', 'reglas_precio.ver', 'pedidos.ver', 'prestamos.ver'] as $nombre) {
             [$modulo, $accion] = explode('.', $nombre);
             $ids[] = Permiso::firstOrCreate(
                 ['nombre' => $nombre],
@@ -209,6 +210,12 @@ class ListadosUniformesTest extends TestCase
             'sucursal_id' => $sucursal->id,
             'usuario_id' => $auth->id,
             'cliente_id' => $cliente->id,
+        ]);
+        CajaSesion::factory()->create([
+            'sucursal_id' => $sucursal->id,
+            'usuario_id' => $auth->id,
+            'folio' => $token,
+            'estado' => 'cerrada',
         ]);
         $ventaListado = Venta::factory()->create([
             'tenant_id' => $tenant->id,

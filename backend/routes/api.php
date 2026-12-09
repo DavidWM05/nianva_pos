@@ -64,11 +64,12 @@ use App\Modules\Precios\Http\Middleware\SeleccionarListaPrecio;
 use App\Modules\Prestamos\Http\Controllers\PrestamoController;
 use App\Modules\Produccion\Http\Controllers\ProduccionController;
 use App\Modules\Tpv\Http\Controllers\CajaController;
-use App\Modules\Tpv\Http\Controllers\MovimientoEfectivoController;
 use App\Modules\Tpv\Http\Controllers\CajasRemotasController;
 use App\Modules\Tpv\Http\Controllers\CodigoVentaController;
 use App\Modules\Tpv\Http\Controllers\ConsolidadoCajaController;
+use App\Modules\Tpv\Http\Controllers\CorteCajaController;
 use App\Modules\Tpv\Http\Controllers\ImpresosTpvController;
+use App\Modules\Tpv\Http\Controllers\MovimientoEfectivoController;
 use App\Modules\Tpv\Http\Controllers\VentaController;
 use App\Modules\Tpv\Http\Controllers\VentaSuspendidaController;
 use App\Modules\UnidadesMedida\Http\Controllers\UnidadMedidaController;
@@ -386,6 +387,11 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware(['permiso:caja.ver', 'feature:caja', Idempotencia::class]);
         Route::post('/caja/movimientos-efectivo/{movimiento}/anular', [MovimientoEfectivoController::class, 'anular'])
             ->middleware(['permiso:caja.anular_movimiento', 'feature:caja', Idempotencia::class]);
+        Route::get('/caja/cortes', [CorteCajaController::class, 'index'])->middleware('permiso:caja.ver')->middleware('feature:caja');
+        Route::get('/caja/cortes/csv', [CorteCajaController::class, 'csv'])->middleware('permiso:caja.ver')->middleware('feature:caja');
+        Route::get('/caja/cortes/{corte}', [CorteCajaController::class, 'show'])->middleware('permiso:caja.ver')->middleware('feature:caja');
+        Route::post('/caja/cortes/{corte}/conciliar', [CorteCajaController::class, 'conciliar'])->middleware('permiso:caja.conciliar')->middleware(Idempotencia::class)->middleware('feature:caja');
+        Route::post('/caja/cortes/{corte}/revisar', [CorteCajaController::class, 'revisar'])->middleware('permiso:caja.conciliar')->middleware(Idempotencia::class)->middleware('feature:caja');
         Route::get('/caja/actual', [CajaController::class, 'actual'])->middleware('permiso:caja.ver')->middleware('feature:caja');
         Route::get('/caja/remotas', CajasRemotasController::class)->middleware('permiso:caja.cerrar_remota')->middleware('feature:multicaja');
         Route::get('/caja/consolidado', [ConsolidadoCajaController::class, 'show'])->middleware('permiso:caja.cerrar_remota')->middleware('feature:multicaja');

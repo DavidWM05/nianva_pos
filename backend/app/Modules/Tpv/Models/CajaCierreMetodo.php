@@ -14,8 +14,20 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
-#[Fillable(['caja_sesion_id', 'metodo_pago_id', 'total_teorico', 'monto_contado', 'diferencia'])]
+/**
+ * @property int $metodo_pago_id
+ * @property string $total_teorico
+ * @property string $monto_contado
+ * @property string $diferencia
+ * @property string|null $monto_conciliado
+ * @property string|null $diferencia_conciliada
+ * @property int|null $conciliado_por
+ * @property Carbon|null $conciliado_en
+ * @property string|null $nota_conciliacion
+ */
+#[Fillable(['caja_sesion_id', 'metodo_pago_id', 'total_teorico', 'monto_contado', 'diferencia', 'monto_conciliado', 'diferencia_conciliada', 'conciliado_por', 'conciliado_en', 'nota_conciliacion'])]
 class CajaCierreMetodo extends Model
 {
     use BelongsToTenantViaRelacion;
@@ -31,7 +43,7 @@ class CajaCierreMetodo extends Model
 
     protected function casts(): array
     {
-        return ['total_teorico' => 'decimal:2', 'monto_contado' => 'decimal:2', 'diferencia' => 'decimal:2'];
+        return ['total_teorico' => 'decimal:2', 'monto_contado' => 'decimal:2', 'diferencia' => 'decimal:2', 'monto_conciliado' => 'decimal:2', 'diferencia_conciliada' => 'decimal:2', 'conciliado_en' => 'datetime'];
     }
 
     public static function tenantRelacion(): string
