@@ -1447,9 +1447,27 @@
                 "default": null
             },
             {
+                "nombre": "conciliado_en",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "conciliado_por",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "diferencia",
                 "tipo": "numeric",
                 "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "diferencia_conciliada",
+                "tipo": "numeric",
+                "nullable": true,
                 "default": null
             },
             {
@@ -1465,9 +1483,21 @@
                 "default": null
             },
             {
+                "nombre": "monto_conciliado",
+                "tipo": "numeric",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "monto_contado",
                 "tipo": "numeric",
                 "nullable": false,
+                "default": null
+            },
+            {
+                "nombre": "nota_conciliacion",
+                "tipo": "varchar",
+                "nullable": true,
                 "default": null
             },
             {
@@ -1514,6 +1544,18 @@
                     "caja_sesion_id"
                 ],
                 "tabla_foranea": "caja_sesiones",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "conciliado_por"
+                ],
+                "tabla_foranea": "usuarios",
                 "columnas_foraneas": [
                     "id"
                 ],
@@ -1971,6 +2013,24 @@
                 "default": null
             },
             {
+                "nombre": "nota_revision",
+                "tipo": "varchar",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "revisado_en",
+                "tipo": "datetime",
+                "nullable": true,
+                "default": null
+            },
+            {
+                "nombre": "revisado_por",
+                "tipo": "integer",
+                "nullable": true,
+                "default": null
+            },
+            {
                 "nombre": "saldo_teorico",
                 "tipo": "numeric",
                 "nullable": false,
@@ -2078,6 +2138,18 @@
                     "caja_consolidado_id"
                 ],
                 "tabla_foranea": "caja_consolidados",
+                "columnas_foraneas": [
+                    "id"
+                ],
+                "on_update": "no action",
+                "on_delete": "restrict"
+            },
+            {
+                "nombre": null,
+                "columnas": [
+                    "revisado_por"
+                ],
+                "tabla_foranea": "usuarios",
                 "columnas_foraneas": [
                     "id"
                 ],

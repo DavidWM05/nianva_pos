@@ -579,6 +579,31 @@ export const LIMITES = {
       }
     }
   },
+  "/caja/cortes/{corte}/conciliar": {
+    "post": {
+      "metodo_pago_id": {
+        "requerido": true
+      },
+      "monto": {
+        "requerido": true,
+        "minimum": 0,
+        "maximum": 9999999999.99,
+        "decimales": 2
+      },
+      "nota": {
+        "requerido": false,
+        "maxLength": 500
+      }
+    }
+  },
+  "/caja/cortes/{corte}/revisar": {
+    "post": {
+      "nota": {
+        "requerido": true,
+        "maxLength": 500
+      }
+    }
+  },
   "/cotizaciones": {
     "post": {
       "lista_precio_id": {

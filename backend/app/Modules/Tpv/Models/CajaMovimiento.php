@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * DAT-04: un renglón del libro de caja. Solo inserción: se escribe desde LibroCaja y actualizar o
@@ -25,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $monto
  * @property string $saldo_antes
  * @property string $saldo_despues
+ * @property string $ulid
+ * @property int $metodo_pago_id
+ * @property Carbon $fecha
  */
 #[Fillable(['caja_sesion_id', 'metodo_pago_id', 'tipo', 'referencia_tabla', 'referencia_id', 'monto', 'saldo_antes', 'saldo_despues', 'usuario_id'])]
 class CajaMovimiento extends Model

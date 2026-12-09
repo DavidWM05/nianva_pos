@@ -693,6 +693,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/caja/cortes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["corteCaja.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/cortes/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["corteCaja.csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/cortes/{corte}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["corteCaja.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/cortes/{corte}/conciliar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["corteCaja.conciliar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/cortes/{corte}/revisar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["corteCaja.revisar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cotizaciones": {
         parameters: {
             query?: never;
@@ -3722,6 +3802,12 @@ export interface components {
             stock_actual?: string;
             cantidad?: string;
         };
+        /** ConciliarCorteRequest */
+        ConciliarCorteRequest: {
+            metodo_pago_id: number;
+            monto: number;
+            nota?: string | null;
+        };
         /** ConfiguracionSeguridadResource */
         ConfiguracionSeguridadResource: {
             dias_dispositivo_normal: number;
@@ -3842,6 +3928,38 @@ export interface components {
         CopiarConfiguracionTpvRequest: {
             terminal_origen_id: number;
         };
+        /** CorteCajaResource */
+        CorteCajaResource: {
+            id: string;
+            folio: string | null;
+            sucursal_id: number;
+            usuario_id: number;
+            monto_apertura: string;
+            monto_cierre: string | null;
+            total_teorico?: string | null;
+            total_ventas_sistema?: string | null;
+            diferencia?: string | null;
+            /** Format: date-time */
+            fecha_apertura: string;
+            /** Format: date-time */
+            fecha_cierre: string | null;
+            /** @enum {string} */
+            estado: "abierta" | "cerrada";
+            metodos?: components["schemas"]["CorteMetodoResource"][];
+            terminal: string | null;
+            cajero: string | null;
+            fecha_operativa: string;
+            por_conciliar: boolean;
+            /** Format: date-time */
+            revisado_en: string | null;
+            revisado_por: number | null;
+            nota_revision: string | null;
+            movimientos?: components["schemas"]["MovimientoLibroCorteResource"][];
+            ventas?: components["schemas"]["VentaResource"][];
+            gastos?: components["schemas"]["GastoDelCorteResource"][];
+            retiros_depositos?: components["schemas"]["MovimientoEfectivoResource"][];
+            devoluciones_abonos?: components["schemas"]["MovimientoLibroCorteResource"][];
+        };
         /** CorteConsolidadoCajaResource */
         CorteConsolidadoCajaResource: {
             id: string;
@@ -3850,6 +3968,21 @@ export interface components {
             monto_contado: string;
             total_teorico?: string;
             diferencia?: string;
+        };
+        /** CorteMetodoResource */
+        CorteMetodoResource: {
+            metodo_pago_id: number;
+            nombre: string;
+            total_teorico?: string;
+            monto_contado: string;
+            diferencia?: string;
+            tipo: string;
+            monto_conciliado: string | null;
+            diferencia_conciliada?: string | null;
+            conciliado_por: number | null;
+            /** Format: date-time */
+            conciliado_en: string | null;
+            nota_conciliacion: string | null;
         };
         /** CotizacionDetalleResource */
         CotizacionDetalleResource: {
@@ -4376,6 +4509,14 @@ export interface components {
             activo: boolean;
             es_sistema: boolean;
             orden: number;
+        };
+        /** GastoDelCorteResource */
+        GastoDelCorteResource: {
+            id: string;
+            descripcion: string;
+            categoria_nombre: string;
+            monto: string;
+            estado: string;
         };
         /** GastoResource */
         GastoResource: {
@@ -4987,6 +5128,17 @@ export interface components {
             stock_antes: string;
             stock_despues: string;
         };
+        /** MovimientoLibroCorteResource */
+        MovimientoLibroCorteResource: {
+            id: string;
+            tipo: string;
+            metodo_pago_id: number;
+            monto: string;
+            saldo_antes: string;
+            saldo_despues: string;
+            /** Format: date-time */
+            fecha: string;
+        };
         /** NominaDetalleResource */
         NominaDetalleResource: {
             id: number;
@@ -5477,6 +5629,10 @@ export interface components {
             valor_faltante: string;
             valor_neto: string;
         };
+        /** RevisarCorteRequest */
+        RevisarCorteRequest: {
+            nota: string;
+        };
         /** RevisionConteoLineaResource */
         RevisionConteoLineaResource: {
             id: string;
@@ -5909,6 +6065,7 @@ export type CategoriaResource = components['schemas']['CategoriaResource'];
 export type CerrarCajaRequest = components['schemas']['CerrarCajaRequest'];
 export type ClienteResource = components['schemas']['ClienteResource'];
 export type CodigoVentaResource = components['schemas']['CodigoVentaResource'];
+export type ConciliarCorteRequest = components['schemas']['ConciliarCorteRequest'];
 export type ConfiguracionSeguridadResource = components['schemas']['ConfiguracionSeguridadResource'];
 export type ConfiguracionTenantResource = components['schemas']['ConfiguracionTenantResource'];
 export type ConfiguracionTpvResource = components['schemas']['ConfiguracionTpvResource'];
@@ -5918,7 +6075,9 @@ export type ConteoInventarioLineaResource = components['schemas']['ConteoInventa
 export type ConteoInventarioResource = components['schemas']['ConteoInventarioResource'];
 export type ConvertirCotizacionRequest = components['schemas']['ConvertirCotizacionRequest'];
 export type CopiarConfiguracionTpvRequest = components['schemas']['CopiarConfiguracionTpvRequest'];
+export type CorteCajaResource = components['schemas']['CorteCajaResource'];
 export type CorteConsolidadoCajaResource = components['schemas']['CorteConsolidadoCajaResource'];
+export type CorteMetodoResource = components['schemas']['CorteMetodoResource'];
 export type CotizacionDetalleResource = components['schemas']['CotizacionDetalleResource'];
 export type CotizacionResource = components['schemas']['CotizacionResource'];
 export type CotizacionVentaLineaResource = components['schemas']['CotizacionVentaLineaResource'];
@@ -5960,6 +6119,7 @@ export type EnviarTraspasoRequest = components['schemas']['EnviarTraspasoRequest
 export type FechaConsolidadoCajaRequest = components['schemas']['FechaConsolidadoCajaRequest'];
 export type FormatoImpresionTpv = components['schemas']['FormatoImpresionTpv'];
 export type GastoCategoriaResource = components['schemas']['GastoCategoriaResource'];
+export type GastoDelCorteResource = components['schemas']['GastoDelCorteResource'];
 export type GastoResource = components['schemas']['GastoResource'];
 export type GenerarNominaRequest = components['schemas']['GenerarNominaRequest'];
 export type GiftCardResource = components['schemas']['GiftCardResource'];
@@ -6010,6 +6170,7 @@ export type MetodoPagoResource = components['schemas']['MetodoPagoResource'];
 export type MotivoAjusteResource = components['schemas']['MotivoAjusteResource'];
 export type MovimientoEfectivoResource = components['schemas']['MovimientoEfectivoResource'];
 export type MovimientoInventarioResource = components['schemas']['MovimientoInventarioResource'];
+export type MovimientoLibroCorteResource = components['schemas']['MovimientoLibroCorteResource'];
 export type NominaDetalleResource = components['schemas']['NominaDetalleResource'];
 export type NominaResource = components['schemas']['NominaResource'];
 export type NotaCreditoResource = components['schemas']['NotaCreditoResource'];
@@ -6044,6 +6205,7 @@ export type RegistrarPagoPrestamoRequest = components['schemas']['RegistrarPagoP
 export type RegistrarPagoRequest = components['schemas']['RegistrarPagoRequest'];
 export type ReglaPrecioResource = components['schemas']['ReglaPrecioResource'];
 export type ResumenConteoResource = components['schemas']['ResumenConteoResource'];
+export type RevisarCorteRequest = components['schemas']['RevisarCorteRequest'];
 export type RevisionConteoLineaResource = components['schemas']['RevisionConteoLineaResource'];
 export type RevisionConteoResource = components['schemas']['RevisionConteoResource'];
 export type RolResource = components['schemas']['RolResource'];
@@ -7836,6 +7998,167 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "corteCaja.index": {
+        parameters: {
+            query?: {
+                filtro_fecha_operativa_desde?: string;
+                filtro_fecha_operativa_hasta?: string;
+                filtro_sucursal_id?: number;
+                filtro_terminal_id?: number;
+                filtro_usuario_id?: number;
+                filtro_estado?: string;
+                filtro_con_diferencia?: boolean;
+                filtro_por_conciliar?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `CorteCajaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorteCajaResource"][];
+                        meta: {
+                            total: number;
+                            page: number;
+                            rows: unknown;
+                            filtros_aplicados: Record<string, never>;
+                            permisos: {
+                                conciliar: boolean;
+                                ver_esperado: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "corteCaja.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "corteCaja.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The corte ulid */
+                corte: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CorteCajaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorteCajaResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "corteCaja.conciliar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The corte ulid */
+                corte: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConciliarCorteRequest"];
+            };
+        };
+        responses: {
+            /** @description `CorteMetodoResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorteMetodoResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "corteCaja.revisar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description The corte ulid */
+                corte: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisarCorteRequest"];
+            };
+        };
+        responses: {
+            /** @description `CorteCajaResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CorteCajaResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "cotizacion.index": {

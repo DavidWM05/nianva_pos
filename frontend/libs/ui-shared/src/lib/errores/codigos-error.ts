@@ -21,6 +21,7 @@ export const CODIGOS_ERROR = [
   'conteo_metodo_faltante',
   'conteo_no_editable',
   'conteo_no_total',
+  'corte_no_conciliable',
   'costo_no_disponible',
   'cotizacion_no_editable',
   'cotizacion_total_negativo',
