@@ -39,6 +39,175 @@ const selector = (page: Page, etiqueta: string) =>
     .locator('nucleo-entidad-selector')
     .filter({ has: page.getByText(etiqueta, { exact: true }) });
 
+test('50l producción: crear insumo y receta, registrar orden y transformación', async ({
+  page,
+}) => {
+  test.setTimeout(600000);
+  await iniciarSesion(page, 'vendedor@abarrotes.test');
+  const datos = prepararDatos50l();
+  const errores = vigilarErrores(page);
+  const insumo = 'Insumo 50l ' + Date.now(),
+    receta = 'Receta 50l ' + Date.now();
+  await abrirPantalla(page, '/produccion/insumos');
+  await capturarPantalla50l(page, 'insumos-vacio');
+  await page.getByRole('button', { name: /Nuevo insumo$/ }).click();
+  await capturarPantalla50l(page, 'insumos-alta');
+  await page.getByLabel('Nombre', { exact: true }).fill(insumo);
+  await elegir(page, selector(page, 'Unidad de medida'), datos.unidad);
+  await capturarPantalla50l(page, 'insumos-captura');
+  const creado = await confirmarOperacion(
+    page,
+    page.getByRole('button', { name: /Registrar insumo$/ }),
+    'POST',
+    /^\/api\/v1\/insumos$/,
+  );
+  expect(creado.status()).toBe(201);
+  const insumoCreado = await creado.json();
+  const stock = await page.evaluate(
+    async ({ id, puerto }) => {
+      const token =
+        document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/)?.[1] ?? '';
+      const r = await fetch(
+        'http://127.0.0.1:' + puerto + '/api/v1/insumos/' + id + '/stocks',
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+            'X-XSRF-TOKEN': decodeURIComponent(token),
+          },
+          body: JSON.stringify({ cantidad: 100 }),
+        },
+      );
+      return { status: r.status, cuerpo: await r.json() };
+    },
+    {
+      id: insumoCreado.data.id,
+      puerto: process.env['POS_E2E_BACKEND_PORT'] ?? '8100',
+    },
+  );
+  expect(stock.status, JSON.stringify(stock.cuerpo)).toBe(201);
+  await expect(
+    page.getByRole('cell', { name: insumo, exact: true }),
+  ).toBeVisible();
+  await capturarPantalla50l(page, 'insumos-listado');
+  await abrirPantalla(page, '/produccion/recetas');
+  await capturarPantalla50l(page, 'recetas-vacio');
+  await page.getByRole('button', { name: /Nueva receta$/ }).click();
+  await capturarPantalla50l(page, 'recetas-alta');
+  await elegirVariante(page, selector(page, 'Producto'), datos.destino);
+  await page.getByLabel('Nombre', { exact: true }).fill(receta);
+  await elegir(page, selector(page, 'Insumo'), insumo);
+  await page.getByLabel('Cantidad', { exact: true }).fill('1');
+  await elegir(page, selector(page, 'Unidad'), datos.unidad);
+  await page.getByRole('button', { name: /Agregar ingrediente$/ }).click();
+  await expect(
+    page.getByRole('cell', { name: insumo, exact: true }),
+  ).toBeVisible();
+  await capturarPantalla50l(page, 'recetas-captura');
+  await confirmarOperacion(
+    page,
+    page.getByRole('button', { name: /Crear receta$/ }),
+    'POST',
+    /^\/api\/v1\/recetas$/,
+  );
+  await expect(page).toHaveURL(/\/produccion\/recetas$/);
+  await expect(
+    page.getByRole('cell', { name: receta, exact: true }),
+  ).toBeVisible();
+  await capturarPantalla50l(page, 'recetas-listado');
+  await abrirPantalla(page, '/produccion/ordenes');
+  await capturarPantalla50l(page, 'ordenes-vacio');
+  await page.getByRole('button', { name: /Nueva orden$/ }).click();
+  await capturarPantalla50l(page, 'ordenes-alta');
+  await elegir(page, selector(page, 'Receta'), receta);
+  await page.getByLabel('Cantidad programada', { exact: true }).fill('2');
+  await capturarPantalla50l(page, 'ordenes-captura');
+  await confirmarOperacion(
+    page,
+    page.getByRole('button', { name: /Crear orden$/ }),
+    'POST',
+    /^\/api\/v1\/ordenes-produccion$/,
+  );
+  await expect(
+    page.getByRole('cell', { name: receta, exact: true }),
+  ).toBeVisible();
+  await capturarPantalla50l(page, 'ordenes-listado');
+  const filaOrden = page.getByRole('row').filter({ hasText: receta });
+  await filaOrden
+    .getByRole('button', { name: 'Cancelar', exact: true })
+    .click();
+  await expect(page.locator('ui-confirm-dialog')).toBeVisible();
+  await capturarPantalla50l(page, 'ordenes-cancelar-confirmacion');
+  await page.locator('ui-confirm-dialog [data-cancelar]').click();
+  await filaOrden.getByRole('button', { name: 'Iniciar', exact: true }).click();
+  await expect(page.locator('ui-confirm-dialog')).toBeVisible();
+  await capturarPantalla50l(page, 'ordenes-iniciar-confirmacion');
+  await confirmarOperacion(
+    page,
+    page
+      .locator('ui-confirm-dialog')
+      .getByRole('button', { name: 'Aceptar', exact: true }),
+    'PATCH',
+    /^\/api\/v1\/ordenes-produccion\/[0-9a-hjkmnp-tv-z]{26}\/estado$/,
+  );
+  await expect(filaOrden).toContainText('En proceso');
+  await capturarPantalla50l(page, 'ordenes-en-proceso');
+  await filaOrden
+    .getByRole('button', { name: 'Completar', exact: true })
+    .click();
+  await expect(
+    page.getByRole('dialog', { name: 'Completar orden', exact: true }),
+  ).toBeVisible();
+  await capturarPantalla50l(page, 'ordenes-completar');
+  await confirmarOperacion(
+    page,
+    page
+      .getByRole('dialog', { name: 'Completar orden', exact: true })
+      .getByRole('button', { name: 'Completar', exact: true }),
+    'PATCH',
+    /^\/api\/v1\/ordenes-produccion\/[0-9a-hjkmnp-tv-z]{26}\/estado$/,
+  );
+  await expect(filaOrden).toContainText('Completada');
+  await capturarPantalla50l(page, 'ordenes-completada');
+  await abrirPantalla(page, '/produccion/transformaciones');
+  await capturarPantalla50l(page, 'transformaciones-vacio');
+  await page.getByRole('button', { name: /Nueva transformación$/ }).click();
+  await capturarPantalla50l(page, 'transformaciones-alta');
+  await elegirVariante(
+    page,
+    page.locator('nucleo-entidad-selector').nth(0),
+    datos.origen,
+  );
+  await page.getByLabel('Cantidad a consumir', { exact: true }).fill('2');
+  await elegirVariante(
+    page,
+    page.locator('nucleo-entidad-selector').nth(1),
+    datos.destino,
+  );
+  await page.getByLabel('Cantidad a producir', { exact: true }).fill('1');
+  await capturarPantalla50l(page, 'transformaciones-captura');
+  const transformacion = await confirmarOperacion(
+    page,
+    page.getByRole('button', { name: /Registrar transformación$/ }),
+    'POST',
+    /^\/api\/v1\/transformaciones$/,
+  );
+  expect(transformacion.status()).toBe(201);
+  const resultado = await transformacion.json();
+  await expect(page).toHaveURL(/\/produccion\/transformaciones$/);
+  await expect(
+    page.getByRole('cell', {
+      name: 'Variante #' + resultado.data.variante_origen_id,
+      exact: true,
+    }),
+  ).toBeVisible();
+  await capturarPantalla50l(page, 'transformaciones-listado');
+  sinErrores(errores, '50l producción');
+});
+
+
 async function auditarRegistro(page: Page, nombre: string): Promise<void> {
   await expect(page.locator('nucleo-audit-log-viewer')).toHaveCount(0);
   await page.getByRole('tab', { name: /Auditoría/ }).click();

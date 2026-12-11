@@ -58,7 +58,6 @@ class NucleoRolesPermisosSeeder extends Seeder
         'cotizaciones' => ['ver', 'crear', 'editar', 'eliminar', 'convertir', 'precio_manual'],
         'cuentas_cobrar' => ['ver', 'crear', 'registrar_abono', 'anular'],
         'cuentas_pagar' => ['ver', 'registrar_pago', 'anular'],
-        'pedidos' => ['ver', 'crear', 'cambiar_estado', 'asignar_repartidor'],
         'gift_cards' => ['ver', 'emitir', 'recargar', 'cancelar', 'consultar_saldo'],
         'notas_credito' => ['ver'],
         'crm_interacciones' => ['ver', 'crear'],
@@ -86,7 +85,6 @@ class NucleoRolesPermisosSeeder extends Seeder
         // Modulos nuevos
         'cotizaciones.ver', 'cotizaciones.crear',
         'cuentas_cobrar.ver', 'cuentas_cobrar.registrar_abono',
-        'pedidos.ver', 'pedidos.crear',
         'gift_cards.ver', 'gift_cards.consultar_saldo',
         'crm_interacciones.ver', 'crm_interacciones.crear',
         'loyalty.ver',

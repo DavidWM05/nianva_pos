@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Datos;
 
 use App\Modules\Cotizaciones\Models\Cotizacion;
-use App\Modules\Delivery\Models\Pedido;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Inventario\Models\Producto;
@@ -26,7 +25,7 @@ use Tests\TestCase;
  * DAT-09: cada indice unico de negocio lleva tenant_id primero. Dos tenants pueden usar el
  * mismo valor; el mismo tenant recibe 422 por la API cuando hay ruta que lo captura, o la
  * excepcion de unicidad de la base cuando el valor lo genera el sistema (folios de
- * cotizacion y pedido, codigo de gift card).
+ * cotizacion y codigo de gift card).
  *
  * Fuera quedan, por decision del responsable (2026-11-15): el RFC del cliente (no es unico),
  * el folio de venta (DAT-07) y el SKU de producto y el codigo de proveedor (no existen).
@@ -222,14 +221,5 @@ class UnicidadDosTenantsTest extends TestCase
 
         $this->expectException(UniqueConstraintViolationException::class);
         Cotizacion::factory()->create(['tenant_id' => $this->tenantA->id, 'numero_cotizacion' => 'COT-000001']);
-    }
-
-    public function test_pedidos_el_mismo_folio_en_dos_tenants_si_y_en_el_mismo_no(): void
-    {
-        Pedido::factory()->create(['tenant_id' => $this->tenantA->id, 'numero_pedido' => 'PED-000001']);
-        Pedido::factory()->create(['tenant_id' => $this->tenantB->id, 'numero_pedido' => 'PED-000001']);
-
-        $this->expectException(UniqueConstraintViolationException::class);
-        Pedido::factory()->create(['tenant_id' => $this->tenantA->id, 'numero_pedido' => 'PED-000001']);
     }
 }

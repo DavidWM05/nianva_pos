@@ -3,7 +3,7 @@
 Workspace Nx (Angular, standalone components, sin NgModules) para el frontend del núcleo. Los
 10 módulos base (Inventario, Precios, CRM, TPV, Apartados, Devoluciones, Gastos, Configuración,
 Auditoría, Núcleo/Auth) **y** los módulos de negocio propios de Nianva POS construidos encima
-(Cotizaciones, CRM Avanzado, CxC, CxP, Pedidos, Gift Cards, Notas de Crédito, Préstamos,
+(Cotizaciones, CRM Avanzado, CxC, CxP, Gift Cards, Notas de Crédito, Préstamos,
 Producción, Unidades de Medida, Ventas a Plazos, Reportes — ver la raíz del repo,
 [`../README.md`](../README.md#módulos-de-negocio-nianva-pos), para el detalle de cada uno)
 están construidos sobre el mismo shell de navegación, sistema de tokens de diseño y librería de

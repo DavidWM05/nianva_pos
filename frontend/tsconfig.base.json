@@ -21,7 +21,6 @@
       "@nianva/domain-perfil": ["./libs/domain/perfil/src/index.ts"],
       "@nianva/domain-sesion": ["./libs/domain/sesion/src/index.ts"],
       "@nianva/domain-sesion/fixtures/*": ["./libs/domain/sesion/fixtures/*"],
-      "@nianva/domain-delivery": ["./libs/domain/delivery/src/index.ts"],
       "@nianva/domain-produccion": ["./libs/domain/produccion/src/index.ts"],
       "@nianva/domain-crm": ["./libs/domain/crm/src/index.ts"],
       "@nianva/domain-cotizaciones": ["./libs/domain/cotizaciones/src/index.ts"],

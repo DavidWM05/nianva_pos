@@ -20,7 +20,6 @@ const TABLAS: Record<string, EntidadConEstado> = {
   gift_cards: 'giftCard',
   notas_credito: 'notaCredito',
   ordenes_produccion: 'ordenProduccion',
-  pedidos: 'pedido',
 };
 
 // Estados que no se muestran como badge en pantallas de negocio.

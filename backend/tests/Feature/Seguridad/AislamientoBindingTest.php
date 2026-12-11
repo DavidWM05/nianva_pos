@@ -6,7 +6,6 @@ use App\Modules\Apartados\Models\Apartado;
 use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
-use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Gastos\Models\Gasto;
 use App\Modules\GiftCards\Models\GiftCard;
@@ -105,7 +104,6 @@ class AislamientoBindingTest extends TestCase
             Cotizacion::class,
             CuentaCobrar::class,
             CuentaPagar::class,
-            Pedido::class,
         ];
 
         $fallos = [];
@@ -135,7 +133,6 @@ class AislamientoBindingTest extends TestCase
         $cotizacion = $this->crear(Cotizacion::class, $this->tenant, $this->sucursalA2, $this->usuario);
         $cxc = $this->crear(CuentaCobrar::class, $this->tenant, $this->sucursalA2, $this->usuario);
         $cxp = $this->crear(CuentaPagar::class, $this->tenant, $this->sucursalA2, $this->usuario);
-        $pedido = $this->crear(Pedido::class, $this->tenant, $this->sucursalA2, $this->usuario);
         $nota = $this->crear(NotaCredito::class, $this->tenant, $this->sucursalA2, $this->usuario);
 
         $casos = [
@@ -145,7 +142,6 @@ class AislamientoBindingTest extends TestCase
             '/api/v1/cotizaciones' => $cotizacion,
             '/api/v1/cuentas-cobrar' => $cxc,
             '/api/v1/cuentas-pagar' => $cxp,
-            '/api/v1/pedidos' => $pedido,
         ];
 
         foreach ($casos as $url => $recurso) {
@@ -213,7 +209,6 @@ class AislamientoBindingTest extends TestCase
             ['PUT', "/api/v1/cotizaciones/{$cotizacion->getKey()}", ['items' => [['variante_id' => $this->variante->id, 'cantidad' => 1]]]],
             ['POST', "/api/v1/cuentas-cobrar/{$cxc->getKey()}/abonos", ['monto' => 1, 'metodo_pago_id' => $this->metodoPago->id]],
             ['POST', "/api/v1/cuentas-pagar/{$cxp->getKey()}/pagos", ['monto' => 1, 'metodo_pago_id' => $this->metodoPago->id]],
-            ['PATCH', "/api/v1/pedidos/{$pedido->getKey()}/estado", ['estado' => 'preparando']],
         ];
 
         $orden = OrdenProduccion::factory()->create([
@@ -357,14 +352,6 @@ class AislamientoBindingTest extends TestCase
             ]);
 
             return CuentaPagar::factory()->create(['tenant_id' => $tenant->id, 'compra_id' => $compra->id]);
-        }
-
-        if ($clase === Pedido::class) {
-            return Pedido::factory()->create([
-                'tenant_id' => $tenant->id,
-                'sucursal_id' => $sucursal->id,
-                'usuario_id' => $usuario->id,
-            ]);
         }
 
         if ($clase === NotaCredito::class) {

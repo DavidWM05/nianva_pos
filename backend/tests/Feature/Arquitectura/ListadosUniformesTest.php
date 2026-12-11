@@ -7,7 +7,6 @@ use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Models\Cliente;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
-use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Gastos\Models\Gasto;
 use App\Modules\Gastos\Models\GastoCategoria;
@@ -168,7 +167,7 @@ class ListadosUniformesTest extends TestCase
         ]);
         $ids = [];
 
-        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'ventas.crear', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver', 'devoluciones.ver', 'gastos.ver', 'caja.ver', 'ventas_plazos.ver', 'metodos_pago.ver', 'cupones.ver', 'reglas_precio.ver', 'pedidos.ver'] as $nombre) {
+        foreach (['roles.ver', 'usuarios.ver', 'listas_precio.ver', 'inventario.ver', 'terminales.administrar', 'clientes.ver', 'ventas.ver', 'ventas.crear', 'apartados.ver', 'cuentas_cobrar.ver', 'cuentas_pagar.ver', 'cotizaciones.ver', 'notas_credito.ver', 'gift_cards.ver', 'devoluciones.ver', 'gastos.ver', 'caja.ver', 'ventas_plazos.ver', 'metodos_pago.ver', 'cupones.ver', 'reglas_precio.ver'] as $nombre) {
             [$modulo, $accion] = explode('.', $nombre);
             $ids[] = Permiso::firstOrCreate(
                 ['nombre' => $nombre],
@@ -290,12 +289,6 @@ class ListadosUniformesTest extends TestCase
             'tenant_id' => $tenant->id,
             'cliente_id' => $cliente->id,
             'concepto' => 'Plan '.$token,
-        ]);
-        Pedido::factory()->create([
-            'tenant_id' => $tenant->id,
-            'sucursal_id' => $sucursal->id,
-            'cliente_id' => $cliente->id,
-            'numero_pedido' => 'PED-'.$token,
         ]);
         Terminal::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id, 'nombre' => 'Terminal '.$token]);
         Usuario::factory()->create([

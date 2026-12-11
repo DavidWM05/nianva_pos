@@ -854,38 +854,6 @@ export const appRoutes: Route[] = [
         ],
       },
       {
-        path: 'pedidos',
-        data: { breadcrumb: 'Pedidos' },
-        children: [
-          {
-            path: '',
-            pathMatch: 'full',
-            loadComponent: () =>
-              import('./modules/delivery/pages/pedidos-list/pedidos-list.component').then(
-                (m) => m.PedidosListComponent,
-              ),
-          },
-          {
-            path: 'nuevo',
-            title: 'Nuevo pedido',
-            data: { breadcrumb: 'Nuevo pedido' },
-            loadComponent: () =>
-              import('./modules/delivery/pages/pedidos-registro/pedidos-registro.component').then(
-                (m) => m.PedidosRegistroComponent,
-              ),
-          },
-          {
-            path: ':id',
-            title: 'Detalle de pedido',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/delivery/pages/pedidos-registro/pedidos-registro.component').then(
-                (m) => m.PedidosRegistroComponent,
-              ),
-          },
-        ],
-      },
-      {
         path: 'produccion',
         data: { breadcrumb: 'Producción' },
         children: [

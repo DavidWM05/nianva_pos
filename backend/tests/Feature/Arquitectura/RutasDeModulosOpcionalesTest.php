@@ -15,7 +15,6 @@ class RutasDeModulosOpcionalesTest extends TestCase
         'CuentasCobrar' => 'cxc',
         'CuentasPagar' => 'cxp',
         'CrmAvanzado' => 'crm_avanzado',
-        'Delivery' => 'delivery',
         'GiftCards' => 'gift_cards',
         'NotasCredito' => 'notas_credito',
         'Produccion' => 'produccion',

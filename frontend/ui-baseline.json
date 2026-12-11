@@ -28,7 +28,6 @@
     "apps/pos/src/app/modules/cuentas-cobrar/pages/cuentas-cobrar-list/cuentas-cobrar-list.component.scss": 0,
     "apps/pos/src/app/modules/cuentas-pagar/pages/cuenta-pagar-detalle/cuenta-pagar-detalle.component.scss": 0,
     "apps/pos/src/app/modules/cuentas-pagar/pages/cuentas-pagar-list/cuentas-pagar-list.component.scss": 0,
-    "apps/pos/src/app/modules/delivery/pages/pedidos-list/pedidos-list.component.scss": 23,
     "apps/pos/src/app/modules/devoluciones/pages/devoluciones-list/devoluciones-list.component.scss": 0,
     "apps/pos/src/app/modules/gift-cards/pages/gift-cards-list/gift-cards-list.component.scss": 0,
     "apps/pos/src/app/modules/inventario/categoria-form/categoria-form.component.scss": 0,

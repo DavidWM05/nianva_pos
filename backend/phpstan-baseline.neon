@@ -1638,245 +1638,45 @@ parameters:
 			count: 2
 			path: app/Modules/CuentasPagar/Services/CuentasPagarService.php
 
-		-
-			message: '#^Cannot call method tienePermiso\(\) on App\\Modules\\Nucleo\\Models\\Usuario\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Modules/Delivery/Http/Controllers/PedidoController.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Http\\Controllers\\PedidoController\:\:asignarRepartidor\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Delivery/Http/Controllers/PedidoController.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Http\\Controllers\\PedidoController\:\:cambiarEstado\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Delivery/Http/Controllers/PedidoController.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Http\\Controllers\\PedidoController\:\:index\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Delivery/Http/Controllers/PedidoController.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Http\\Controllers\\PedidoController\:\:show\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Delivery/Http/Controllers/PedidoController.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Http\\Controllers\\PedidoController\:\:store\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Delivery/Http/Controllers/PedidoController.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoItemResource\:\:\$cantidad\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoItemResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoItemResource\:\:\$precio_unitario\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoItemResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoItemResource\:\:\$subtotal\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoItemResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoItemResource\:\:\$variante_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoItemResource.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Http\\Resources\\PedidoItemResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoItemResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:\$costo_delivery\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:\$direccion_entrega\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:\$estado\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:\$fecha_entrega\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:\$notas\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:\$referencia\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:\$tiempo_estimado\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Cannot access property \$id on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Cannot access property \$nombre on Illuminate\\Database\\Eloquent\\Model\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Http\\Resources\\PedidoResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Delivery/Http/Resources/PedidoResource.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\Pedido\:\:cliente\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/Pedido.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\Pedido\:\:items\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/Pedido.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\Pedido\:\:repartidor\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/Pedido.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\Pedido\:\:sucursal\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/Pedido.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\Pedido\:\:tenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/Pedido.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\Pedido\:\:usuario\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/Pedido.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\Pedido\:\:venta\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/Pedido.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\PedidoItem\:\:pedido\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/PedidoItem.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\PedidoItem\:\:sinTenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/PedidoItem.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Models\\PedidoItem\:\:variante\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Delivery/Models/PedidoItem.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Delivery\\Models\\Pedido\:\:\$estado\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Modules/Delivery/Services/PedidoService.php
 
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Services/PedidoService.php
 
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\|Illuminate\\Database\\Eloquent\\Model\:\:\$producto\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Delivery/Services/PedidoService.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Services\\PedidoService\:\:asignarRepartidor\(\) should return App\\Modules\\Delivery\\Models\\Pedido but returns App\\Modules\\Delivery\\Models\\Pedido\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Modules/Delivery/Services/PedidoService.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Services\\PedidoService\:\:cambiarEstado\(\) should return App\\Modules\\Delivery\\Models\\Pedido but returns App\\Modules\\Delivery\\Models\\Pedido\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Modules/Delivery/Services/PedidoService.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Services\\PedidoService\:\:crear\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Delivery/Services/PedidoService.php
 
-		-
-			message: '#^Method App\\Modules\\Delivery\\Services\\PedidoService\:\:crear\(\) has parameter \$items with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Delivery/Services/PedidoService.php
 
-		-
-			message: '#^Property App\\Modules\\Delivery\\Services\\PedidoService\:\:\$ventaService is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: app/Modules/Delivery/Services/PedidoService.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Schema\\ForeignKeyDefinition\:\:comment\(\)\.$#'

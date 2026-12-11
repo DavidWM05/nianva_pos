@@ -198,6 +198,7 @@ Incluye los ajustes anotados al cerrar la Fase 2 («Agua 1L ()», menú lateral 
 | TREN-G1 | Sesión e inactividad | Implementado | RV-04: ExpirarSesionInactiva cierra y deja seguir en rutas públicas de sesión; el cliente hace logout al vencer y el login muestra el mensaje real. RV-01: ui-modal del aviso siempre montado, ModalComponent no emite tras destruirse y usa untracked; visibilitychange recalcula y la difusión envía la última actividad al final de la ventana. Evidencia: SesionInactivaTest, aviso/component/modal specs y e2e de dos pestañas. | TREN-G1 |
 | TREN-G2 | Retiro de Payroll | Implementado | Se retiraron los módulos Payroll, sus rutas, permisos, features, auditoría, contrato, pantallas y tests autorizados. Migración de limpieza con `dropIfExists` para empleados, nóminas y detalles, más borrado de permisos y asignaciones; se conserva la validación de licencias con features retiradas. | TREN-G2 |
 | TREN-G3 | Retiro de Préstamos | Implementado | Se retiraron módulo, rutas, permisos, feature, auditoría, contrato, pantallas, e2e y tests autorizados. Migración de limpieza de `prestamos` y `prestamo_pagos`, con borrado de permisos; licencias con la feature retirada siguen validando. | TREN-G3 |
+| TREN-G4 | Retiro de Delivery | Implementado | Se retiraron módulo, rutas, permisos, feature, auditoría, contrato, pantallas, buscador de repartidor, e2e y tests autorizados. Migración de limpieza de `pedidos` y `pedido_items`, con borrado de permisos; licencias con la feature retirada siguen validando. | TREN-G4 |
 
 ## Fase 7: planes y licencia
 

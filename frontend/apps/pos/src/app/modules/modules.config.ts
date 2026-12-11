@@ -113,7 +113,6 @@ export const NUCLEO_NAV_GROUPS: NucleoNavGroup[] = [
       { key: 'cuentas-cobrar', label: 'Cuentas por cobrar', path: 'cuentas-cobrar', icon: 'pi pi-wallet', permiso: 'cuentas_cobrar.ver', modulo: 'cxc', concesion: 'credito_clientes' },
       { key: 'cuentas-pagar', label: 'Cuentas por pagar', path: 'cuentas-pagar', icon: 'pi pi-arrow-up-right', permiso: 'cuentas_pagar.ver', modulo: 'cxp', concesion: 'cxp' },
       { key: 'ventas-plazos', label: 'Ventas a plazos', path: 'ventas-plazos', icon: 'pi pi-calendar', permiso: 'ventas_plazos.ver', modulo: 'ventas_plazos', concesion: 'ventas_plazos' },
-      { key: 'pedidos', label: 'Pedidos', path: 'pedidos', icon: 'pi pi-truck', permiso: 'pedidos.ver', modulo: 'delivery', concesion: 'delivery' },
       { key: 'apartados', concesion: 'apartados', label: 'Apartados', path: 'apartados', icon: 'pi pi-calendar-clock', permiso: 'apartados.ver' },
       { key: 'devoluciones', concesion: 'devoluciones', label: 'Devoluciones', path: 'devoluciones', icon: 'pi pi-replay', permiso: 'devoluciones.ver' },
       { key: 'notas-credito', label: 'Notas de crédito', path: 'notas-credito', icon: 'pi pi-ticket', permiso: 'notas_credito.ver', modulo: 'notas_credito', concesion: 'notas_credito' },

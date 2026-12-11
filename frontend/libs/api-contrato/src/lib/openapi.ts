@@ -2138,70 +2138,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/pedidos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["pedido.index"];
-        put?: never;
-        post: operations["pedido.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/pedidos/{pedido}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["pedido.show"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/pedidos/{id}/estado": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["pedido.cambiarEstado"];
-        trace?: never;
-    };
-    "/pedidos/{id}/repartidor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["pedido.asignarRepartidor"];
-        trace?: never;
-    };
     "/perfiles-giro": {
         parameters: {
             query?: never;
@@ -3480,10 +3416,6 @@ export interface components {
         AsignarListaPrecioClienteRequest: {
             cliente_id: string;
         };
-        /** AsignarRepartidorRequest */
-        AsignarRepartidorRequest: {
-            repartidor_id: number;
-        };
         /** AtributoResource */
         AtributoResource: {
             id: number;
@@ -3575,11 +3507,6 @@ export interface components {
             /** @enum {string} */
             estado: "pendiente" | "en_proceso" | "completada" | "cancelada";
             cantidad_producida?: number;
-        };
-        /** CambiarEstadoPedidoRequest */
-        CambiarEstadoPedidoRequest: {
-            /** @enum {string} */
-            estado: "pendiente" | "preparando" | "en_camino" | "entregado" | "cancelado";
         };
         /** CambiarEstadoSucursalRequest */
         CambiarEstadoSucursalRequest: {
@@ -4004,21 +3931,6 @@ export interface components {
             /** Format: date-time */
             fecha_programada?: string | null;
             notas?: string | null;
-        };
-        /** CrearPedidoRequest */
-        CrearPedidoRequest: {
-            cliente_id: string;
-            sucursal_id?: number | null;
-            direccion_entrega?: string | null;
-            referencia?: string | null;
-            costo_delivery?: number | null;
-            tiempo_estimado?: number | null;
-            notas?: string | null;
-            items?: {
-                variante_id?: number;
-                cantidad?: number;
-                precio_unitario?: number;
-            }[] | null;
         };
         /** CrearPlanPagoRequest */
         CrearPlanPagoRequest: {
@@ -5025,39 +4937,6 @@ export interface components {
          * @enum {string}
          */
         Paleta: "nianva" | "oceano" | "bosque" | "terracota" | "grafito";
-        /** PedidoItemResource */
-        PedidoItemResource: {
-            id: number;
-            variante_id: number;
-            cantidad: string;
-            precio_unitario: string;
-            subtotal: string;
-        };
-        /** PedidoResource */
-        PedidoResource: {
-            id: number;
-            numero_pedido: string;
-            cliente?: {
-                id: string;
-                nombre: string;
-            };
-            repartidor?: {
-                id: number;
-                nombre: string;
-            };
-            referencia: string | null;
-            direccion_entrega: string | null;
-            costo_delivery: string;
-            /** @enum {string} */
-            estado: "pendiente" | "preparando" | "en_camino" | "entregado" | "cancelado";
-            tiempo_estimado: number | null;
-            notas: string | null;
-            /** Format: date-time */
-            fecha_entrega: string | null;
-            items?: components["schemas"]["PedidoItemResource"][];
-            /** Format: date-time */
-            created_at: string;
-        };
         /** PerfilGiroResource */
         PerfilGiroResource: {
             clave: string;
@@ -5787,7 +5666,6 @@ export type ApartadoResource = components['schemas']['ApartadoResource'];
 export type AplicarPerfilGiroRequest = components['schemas']['AplicarPerfilGiroRequest'];
 export type AppModulesCuentasCobrarHttpRequestsRegistrarAbonoRequest = components['schemas']['App.Modules.CuentasCobrar.Http.Requests.RegistrarAbonoRequest'];
 export type AsignarListaPrecioClienteRequest = components['schemas']['AsignarListaPrecioClienteRequest'];
-export type AsignarRepartidorRequest = components['schemas']['AsignarRepartidorRequest'];
 export type AtributoResource = components['schemas']['AtributoResource'];
 export type AuditoriaResource = components['schemas']['AuditoriaResource'];
 export type AutorizacionSupervisorResource = components['schemas']['AutorizacionSupervisorResource'];
@@ -5797,7 +5675,6 @@ export type CajaRemotaResource = components['schemas']['CajaRemotaResource'];
 export type CajaSaldoResource = components['schemas']['CajaSaldoResource'];
 export type CajaSesionResource = components['schemas']['CajaSesionResource'];
 export type CambiarEstadoOrdenRequest = components['schemas']['CambiarEstadoOrdenRequest'];
-export type CambiarEstadoPedidoRequest = components['schemas']['CambiarEstadoPedidoRequest'];
 export type CambiarEstadoSucursalRequest = components['schemas']['CambiarEstadoSucursalRequest'];
 export type CambiarPasswordRequest = components['schemas']['CambiarPasswordRequest'];
 export type CancelarApartadoRequest = components['schemas']['CancelarApartadoRequest'];
@@ -5832,7 +5709,6 @@ export type CrearGastoRequest = components['schemas']['CrearGastoRequest'];
 export type CrearInsumoRequest = components['schemas']['CrearInsumoRequest'];
 export type CrearInteraccionRequest = components['schemas']['CrearInteraccionRequest'];
 export type CrearOrdenProduccionRequest = components['schemas']['CrearOrdenProduccionRequest'];
-export type CrearPedidoRequest = components['schemas']['CrearPedidoRequest'];
 export type CrearPlanPagoRequest = components['schemas']['CrearPlanPagoRequest'];
 export type CrearProveedorRequest = components['schemas']['CrearProveedorRequest'];
 export type CrearRecetaRequest = components['schemas']['CrearRecetaRequest'];
@@ -5915,8 +5791,6 @@ export type OrdenarMetodosPagoRequest = components['schemas']['OrdenarMetodosPag
 export type PagarCuotaRequest = components['schemas']['PagarCuotaRequest'];
 export type PagoImpresoResource = components['schemas']['PagoImpresoResource'];
 export type Paleta = components['schemas']['Paleta'];
-export type PedidoItemResource = components['schemas']['PedidoItemResource'];
-export type PedidoResource = components['schemas']['PedidoResource'];
 export type PerfilGiroResource = components['schemas']['PerfilGiroResource'];
 export type PerfilOperativoTpv = components['schemas']['PerfilOperativoTpv'];
 export type Permiso = components['schemas']['Permiso'];
@@ -11694,172 +11568,6 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         status: "Contrasena actualizada.";
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "pedido.index": {
-        parameters: {
-            query?: {
-                /** @description Pagina solicitada. */
-                page?: number;
-                /** @description Filas por pagina (1 a 100). */
-                rows?: number;
-                /** @description Busca por numero de pedido o cliente. */
-                q?: string;
-                /** @description Estado del pedido. */
-                filtro_estado?: string;
-                /** @description Repartidor. */
-                filtro_repartidor_id?: number;
-                /** @description Ulid del cliente. */
-                filtro_cliente_id?: string;
-                /** @description Numero de pedido. */
-                filtro_numero_pedido?: string;
-                /** @description Campo de orden. */
-                sort_field?: string;
-                /** @description Direccion del orden: asc o desc. */
-                sort_order?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `PedidoResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PedidoResource"][];
-                        meta: {
-                            total: number;
-                            page: number;
-                            rows: unknown;
-                            filtros_aplicados: Record<string, never>;
-                            permisos: {
-                                [key: string]: boolean;
-                            };
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "pedido.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CrearPedidoRequest"];
-            };
-        };
-        responses: {
-            /** @description `PedidoResource` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PedidoResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "pedido.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The pedido ID */
-                pedido: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `PedidoResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PedidoResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "pedido.cambiarEstado": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CambiarEstadoPedidoRequest"];
-            };
-        };
-        responses: {
-            /** @description `PedidoResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PedidoResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "pedido.asignarRepartidor": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AsignarRepartidorRequest"];
-            };
-        };
-        responses: {
-            /** @description `PedidoResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PedidoResource"];
                     };
                 };
             };

@@ -14,7 +14,6 @@ use App\Modules\Crm\Models\Cliente;
 use App\Modules\CrmAvanzado\Models\CrmInteraccion;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
-use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Gastos\Models\Gasto;
 use App\Modules\Gastos\Models\GastoCategoria;
@@ -208,7 +207,6 @@ return [
         CrmInteraccion::class,
         CuentaCobrar::class,
         CuentaPagar::class,
-        Pedido::class,
         GiftCard::class,
         GiftCardRecargaPago::class,
         NotaCredito::class,

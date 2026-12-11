@@ -7,7 +7,6 @@ namespace Tests\Feature\Inventario;
 use App\Modules\Apartados\Http\Requests\CrearApartadoRequest;
 use App\Modules\Cotizaciones\Http\Requests\CrearCotizacionRequest;
 use App\Modules\Crm\Models\Cliente;
-use App\Modules\Delivery\Http\Requests\CrearPedidoRequest;
 use App\Modules\Devoluciones\Http\Requests\CrearDevolucionRequest;
 use App\Modules\Inventario\Http\Requests\RegistrarCompraRequest;
 use App\Modules\Inventario\Models\Producto;
@@ -96,7 +95,7 @@ class CantidadesRequestTest extends TestCase
     public static function operaciones(): array
     {
         $casos = [];
-        foreach ([CrearVentaRequest::class, CotizarVentaRequest::class, CrearApartadoRequest::class, RegistrarCompraRequest::class, CrearDevolucionRequest::class, CrearCotizacionRequest::class, CrearPedidoRequest::class] as $clase) {
+        foreach ([CrearVentaRequest::class, CotizarVentaRequest::class, CrearApartadoRequest::class, RegistrarCompraRequest::class, CrearDevolucionRequest::class, CrearCotizacionRequest::class] as $clase) {
             foreach ([[true, 0.5, true], [false, 0.5, false], [true, 0.001, true], [true, 0.0001, false], [false, 1, true], [true, 0, false]] as [$granel, $cantidad, $valido]) {
                 $campo = $clase === CrearDevolucionRequest::class ? 'items_devueltos.0.cantidad' : 'items.0.cantidad';
                 $casos[$clase.' '.($granel ? 'granel' : 'pieza').' '.$cantidad] = [$clase, $campo, $granel, $cantidad, $valido];

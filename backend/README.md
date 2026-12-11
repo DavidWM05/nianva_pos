@@ -53,7 +53,6 @@ la sección "Usuarios de prueba para desarrollo" para eso.
 | Cotizaciones | `app/Modules/Cotizaciones` | presupuestos, cotizaciones, conversión a venta |
 | Cuentas por Cobrar (CxC) | `app/Modules/CuentasCobrar` | cuentas por cobrar, abonos, saldos, aging report |
 | Cuentas por Pagar (CxP) | `app/Modules/CuentasPagar` | cuentas por pagar, pagos, saldos, aging report |
-| Delivery / Pedidos | `app/Modules/Delivery` | pedidos, máquina de estados, asignación de repartidor |
 | Gift Cards | `app/Modules/GiftCards` | tarjetas de regalo, emisión, recargas, pago en POS |
 | Notas de Crédito | `app/Modules/NotasCredito` | notas de crédito desde devoluciones, uso en ventas |
 | Producción | `app/Modules/Produccion` | insumos, recetas, órdenes de producción, transformaciones |
@@ -71,7 +70,7 @@ La lista de módulos activos vive en `configuracion_tenant.modulos_activos` (col
 Si no existe configuración para el tenant, se usan los 11 slugs por defecto:
 
 ```
-cotizaciones, cxc, cxp, crm_avanzado, delivery, gift_cards,
+cotizaciones, cxc, cxp, crm_avanzado, gift_cards,
 notas_credito, produccion, ventas_plazos
 ```
 
@@ -124,7 +123,6 @@ Inventario         Crm
       Metricas                 (Metricas -> Tpv + Devoluciones + Inventario + Apartados + Gastos; solo lectura)
 
    Cotizaciones                (Cotizaciones -> Precios + Tpv)
-   Delivery                    (Delivery -> Tpv)
    CuentasCobrar               (CxC -> Tpv)
    CuentasPagar                (CxP -> Inventario)
 
@@ -132,7 +130,7 @@ Inventario         Crm
    UnidadesMedida, VentasPlazos: sin dependencias de negocio hacia otros modulos nuevos.
 ```
 
-Los módulos de extensión (Cotizaciones, Delivery, CxC, CxP, CrmAvanzado, GiftCards,
+Los módulos de extensión (Cotizaciones,  CxC, CxP, CrmAvanzado, GiftCards,
 NotasCredito, Produccion, UnidadesMedida) pueden depender de los módulos
 base, nunca entre sí; ningún módulo base depende de ellos. Lo verifica
 `tests/Feature/Arquitectura/DependenciasEntreModulosTest.php`.
@@ -220,7 +218,6 @@ resumen por módulo.
 | error_code | HTTP | Descripción |
 |---|---|---|
 | `transicion_estado_invalida` | 422 | Salto de estado no permitido |
-| `pedido_no_asignable` | 422 | No se puede asignar repartidor (entregado/cancelado) |
 
 ### Gift Cards
 | error_code | HTTP | Descripción |
@@ -302,7 +299,6 @@ resumen por módulo.
 | `cotizaciones` | ver, crear, editar, eliminar, convertir |
 | `cuentas_cobrar` | ver, crear, registrar_abono, anular |
 | `cuentas_pagar` | ver, registrar_pago |
-| `pedidos` | ver, crear, cambiar_estado, asignar_repartidor |
 | `gift_cards` | ver, emitir, recargar, cancelar |
 | `notas_credito` | ver |
 | `crm_interacciones` | ver, crear |
@@ -358,15 +354,8 @@ resumen por módulo.
 | POST | `/api/v1/crm/campanas/enviar` | `crm_campanas.enviar` | Enviar campaña por email a un segmento |
 | GET | `/api/v1/crm/reporte` | `reportes_crm.ver` | Reporte CRM: segmentos, interacciones, loyalty, campañas |
 
-### Delivery / Pedidos (`modulo:delivery`)
-
 | Método | Ruta | Permiso | Descripción |
 |---|---|---|---|
-| GET | `/api/v1/pedidos` | `pedidos.ver` | Lista paginada con filtros |
-| POST | `/api/v1/pedidos` | `pedidos.crear` | Crear pedido con items |
-| GET | `/api/v1/pedidos/{pedido}` | `pedidos.ver` | Detalle completo |
-| PATCH | `/api/v1/pedidos/{id}/estado` | `pedidos.cambiar_estado` | Máquina de estados (pendiente→preparando→en_camino→entregado) |
-| PATCH | `/api/v1/pedidos/{id}/repartidor` | `pedidos.asignar_repartidor` | Asignar/remplazar repartidor |
 
 ### Gift Cards (`modulo:gift_cards`)
 

@@ -8,7 +8,6 @@ use App\Modules\Crm\Providers\CrmServiceProvider;
 use App\Modules\CrmAvanzado\Providers\CrmAvanzadoServiceProvider;
 use App\Modules\CuentasCobrar\Providers\CuentasCobrarServiceProvider;
 use App\Modules\CuentasPagar\Providers\CuentasPagarServiceProvider;
-use App\Modules\Delivery\Providers\DeliveryServiceProvider;
 use App\Modules\Devoluciones\Providers\DevolucionesServiceProvider;
 use App\Modules\Gastos\Providers\GastosServiceProvider;
 use App\Modules\GiftCards\Providers\GiftCardsServiceProvider;
@@ -38,7 +37,6 @@ return [
     CrmAvanzadoServiceProvider::class,
     CuentasCobrarServiceProvider::class,
     CuentasPagarServiceProvider::class,
-    DeliveryServiceProvider::class,
     GiftCardsServiceProvider::class,
     NotasCreditoServiceProvider::class,
     ProduccionServiceProvider::class,

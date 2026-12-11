@@ -6,8 +6,6 @@ namespace Tests\Feature\Produccion;
 
 use App\Modules\Cotizaciones\Http\Resources\CotizacionDetalleResource;
 use App\Modules\Cotizaciones\Models\CotizacionDetalle;
-use App\Modules\Delivery\Http\Resources\PedidoItemResource;
-use App\Modules\Delivery\Models\PedidoItem;
 use App\Modules\Produccion\Http\Resources\OrdenProduccionResource;
 use App\Modules\Produccion\Models\OrdenProduccion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,7 +22,6 @@ class DecimalesExtensionesResourceTest extends TestCase
             'cotización' => [CotizacionDetalle::class, CotizacionDetalleResource::class, 'cantidad'],
             'orden programada' => [OrdenProduccion::class, OrdenProduccionResource::class, 'cantidad_programada'],
             'orden producida' => [OrdenProduccion::class, OrdenProduccionResource::class, 'cantidad_producida'],
-            'delivery' => [PedidoItem::class, PedidoItemResource::class, 'cantidad'],
         ];
     }
 

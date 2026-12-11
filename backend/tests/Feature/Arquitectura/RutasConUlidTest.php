@@ -27,7 +27,6 @@ class RutasConUlidTest extends TestCase
      * @var array<string, string>
      */
     private const EXENTOS_ID = [
-        'api/v1/pedidos/' => 'Delivery, congelado (ARQ-10, D-1): sus tablas no llevan ulid.',
         'api/v1/unidades-medida/' => 'Catálogo: unidades_medida no lleva ulid (D-2).',
     ];
 

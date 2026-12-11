@@ -50,7 +50,6 @@ const FUENTES: Record<EntidadConEstado, () => Esquema | undefined> = {
   giftCard: () => deEsquema('GiftCardResource'),
   notaCredito: () => deEsquema('NotaCreditoResource'),
   ordenProduccion: () => deEsquema('OrdenProduccionResource'),
-  pedido: () => deEsquema('PedidoResource'),
   // La auditoria no tiene Resource: el controlador arma la entrada en /auditoria.
   accionAuditoria: () => deRuta('/auditoria', 'accion'),
   licencia: () => deEsquema('LicenciaLocalResource'),
