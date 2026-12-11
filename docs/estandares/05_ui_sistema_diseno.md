@@ -26,6 +26,15 @@ el componente está incompleto y se arregla el componente.
 Las libs actuales `libs/design-tokens` y `libs/ui-shared` se reemplazan; sus piezas útiles se
 mueven a la lib nueva que corresponda.
 
+## Lenguaje visual V1
+
+- Controles de 36–40 px de alto: `--nv-control-alto` (2.5rem) y `--nv-control-alto-compacto` (2.25rem).
+- Radios: `--nv-radius-lg` para controles y `--nv-radius-xl` para contenedores.
+- Separaciones: 8–12 px entre controles del mismo bloque, 16 px entre bloques y 20–24 px de padding de página.
+- Tipografía: 13–14 px base, 15–16 px para títulos de panel y `--nv-font-size-3xl`/`--nv-font-size-4xl` para títulos de página y totales.
+- Tema oscuro neutro D4: fondo `#17151f`, superficie `#211e2b`, cabecera de tabla `#2c2838`, borde `#393344`, texto `#f0edf5`, texto suave `#ada5b9` y primario `#a78bfa`; el violeta queda para interacción, selección y foco.
+- Estados: círculo de color de 6–8 px + texto, sin fondo; el tono sale del registro global.
+
 ## Reglas
 
 ### UI-01 · Solo tokens
@@ -116,6 +125,7 @@ mueven a la lib nueva que corresponda.
   - `ui-badge` y la columna `estado` lo usan;
   - como máximo un badge de estado por fila;
   - el estado "normal" (venta completada, compra activa) no lleva badge;
+  - **apariencia V1 (D2):** círculo de color de 6–8 px + texto de 13–14 px, peso 500, sin fondo, borde ni sombra; `etiquetaInformativa` conserva el mismo tratamiento;
   - activo e inactivo no ocupan columna: la fila inactiva se atenúa y lleva "Inactivo" junto al
     nombre.
 - **Por qué:** en Lite, el mismo estado se veía distinto en cada módulo hasta que se fijó la
@@ -255,7 +265,8 @@ mueven a la lib nueva que corresponda.
     servicio de `ui/feedback`, nunca toast y alerta a la vez;
   - una acción destructiva pide confirmación con `confirm`, con el botón en el tono de peligro;
   - un aviso fijo en la página usa `ui-alert`;
-  - un error técnico muestra el `message` y el `correlation_id` (SEG-11).
+  - un error técnico muestra el `message` y el `correlation_id` (SEG-11);
+  - **DR6:** se conservan `ToastService` y `ConfirmDialogService` sobre Material, con el estilo de tokens; no se adopta una biblioteca externa de alertas.
 - **Por qué:** en Lite había mensajes duplicados (toast más alerta) para un mismo resultado.
 - **Verifica:** un test del interceptor (una respuesta con error → un toast).
 - **Desde:** Fase 2.
@@ -547,17 +558,19 @@ existentes. El indicador del ítem activo de la barra lateral usa `--nv-acento-s
 
 | Par | Claro | Oscuro | Mínimo |
 |---|---:|---:|---:|
-| texto / fondo | 16.27:1 | 16.75:1 | 4.5 |
-| texto-suave / fondo | 7.13:1 | 9.95:1 | 4.5 |
-| texto / superficie | 17.35:1 | 15.39:1 | 4.5 |
-| primario-texto / primario | 5.70:1 | 9.95:1 | 4.5 |
-| acento-texto / acento | 5.18:1 | 6.55:1 | 4.5 |
-| acento / acento-suave | 4.52:1 | 5.58:1 | 4.5 |
-| peligro / superficie | 6.47:1 | 6.10:1 | 4.5 |
-| éxito / superficie | 5.02:1 | 9.69:1 | 4.5 |
-| advertencia / superficie | 5.02:1 | 10.11:1 | 4.5 |
-| info / superficie | 5.36:1 | 9.34:1 | 4.5 |
-| foco / fondo | 5.35:1 | 9.95:1 | 3.0 |
+| texto / fondo | 16.27:1 | 15.59:1 | 4.5 |
+| texto-suave / fondo | 7.13:1 | 7.61:1 | 4.5 |
+| texto / superficie | 17.35:1 | 14.11:1 | 4.5 |
+| primario-texto / primario | 5.70:1 | 6.63:1 | 4.5 |
+| acento-texto / acento | 5.18:1 | 7.97:1 | 4.5 |
+| acento / acento-suave | 4.52:1 | 6.04:1 | 4.5 |
+| peligro / superficie | 6.47:1 | 5.91:1 | 4.5 |
+| éxito / superficie | 5.02:1 | 9.38:1 | 4.5 |
+| advertencia / superficie | 5.02:1 | 9.79:1 | 4.5 |
+| info / superficie | 5.36:1 | 9.04:1 | 4.5 |
+| foco / fondo | 5.35:1 | 6.63:1 | 3.0 |
+| texto / tabla-cabecera-fondo | 15.61:1 | 12.36:1 | 4.5 |
+| texto-suave / tabla-cabecera-fondo | 6.84:1 | 6.04:1 | 4.5 |
 
 El test `libs/ui/tokens/src/lib/tokens-contraste-marca.spec.ts` lee los pares de `tokens.json` y exige estos
 mínimos en los dos temas.

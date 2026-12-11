@@ -205,6 +205,7 @@ Incluye los ajustes anotados al cerrar la Fase 2 («Agua 1L ()», menú lateral 
 | TREN-G3 | Retiro de Préstamos | Hecho | Se retiraron módulo, rutas, permisos, feature, auditoría, contrato, pantallas, e2e y tests autorizados. Migración de limpieza de `prestamos` y `prestamo_pagos`, con borrado de permisos; licencias con la feature retirada siguen validando. | TREN-G3 |
 | TREN-G4 | Retiro de Delivery | Hecho | Se retiraron módulo, rutas, permisos, feature, auditoría, contrato, pantallas, buscador de repartidor, e2e y tests autorizados. Migración de limpieza de `pedidos` y `pedido_items`, con borrado de permisos; licencias con la feature retirada siguen validando. | TREN-G4 |
 | TREN-G5 | Retiro de interacciones y campañas de CRM | Hecho | Se retiraron interacciones, campañas y su UI/API; se conservaron lealtad, segmentos y el reporte CRM. Migración de limpieza de `crm_interacciones` y `crm_campanas`, con permisos, contrato, auditoría y tests autorizados. | TREN-G5 |
+| REDISENO-R0 | Lenguaje visual y tokens V1 | Implementado | Tema oscuro neutro D4, cabecera de tabla, alturas/radios y tipografía 3xl/4xl; contraste AA en cinco paletas y ambos temas; estándar UI con Lenguaje visual V1, D2 y DR6. | REDISENO-R0 |
 
 ## Fase 7: planes y licencia
 
