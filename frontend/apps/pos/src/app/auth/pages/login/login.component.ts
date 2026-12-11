@@ -5,7 +5,7 @@ import { Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AlertComponent } from '@nianva/ui-feedback';
 import { MarcaComponent } from '@nianva/ui-layout';
-import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
+import { DynamicFormComponent, DynamicFormField, mensajeError } from '@nianva/ui-shared';
 import { map } from 'rxjs';
 
 import { AuthStateService } from '../../auth-state.service';
@@ -78,6 +78,6 @@ export class LoginComponent {
       return;
     }
 
-    this.errorGeneral.set('Ocurrio un error inesperado. Intenta de nuevo.');
+    this.errorGeneral.set(mensajeError(error, 'Ocurrió un error inesperado. Intenta de nuevo.'));
   }
 }

@@ -51,6 +51,15 @@ describe('LoginComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/two-factor/verify']);
   });
 
+  it('muestra el mensaje real del servidor en un error no validado', () => {
+    authService.login.mockReturnValue(throwError(() => ({ status: 401, error: { message: 'Tu sesión se cerró por inactividad.' } })));
+
+    fixture.componentInstance.onSubmit({ correo: 'ana@test.com', password: 'secret' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['errorGeneral']()).toBe('Tu sesión se cerró por inactividad.');
+  });
+
   it('muestra un mensaje ante un 429 (rate limit)', () => {
     authService.login.mockReturnValue(throwError(() => ({ status: 429 })));
 

@@ -63,6 +63,19 @@ class SesionInactivaTest extends TestCase
         $this->getJson('/api/v1/sesion')->assertOk();
     }
 
+    public function test_una_sesion_vencida_puede_pedir_csrf_y_volver_a_entrar(): void
+    {
+        $usuario = $this->crearUsuarioConTenant(30);
+        $this->iniciarSesion($usuario, 31);
+
+        $this->get('/sanctum/csrf-cookie')->assertNoContent();
+
+        $this->postJson('/login', [
+            'correo' => $usuario->correo,
+            'password' => self::PASSWORD,
+        ])->assertOk();
+    }
+
     public function test_una_peticion_a_los_31_minutos_expira_y_cierra_la_sesion(): void
     {
         $usuario = $this->crearUsuarioConTenant(30);

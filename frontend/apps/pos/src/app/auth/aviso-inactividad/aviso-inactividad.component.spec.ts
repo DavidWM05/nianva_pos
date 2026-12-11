@@ -25,6 +25,29 @@ describe('AvisoInactividadComponent', () => {
     expect(document.body.textContent).not.toContain('Seguir trabajando');
   });
 
+  it('el botón responde en la segunda aparición del aviso', async () => {
+    const { aviso, fixture } = crear(false);
+
+    aviso.visible.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const primero = Array.from(document.body.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Seguir trabajando');
+    primero?.click();
+    expect(aviso.seguirTrabajando).toHaveBeenCalledOnce();
+
+    aviso.visible.set(false);
+    fixture.detectChanges();
+    await new Promise((resolver) => setTimeout(resolver, 300));
+    aviso.seguirTrabajando.mockClear();
+    aviso.visible.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const dialogo = document.querySelector('[role="dialog"]');
+    const segundo = dialogo ? Array.from(dialogo.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Seguir trabajando') : undefined;
+    segundo?.click();
+    expect(aviso.seguirTrabajando).toHaveBeenCalledOnce();
+  });
+
   it('muestra la cuenta regresiva y renueva con «Seguir trabajando»', () => {
     const { aviso, fixture } = crear(true);
 

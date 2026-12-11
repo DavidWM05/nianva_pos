@@ -29,6 +29,7 @@ class CanalFalso {
 }
 
 const MINUTO = 60_000;
+const INTERVALO_DIFUSION = 5_000;
 
 /** D29: aviso un minuto antes de que la sesión venza por inactividad, coordinado entre pestañas. */
 describe('AvisoInactividadService', () => {
@@ -110,6 +111,28 @@ describe('AvisoInactividadService', () => {
     expect(aviso.visible()).toBe(false);
     vi.advanceTimersByTime(2 * MINUTO - 1_000);
     expect(aviso.visible()).toBe(false);
+  });
+
+  it('al volver a primer plano recalcula la cuenta con el reloj real', () => {
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    const aviso = iniciar(3);
+
+    vi.advanceTimersByTime(2 * MINUTO);
+    expect(aviso.segundosRestantes()).toBe(60);
+
+    vi.setSystemTime(new Date(Date.now() + 30_000));
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(aviso.segundosRestantes()).toBe(30);
+  });
+
+  it('difunde la última actividad al final de la ventana de 5 s', () => {
+    iniciar(3);
+    CanalFalso.enviados = [];
+
+    vi.advanceTimersByTime(INTERVALO_DIFUSION);
+
+    expect(CanalFalso.enviados.some((mensaje) => typeof mensaje === 'string' && mensaje.startsWith('actividad:'))).toBe(true);
   });
 
   it('avisa a las demás pestañas de la actividad de esta', () => {
