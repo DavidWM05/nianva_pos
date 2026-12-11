@@ -15,7 +15,6 @@ use App\Modules\GiftCards\Providers\GiftCardsServiceProvider;
 use App\Modules\Inventario\Providers\InventarioServiceProvider;
 use App\Modules\NotasCredito\Providers\NotasCreditoServiceProvider;
 use App\Modules\Nucleo\Providers\NucleoServiceProvider;
-use App\Modules\Payroll\Providers\PayrollServiceProvider;
 use App\Modules\Precios\Providers\PrecioServiceProvider;
 use App\Modules\Prestamos\Providers\PrestamosServiceProvider;
 use App\Modules\Produccion\Providers\ProduccionServiceProvider;
@@ -43,7 +42,6 @@ return [
     DeliveryServiceProvider::class,
     GiftCardsServiceProvider::class,
     NotasCreditoServiceProvider::class,
-    PayrollServiceProvider::class,
     PrestamosServiceProvider::class,
     ProduccionServiceProvider::class,
     UnidadesMedidaServiceProvider::class,

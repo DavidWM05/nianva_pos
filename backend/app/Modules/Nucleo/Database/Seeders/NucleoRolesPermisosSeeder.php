@@ -68,7 +68,6 @@ class NucleoRolesPermisosSeeder extends Seeder
         'reportes_cuentas_pagar' => ['ver'],
         'reportes_crm' => ['ver'],
         'produccion' => ['ver', 'crear', 'completar', 'transformar'],
-        'payroll' => ['ver', 'crear', 'pagar'],
         'prestamos' => ['ver', 'crear', 'pagar'],
         'ventas_plazos' => ['ver', 'crear'],
     ];

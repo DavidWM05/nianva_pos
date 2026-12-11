@@ -51,7 +51,6 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `devolucion_variante_no_vendida` | 422 | `App\Modules\Devoluciones\Exceptions\DevolucionVarianteNoVendidaException` | Devoluciones | venta_id, variante_id |
 | `dos_pasos_requeridos` | 423 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `efectivo_insuficiente` | 422 | `App\Modules\Tpv\Exceptions\EfectivoInsuficienteException` | Tpv | — |
-| `empleado_ya_existe` | 422 | `App\Modules\Payroll\Exceptions\EmpleadoYaExisteException` | Payroll | — |
 | `error_interno` | 500 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `escalones_invalidos` | 422 | `App\Modules\Precios\Exceptions\EscalonesInvalidosException` | Precios | indice |
 | `etiqueta_bascula_invalida` | 422 | `App\Modules\Tpv\Exceptions\EtiquetaBasculaInvalidaException` | Tpv | motivo, plu |
@@ -87,7 +86,6 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `no_autenticado` | 401 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `no_encontrado` | 404 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `no_hay_efectivo_suficiente` | 422 | `App\Modules\Tpv\Exceptions\NoHayEfectivoSuficienteException` | Tpv | saldo_efectivo |
-| `nomina_ya_pagada` | 422 | `App\Modules\Payroll\Exceptions\NominaYaPagadaException` | Payroll | — |
 | `nota_credito_expirada` | 422 | `App\Modules\NotasCredito\Exceptions\NotaCreditoExpiradaException` | NotasCredito | — |
 | `nota_credito_saldo_insuficiente` | 422 | `App\Modules\NotasCredito\Exceptions\NotaCreditoSaldoInsuficienteException` | NotasCredito | — |
 | `nota_credito_sin_saldo` | 422 | `App\Modules\NotasCredito\Exceptions\NotaCreditoSinSaldoException` | NotasCredito | — |
@@ -118,7 +116,6 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `sesion_expirada` | 419 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `sesion_inactiva` | 401 | `App\Modules\Nucleo\Exceptions\SesionInactivaException` | Nucleo | — |
 | `sin_cliente` | 422 | `App\Modules\Cotizaciones\Exceptions\SinClienteException` | Cotizaciones | — |
-| `sin_empleados` | 422 | `App\Modules\Payroll\Exceptions\SinEmpleadosException` | Payroll | — |
 | `sin_permiso` | 403 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `solicitud_invalida` | 400 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `stock_caducado` | 422 | `App\Modules\Inventario\Exceptions\StockCaducadoException` | Inventario | variante_id, disponible_vigente, disponible_caducado |

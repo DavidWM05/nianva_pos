@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { CotizacionCrearPayload, CotizacionService } from '@nianva/domain-cotizaciones';
 import { PedidoCrearPayload, PedidoService } from '@nianva/domain-delivery';
-import { NominaService } from '@nianva/domain-payroll';
 import { configurarBaseApi } from './api-config';
 import { CODIGOS_EN_PANTALLA } from './errores.interceptor';
 import { ulidDePrueba } from '../testing/ulid-de-prueba';
@@ -47,12 +46,5 @@ describe('peticiones que manejan `sucursal_requerida` en pantalla', () => {
     const servicio = TestBed.inject(PedidoService);
 
     expect(marcaDe(() => servicio.crear({ cliente_id: ulidDePrueba(1), sucursal_id: 1 } as PedidoCrearPayload))).toEqual(['sucursal_requerida']);
-  });
-
-  it('generar una nomina', () => {
-    const servicio = TestBed.inject(NominaService);
-    const payload = { sucursal_id: 1, periodo_inicio: '2026-11-01', periodo_fin: '2026-11-15' };
-
-    expect(marcaDe(() => servicio.generar(payload))).toEqual(['sucursal_requerida']);
   });
 });

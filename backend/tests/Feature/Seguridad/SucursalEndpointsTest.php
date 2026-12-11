@@ -6,9 +6,6 @@ use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Terminal;
-use App\Modules\Nucleo\Models\Usuario;
-use App\Modules\Payroll\Models\Empleado;
-use App\Modules\Payroll\Models\Nomina;
 use App\Modules\Produccion\Models\InsumoStock;
 use App\Modules\Tpv\Models\CajaSesion;
 use App\Modules\Tpv\Models\Venta;
@@ -30,7 +27,6 @@ class SucursalEndpointsTest extends TestCase
             'cotizaciones.crear',
             'pedidos.crear',
             'produccion.crear',
-            'payroll.crear',
             'reportes.ver',
         ]);
         $this->sucursalExtra = Sucursal::create([
@@ -160,44 +156,6 @@ class SucursalEndpointsTest extends TestCase
             ->exists());
     }
 
-    public function test_nomina_sin_todas_rechaza_otra_sucursal_y_no_guarda(): void
-    {
-        $this->crearEmpleado($this->sucursalExtra);
-        $this->actingAs($this->usuario);
-
-        $this->postJson('/api/v1/nominas/generar', $this->payloadNomina($this->sucursalExtra->id))
-            ->assertStatus(422)
-            ->assertJsonPath('error_code', 'sucursal_no_permitida')
-            ->assertJsonPath('sucursal_id', $this->sucursalExtra->id);
-
-        $this->assertSame(0, Nomina::count());
-    }
-
-    public function test_nomina_sin_sucursal_se_genera_en_la_del_usuario(): void
-    {
-        $this->crearEmpleado($this->sucursal);
-        $this->actingAs($this->usuario);
-
-        $this->postJson('/api/v1/nominas/generar', $this->payloadNomina())
-            ->assertCreated();
-
-        $nomina = Nomina::latest('id')->firstOrFail();
-        $this->assertSame($this->sucursal->id, $nomina->sucursal_id);
-    }
-
-    public function test_nomina_con_todas_se_genera_en_la_sucursal_solicitada(): void
-    {
-        $this->crearEmpleado($this->sucursalExtra);
-        $this->darPermisosA($this->usuario, ['sucursales.todas']);
-        $this->actingAs($this->usuario);
-
-        $this->postJson('/api/v1/nominas/generar', $this->payloadNomina($this->sucursalExtra->id))
-            ->assertCreated();
-
-        $nomina = Nomina::latest('id')->firstOrFail();
-        $this->assertSame($this->sucursalExtra->id, $nomina->sucursal_id);
-    }
-
     public function test_reporte_sin_todas_ignora_el_filtro_de_otra_sucursal(): void
     {
         $this->crearVentaEn($this->sucursal, 100);
@@ -285,38 +243,6 @@ class SucursalEndpointsTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function payloadNomina(?int $sucursalId = null): array
-    {
-        $payload = [
-            'periodo_inicio' => now()->startOfMonth()->toDateString(),
-            'periodo_fin' => now()->toDateString(),
-        ];
-
-        if ($sucursalId !== null) {
-            $payload['sucursal_id'] = $sucursalId;
-        }
-
-        return $payload;
-    }
-
-    private function crearEmpleado(Sucursal $sucursal): Empleado
-    {
-        $usuario = Usuario::create([
-            'tenant_id' => $this->tenant->id,
-            'sucursal_id' => $sucursal->id,
-            'nombre' => 'Empleado '.$sucursal->nombre,
-            'correo' => uniqid('empleado-').'@test.com',
-            'password' => 'password-valida-123',
-        ]);
-
-        return Empleado::create([
-            'tenant_id' => $this->tenant->id,
-            'usuario_id' => $usuario->id,
-            'sucursal_id' => $sucursal->id,
-            'salario_base' => 1000,
-        ]);
-    }
-
     private function crearVentaEn(Sucursal $sucursal, float $total): Venta
     {
         $caja = CajaSesion::create([

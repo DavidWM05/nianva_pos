@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Verifica que las rutas de Produccion, Payroll y Prestamos esten protegidas
+ * Verifica que las rutas de Produccion y Prestamos esten protegidas
  * por permisos. Usa un usuario sin roles/permisos (solo autenticado) y
  * confirma 403 en una ruta de cada modulo -- si el middleware permiso:X
  * falta, la ruta devolveria 200/422 en vez de 403.
@@ -47,17 +47,6 @@ class PermisoGateTest extends TestCase
         $this->postJson('/api/v1/insumos', [
             'nombre' => 'Test',
             'unidad_medida_id' => 1,
-        ])->assertForbidden();
-    }
-
-    public function test_payroll_rutas_requieren_permiso(): void
-    {
-        $this->actingAs($this->usuario);
-
-        $this->postJson('/api/v1/empleados', [
-            'usuario_id' => $this->usuario->id,
-            'sucursal_id' => $this->sucursal->id,
-            'salario_base' => 8000,
         ])->assertForbidden();
     }
 

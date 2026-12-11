@@ -43,8 +43,6 @@ use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Terminal;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Models\UsuarioRol;
-use App\Modules\Payroll\Models\Empleado;
-use App\Modules\Payroll\Models\Nomina;
 use App\Modules\Precios\Models\Cupon;
 use App\Modules\Precios\Models\ListaPrecio;
 use App\Modules\Precios\Models\ListaPrecioCliente;
@@ -215,8 +213,6 @@ return [
         GiftCard::class,
         GiftCardRecargaPago::class,
         NotaCredito::class,
-        Empleado::class,
-        Nomina::class,
         Prestamo::class,
         Insumo::class,
         Receta::class,

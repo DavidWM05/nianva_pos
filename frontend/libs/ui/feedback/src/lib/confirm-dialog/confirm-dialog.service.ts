@@ -27,7 +27,6 @@ const OBJETOS_ANULABLES = [
   'giftcard',
   'cuenta por cobrar',
   'cuenta por pagar',
-  'nomina',
   'pedido',
   'orden de produccion',
   'prestamo',

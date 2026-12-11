@@ -24,7 +24,6 @@ class SinCeroPorDefectoTest extends TestCase
         'app/Modules/Cotizaciones/Services/CotizacionService.php' => [1, 'descuento global opcional del encabezado; no es foto de línea.'],
         'app/Modules/Delivery/Services/PedidoService.php' => [2, 'congelado, cambio mínimo.'],
         'app/Modules/GiftCards/Services/GiftCardService.php' => [1, 'validación del monto de una recarga; no es foto de línea.'],
-        'app/Modules/Payroll/Services/NominaService.php' => [1, 'congelado, cambio mínimo.'],
         'app/Modules/Precios/Services/PricingService.php' => [7, 'cantidades de compra y paga de la regla, nullables según su tipo (nxm, bundle); no son foto.'],
         'app/Modules/Prestamos/Services/PrestamoService.php' => [2, 'congelado, cambio mínimo.'],
         'app/Modules/Produccion/Services/ProduccionService.php' => [1, 'acumulador de necesidades de insumos; no es foto de línea.'],

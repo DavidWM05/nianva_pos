@@ -57,7 +57,6 @@ la sección "Usuarios de prueba para desarrollo" para eso.
 | Gift Cards | `app/Modules/GiftCards` | tarjetas de regalo, emisión, recargas, pago en POS |
 | Notas de Crédito | `app/Modules/NotasCredito` | notas de crédito desde devoluciones, uso en ventas |
 | Producción | `app/Modules/Produccion` | insumos, recetas, órdenes de producción, transformaciones |
-| Payroll / Nómina | `app/Modules/Payroll` | empleados, generación de nóminas, cálculo de percepciones |
 | Préstamos | `app/Modules/Prestamos` | préstamos recibidos, pagos, saldos |
 
 ## Feature Gating
@@ -74,7 +73,7 @@ Si no existe configuración para el tenant, se usan los 11 slugs por defecto:
 
 ```
 cotizaciones, cxc, cxp, crm_avanzado, delivery, gift_cards,
-notas_credito, produccion, ventas_plazos, payroll, prestamos
+notas_credito, produccion, ventas_plazos, prestamos
 ```
 
 Cuando el módulo no está activo, responde `403` con `error_code: "modulo_no_activo"`.
@@ -130,12 +129,12 @@ Inventario         Crm
    CuentasCobrar               (CxC -> Tpv)
    CuentasPagar                (CxP -> Inventario)
 
-   CrmAvanzado, GiftCards, NotasCredito, Produccion, Payroll, Prestamos,
+   CrmAvanzado, GiftCards, NotasCredito, Produccion, Prestamos,
    UnidadesMedida, VentasPlazos: sin dependencias de negocio hacia otros modulos nuevos.
 ```
 
 Los módulos de extensión (Cotizaciones, Delivery, CxC, CxP, CrmAvanzado, GiftCards,
-NotasCredito, Produccion, Payroll, Prestamos, UnidadesMedida) pueden depender de los módulos
+NotasCredito, Produccion, Prestamos, UnidadesMedida) pueden depender de los módulos
 base, nunca entre sí; ningún módulo base depende de ellos. Lo verifica
 `tests/Feature/Arquitectura/DependenciasEntreModulosTest.php`.
 
@@ -262,9 +261,6 @@ resumen por módulo.
 ### Payroll
 | error_code | HTTP | Descripción |
 |---|---|---|
-| `nomina_ya_pagada` | 422 | La nómina ya fue pagada |
-| `empleado_ya_existe` | 422 | El usuario ya está registrado como empleado |
-| `sin_empleados` | 422 | No hay empleados activos en la sucursal |
 
 ### Préstamos
 | error_code | HTTP | Descripción |
@@ -316,7 +312,6 @@ resumen por módulo.
 | `crm_campanas` | enviar |
 | `loyalty` | ver, ajustar |
 | `produccion` | ver, crear, completar, transformar |
-| `payroll` | ver, crear, pagar |
 | `prestamos` | ver, crear, pagar |
 | `ventas_plazos` | ver, crear |
 | `reportes_cuentas_cobrar` | ver |
@@ -429,17 +424,8 @@ resumen por módulo.
 | GET | `/api/v1/transformaciones` | `produccion.ver` | Lista paginada de transformaciones |
 | POST | `/api/v1/transformaciones` | `produccion.transformar` | Registrar transformación entre variantes |
 
-### Payroll / Nómina (`modulo:payroll`)
-
 | Método | Ruta | Permiso | Descripción |
 |---|---|---|---|
-| GET | `/api/v1/empleados` | `payroll.ver` | Lista paginada de empleados |
-| GET | `/api/v1/empleados/{empleado}` | `payroll.ver` | Detalle del empleado |
-| POST | `/api/v1/empleados` | `payroll.crear` | Registrar empleado vinculado a un usuario |
-| GET | `/api/v1/nominas` | `payroll.ver` | Lista paginada de nóminas |
-| GET | `/api/v1/nominas/{nomina}` | `payroll.ver` | Detalle de nómina + detalles |
-| POST | `/api/v1/nominas/generar` | `payroll.crear` | Generar nómina para un período y sucursal |
-| PATCH | `/api/v1/nominas/{id}/pagar` | `payroll.pagar` | Marcar nómina como pagada |
 
 ### Préstamos (`modulo:prestamos`)
 

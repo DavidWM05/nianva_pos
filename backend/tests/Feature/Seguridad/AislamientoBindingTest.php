@@ -20,8 +20,6 @@ use App\Modules\Nucleo\Models\Permiso;
 use App\Modules\Nucleo\Models\Rol;
 use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Usuario;
-use App\Modules\Payroll\Models\Empleado;
-use App\Modules\Payroll\Models\Nomina;
 use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Produccion\Models\Insumo;
 use App\Modules\Produccion\Models\OrdenProduccion;
@@ -60,8 +58,6 @@ class AislamientoBindingTest extends TestCase
         'api/v1/gift-cards/' => 'Gift card del tenant; no tiene sucursal.',
         'api/v1/notas-credito/' => 'Nota de credito del tenant; no tiene sucursal directa.',
         'api/v1/planes-pago-cliente/' => 'Plan del tenant; la venta se prueba en su ruta.',
-        'api/v1/empleados/' => 'Payroll fuera de la lista operativa; escritura cubierta por SucursalEndpointsTest.',
-        'api/v1/nominas/' => 'Payroll fuera de la lista operativa; su ruta manual se prueba aparte.',
         'api/v1/prestamos/' => 'Prestamo es del tenant; no tiene sucursal.',
         'api/v1/insumos/' => 'Binding del insumo es del tenant; endpoint filtra por sucursal.',
     ];
@@ -227,12 +223,7 @@ class AislamientoBindingTest extends TestCase
             'sucursal_id' => $this->sucursalA2->id,
             'usuario_id' => $this->usuario->id,
         ]);
-        $nomina = Nomina::factory()->create([
-            'tenant_id' => $this->tenant->id,
-            'sucursal_id' => $this->sucursalA2->id,
-        ]);
         $manuales[] = ['PATCH', "/api/v1/ordenes-produccion/{$orden->ulid}/estado", ['estado' => 'cancelada']];
-        $manuales[] = ['PATCH', "/api/v1/nominas/{$nomina->id}/pagar", []];
 
         foreach ($manuales as [$metodo, $url, $payload]) {
             $estado = $this->actingAs($this->usuario)->json($metodo, $url, $payload)->getStatusCode();
@@ -387,14 +378,6 @@ class AislamientoBindingTest extends TestCase
             $devolucion = Devolucion::factory()->create(['tenant_id' => $tenant->id, 'venta_id' => $venta->id]);
 
             return NotaCredito::factory()->create(['tenant_id' => $tenant->id, 'devolucion_id' => $devolucion->id]);
-        }
-
-        if ($clase === Empleado::class) {
-            return Empleado::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id]);
-        }
-
-        if ($clase === Nomina::class) {
-            return Nomina::factory()->create(['tenant_id' => $tenant->id, 'sucursal_id' => $sucursal->id]);
         }
 
         if ($clase === Prestamo::class) {

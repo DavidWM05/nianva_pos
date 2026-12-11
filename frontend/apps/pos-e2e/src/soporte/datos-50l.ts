@@ -5,7 +5,6 @@ interface Datos50l {
   origen: string;
   destino: string;
   unidad: string;
-  empleado: string;
 }
 
 /** Crea únicamente los datos auxiliares de los flujos en la SQLite del e2e. */
@@ -26,9 +25,8 @@ export function prepararDatos50l(): Datos50l {
     '$p = App\\Modules\\Inventario\\Models\\Producto::factory()->create(["tenant_id"=>$u->tenant_id, "nombre"=>$nombre." 50l ".$sufijo, "precio_compra"=>5, "precio_venta"=>10]);',
     '$v = App\\Modules\\Inventario\\Models\\ProductoVariante::factory()->conAtributos(["Talla"=>"Unidad 50l"])->create(["producto_id"=>$p->id, "unidad_medida_id"=>$unidad->id]);',
     'App\\Modules\\Inventario\\Models\\InventarioStock::factory()->create(["sucursal_id"=>$u->sucursal_id, "variante_id"=>$v->id, "stock_actual"=>100]);',
-    '$nombres[] = $p->nombre; }',
-    '$e = App\\Modules\\Nucleo\\Models\\Usuario::factory()->create(["tenant_id"=>$u->tenant_id, "sucursal_id"=>$u->sucursal_id, "nombre"=>"Empleado 50l ".$sufijo, "apellido"=>"Prueba"]);',
-    'echo json_encode(["origen"=>$nombres[0],"destino"=>$nombres[1],"unidad"=>$unidad->nombre,"empleado"=>$e->nombre]);',
+    '$nombres[] = $p->nombre; }',,
+    'echo json_encode(["origen"=>$nombres[0],"destino"=>$nombres[1],"unidad"=>$unidad->nombre]);',
   ].join('\n');
   return JSON.parse(
     execFileSync('php', ['-r', codigo], {

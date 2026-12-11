@@ -2138,102 +2138,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/empleados": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["payroll.empleadosIndex"];
-        put?: never;
-        post: operations["payroll.empleadosStore"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/empleados/{empleado}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["payroll.empleadosShow"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nominas": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["payroll.nominasIndex"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nominas/{nomina}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["payroll.nominasShow"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nominas/generar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["payroll.nominasGenerar"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/nominas/{id}/pagar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["payroll.nominasPagar"];
-        trace?: never;
-    };
     "/pedidos": {
         parameters: {
             query?: never;
@@ -4121,17 +4025,6 @@ export interface components {
             /** @enum {string|null} */
             tipo_reembolso?: "efectivo" | "nota_credito" | null;
         };
-        /** CrearEmpleadoRequest */
-        CrearEmpleadoRequest: {
-            usuario_id: number;
-            sucursal_id: number;
-            salario_base?: number | null;
-            /** @enum {string|null} */
-            tipo_salario?: "fijo" | "por_hora" | null;
-            /** Format: date-time */
-            fecha_ingreso?: string | null;
-            numero_seguridad_social?: string | null;
-        };
         /** CrearGastoRequest */
         CrearGastoRequest: {
             descripcion: string;
@@ -4458,23 +4351,6 @@ export interface components {
             /** Format: date-time */
             fecha_expiracion?: string | null;
         };
-        /** EmpleadoResource */
-        EmpleadoResource: {
-            id: number;
-            usuario_id: number;
-            usuario?: {
-                id: number;
-                nombre: string;
-            };
-            sucursal_id: number;
-            salario_base: string;
-            /** @enum {string} */
-            tipo_salario: "fijo" | "por_hora";
-            numero_seguridad_social: string | null;
-            /** Format: date-time */
-            fecha_ingreso: string | null;
-            activo: boolean;
-        };
         /** EnviarCampanaRequest */
         EnviarCampanaRequest: {
             /** @enum {string|null} */
@@ -4537,14 +4413,6 @@ export interface components {
             /** Format: date-time */
             anulado_en: string | null;
             motivo_anulacion: string | null;
-        };
-        /** GenerarNominaRequest */
-        GenerarNominaRequest: {
-            sucursal_id?: number | null;
-            /** Format: date-time */
-            periodo_inicio: string;
-            /** Format: date-time */
-            periodo_fin: string;
         };
         /** GiftCardResource */
         GiftCardResource: {
@@ -5138,37 +5006,6 @@ export interface components {
             saldo_despues: string;
             /** Format: date-time */
             fecha: string;
-        };
-        /** NominaDetalleResource */
-        NominaDetalleResource: {
-            id: number;
-            empleado?: {
-                id: number;
-                usuario: {
-                    id: number;
-                    nombre: string;
-                } | null;
-            };
-            dias_trabajados: number;
-            percepciones: string;
-            deducciones: string;
-            neto: string;
-        };
-        /** NominaResource */
-        NominaResource: {
-            id: number;
-            /** Format: date-time */
-            periodo_inicio: string;
-            /** Format: date-time */
-            periodo_fin: string;
-            total_percepciones: string;
-            total_deducciones: string;
-            total_neto: string;
-            /** @enum {string} */
-            estado: "calculada" | "pagada" | "cancelada";
-            /** Format: date-time */
-            fecha_pago: string | null;
-            detalles?: components["schemas"]["NominaDetalleResource"][];
         };
         /** NotaCreditoResource */
         NotaCreditoResource: {
@@ -6086,7 +5923,6 @@ export type CrearApartadoRequest = components['schemas']['CrearApartadoRequest']
 export type CrearConteoRequest = components['schemas']['CrearConteoRequest'];
 export type CrearCotizacionRequest = components['schemas']['CrearCotizacionRequest'];
 export type CrearDevolucionRequest = components['schemas']['CrearDevolucionRequest'];
-export type CrearEmpleadoRequest = components['schemas']['CrearEmpleadoRequest'];
 export type CrearGastoRequest = components['schemas']['CrearGastoRequest'];
 export type CrearInsumoRequest = components['schemas']['CrearInsumoRequest'];
 export type CrearInteraccionRequest = components['schemas']['CrearInteraccionRequest'];
@@ -6113,7 +5949,6 @@ export type DevolucionResource = components['schemas']['DevolucionResource'];
 export type DocumentoConsolidadoCajaResource = components['schemas']['DocumentoConsolidadoCajaResource'];
 export type ElegirTerminalRequest = components['schemas']['ElegirTerminalRequest'];
 export type EmitirGiftCardRequest = components['schemas']['EmitirGiftCardRequest'];
-export type EmpleadoResource = components['schemas']['EmpleadoResource'];
 export type EnviarCampanaRequest = components['schemas']['EnviarCampanaRequest'];
 export type EnviarTraspasoRequest = components['schemas']['EnviarTraspasoRequest'];
 export type FechaConsolidadoCajaRequest = components['schemas']['FechaConsolidadoCajaRequest'];
@@ -6121,7 +5956,6 @@ export type FormatoImpresionTpv = components['schemas']['FormatoImpresionTpv'];
 export type GastoCategoriaResource = components['schemas']['GastoCategoriaResource'];
 export type GastoDelCorteResource = components['schemas']['GastoDelCorteResource'];
 export type GastoResource = components['schemas']['GastoResource'];
-export type GenerarNominaRequest = components['schemas']['GenerarNominaRequest'];
 export type GiftCardResource = components['schemas']['GiftCardResource'];
 export type GiftCardSaldoResource = components['schemas']['GiftCardSaldoResource'];
 export type GuardarAtributoRequest = components['schemas']['GuardarAtributoRequest'];
@@ -6171,8 +6005,6 @@ export type MotivoAjusteResource = components['schemas']['MotivoAjusteResource']
 export type MovimientoEfectivoResource = components['schemas']['MovimientoEfectivoResource'];
 export type MovimientoInventarioResource = components['schemas']['MovimientoInventarioResource'];
 export type MovimientoLibroCorteResource = components['schemas']['MovimientoLibroCorteResource'];
-export type NominaDetalleResource = components['schemas']['NominaDetalleResource'];
-export type NominaResource = components['schemas']['NominaResource'];
 export type NotaCreditoResource = components['schemas']['NotaCreditoResource'];
 export type OrdenProduccionResource = components['schemas']['OrdenProduccionResource'];
 export type OrdenarMetodosPagoRequest = components['schemas']['OrdenarMetodosPagoRequest'];
@@ -11966,201 +11798,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
-        };
-    };
-    "payroll.empleadosIndex": {
-        parameters: {
-            query?: {
-                sort_field?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["EmpleadoResource"][];
-                        meta: {
-                            total: number;
-                            permisos: {
-                                [key: string]: boolean;
-                            };
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "payroll.empleadosStore": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CrearEmpleadoRequest"];
-            };
-        };
-        responses: {
-            /** @description `EmpleadoResource` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["EmpleadoResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "payroll.empleadosShow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The empleado ID */
-                empleado: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `EmpleadoResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["EmpleadoResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "payroll.nominasIndex": {
-        parameters: {
-            query?: {
-                sort_field?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["NominaResource"][];
-                        meta: {
-                            total: number;
-                            permisos: {
-                                [key: string]: boolean;
-                            };
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "payroll.nominasShow": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The nomina ID */
-                nomina: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `NominaResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["NominaResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "payroll.nominasGenerar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerarNominaRequest"];
-            };
-        };
-        responses: {
-            /** @description `NominaResource` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["NominaResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "payroll.nominasPagar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `NominaResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["NominaResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
         };
     };
     "pedido.index": {

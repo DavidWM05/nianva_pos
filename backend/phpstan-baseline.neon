@@ -3936,299 +3936,54 @@ parameters:
 			count: 1
 			path: app/Modules/Nucleo/Services/TwoFactorService.php
 
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Schema\\ForeignKeyDefinition\:\:unique\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Modules/Payroll/Database/Migrations/2026_08_10_000001_create_empleados_table.php
 
-		-
-			message: '#^Cannot call method tienePermiso\(\) on App\\Modules\\Nucleo\\Models\\Usuario\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Modules/Payroll/Http/Controllers/PayrollController.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Controllers\\PayrollController\:\:empleadosIndex\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Payroll/Http/Controllers/PayrollController.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Controllers\\PayrollController\:\:empleadosShow\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Payroll/Http/Controllers/PayrollController.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Controllers\\PayrollController\:\:empleadosStore\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Payroll/Http/Controllers/PayrollController.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Controllers\\PayrollController\:\:nominasGenerar\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Payroll/Http/Controllers/PayrollController.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Controllers\\PayrollController\:\:nominasIndex\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Payroll/Http/Controllers/PayrollController.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Controllers\\PayrollController\:\:nominasPagar\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Payroll/Http/Controllers/PayrollController.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Controllers\\PayrollController\:\:nominasShow\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Payroll/Http/Controllers/PayrollController.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$activo\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$fecha_ingreso\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$numero_seguridad_social\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$salario_base\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$sucursal_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$tipo_salario\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$usuario\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:\$usuario_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Resources\\EmpleadoResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/EmpleadoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaDetalleResource\:\:\$deducciones\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaDetalleResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaDetalleResource\:\:\$dias_trabajados\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaDetalleResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaDetalleResource\:\:\$empleado\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Modules/Payroll/Http/Resources/NominaDetalleResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaDetalleResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaDetalleResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaDetalleResource\:\:\$neto\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaDetalleResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaDetalleResource\:\:\$percepciones\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaDetalleResource.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Resources\\NominaDetalleResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaDetalleResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:\$estado\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:\$fecha_pago\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:\$periodo_fin\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:\$periodo_inicio\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:\$total_deducciones\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:\$total_neto\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:\$total_percepciones\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Http\\Resources\\NominaResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Payroll/Http/Resources/NominaResource.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\Empleado\:\:sucursal\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/Empleado.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\Empleado\:\:tenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/Empleado.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\Empleado\:\:usuario\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/Empleado.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\Nomina\:\:detalles\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/Nomina.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\Nomina\:\:sucursal\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/Nomina.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\Nomina\:\:tenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/Nomina.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\NominaDetalle\:\:empleado\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/NominaDetalle.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\NominaDetalle\:\:nomina\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/NominaDetalle.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Models\\NominaDetalle\:\:sinTenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Payroll/Models/NominaDetalle.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Models\\Empleado\:\:\$salario_base\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Services/NominaService.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Models\\Empleado\:\:\$tenant_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Services/NominaService.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Payroll\\Models\\Nomina\:\:\$estado\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Payroll/Services/NominaService.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Services\\NominaService\:\:pagarNomina\(\) should return App\\Modules\\Payroll\\Models\\Nomina but returns App\\Modules\\Payroll\\Models\\Nomina\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Modules/Payroll/Services/NominaService.php
 
-		-
-			message: '#^Method App\\Modules\\Payroll\\Services\\NominaService\:\:registrarEmpleado\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Payroll/Services/NominaService.php
 
 		-
 			message: '#^Method App\\Modules\\Precios\\Exceptions\\CuponInvalidoException\:\:contexto\(\) return type has no value type specified in iterable type array\.$#'

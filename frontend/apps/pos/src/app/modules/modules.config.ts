@@ -124,14 +124,6 @@ export const NUCLEO_NAV_GROUPS: NucleoNavGroup[] = [
     ],
   },
   {
-    key: 'nomina',
-    label: 'Nómina',
-    items: [
-      { key: 'empleados', label: 'Empleados', path: 'payroll/empleados', icon: 'pi pi-id-card', permiso: 'payroll.ver', modulo: 'payroll', concesion: 'payroll' },
-      { key: 'nominas', label: 'Nóminas', path: 'payroll/nominas', icon: 'pi pi-wallet', permiso: 'payroll.ver', modulo: 'payroll', concesion: 'payroll' },
-    ],
-  },
-  {
     key: 'produccion',
     label: 'Producción',
     items: [

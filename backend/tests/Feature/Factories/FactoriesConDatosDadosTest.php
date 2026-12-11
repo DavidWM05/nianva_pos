@@ -40,9 +40,6 @@ use App\Modules\Nucleo\Models\MetodoPago;
 use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Tenant;
 use App\Modules\Nucleo\Models\Usuario;
-use App\Modules\Payroll\Models\Empleado;
-use App\Modules\Payroll\Models\Nomina;
-use App\Modules\Payroll\Models\NominaDetalle;
 use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Prestamos\Models\PrestamoPago;
 use App\Modules\Produccion\Models\Insumo;
@@ -649,50 +646,6 @@ class FactoriesConDatosDadosTest extends TestCase
         $this->assertSame($tenantsAntes, Tenant::count());
         $this->assertSame($pedido->id, $item->pedido_id);
         $this->assertVarianteEnTenant($item->variante_id, $tenant->id);
-    }
-
-    public function test_empleado_con_tenant_y_usuario_dados_toma_sucursal_del_usuario(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $usuario = Usuario::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $empleado = Empleado::factory()->create([
-            'tenant_id' => $tenant->id,
-            'usuario_id' => $usuario->id,
-        ]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertSame($usuario->sucursal_id, $empleado->sucursal_id);
-        $this->assertRelacionEnTenant(Usuario::class, $empleado->usuario_id, $tenant->id);
-    }
-
-    public function test_nomina_con_tenant_y_sucursal_dados_no_crea_tenants(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $sucursal = Sucursal::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $nomina = Nomina::factory()->create([
-            'tenant_id' => $tenant->id,
-            'sucursal_id' => $sucursal->id,
-        ]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertSame($tenant->id, $nomina->tenant_id);
-        $this->assertSame($sucursal->id, $nomina->sucursal_id);
-    }
-
-    public function test_nomina_detalle_con_nomina_dada_crea_empleado_en_el_tenant_del_padre(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $nomina = Nomina::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $detalle = NominaDetalle::factory()->create(['nomina_id' => $nomina->id]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertRelacionEnTenant(Empleado::class, $detalle->empleado_id, $tenant->id);
     }
 
     public function test_prestamo_con_tenant_y_proveedor_dados_no_crea_tenants(): void

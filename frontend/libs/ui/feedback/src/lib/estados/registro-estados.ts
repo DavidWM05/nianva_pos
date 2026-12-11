@@ -75,11 +75,6 @@ export const REGISTRO_ESTADOS = {
     expirada: { etiqueta: 'Expirada', tono: 'advertencia', icono: 'pi pi-clock' },
     cancelada: { etiqueta: 'Cancelada', tono: 'peligro', icono: 'pi pi-times' },
   },
-  nomina: {
-    calculada: null,
-    pagada: { etiqueta: 'Pagada', tono: 'exito', icono: 'pi pi-check' },
-    cancelada: { etiqueta: 'Cancelada', tono: 'peligro', icono: 'pi pi-times' },
-  },
   ordenProduccion: {
     pendiente: null,
     en_proceso: { etiqueta: 'En proceso', tono: 'info', icono: 'pi pi-cog' },
