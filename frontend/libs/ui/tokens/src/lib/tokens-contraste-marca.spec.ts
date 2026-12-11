@@ -25,6 +25,8 @@ const TEXTO_AA = [
   ['texto-suave', 'fondo'],
   ['texto', 'superficie'],
   ['texto-suave', 'superficie'],
+  ['texto', 'tabla-cabecera-fondo'],
+  ['texto-suave', 'tabla-cabecera-fondo'],
   ['primario-texto', 'primario'],
   ['acento-texto', 'acento'],
   ['acento', 'acento-suave'],

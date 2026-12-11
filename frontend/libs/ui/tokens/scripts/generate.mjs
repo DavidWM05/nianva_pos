@@ -38,6 +38,9 @@ for (const [nombre, valor] of Object.entries(datos.primitive.typography.fontWeig
 for (const [nombre, valor] of Object.entries(datos.primitive.radius)) {
   primitivos.push([`--nv-radius-${nombre}`, valor]);
 }
+for (const [nombre, valor] of Object.entries(datos.primitive.control)) {
+  primitivos.push([`--nv-control-${kebab(nombre)}`, valor]);
+}
 for (const [nombre, valor] of Object.entries(datos.primitive.shadow)) {
   primitivos.push([`--nv-shadow-${nombre}`, valor]);
 }

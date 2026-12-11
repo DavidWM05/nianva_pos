@@ -6,6 +6,7 @@ const paletas = ['nianva', 'oceano', 'bosque', 'terracota', 'grafito'] as const;
 const pares = [
   ['texto', 'fondo', 4.5], ['texto-suave', 'fondo', 4.5],
   ['texto', 'superficie', 4.5], ['texto-suave', 'superficie', 4.5],
+  ['texto', 'tabla-cabecera-fondo', 4.5], ['texto-suave', 'tabla-cabecera-fondo', 4.5],
   ['primario-texto', 'primario', 4.5], ['acento-texto', 'acento', 4.5],
   ['acento', 'acento-suave', 4.5], ['peligro', 'superficie', 4.5],
   ['exito', 'superficie', 4.5], ['advertencia', 'superficie', 4.5],
