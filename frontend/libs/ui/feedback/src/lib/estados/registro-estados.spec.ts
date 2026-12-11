@@ -19,7 +19,6 @@ const TABLAS: Record<string, EntidadConEstado> = {
   planes_pago_cliente_cuotas: 'cuota',
   gift_cards: 'giftCard',
   notas_credito: 'notaCredito',
-  nominas: 'nomina',
   ordenes_produccion: 'ordenProduccion',
   pedidos: 'pedido',
   prestamos: 'prestamo',

@@ -55,7 +55,6 @@ use App\Modules\Nucleo\Http\Controllers\TerminalController;
 use App\Modules\Nucleo\Http\Controllers\TwoFactorController;
 use App\Modules\Nucleo\Http\Controllers\UsuarioController;
 use App\Modules\Nucleo\Http\Resources\UsuarioResource;
-use App\Modules\Payroll\Http\Controllers\PayrollController;
 use App\Modules\Precios\Http\Controllers\CuponController;
 use App\Modules\Precios\Http\Controllers\ListaPrecioController;
 use App\Modules\Precios\Http\Controllers\PrecioEscalonController;
@@ -568,17 +567,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/planes-pago-cliente/{plan}', [PlanPagoController::class, 'show'])->middleware('permiso:ventas_plazos.ver');
             Route::post('/ventas/{venta}/plan-pago', [PlanPagoController::class, 'crearPlan'])->middleware('permiso:ventas_plazos.crear')->middleware(Idempotencia::class)->middleware('feature:tpv');
             Route::post('/planes-pago-cliente/{plan}/pagar-cuota', [PlanPagoController::class, 'pagarCuota'])->middleware('permiso:ventas_plazos.crear')->middleware(Idempotencia::class);
-        });
-
-        // Payroll / Nomina
-        Route::middleware('modulo:payroll')->group(function () {
-            Route::get('/empleados', [PayrollController::class, 'empleadosIndex'])->middleware('permiso:payroll.ver');
-            Route::get('/empleados/{empleado}', [PayrollController::class, 'empleadosShow'])->middleware('permiso:payroll.ver');
-            Route::post('/empleados', [PayrollController::class, 'empleadosStore'])->middleware('permiso:payroll.crear');
-            Route::get('/nominas', [PayrollController::class, 'nominasIndex'])->middleware('permiso:payroll.ver');
-            Route::get('/nominas/{nomina}', [PayrollController::class, 'nominasShow'])->middleware('permiso:payroll.ver');
-            Route::post('/nominas/generar', [PayrollController::class, 'nominasGenerar'])->middleware('permiso:payroll.crear');
-            Route::patch('/nominas/{id}/pagar', [PayrollController::class, 'nominasPagar'])->middleware('permiso:payroll.pagar');
         });
 
         // Prestamos

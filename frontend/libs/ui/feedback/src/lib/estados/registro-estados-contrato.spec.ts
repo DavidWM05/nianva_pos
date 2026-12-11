@@ -49,7 +49,6 @@ const FUENTES: Record<EntidadConEstado, () => Esquema | undefined> = {
   cuota: () => contrato.components.schemas['PlanPagoResource']?.properties?.['cuotas']?.items?.properties?.['estado'],
   giftCard: () => deEsquema('GiftCardResource'),
   notaCredito: () => deEsquema('NotaCreditoResource'),
-  nomina: () => deEsquema('NominaResource'),
   ordenProduccion: () => deEsquema('OrdenProduccionResource'),
   pedido: () => deEsquema('PedidoResource'),
   // La auditoria no tiene Resource: el controlador arma la entrada en /auditoria.

@@ -20,7 +20,6 @@ class RutasDeModulosOpcionalesTest extends TestCase
         'NotasCredito' => 'notas_credito',
         'Produccion' => 'produccion',
         'VentasPlazos' => 'ventas_plazos',
-        'Payroll' => 'payroll',
         'Prestamos' => 'prestamos',
     ];
 

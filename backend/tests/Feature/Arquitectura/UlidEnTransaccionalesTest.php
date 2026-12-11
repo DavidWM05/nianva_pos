@@ -78,7 +78,7 @@ class UlidEnTransaccionalesTest extends TestCase
             'configuracion_tpv_herramientas_tenant', 'configuracion_tpv_herramientas_terminal',
         ],
         'EXENTOS (ARQ-10): módulos congelados; D-1 los deja fuera de DAT-08' => [
-            'pedidos', 'pedido_items', 'nominas', 'nomina_detalles', 'prestamos', 'prestamo_pagos',
+            'pedidos', 'pedido_items', 'prestamos', 'prestamo_pagos',
             'loyalty_transacciones', 'crm_interacciones',
         ],
         'Proyecciones: se reconstruyen desde su libro (conciliar:libros)' => [
@@ -105,7 +105,7 @@ class UlidEnTransaccionalesTest extends TestCase
         'Catálogos del back office: llegan a la terminal ya hechos' => [
             'atributo_valores', 'atributos', 'categorias', 'configuracion_seguridad',
             'configuracion_tenant', 'crm_campanas', 'cupones', 'departamentos',
-            'dispositivos_confiables', 'empleados', 'insumos', 'licencia_local',
+            'dispositivos_confiables', 'insumos', 'licencia_local',
             'lista_precio_clientes', 'lista_precio_items', 'listas_precio', 'metodos_pago',
             // D27: el orden del cobro de cada negocio, configuración sin identificador público.
             'metodos_pago_orden',

@@ -16,7 +16,6 @@ class TransaccionesEnActionsTest extends TestCase
     private const EXENTOS = [
         'CrmAvanzado' => 'módulo congelado (cambio mínimo)',
         'Delivery' => 'módulo congelado (cambio mínimo)',
-        'Payroll' => 'módulo congelado (cambio mínimo)',
         'Prestamos' => 'módulo congelado (cambio mínimo)',
     ];
 

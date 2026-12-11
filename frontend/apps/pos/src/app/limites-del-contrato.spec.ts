@@ -34,7 +34,6 @@ const EXENTOS: Record<string, string> = {
   'auth/pages/forgot-password/forgot-password.component.ts': 'ruta de sesión (urlSesion), fuera del contrato',
   'modules/crm/pages/campana-form/campana-form.component.html': 'CrmAvanzado está congelado (ARQ-10)',
   'modules/delivery/pages/pedidos-registro/pedidos-registro.component.html': 'Delivery está congelado (ARQ-10)',
-  'modules/payroll/pages/empleados-list/empleados-list.component.html': 'Payroll está congelado (ARQ-10)',
 };
 
 function archivosDeFormulario(): string[] {

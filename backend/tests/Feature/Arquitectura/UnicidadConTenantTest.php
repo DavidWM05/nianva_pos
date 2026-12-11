@@ -17,7 +17,6 @@ class UnicidadConTenantTest extends TestCase
      */
     private const EXCEPCIONES = [
         'usuarios.correo' => 'El login busca por correo antes de conocer el tenant (AuthController).',
-        'empleados.usuario_id' => 'Relacion uno a uno empleado-usuario dentro del mismo tenant.',
     ];
 
     public function test_los_indices_unicos_de_tablas_con_tenant_empiezan_por_tenant_id(): void

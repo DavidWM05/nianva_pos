@@ -8,7 +8,6 @@ use App\Modules\CuentasPagar\Models\CuentaPagar;
 use App\Modules\Delivery\Models\Pedido;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\NotasCredito\Models\NotaCredito;
-use App\Modules\Payroll\Models\Nomina;
 use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Produccion\Models\OrdenProduccion;
 use App\Modules\Tpv\Models\Venta;
@@ -125,21 +124,6 @@ class EstadosFactoriesExtensionesTest extends TestCase
         $pedido = Pedido::factory()->cancelado()->create();
 
         $this->assertSame('cancelado', $pedido->estado);
-    }
-
-    public function test_nomina_pagada(): void
-    {
-        $nomina = Nomina::factory()->pagada()->create();
-
-        $this->assertSame('pagada', $nomina->estado);
-        $this->assertNotNull($nomina->fecha_pago);
-    }
-
-    public function test_nomina_cancelada(): void
-    {
-        $nomina = Nomina::factory()->cancelada()->create();
-
-        $this->assertSame('cancelada', $nomina->estado);
     }
 
     public function test_prestamo_pagado(): void

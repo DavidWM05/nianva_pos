@@ -50,7 +50,6 @@ class RespuestasConResourceTest extends TestCase
         'app/Modules/Nucleo/Http/Controllers/SucursalController.php' => 1,
         'app/Modules/Nucleo/Http/Controllers/TwoFactorController.php' => 3,
         'app/Modules/Nucleo/Http/Controllers/UsuarioController.php' => 1,
-        'app/Modules/Payroll/Http/Controllers/PayrollController.php' => 2,
         'app/Modules/Precios/Http/Controllers/CuponController.php' => 2,
         'app/Modules/Precios/Http/Controllers/ReglaPrecioController.php' => 1,
         'app/Modules/Prestamos/Http/Controllers/PrestamoController.php' => 1,

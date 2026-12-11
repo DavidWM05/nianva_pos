@@ -1270,43 +1270,6 @@ export const LIMITES = {
       }
     }
   },
-  "/empleados": {
-    "post": {
-      "usuario_id": {
-        "requerido": true
-      },
-      "sucursal_id": {
-        "requerido": true
-      },
-      "salario_base": {
-        "requerido": false,
-        "minimum": 0
-      },
-      "tipo_salario": {
-        "requerido": false
-      },
-      "fecha_ingreso": {
-        "requerido": false
-      },
-      "numero_seguridad_social": {
-        "requerido": false,
-        "maxLength": 30
-      }
-    }
-  },
-  "/nominas/generar": {
-    "post": {
-      "sucursal_id": {
-        "requerido": false
-      },
-      "periodo_inicio": {
-        "requerido": true
-      },
-      "periodo_fin": {
-        "requerido": true
-      }
-    }
-  },
   "/pedidos": {
     "post": {
       "cliente_id": {

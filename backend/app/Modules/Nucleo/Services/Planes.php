@@ -21,7 +21,7 @@ final class Planes
 
     public const PRO = ['cxp', 'ventas_plazos', 'produccion', 'multisucursal'];
 
-    public const CONGELADAS = ['crm_avanzado', 'delivery', 'payroll', 'prestamos'];
+    public const CONGELADAS = ['crm_avanzado', 'delivery', 'prestamos'];
 
     public const MODULOS = [
         'cotizaciones' => 'cotizaciones',
@@ -33,7 +33,6 @@ final class Planes
         'notas_credito' => 'notas_credito',
         'produccion' => 'produccion',
         'ventas_plazos' => 'ventas_plazos',
-        'payroll' => 'payroll',
         'prestamos' => 'prestamos',
     ];
 

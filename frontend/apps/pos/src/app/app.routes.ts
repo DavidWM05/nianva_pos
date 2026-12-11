@@ -886,48 +886,6 @@ export const appRoutes: Route[] = [
         ],
       },
       {
-        path: 'payroll',
-        data: { breadcrumb: 'Nómina' },
-        children: [
-          {
-            path: 'empleados',
-            pathMatch: 'full',
-            data: { breadcrumb: 'Empleados' },
-            loadComponent: () =>
-              import('./modules/payroll/pages/empleados-list/empleados-list.component').then(
-                (m) => m.EmpleadosListComponent,
-              ),
-          },
-          {
-            path: 'empleados/:id',
-            title: 'Detalle de empleado',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/payroll/pages/empleado-detalle/empleado-detalle.component').then(
-                (m) => m.EmpleadoDetalleComponent,
-              ),
-          },
-          {
-            path: 'nominas',
-            pathMatch: 'full',
-            data: { breadcrumb: 'Nóminas' },
-            loadComponent: () =>
-              import('./modules/payroll/pages/nominas-list/nominas-list.component').then(
-                (m) => m.NominasListComponent,
-              ),
-          },
-          {
-            path: 'nominas/:id',
-            title: 'Detalle de nómina',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/payroll/pages/nomina-detalle/nomina-detalle.component').then(
-                (m) => m.NominaDetalleComponent,
-              ),
-          },
-        ],
-      },
-      {
         path: 'pedidos',
         data: { breadcrumb: 'Pedidos' },
         children: [

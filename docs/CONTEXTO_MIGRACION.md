@@ -2320,3 +2320,7 @@ repo.
   `docs/04_ESPECIFICACION_FRONTEND_UX.md` y `docs/ANALYSIS_AND_BLUEPRINT.md`: referencia del
   porqué de lo construido (del 01 al 04 y el blueprint, revisar en el saneamiento si se
   conservan o se archivan). Donde contradigan un estándar aprobado, gana el estándar.
+
+## TREN-G2: retiro de Payroll
+
+Payroll (empleados, nominas y nomina_detalles) se retiro del producto. La migracion de limpieza elimina las tablas y los permisos `payroll.*`; una licencia ya emitida que los traiga sigue validando porque `Planes::deTenant` descarta las features retiradas. Los tests y pantallas del modulo se borraron con la etiqueta PRO-01 autorizada.
