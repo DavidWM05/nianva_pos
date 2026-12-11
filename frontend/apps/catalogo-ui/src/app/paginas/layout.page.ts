@@ -37,6 +37,18 @@ import {
   template: `
     <ui-page-header clave="catalogo-layout" subtitulo="Encabezado, estados de página y secciones" />
 
+
+    <ui-section titulo="Page header: 0, 1 y 3 acciones">
+      <ui-page-header clave="catalogo-layout" subtitulo="Sin acciones" />
+      <ui-page-header clave="catalogo-layout" subtitulo="Una accion">
+        <button matButton="filled" acciones type="button">Nuevo</button>
+      </ui-page-header>
+      <ui-page-header clave="catalogo-layout" subtitulo="Tres acciones">
+        <button matButton="text" acciones type="button">Exportar</button>
+        <button matButton="outlined" acciones type="button">Filtrar</button>
+        <button matButton="filled" acciones type="button">Nuevo</button>
+      </ui-page-header>
+    </ui-section>
     <ui-section titulo="PantallaService">
       <p>La señal <code>angosta</code> está {{ pantalla.angosta() ? 'activa' : 'inactiva' }}.</p>
     </ui-section>

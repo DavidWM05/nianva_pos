@@ -147,3 +147,32 @@ ui-tabla th[aria-sort='none'] .mat-sort-header-arrow {
   outline: 2px solid var(--nv-foco);
   outline-offset: 2px;
 }
+
+ui-tabla table th {
+  background: var(--nv-tabla-cabecera-fondo);
+}
+
+ui-tabla table td {
+  border-bottom: 1px solid var(--nv-borde);
+}
+
+ui-tabla table tr:last-child td {
+  border-bottom: 0;
+}
+
+ui-tabla table th,
+ui-tabla table td {
+  padding-top: var(--nv-spacing-3);
+  padding-bottom: var(--nv-spacing-3);
+}
+
+ui-tabla table td,
+ui-tabla table th {
+  height: 3.25rem;
+}
+
+ui-tabla table td.ui-tabla__acciones,
+ui-tabla table th.ui-tabla__acciones {
+  width: 7rem;
+  min-width: 7rem;
+}

@@ -1,3 +1,13 @@
 /* Hojas globales de ui-layout que carga pos: el espacio de venta (UI-21) y la navegación (UI-22). */
 @use 'espacio-venta';
 @use 'navegacion';
+
+/* R1: el periodo de los reportes (ui-report-filtros) mide como el selector de sucursal (--nv-control-alto). */
+.ui-report-filtros__fecha .mat-mdc-text-field-wrapper {
+  min-height: var(--nv-control-alto);
+}
+
+.ui-report-filtros__fecha .mat-mdc-form-field-flex {
+  align-items: center;
+  min-height: var(--nv-control-alto);
+}

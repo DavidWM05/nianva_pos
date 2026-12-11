@@ -27,7 +27,7 @@ import { FiltroAplicado } from './filtros.types';
         <span>
           Mostrando {{ inicio() | cantidad }}–{{ fin() | cantidad }} de {{ total() | cantidad }}
           @for (filtro of filtrosAplicados(); track $index) {
-            · {{ filtro.etiqueta }} {{ filtro.valor }}
+            · <span class="ui-filter-bar__chip">{{ filtro.etiqueta }} {{ filtro.valor }}@if (filtro.clave) {<button type="button" [attr.aria-label]="'Quitar filtro ' + filtro.etiqueta" (click)="quitarFiltro.emit(filtro.clave)"><i class="pi pi-times" aria-hidden="true"></i></button>}</span>
           }
         </span>
         @if (hayFiltros()) {
@@ -51,6 +51,7 @@ export class FilterBarComponent {
   readonly filtrosAplicados = input<readonly FiltroAplicado[]>([]);
   readonly secundarios = input(0);
   readonly limpiar = output<void>();
+  readonly quitarFiltro = output<string>();
 
   protected readonly abiertos = signal(false);
 

@@ -1,8 +1,6 @@
 @if (visual(); as v) {
   <span [class]="'ui-badge ui-badge--' + v.tono">
-    @if (v.icono) {
-      <i [class]="v.icono" aria-hidden="true"></i>
-    }
-    {{ v.etiqueta }}
+    <span class="ui-badge__punto" aria-hidden="true"></span>
+    <span class="ui-badge__texto">{{ v.etiqueta }}</span>
   </span>
 }

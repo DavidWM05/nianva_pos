@@ -62,6 +62,9 @@ describe('generador ui-listado', () => {
     expect(html).toContain('(cambio)="buscar($event)"');
     expect(html.indexOf('<ui-filter-bar')).toBeLessThan(html.indexOf('<ui-tabla'));
     expect(html).toContain('(reintentar)="cargar()"');
+    expect(html).toContain('[error]="fallo() ?');
+    expect(html).toContain('[hayFiltros]="hayFiltros()"');
+    expect(html).toContain('(limpiarFiltros)="limpiar()"');
     expect(html).not.toMatch(/\(click\)|\(rowClick\)|onRowSelect/);
   });
 

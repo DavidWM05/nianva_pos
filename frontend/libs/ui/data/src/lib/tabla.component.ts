@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, input, output, signal } from '@angular/core';
+import { MatButton } from '@angular/material/button';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { PantallaService } from '@nianva/ui-layout';
 import type { AccionEmitida, AccionFila } from '@nianva/ui-actions';
-import { BadgeComponent, SkeletonComponent, conUmbral } from '@nianva/ui-feedback';
+import { AlertComponent, BadgeComponent, SkeletonComponent, conUmbral } from '@nianva/ui-feedback';
 import { CantidadPipe, DineroPipe, FechaHoraPipe, FechaPipe, PorcentajePipe } from '@nianva/ui-format';
 import { EmptyComponent } from './empty.component';
 import {
@@ -25,6 +26,8 @@ let siguienteIdOrden = 0;
   selector: 'ui-tabla',
   standalone: true,
   imports: [
+    AlertComponent,
+    MatButton,
     MatPaginatorModule,
     MatSortModule,
     MatTableModule,
@@ -54,11 +57,15 @@ export class TablaComponent<T extends object> {
   readonly mostrarOrdenTarjetas = input(true);
 
   readonly mensajeVacio = input('No hay resultados.');
+  readonly error = input<string | null>(null);
+  readonly hayFiltros = input(false);
   readonly filaInactiva = input<((fila: T) => boolean) | undefined>(undefined);
   readonly totales = input<Partial<Record<keyof T, number | string>> | null>(null);
 
   readonly cambio = output<CambioListado>();
   readonly accion = output<{ fila: T; accion: AccionEmitida }>();
+  readonly reintentar = output<void>();
+  readonly limpiarFiltros = output<void>();
 
   protected readonly pantalla = inject(PantallaService);
   /** Unico por instancia: con dos tablas en la pantalla, cada "Ordenar" apunta a su selector. */

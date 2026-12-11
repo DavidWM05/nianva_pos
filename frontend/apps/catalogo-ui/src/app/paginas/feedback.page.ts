@@ -25,6 +25,13 @@ import { PageHeaderComponent, SectionComponent } from '@nianva/ui-layout';
       <p><ui-badge entidad="notaCredito" estado="usada_parcial" /> Info</p>
       <p><ui-badge entidad="giftCard" estado="usada" /> Neutro</p>
       <p><ui-badge entidad="venta" estado="completada" /> Estado normal (sin badge)</p>
+      <p><ui-badge etiquetaInformativa="Etiqueta informativa con un texto largo para comprobar el corte" /> Informativa larga</p>
+    </ui-section>
+
+    <ui-section titulo="Skeleton compuesto">
+      <ui-skeleton forma="fila-tabla" />
+      <ui-skeleton forma="kpi" />
+      <ui-skeleton forma="espacio-venta" />
     </ui-section>
 
     <ui-section titulo="Skeleton">
@@ -72,6 +79,7 @@ import { PageHeaderComponent, SectionComponent } from '@nianva/ui-layout';
         <button matButton="filled" type="button" (click)="toast.success('Venta registrada.')">Toast éxito</button>
         <button matButton="filled" class="cat-boton-peligro" type="button" (click)="toast.error('No se pudo guardar.')">Toast error</button>
         <button matButton="outlined" class="cat-boton-aviso" type="button" (click)="toast.warn('Revisa el inventario.')">Toast aviso</button>
+        <button matButton="outlined" type="button" (click)="toast.info('Actualizado sin recargar.')">Toast info</button>
       </p>
       <p>
         <button matButton="outlined" type="button" (click)="confirmar()">Confirmar</button>

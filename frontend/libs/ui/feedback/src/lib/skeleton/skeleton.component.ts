@@ -2,12 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 import { SkeletonBarDirective } from './skeleton-bar.directive';
 
-export type FormaSkeleton = 'texto' | 'bloque' | 'circulo';
+export type FormaSkeleton = 'texto' | 'bloque' | 'circulo' | 'fila-tabla' | 'kpi' | 'espacio-venta';
 
 const ALTO_POR_FORMA: Record<FormaSkeleton, string> = {
   texto: '1rem',
   bloque: '8rem',
   circulo: '3rem',
+  'fila-tabla': '1rem',
+  kpi: '6rem',
+  'espacio-venta': '24rem',
 };
 
 /**

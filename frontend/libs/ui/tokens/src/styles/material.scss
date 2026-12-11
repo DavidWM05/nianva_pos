@@ -105,3 +105,28 @@ html {
   --mat-button-text-ripple-color: color-mix(in srgb, var(--nv-primario) 8%, transparent);
   --mat-button-outlined-ripple-color: color-mix(in srgb, var(--nv-primario) 8%, transparent);
 }
+
+.mat-mdc-button-base:not(.mat-mdc-icon-button) {
+  min-height: var(--nv-control-alto);
+  border-radius: var(--nv-radius-lg);
+}
+
+.nv-toast-panel .mat-mdc-snackbar-surface {
+  padding: 0;
+  border-radius: var(--nv-radius-lg);
+  box-shadow: var(--nv-shadow-sm);
+}
+
+.nv-toast-panel .mdc-snackbar__label {
+  padding: 0;
+}
+
+.nv-boton--peligro.mat-mdc-unelevated-button {
+  --mat-sys-primary: var(--nv-peligro);
+  --mat-sys-on-primary: var(--nv-texto-invertido);
+}
+
+.nv-boton--peligro.mat-mdc-outlined-button,
+.nv-boton--peligro.mat-mdc-button {
+  color: var(--nv-peligro-texto);
+}

@@ -21,3 +21,26 @@ ui-select-filtro {
 .ui-select-filtro__campo .mat-mdc-select-arrow-wrapper {
   height: auto;
 }
+
+.ui-select-filtro__campo .mat-mdc-text-field-wrapper {
+  min-height: var(--nv-control-alto);
+  border: 1px solid var(--nv-borde);
+  border-radius: var(--nv-radius-md);
+  background: var(--nv-superficie);
+  padding: 0 var(--nv-spacing-3);
+}
+
+.ui-select-filtro__campo .mdc-notched-outline {
+  display: none;
+}
+
+.ui-select-filtro__campo .mat-mdc-form-field-flex {
+  align-items: center;
+  min-height: calc(var(--nv-control-alto) - 2px);
+}
+
+.ui-select-filtro__campo.mat-focused .mat-mdc-text-field-wrapper {
+  border-color: var(--nv-foco);
+  outline: 2px solid var(--nv-foco);
+  outline-offset: 1px;
+}
