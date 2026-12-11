@@ -8,7 +8,6 @@ use App\Modules\CuentasPagar\Models\CuentaPagar;
 use App\Modules\Delivery\Models\Pedido;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\NotasCredito\Models\NotaCredito;
-use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Produccion\Models\OrdenProduccion;
 use App\Modules\Tpv\Models\Venta;
 use App\Modules\UnidadesMedida\Models\UnidadMedida;
@@ -124,21 +123,6 @@ class EstadosFactoriesExtensionesTest extends TestCase
         $pedido = Pedido::factory()->cancelado()->create();
 
         $this->assertSame('cancelado', $pedido->estado);
-    }
-
-    public function test_prestamo_pagado(): void
-    {
-        $prestamo = Prestamo::factory()->pagado()->create();
-
-        $this->assertSame('pagado', $prestamo->estado);
-        $this->assertSame(0.0, (float) $prestamo->saldo_pendiente);
-    }
-
-    public function test_prestamo_cancelado(): void
-    {
-        $prestamo = Prestamo::factory()->cancelado()->create();
-
-        $this->assertSame('cancelado', $prestamo->estado);
     }
 
     public function test_orden_produccion_completada(): void

@@ -49,7 +49,6 @@ use App\Modules\Precios\Models\ListaPrecioCliente;
 use App\Modules\Precios\Models\ListaPrecioItem;
 use App\Modules\Precios\Models\PrecioEscalon;
 use App\Modules\Precios\Models\ReglaPrecio;
-use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Produccion\Models\Insumo;
 use App\Modules\Produccion\Models\OrdenProduccion;
 use App\Modules\Produccion\Models\Receta;
@@ -213,7 +212,6 @@ return [
         GiftCard::class,
         GiftCardRecargaPago::class,
         NotaCredito::class,
-        Prestamo::class,
         Insumo::class,
         Receta::class,
         OrdenProduccion::class,

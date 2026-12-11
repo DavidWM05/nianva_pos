@@ -36,7 +36,7 @@ class ProveedorController extends Controller
                 || str_starts_with($clave, 'filtro_'),
         );
 
-        // Compatibilidad: el selector de proveedor de Compras, CxP y Prestamos
+        // Compatibilidad: el selector de proveedor de Compras y CxP
         // pide sin parametros (o con solo_activos) y espera la lista plana
         // historica de activos, no la pagina de la pantalla de administracion.
         if (! $tieneParametrosDeListado || $request->boolean('solo_activos')) {

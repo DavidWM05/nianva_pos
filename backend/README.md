@@ -57,7 +57,6 @@ la sección "Usuarios de prueba para desarrollo" para eso.
 | Gift Cards | `app/Modules/GiftCards` | tarjetas de regalo, emisión, recargas, pago en POS |
 | Notas de Crédito | `app/Modules/NotasCredito` | notas de crédito desde devoluciones, uso en ventas |
 | Producción | `app/Modules/Produccion` | insumos, recetas, órdenes de producción, transformaciones |
-| Préstamos | `app/Modules/Prestamos` | préstamos recibidos, pagos, saldos |
 
 ## Feature Gating
 
@@ -73,7 +72,7 @@ Si no existe configuración para el tenant, se usan los 11 slugs por defecto:
 
 ```
 cotizaciones, cxc, cxp, crm_avanzado, delivery, gift_cards,
-notas_credito, produccion, ventas_plazos, prestamos
+notas_credito, produccion, ventas_plazos
 ```
 
 Cuando el módulo no está activo, responde `403` con `error_code: "modulo_no_activo"`.
@@ -129,12 +128,12 @@ Inventario         Crm
    CuentasCobrar               (CxC -> Tpv)
    CuentasPagar                (CxP -> Inventario)
 
-   CrmAvanzado, GiftCards, NotasCredito, Produccion, Prestamos,
+   CrmAvanzado, GiftCards, NotasCredito, Produccion,
    UnidadesMedida, VentasPlazos: sin dependencias de negocio hacia otros modulos nuevos.
 ```
 
 Los módulos de extensión (Cotizaciones, Delivery, CxC, CxP, CrmAvanzado, GiftCards,
-NotasCredito, Produccion, Prestamos, UnidadesMedida) pueden depender de los módulos
+NotasCredito, Produccion, UnidadesMedida) pueden depender de los módulos
 base, nunca entre sí; ningún módulo base depende de ellos. Lo verifica
 `tests/Feature/Arquitectura/DependenciasEntreModulosTest.php`.
 
@@ -265,8 +264,6 @@ resumen por módulo.
 ### Préstamos
 | error_code | HTTP | Descripción |
 |---|---|---|
-| `prestamo_ya_pagado` | 422 | El préstamo ya está pagado |
-| `pago_excede_saldo_prestamo` | 422 | Monto del pago > saldo pendiente |
 
 ## Seeders
 
@@ -312,7 +309,6 @@ resumen por módulo.
 | `crm_campanas` | enviar |
 | `loyalty` | ver, ajustar |
 | `produccion` | ver, crear, completar, transformar |
-| `prestamos` | ver, crear, pagar |
 | `ventas_plazos` | ver, crear |
 | `reportes_cuentas_cobrar` | ver |
 | `reportes_cuentas_pagar` | ver |
@@ -427,14 +423,8 @@ resumen por módulo.
 | Método | Ruta | Permiso | Descripción |
 |---|---|---|---|
 
-### Préstamos (`modulo:prestamos`)
-
 | Método | Ruta | Permiso | Descripción |
 |---|---|---|---|
-| GET | `/api/v1/prestamos` | `prestamos.ver` | Lista paginada |
-| GET | `/api/v1/prestamos/{prestamo}` | `prestamos.ver` | Detalle + pagos |
-| POST | `/api/v1/prestamos` | `prestamos.crear` | Registrar préstamo recibido |
-| POST | `/api/v1/prestamos/{id}/pagos` | `prestamos.pagar` | Registrar pago (actualiza saldo) |
 
 ### Reportes (en módulos existentes)
 

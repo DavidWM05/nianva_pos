@@ -78,7 +78,7 @@ class UlidEnTransaccionalesTest extends TestCase
             'configuracion_tpv_herramientas_tenant', 'configuracion_tpv_herramientas_terminal',
         ],
         'EXENTOS (ARQ-10): módulos congelados; D-1 los deja fuera de DAT-08' => [
-            'pedidos', 'pedido_items', 'prestamos', 'prestamo_pagos',
+            'pedidos', 'pedido_items',
             'loyalty_transacciones', 'crm_interacciones',
         ],
         'Proyecciones: se reconstruyen desde su libro (conciliar:libros)' => [

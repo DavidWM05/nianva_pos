@@ -20,7 +20,6 @@ use App\Modules\Nucleo\Models\Permiso;
 use App\Modules\Nucleo\Models\Rol;
 use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Usuario;
-use App\Modules\Prestamos\Models\Prestamo;
 use App\Modules\Produccion\Models\Insumo;
 use App\Modules\Produccion\Models\OrdenProduccion;
 use App\Modules\Tpv\Models\CajaSesion;
@@ -58,7 +57,6 @@ class AislamientoBindingTest extends TestCase
         'api/v1/gift-cards/' => 'Gift card del tenant; no tiene sucursal.',
         'api/v1/notas-credito/' => 'Nota de credito del tenant; no tiene sucursal directa.',
         'api/v1/planes-pago-cliente/' => 'Plan del tenant; la venta se prueba en su ruta.',
-        'api/v1/prestamos/' => 'Prestamo es del tenant; no tiene sucursal.',
         'api/v1/insumos/' => 'Binding del insumo es del tenant; endpoint filtra por sucursal.',
     ];
 
@@ -378,10 +376,6 @@ class AislamientoBindingTest extends TestCase
             $devolucion = Devolucion::factory()->create(['tenant_id' => $tenant->id, 'venta_id' => $venta->id]);
 
             return NotaCredito::factory()->create(['tenant_id' => $tenant->id, 'devolucion_id' => $devolucion->id]);
-        }
-
-        if ($clase === Prestamo::class) {
-            return Prestamo::factory()->create(['tenant_id' => $tenant->id]);
         }
 
         if ($clase === Insumo::class) {

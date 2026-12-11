@@ -35,7 +35,7 @@ class DependenciasEntreModulosTest extends TestCase
      */
     private const EXTENSIONES = [
         'Cotizaciones', 'Delivery', 'CuentasCobrar', 'CuentasPagar', 'CrmAvanzado',
-        'GiftCards', 'NotasCredito', 'Produccion', 'Prestamos', 'UnidadesMedida',
+        'GiftCards', 'NotasCredito', 'Produccion', 'UnidadesMedida',
         'VentasPlazos',
     ];
 

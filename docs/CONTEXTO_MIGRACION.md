@@ -2324,3 +2324,7 @@ repo.
 ## TREN-G2: retiro de Payroll
 
 Payroll (empleados, nominas y nomina_detalles) se retiro del producto. La migracion de limpieza elimina las tablas y los permisos `payroll.*`; una licencia ya emitida que los traiga sigue validando porque `Planes::deTenant` descarta las features retiradas. Los tests y pantallas del modulo se borraron con la etiqueta PRO-01 autorizada.
+
+## TREN-G3: retiro de Prestamos
+
+Prestamos (prestamos y prestamo_pagos) se retiro del producto. La migracion de limpieza elimina las tablas y los permisos `prestamos.*`; las licencias viejas siguen validando y descartan esa feature. Se elimino el e2e intermitente del modulo.

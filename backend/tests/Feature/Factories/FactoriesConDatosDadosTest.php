@@ -40,8 +40,6 @@ use App\Modules\Nucleo\Models\MetodoPago;
 use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Tenant;
 use App\Modules\Nucleo\Models\Usuario;
-use App\Modules\Prestamos\Models\Prestamo;
-use App\Modules\Prestamos\Models\PrestamoPago;
 use App\Modules\Produccion\Models\Insumo;
 use App\Modules\Produccion\Models\InsumoStock;
 use App\Modules\Produccion\Models\OrdenProduccion;
@@ -646,33 +644,6 @@ class FactoriesConDatosDadosTest extends TestCase
         $this->assertSame($tenantsAntes, Tenant::count());
         $this->assertSame($pedido->id, $item->pedido_id);
         $this->assertVarianteEnTenant($item->variante_id, $tenant->id);
-    }
-
-    public function test_prestamo_con_tenant_y_proveedor_dados_no_crea_tenants(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $proveedor = Proveedor::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $prestamo = Prestamo::factory()->create([
-            'tenant_id' => $tenant->id,
-            'proveedor_id' => $proveedor->id,
-        ]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertRelacionEnTenant(Proveedor::class, $prestamo->proveedor_id, $tenant->id);
-    }
-
-    public function test_prestamo_pago_con_prestamo_dado_no_crea_tenants(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $prestamo = Prestamo::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $pago = PrestamoPago::factory()->create(['prestamo_id' => $prestamo->id]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertSame($prestamo->id, $pago->prestamo_id);
     }
 
     public function test_unidad_medida_con_tenant_dado_no_crea_tenants(): void

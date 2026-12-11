@@ -16,7 +16,6 @@ class TransaccionesEnActionsTest extends TestCase
     private const EXENTOS = [
         'CrmAvanzado' => 'módulo congelado (cambio mínimo)',
         'Delivery' => 'módulo congelado (cambio mínimo)',
-        'Prestamos' => 'módulo congelado (cambio mínimo)',
     ];
 
     public function test_transacciones_y_bloqueos_solo_en_actions(): void

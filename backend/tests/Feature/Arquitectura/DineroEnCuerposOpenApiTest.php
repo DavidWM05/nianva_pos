@@ -20,8 +20,6 @@ class DineroEnCuerposOpenApiTest extends TestCase
         'CrearInsumoRequest.costo' => 'costo unitario de insumo de produccion: 4 decimales (decision del responsable, 2026-11-14; ver DineroEnDecimalTest)',
         'CrearPedidoRequest.costo_delivery' => 'Delivery esta congelado (ARQ-10)',
         'CrearPedidoRequest.items.precio_unitario' => 'Delivery esta congelado (ARQ-10)',
-        'CrearPrestamoRequest.monto' => 'Prestamos esta congelado (ARQ-10)',
-        'RegistrarPagoPrestamoRequest.monto' => 'Prestamos esta congelado (ARQ-10)',
     ];
 
     public function test_todo_campo_de_dinero_de_un_cuerpo_publica_multiple_of_0_01(): void

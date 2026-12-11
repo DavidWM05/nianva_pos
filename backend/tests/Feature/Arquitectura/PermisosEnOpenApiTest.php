@@ -22,7 +22,6 @@ class PermisosEnOpenApiTest extends TestCase
             'cuentas por pagar' => ['/cuentas-pagar'],
             'gift cards' => ['/gift-cards'],
             'notas de credito' => ['/notas-credito'],
-            'prestamos' => ['/prestamos'],
         ];
     }
 

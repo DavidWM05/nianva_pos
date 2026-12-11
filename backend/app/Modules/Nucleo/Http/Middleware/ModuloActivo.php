@@ -25,7 +25,6 @@ class ModuloActivo
     public const MODULOS_DEFAULT = [
         'cotizaciones', 'cxc', 'cxp', 'crm_avanzado', 'delivery',
         'gift_cards', 'notas_credito', 'produccion', 'ventas_plazos',
-        'prestamos',
     ];
 
     public function handle(Request $request, Closure $next, string $moduloSlug): Response

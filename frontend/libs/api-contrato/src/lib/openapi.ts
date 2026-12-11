@@ -2412,54 +2412,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/prestamos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["prestamo.index"];
-        put?: never;
-        post: operations["prestamo.store"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/prestamos/{prestamo}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["prestamo.show"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/prestamos/{id}/pagos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["prestamo.registrarPago"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/insumos": {
         parameters: {
             query?: never;
@@ -4077,18 +4029,6 @@ export interface components {
             /** Format: date-time */
             fecha_inicio?: string | null;
         };
-        /** CrearPrestamoRequest */
-        CrearPrestamoRequest: {
-            proveedor_id?: number | null;
-            referencia?: string | null;
-            monto: number;
-            interes?: number | null;
-            /** Format: date-time */
-            fecha_prestamo: string;
-            /** Format: date-time */
-            fecha_vencimiento?: string | null;
-            notas?: string | null;
-        };
         /** CrearProveedorRequest */
         CrearProveedorRequest: {
             razon_social: string;
@@ -5198,34 +5138,6 @@ export interface components {
             precio_venta: string | null;
             precio_con_iva?: string;
         };
-        /** PrestamoPago */
-        PrestamoPago: {
-            id: number;
-            prestamo_id: number;
-            caja_sesion_id: number | null;
-            monto: string;
-            /** Format: date-time */
-            fecha: string;
-            notas: string | null;
-        };
-        /** PrestamoResource */
-        PrestamoResource: {
-            id: number;
-            proveedor_id: number | null;
-            referencia: string | null;
-            monto: string;
-            interes: string;
-            monto_a_pagar: string;
-            saldo_pendiente: string;
-            /** Format: date-time */
-            fecha_prestamo: string;
-            /** Format: date-time */
-            fecha_vencimiento: string | null;
-            /** @enum {string} */
-            estado: "activo" | "pagado" | "cancelado";
-            notas: string | null;
-            pagos?: components["schemas"]["PrestamoPago"][];
-        };
         /** ProductoRapidoResource */
         ProductoRapidoResource: {
             id: number;
@@ -5405,13 +5317,6 @@ export interface components {
             lote_codigo?: string | null;
             /** Format: date */
             fecha_caducidad?: string | null;
-        };
-        /** RegistrarPagoPrestamoRequest */
-        RegistrarPagoPrestamoRequest: {
-            monto: number;
-            /** @description DAT-08 (D-10, cambio mínimo en módulo congelado): la sesión de caja llega por su ulid. */
-            caja_sesion_id?: string | null;
-            notas?: string | null;
         };
         /** RegistrarPagoRequest */
         RegistrarPagoRequest: {
@@ -5929,7 +5834,6 @@ export type CrearInteraccionRequest = components['schemas']['CrearInteraccionReq
 export type CrearOrdenProduccionRequest = components['schemas']['CrearOrdenProduccionRequest'];
 export type CrearPedidoRequest = components['schemas']['CrearPedidoRequest'];
 export type CrearPlanPagoRequest = components['schemas']['CrearPlanPagoRequest'];
-export type CrearPrestamoRequest = components['schemas']['CrearPrestamoRequest'];
 export type CrearProveedorRequest = components['schemas']['CrearProveedorRequest'];
 export type CrearRecetaRequest = components['schemas']['CrearRecetaRequest'];
 export type CrearTransformacionRequest = components['schemas']['CrearTransformacionRequest'];
@@ -6019,8 +5923,6 @@ export type Permiso = components['schemas']['Permiso'];
 export type PlanPagoResource = components['schemas']['PlanPagoResource'];
 export type PrecioEscalonResource = components['schemas']['PrecioEscalonResource'];
 export type PresentacionResource = components['schemas']['PresentacionResource'];
-export type PrestamoPago = components['schemas']['PrestamoPago'];
-export type PrestamoResource = components['schemas']['PrestamoResource'];
 export type ProductoRapidoResource = components['schemas']['ProductoRapidoResource'];
 export type ProductoResource = components['schemas']['ProductoResource'];
 export type ProductoVarianteResource = components['schemas']['ProductoVarianteResource'];
@@ -6033,7 +5935,6 @@ export type RegistrarAbonoRequest = components['schemas']['RegistrarAbonoRequest
 export type RegistrarCompraRequest = components['schemas']['RegistrarCompraRequest'];
 export type RegistrarMovimientoEfectivoRequest = components['schemas']['RegistrarMovimientoEfectivoRequest'];
 export type RegistrarMovimientoRequest = components['schemas']['RegistrarMovimientoRequest'];
-export type RegistrarPagoPrestamoRequest = components['schemas']['RegistrarPagoPrestamoRequest'];
 export type RegistrarPagoRequest = components['schemas']['RegistrarPagoRequest'];
 export type ReglaPrecioResource = components['schemas']['ReglaPrecioResource'];
 export type ResumenConteoResource = components['schemas']['ResumenConteoResource'];
@@ -12458,136 +12359,6 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "prestamo.index": {
-        parameters: {
-            query?: {
-                /** @description Pagina solicitada. */
-                page?: number;
-                /** @description Filas por pagina (1 a 100). */
-                rows?: number;
-                /** @description Busca por referencia o proveedor. */
-                q?: string;
-                /** @description Campo de orden. */
-                sort_field?: string;
-                /** @description Direccion del orden: asc o desc. */
-                sort_order?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of `PrestamoResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PrestamoResource"][];
-                        meta: {
-                            total: number;
-                            page: number;
-                            rows: unknown;
-                            filtros_aplicados: Record<string, never>;
-                            permisos: {
-                                [key: string]: boolean;
-                            };
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-        };
-    };
-    "prestamo.store": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CrearPrestamoRequest"];
-            };
-        };
-        responses: {
-            /** @description `PrestamoResource` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PrestamoResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
-    "prestamo.show": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The prestamo ID */
-                prestamo: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description `PrestamoResource` */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PrestamoResource"] & Record<string, never>;
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "prestamo.registrarPago": {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegistrarPagoPrestamoRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["PrestamoPago"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
         };
     };
     "produccion.insumosIndex": {

@@ -73,12 +73,12 @@ final class ConcesionPlanesTest extends TestCase
             ->assertJsonPath('error_code', 'modulo_no_activo');
     }
 
-    public function test_una_licencia_con_payroll_retirado_sigue_validando_sin_esa_feature(): void
+    public function test_una_licencia_con_features_retiradas_sigue_validando(): void
     {
         $admin = Usuario::factory()->admin()->create(['two_factor_confirmed_at' => now()]);
         config(['planes.concesiones.'.$admin->tenant_id => [
             'plan_codigo' => 'a_medida',
-            'features' => ['clientes', 'payroll'],
+            'features' => ['clientes', 'payroll', 'prestamos'],
             'cuotas' => ['terminales' => 4, 'sucursales' => 1],
         ]]);
 
@@ -129,7 +129,7 @@ final class ConcesionPlanesTest extends TestCase
         $this->assertSame(12, $plan->terminales);
         $this->assertSame(2, $plan->sucursales);
         $this->assertContains('multisucursal', $plan->features);
-        $this->assertSame([], array_intersect($plan->features, ['crm_avanzado', 'delivery', 'prestamos']));
+        $this->assertSame([], array_intersect($plan->features, ['crm_avanzado', 'delivery']));
 
         config(['planes.entorno' => 'lan']);
         $lan = app(Planes::class)->catalogo('pro', 1, 2);

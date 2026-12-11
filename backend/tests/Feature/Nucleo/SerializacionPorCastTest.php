@@ -11,7 +11,6 @@ use App\Modules\Nucleo\Casts\CantidadDecimal;
 use App\Modules\Nucleo\Casts\CantidadFormateada;
 use App\Modules\Nucleo\Casts\CantidadFormateadaNullable;
 use App\Modules\Nucleo\Models\Concerns\SerializaDecimales;
-use App\Modules\Prestamos\Models\PrestamoPago;
 use App\Modules\Produccion\Models\InsumoStock;
 use App\Modules\Produccion\Models\RecetaIngrediente;
 use App\Modules\VentasPlazos\Models\PlanPagoCliente;
@@ -62,7 +61,6 @@ class SerializacionPorCastTest extends TestCase
             [RecetaIngrediente::class, ['cantidad' => '0.500']],
             [PlanPagoCliente::class, ['monto_total' => '12.30', 'interes_total' => '0.40', 'tasa_interes' => '2.50']],
             [PlanPagoClienteCuota::class, ['monto' => '12.30', 'monto_capital' => '10.00', 'monto_interes' => '2.30']],
-            [PrestamoPago::class, ['monto' => '12.30']],
         ];
     }
 

@@ -26,7 +26,7 @@ La concesión por tenant usa `plan_codigo` para presentación, `features` para a
 | `produccion` | Pro | Módulo del mismo nombre, rutas y permisos `produccion.*`. |
 | `multisucursal` | Pro en entorno propio | Alta de sucursales adicionales con `POST /sucursales` (`feature:multisucursal`) y su cuota. |
 
-CRM avanzado, Delivery y Préstamos quedan fuera de la oferta. Sus slugs `crm_avanzado`, `delivery` y `prestamos` son válidos en concesiones explícitas; los códigos retirados que traiga una licencia vieja se descartan al validar. El catálogo comercial del POS los excluye.
+CRM avanzado y Delivery quedan fuera de la oferta. Sus slugs `crm_avanzado` y `delivery` son válidos en concesiones explícitas; los códigos retirados que traiga una licencia vieja se descartan al validar. El catálogo comercial del POS los excluye.
 
 S1 toma la concesión temporal de `planes.concesiones`, con clave del tenant. Si falta una asignación por tenant, consulta `planes.instalacion`, que admite la concesión en JSON mediante `POS_CONCESION_INSTALACION`. Ejemplo para entorno propio con dos sucursales contratadas y dos terminales adicionales:
 

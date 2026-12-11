@@ -1457,51 +1457,6 @@ export const LIMITES = {
       }
     }
   },
-  "/prestamos": {
-    "post": {
-      "proveedor_id": {
-        "requerido": false
-      },
-      "referencia": {
-        "requerido": false,
-        "maxLength": 100
-      },
-      "monto": {
-        "requerido": true,
-        "minimum": 0.01
-      },
-      "interes": {
-        "requerido": false,
-        "minimum": 0,
-        "maximum": 100
-      },
-      "fecha_prestamo": {
-        "requerido": true
-      },
-      "fecha_vencimiento": {
-        "requerido": false
-      },
-      "notas": {
-        "requerido": false,
-        "maxLength": 1000
-      }
-    }
-  },
-  "/prestamos/{id}/pagos": {
-    "post": {
-      "monto": {
-        "requerido": true,
-        "minimum": 0.01
-      },
-      "caja_sesion_id": {
-        "requerido": false
-      },
-      "notas": {
-        "requerido": false,
-        "maxLength": 500
-      }
-    }
-  },
   "/insumos": {
     "post": {
       "nombre": {

@@ -14,7 +14,7 @@ class ComentariosAntesDeReturnTest extends TestCase
         $infracciones = [];
         foreach (File::allFiles(app_path()) as $archivo) {
             $ruta = str_replace('\\', '/', $archivo->getPathname());
-            if ($archivo->getExtension() !== 'php' || ! preg_match('~/Aplicacion/|/Http/Controllers/|/Services/~', $ruta) || preg_match('~/Modules/(CrmAvanzado|Delivery|Prestamos)/~', $ruta)) {
+            if ($archivo->getExtension() !== 'php' || ! preg_match('~/Aplicacion/|/Http/Controllers/|/Services/~', $ruta) || preg_match('~/Modules/(CrmAvanzado|Delivery)/~', $ruta)) {
                 continue;
             }
             $anterior = null;

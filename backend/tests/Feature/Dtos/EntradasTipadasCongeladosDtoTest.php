@@ -6,8 +6,6 @@ use App\Modules\Delivery\Dtos\CrearPedidoDto;
 use App\Modules\Delivery\Http\Requests\CrearPedidoRequest;
 use App\Modules\Nucleo\Http\Requests\SolicitudNegocio;
 use App\Modules\Nucleo\Models\Sucursal;
-use App\Modules\Prestamos\Dtos\CrearPrestamoDto;
-use App\Modules\Prestamos\Http\Requests\CrearPrestamoRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\PreparaNegocio;
 use Tests\TestCase;
@@ -54,27 +52,6 @@ class EntradasTipadasCongeladosDtoTest extends TestCase
 
         $this->assertInstanceOf(CrearPedidoDto::class, $dto);
         $this->assertSame($this->sucursalExtra->id, $dto->sucursalId);
-    }
-
-    public function test_prestamo_dto_tipa_los_campos_del_prestamo(): void
-    {
-        $request = $this->validar(CrearPrestamoRequest::class, [
-            'proveedor_id' => $this->proveedor->id,
-            'referencia' => 'PRESTAMO-1',
-            'monto' => 1000,
-            'interes' => 5,
-            'fecha_prestamo' => now()->toDateString(),
-            'notas' => 'Nota de prueba',
-        ]);
-
-        $dto = $request->toDto();
-
-        $this->assertInstanceOf(CrearPrestamoDto::class, $dto);
-        $this->assertSame($this->proveedor->id, $dto->proveedorId);
-        $this->assertSame('PRESTAMO-1', $dto->referencia);
-        $this->assertSame(1000.0, $dto->monto);
-        $this->assertSame(5.0, $dto->interes);
-        $this->assertSame('Nota de prueba', $dto->notas);
     }
 
     /**
