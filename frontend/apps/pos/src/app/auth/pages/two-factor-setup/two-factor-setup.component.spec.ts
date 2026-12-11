@@ -54,7 +54,7 @@ describe('TwoFactorSetupComponent', () => {
 
     expect(el.querySelector('ui-skeleton')).not.toBeNull();
     expect(el.textContent).not.toMatch(/generando/i);
-    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('img.two-factor-setup__qr')).toBeNull();
   });
 
   it('al llegar el QR quita el skeleton y muestra la imagen y el formulario', async () => {
@@ -62,7 +62,7 @@ describe('TwoFactorSetupComponent', () => {
     await cargarQr(fixture);
 
     expect(el.querySelector('ui-skeleton')).toBeNull();
-    expect(el.querySelector('img')?.getAttribute('src')).toBe('data:image/png;base64,QR');
+    expect(el.querySelector('img.two-factor-setup__qr')?.getAttribute('src')).toBe('data:image/png;base64,QR');
     expect(el.querySelector('form')).not.toBeNull();
   });
 

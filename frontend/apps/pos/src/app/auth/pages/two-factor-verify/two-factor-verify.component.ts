@@ -17,6 +17,7 @@ import { Router } from '@angular/router';
 import { BtnEnviarComponent, CampoComponent } from '@nianva/ui-forms';
 import { FormActionsComponent } from '@nianva/ui-layout';
 
+import { AuthFrameComponent } from '../../auth-frame/auth-frame.component';
 import { AuthStateService } from '../../auth-state.service';
 import { AuthService } from '../../auth.service';
 import { TwoFactorCodeInputComponent } from '../../two-factor-code-input/two-factor-code-input.component';
@@ -41,7 +42,7 @@ const FORMATO_RECUPERACION = /^[A-Z0-9]{10}-[A-Z0-9]{10}$/;
 @Component({
   selector: 'nucleo-two-factor-verify',
   standalone: true,
-  imports: [
+  imports: [AuthFrameComponent, 
     ReactiveFormsModule,
     MatButton,
     MatFormField,

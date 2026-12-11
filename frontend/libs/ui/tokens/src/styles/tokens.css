@@ -39,6 +39,8 @@
   --nv-color-warning: #b45309;
   --nv-color-danger: #b91c1c;
   --nv-color-info: #0e7490;
+  --nv-color-marca-degradado-inicio: #7c3aed;
+  --nv-color-marca-degradado-fin: #0e7490;
   --nv-spacing-0: 0;
   --nv-spacing-1: 0.25rem;
   --nv-spacing-2: 0.5rem;
@@ -92,6 +94,9 @@
   --nv-deshabilitado-fondo: #f1eff9;
   --nv-deshabilitado-texto: #57506b;
   --nv-primario: #7c3aed;
+  --nv-marca-degradado-inicio: #7c3aed;
+  --nv-marca-degradado-fin: #0e7490;
+  --nv-marca-degradado-texto: #ffffff;
   --nv-primario-texto: #ffffff;
   --nv-primario-suave: #ddd6fe;
   --nv-acento: #c2410c;
@@ -208,6 +213,9 @@
   --nv-deshabilitado-fondo: #2c2838;
   --nv-deshabilitado-texto: #ada5b9;
   --nv-primario: #a78bfa;
+  --nv-marca-degradado-inicio: #7c3aed;
+  --nv-marca-degradado-fin: #0e7490;
+  --nv-marca-degradado-texto: #ffffff;
   --nv-primario-texto: #17151f;
   --nv-primario-suave: #393344;
   --nv-acento: #fb923c;

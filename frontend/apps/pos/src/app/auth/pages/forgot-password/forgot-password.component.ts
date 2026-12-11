@@ -4,12 +4,14 @@ import { RouterLink } from '@angular/router';
 import { AlertComponent } from '@nianva/ui-feedback';
 import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
 
+import { AuthFrameComponent } from '../../auth-frame/auth-frame.component';
+
 import { AuthService } from '../../auth.service';
 
 @Component({
   selector: 'nucleo-forgot-password',
   standalone: true,
-  imports: [AlertComponent, DynamicFormComponent, RouterLink],
+  imports: [AuthFrameComponent, AlertComponent, DynamicFormComponent, RouterLink],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

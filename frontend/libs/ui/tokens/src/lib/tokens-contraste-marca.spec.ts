@@ -59,6 +59,14 @@ describe('contraste de la paleta de marca', () => {
     }
   }
 
+  it('el texto blanco contrasta con los dos extremos del degradado de marca', () => {
+    const blanco = tokens.primitive.color['marca-degradado-blanco'] ?? '#ffffff';
+    for (const tono of ['marca-degradado-inicio', 'marca-degradado-fin'] as const) {
+      const ratio = contraste(tokens.primitive.color[tono], blanco);
+      expect(ratio, `${tono}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('define los semanticos de acento en ambos temas', () => {
     for (const tema of ['light', 'dark'] as Tema[]) {
       expect(tokens.semantic[tema]).toHaveProperty('acento');

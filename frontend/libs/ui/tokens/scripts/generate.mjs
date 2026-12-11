@@ -21,7 +21,7 @@ for (const [nombre, valor] of Object.entries(datos.primitive.color.accent)) {
 for (const [nombre, valor] of Object.entries(datos.primitive.color.surface)) {
   primitivos.push([`--nv-color-surface-${nombre}`, valor]);
 }
-for (const nombre of ['success', 'warning', 'danger', 'info']) {
+for (const nombre of ['success', 'warning', 'danger', 'info', 'marca-degradado-inicio', 'marca-degradado-fin']) {
   primitivos.push([`--nv-color-${nombre}`, datos.primitive.color[nombre]]);
 }
 for (const [nombre, valor] of Object.entries(datos.primitive.spacing)) {

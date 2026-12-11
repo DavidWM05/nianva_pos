@@ -37,7 +37,7 @@ export const LOGO_MARCA = new InjectionToken<string>('LOGO_MARCA', {
         display: inline-flex;
         align-items: center;
         gap: var(--nv-spacing-2);
-        color: var(--nv-primario);
+        color: var(--ui-marca-color, var(--nv-primario));
         font-weight: var(--nv-font-weight-bold);
         font-size: inherit;
       }
