@@ -99,8 +99,8 @@ for (const area of ['Ventas', 'Puntos'] as const) {
   );
 }
 
-// Correccion UI-20: General paso al cuerpo; quedan cuatro plantillas.
-it('conserva exactamente las cinco plantillas de tabs del cliente', async () => {
+// General paso al cuerpo; sin Interacciones quedan tres plantillas.
+it('conserva exactamente las tres plantillas de tabs del cliente', async () => {
   await TestBed.configureTestingModule({
     imports: [ClientesRegistroComponent],
     deferBlockBehavior: DeferBlockBehavior.Manual,
@@ -146,5 +146,5 @@ it('conserva exactamente las cinco plantillas de tabs del cliente', async () => 
   const tabs: RecordTabsComponent = fixture.debugElement.query(
     By.directive(RecordTabsComponent),
   ).componentInstance;
-  expect(tabs.templates.length).toBe(4);
+  expect(tabs.templates.length).toBe(3);
 });

@@ -60,7 +60,6 @@
   <div pestanas>
     <nucleo-record-tabs [tabs]="tabs">
       <ng-template><ng-container [ngTemplateOutlet]="ventasCliente" /></ng-template>
-      <ng-template><ng-container [ngTemplateOutlet]="interaccionesCliente" /></ng-template>
       <ng-template><ng-container [ngTemplateOutlet]="puntosCliente" /></ng-template>
       <ng-template><ng-container [ngTemplateOutlet]="auditoriaCliente" /></ng-template>
     </nucleo-record-tabs>
@@ -80,44 +79,6 @@
           (cambio)="paginaVentas.set($event)"
         />
       </ui-page>
-    }
-  </ng-template>
-  <ng-template #interaccionesCliente>
-    @if (cliente(); as actual) {
-      <ui-section titulo="Interacciones">
-        <ui-btn-crear
-          objeto="interacción"
-          genero="f"
-          (crear)="abrirNuevaInteraccion()"
-        />
-        <ui-page
-          [estado]="
-            cargandoInteracciones()
-              ? 'cargando'
-              : errorInteracciones()
-                ? 'error'
-                : 'listo'
-          "
-          forma="listado"
-          (reintentar)="cargarInteracciones(actual.id)"
-        >
-          @if (interacciones().length === 0) {
-            <p>Todavía no hay interacciones registradas para este cliente.</p>
-          } @else {
-            @for (interaccion of interacciones(); track interaccion.id) {
-              <ui-section [titulo]="iconoPorTipo[interaccion.tipo]">
-                <p>{{ interaccion.observacion }}</p>
-                <p>
-                  {{ interaccion.fecha | fechaHora }}
-                  @if (interaccion.usuario) {
-                    · {{ interaccion.usuario.nombre }}
-                  }
-                </p>
-              </ui-section>
-            }
-          }
-        </ui-page>
-      </ui-section>
     }
   </ng-template>
   <ng-template #puntosCliente>
@@ -169,48 +130,6 @@
     }
   </ng-template>
 </ui-registro>
-
-<ui-modal
-  titulo="Nueva interacción"
-  [visible]="mostrarNuevaInteraccion()"
-  (visibleChange)="mostrarNuevaInteraccion.set($event)"
-  (cerrado)="cerrarNuevaInteraccion()"
->
-  <ui-campo etiqueta="Tipo" [requerido]="true">
-    <ui-select-filtro
-      [todas]="false"
-      [opciones]="tiposInteraccion"
-      [ngModel]="tipoNuevaInteraccion()"
-      (ngModelChange)="tipoNuevaInteraccion.set($event)"
-    />
-  </ui-campo>
-  <ui-campo #campoObservacion etiqueta="Observación">
-    <textarea
-      rows="3"
-      [maxlength]="limitesInteraccion.observacion.maxLength"
-      [id]="campoObservacion.controlId()"
-      [attr.aria-invalid]="campoObservacion.invalido()"
-      [attr.aria-describedby]="
-        campoObservacion.mensaje() ? campoObservacion.errorId() : null
-      "
-      [ngModel]="observacionNuevaInteraccion()"
-      (ngModelChange)="observacionNuevaInteraccion.set($event)"
-    ></textarea>
-  </ui-campo>
-  <button
-    acciones
-    matButton="filled"
-    type="button"
-    [attr.aria-busy]="guardandoInteraccion()"
-    [disabled]="guardandoInteraccion() || !observacionNuevaInteraccion().trim()"
-    (click)="guardarInteraccion()"
-  >
-    @if (indicadorInteraccion()) {
-      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
-    }
-    Guardar interacción
-  </button>
-</ui-modal>
 
 <ui-modal
   titulo="Ajustar puntos"

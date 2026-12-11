@@ -3,8 +3,6 @@
 namespace Tests\Feature\CrmAvanzado;
 
 use App\Modules\Crm\Models\Cliente;
-use App\Modules\CrmAvanzado\Models\CrmCampana;
-use App\Modules\CrmAvanzado\Models\CrmInteraccion;
 use App\Modules\CrmAvanzado\Models\LoyaltyTransaccion;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Inventario\Models\Producto;
@@ -115,31 +113,6 @@ class CrmReporteTest extends TestCase
         $this->assertSame(0, $data['clientes_por_segmento']['inactivo']);
     }
 
-    public function test_reporte_agrupa_interacciones_por_tipo(): void
-    {
-        CrmInteraccion::create([
-            'tenant_id' => $this->tenant->id, 'cliente_id' => $this->clientePublicoGeneral->id,
-            'usuario_id' => $this->usuario->id, 'tipo' => 'llamada', 'observacion' => 'Llamada 1',
-        ]);
-        CrmInteraccion::create([
-            'tenant_id' => $this->tenant->id, 'cliente_id' => $this->clienteVip->id,
-            'usuario_id' => $this->usuario->id, 'tipo' => 'email', 'observacion' => 'Email 1',
-        ]);
-        CrmInteraccion::create([
-            'tenant_id' => $this->tenant->id, 'cliente_id' => $this->clienteVip->id,
-            'usuario_id' => $this->usuario->id, 'tipo' => 'email', 'observacion' => 'Email 2',
-        ]);
-
-        $this->actingAs($this->usuario);
-
-        $data = $this->getJson('/api/v1/crm/reporte')->assertOk()->json('data');
-
-        $this->assertSame(1, $data['interacciones_por_tipo']['llamada']);
-        $this->assertSame(2, $data['interacciones_por_tipo']['email']);
-        // Sin interacciones de tipo 'nota' -- la clave ni aparece (pluck('total','tipo') solo trae tipos con >=1 fila).
-        $this->assertArrayNotHasKey('nota', $data['interacciones_por_tipo']);
-    }
-
     public function test_reporte_suma_puntos_de_loyalty_en_positivo_para_canjeados_y_vencidos(): void
     {
         LoyaltyTransaccion::create([
@@ -164,28 +137,6 @@ class CrmReporteTest extends TestCase
         $this->assertSame(30, $data['loyalty']['puntos_canjeados_total']);
         $this->assertSame(10, $data['loyalty']['puntos_vencidos_total']);
         $this->assertSame(60, $data['loyalty']['saldo_actual_total']);
-    }
-
-    public function test_reporte_incluye_campanas_recientes(): void
-    {
-        CrmCampana::create([
-            'tenant_id' => $this->tenant->id,
-            'usuario_id' => $this->usuario->id,
-            'asunto' => 'Promo de prueba',
-            'mensaje' => 'Contenido',
-            'segmento' => 'vip',
-            'destinatarios' => 1,
-            'enviado_en' => now(),
-        ]);
-
-        $this->actingAs($this->usuario);
-
-        $data = $this->getJson('/api/v1/crm/reporte')->assertOk()->json('data');
-
-        $this->assertCount(1, $data['campanas_recientes']);
-        $this->assertSame('Promo de prueba', $data['campanas_recientes'][0]['asunto']);
-        $this->assertSame('vip', $data['campanas_recientes'][0]['segmento']);
-        $this->assertSame(1, $data['campanas_recientes'][0]['destinatarios']);
     }
 
     public function test_reporte_sin_permiso_devuelve_403(): void

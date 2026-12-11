@@ -718,17 +718,6 @@ export const LIMITES = {
       }
     }
   },
-  "/clientes/{cliente}/interacciones": {
-    "post": {
-      "tipo": {
-        "requerido": true
-      },
-      "observacion": {
-        "requerido": true,
-        "maxLength": 5000
-      }
-    }
-  },
   "/clientes/{cliente}/loyalty/ajustar": {
     "post": {
       "puntos": {
@@ -739,24 +728,6 @@ export const LIMITES = {
       "motivo": {
         "requerido": true,
         "maxLength": 500
-      }
-    }
-  },
-  "/crm/campanas/enviar": {
-    "post": {
-      "segmento": {
-        "requerido": false
-      },
-      "cliente_ids": {
-        "requerido": false
-      },
-      "asunto": {
-        "requerido": true,
-        "maxLength": 200
-      },
-      "mensaje": {
-        "requerido": true,
-        "maxLength": 5000
       }
     }
   },

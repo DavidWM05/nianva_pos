@@ -10,8 +10,6 @@ use App\Modules\Auditoria\Models\Auditoria;
 use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Cotizaciones\Models\CotizacionDetalle;
 use App\Modules\Crm\Models\Cliente;
-use App\Modules\CrmAvanzado\Models\CrmCampana;
-use App\Modules\CrmAvanzado\Models\CrmInteraccion;
 use App\Modules\CrmAvanzado\Models\LoyaltyTransaccion;
 use App\Modules\CuentasCobrar\Models\AbonoCuenta;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
@@ -564,38 +562,6 @@ class FactoriesConDatosDadosTest extends TestCase
         $this->assertSame($tenantsAntes, Tenant::count());
         $this->assertRelacionEnTenant(Sucursal::class, $transformacion->sucursal_id, $tenant->id);
         $this->assertRelacionEnTenant(Usuario::class, $transformacion->usuario_id, $tenant->id);
-    }
-
-    public function test_crm_interaccion_con_tenant_y_cliente_dados_crea_usuario_en_ese_tenant(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $cliente = Cliente::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $interaccion = CrmInteraccion::factory()->create([
-            'tenant_id' => $tenant->id,
-            'cliente_id' => $cliente->id,
-        ]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertRelacionEnTenant(Cliente::class, $interaccion->cliente_id, $tenant->id);
-        $this->assertRelacionEnTenant(Usuario::class, $interaccion->usuario_id, $tenant->id);
-    }
-
-    public function test_crm_campana_con_tenant_y_usuario_dados_no_crea_tenants(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $usuario = Usuario::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $campana = CrmCampana::factory()->create([
-            'tenant_id' => $tenant->id,
-            'usuario_id' => $usuario->id,
-        ]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertSame($tenant->id, $campana->tenant_id);
-        $this->assertSame($usuario->id, $campana->usuario_id);
     }
 
     public function test_loyalty_transaccion_con_tenant_y_cliente_dados_no_crea_tenants(): void

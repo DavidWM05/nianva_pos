@@ -508,11 +508,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // CRM Avanzado (extension del modulo CRM existente)
         Route::middleware('modulo:crm_avanzado')->group(function () {
-            Route::get('/clientes/{cliente}/interacciones', [CrmAvanzadoController::class, 'interacciones'])->middleware('permiso:crm_interacciones.ver');
-            Route::post('/clientes/{cliente}/interacciones', [CrmAvanzadoController::class, 'crearInteraccion'])->middleware('permiso:crm_interacciones.crear');
             Route::get('/clientes/{cliente}/loyalty', [CrmAvanzadoController::class, 'loyalty'])->middleware('permiso:loyalty.ver');
             Route::post('/clientes/{cliente}/loyalty/ajustar', [CrmAvanzadoController::class, 'ajustarPuntos'])->middleware('permiso:loyalty.ajustar');
-            Route::post('/crm/campanas/enviar', [CrmAvanzadoController::class, 'enviarCampana'])->middleware('permiso:crm_campanas.enviar');
             Route::get('/crm/reporte', [CrmAvanzadoController::class, 'reporte'])->middleware('permiso:reportes_crm.ver');
             Route::get('/crm/reporte/exportar', [CrmAvanzadoController::class, 'exportar'])->middleware(['permiso:reportes_crm.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
         });

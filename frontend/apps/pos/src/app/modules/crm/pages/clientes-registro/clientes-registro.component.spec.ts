@@ -14,7 +14,6 @@ import {
   Cliente,
   ClienteService,
   CrmAvanzadoService,
-  CrmInteraccion,
   LoyaltyResumen,
 } from '@nianva/domain-crm';
 import { ClientesRegistroComponent } from './clientes-registro.component';
@@ -55,8 +54,6 @@ const loyaltyVacio: LoyaltyResumen = {
 
 function crearCrmAvanzadoServiceMock() {
   return {
-    interacciones: vi.fn().mockReturnValue(of<CrmInteraccion[]>([])),
-    crearInteraccion: vi.fn(),
     loyalty: vi.fn().mockReturnValue(of(loyaltyVacio)),
     ajustarPuntos: vi.fn(),
   };
@@ -258,7 +255,7 @@ describe('ClientesRegistroComponent: detalle', () => {
     expect(texto.split('Hugo Mendez')).toHaveLength(2);
 
     const pestanas = [...el.querySelectorAll('[role="tab"]')].map((tab) => tab.textContent?.trim());
-    expect(pestanas).toEqual(['Historial de ventas', 'Interacciones', 'Loyalty / Puntos', 'Auditoría']);
+    expect(pestanas).toEqual(['Historial de ventas', 'Loyalty / Puntos', 'Auditoría']);
     expect(texto).not.toContain('General');
 
     const datos = el.querySelector('dl[uiDatos]');
@@ -266,38 +263,8 @@ describe('ClientesRegistroComponent: detalle', () => {
     expect(datos?.closest('[role="tabpanel"]')).toBeNull();
   });
 
-  it('carga interacciones y loyalty al iniciar, para el cliente correcto', () => {
-    expect(crmAvanzadoService.interacciones).toHaveBeenCalledWith(ulidDePrueba(7));
+  it('carga loyalty al iniciar, para el cliente correcto', () => {
     expect(crmAvanzadoService.loyalty).toHaveBeenCalledWith(ulidDePrueba(7));
-  });
-
-  it('registrar una interacción la agrega al principio de la lista y cierra el modal', () => {
-    const nueva: CrmInteraccion = {
-      id: 99,
-      cliente_id: ulidDePrueba(7),
-      tipo: 'llamada',
-      observacion: 'Preguntó por su pedido',
-      fecha: '2026-07-27T10:00:00Z',
-    };
-    crmAvanzadoService.crearInteraccion.mockReturnValue(of(nueva));
-
-    fixture.componentInstance.abrirNuevaInteraccion();
-    fixture.componentInstance['observacionNuevaInteraccion'].set('Preguntó por su pedido');
-    fixture.componentInstance.guardarInteraccion();
-
-    expect(crmAvanzadoService.crearInteraccion).toHaveBeenCalledWith(ulidDePrueba(7), {
-      tipo: 'llamada',
-      observacion: 'Preguntó por su pedido',
-    });
-    expect(fixture.componentInstance['interacciones']()).toEqual([nueva]);
-    expect(fixture.componentInstance['mostrarNuevaInteraccion']()).toBe(false);
-  });
-
-  it('sin observación, no llama al backend para registrar la interacción', () => {
-    fixture.componentInstance.abrirNuevaInteraccion();
-    fixture.componentInstance.guardarInteraccion();
-
-    expect(crmAvanzadoService.crearInteraccion).not.toHaveBeenCalled();
   });
 
   it('ajustar puntos, al confirmar, vuelve a pedir el resumen de loyalty (no aplica el delta localmente)', () => {

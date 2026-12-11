@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Metricas;
 
 use App\Aplicacion\Reportes\ExportarReporteCsv;
-use App\Modules\CrmAvanzado\Models\CrmCampana;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
 use App\Modules\Nucleo\Models\Sucursal;
@@ -82,11 +81,10 @@ final class ExportacionReportesTest extends TestCase
         return [
             'cobrar' => ['/cuentas-cobrar', 'reportes_cuentas_cobrar.ver', CuentaCobrar::class, 'total_pendiente', 'saldo_pendiente'],
             'pagar' => ['/cuentas-pagar', 'reportes_cuentas_pagar.ver', CuentaPagar::class, 'total_pendiente', 'saldo_pendiente'],
-            'crm' => ['/crm', 'reportes_crm.ver', CrmCampana::class, 'loyalty.saldo_actual_total', 'destinatarios'],
         ];
     }
 
-    /** @param class-string<CuentaCobrar|CuentaPagar|CrmCampana> $modelo */
+    /** @param class-string<CuentaCobrar|CuentaPagar> $modelo */
     #[DataProvider('extensiones')]
     public function test_exporta_el_detalle_completo_y_copia_totales_de_la_api(
         string $ruta,
@@ -100,7 +98,7 @@ final class ExportacionReportesTest extends TestCase
         $ajeno = Tenant::factory()->create();
         $lector = Usuario::factory()->create(['tenant_id' => $tenant->id]);
         $usuario = Usuario::factory()->create(['tenant_id' => $tenant->id]);
-        $atributos = $modelo === CrmCampana::class ? ['asunto' => " \t@SUM(1)", $campo => 7] : [$campo => '25.74'];
+        $atributos = [$campo => '25.74'];
         $modelo::factory()->count(2)->create(['tenant_id' => $tenant->id, ...$atributos]);
         $modelo::factory()->create(['tenant_id' => $ajeno->id, ...$atributos]);
 

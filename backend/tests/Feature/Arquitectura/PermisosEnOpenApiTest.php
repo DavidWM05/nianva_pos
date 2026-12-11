@@ -17,7 +17,6 @@ class PermisosEnOpenApiTest extends TestCase
     public static function listadosConPermisos(): array
     {
         return [
-            'interacciones de clientes' => ['/clientes/{cliente}/interacciones'],
             'cuentas por cobrar' => ['/cuentas-cobrar'],
             'cuentas por pagar' => ['/cuentas-pagar'],
             'gift cards' => ['/gift-cards'],

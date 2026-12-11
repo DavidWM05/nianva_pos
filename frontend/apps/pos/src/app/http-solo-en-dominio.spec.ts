@@ -11,7 +11,7 @@ const RAIZ = join(process.cwd(), 'apps', 'pos', 'src', 'app');
 
 /**
  * Solo baja. Vacía desde ARQ-12c: los módulos de negocio, el shell (sesión, interceptor de CSRF,
- * auditoría por registro y perfil) y los congelados (delivery, payroll y préstamos) ya no usan
+ * auditoría por registro y perfil) ya no usan
  * HttpClient en la app.
  */
 const PENDIENTES: string[] = [];

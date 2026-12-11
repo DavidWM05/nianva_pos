@@ -12,9 +12,7 @@ import {
   BUSCADOR_VARIANTE_DE_PRODUCTO,
 } from '../../core/buscadores-entidad.tokens';
 import { proveedoresDePantalla } from '../../testing/proveedores-pantalla';
-import { CampanaService, ClienteService, CrmAvanzadoService } from '@nianva/domain-crm';
-import { CampanaFormComponent } from '../crm/pages/campana-form/campana-form.component';
-import { ClientesRegistroComponent } from '../crm/pages/clientes-registro/clientes-registro.component';
+import { ClienteService, CrmAvanzadoService } from '@nianva/domain-crm';
 import { ReglaPrecioFormComponent } from './regla-precio-form/regla-precio-form.component';
 
 vi.stubGlobal(
@@ -27,12 +25,6 @@ vi.stubGlobal(
 );
 const casos: { nombre: string; componente: Type<object>; abrir?: string }[] = [
   { nombre: 'Aplica a', componente: ReglaPrecioFormComponent },
-  { nombre: 'Segmento de clientes', componente: CampanaFormComponent },
-  {
-    nombre: 'Tipo de interacción',
-    componente: ClientesRegistroComponent,
-    abrir: 'abrirNuevaInteraccion',
-  },
 ];
 for (const caso of casos) {
   it(caso.nombre + ' usa el select obligatorio sin opción Todas', async () => {
@@ -59,7 +51,6 @@ for (const caso of casos) {
           provide: AuditLogSource,
           useValue: { listar: vi.fn().mockReturnValue(of([])) },
         },
-        { provide: CampanaService, useValue: {} },
         {
           provide: ClienteService,
           useValue: {
@@ -108,23 +99,3 @@ for (const caso of casos) {
   });
 }
 
-it('asocia los campos nativos de campaña con sus etiquetas', async () => {
-  await TestBed.configureTestingModule({
-    imports: [CampanaFormComponent],
-    providers: [
-      ...proveedoresDePantalla(),
-      { provide: CampanaService, useValue: {} },
-    ],
-  }).compileComponents();
-  const fixture = TestBed.createComponent(CampanaFormComponent);
-  fixture.detectChanges();
-  await fixture.whenStable();
-  const elemento: HTMLElement = fixture.nativeElement;
-  for (const etiqueta of ['Asunto', 'Mensaje']) {
-    const label = Array.from(elemento.querySelectorAll('label')).find((label) =>
-      label.textContent?.includes(etiqueta),
-    );
-    expect(label).toBeDefined();
-    expect(label?.control).not.toBeNull();
-  }
-});

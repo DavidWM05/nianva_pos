@@ -4,8 +4,6 @@ namespace Tests\Feature\CrmAvanzado;
 
 use App\Modules\Crm\Models\Cliente;
 use App\Modules\CrmAvanzado\Exceptions\PuntosInsuficientesException;
-use App\Modules\CrmAvanzado\Models\CrmInteraccion;
-use App\Modules\CrmAvanzado\Models\LoyaltyTransaccion;
 use App\Modules\CrmAvanzado\Services\CrmAvanzadoService;
 use App\Modules\Inventario\Models\Categoria;
 use App\Modules\Inventario\Models\Producto;
@@ -78,33 +76,6 @@ class CrmAvanzadoServiceTest extends TestCase
         $this->cajaService->abrirCajaConSucursal(Bloqueos04e::sucursal($this->sucursal->id), $this->usuario->id, 5000, Bloqueos04e::terminal($this->sucursal->id), now()->setTimezone('America/Mexico_City')->toDateString(), now());
     }
 
-    public function test_registrar_interaccion(): void
-    {
-        $interaccion = $this->service->registrarInteraccion($this->cliente->id, [
-            'usuario_id' => $this->usuario->id,
-            'tipo' => 'llamada',
-            'observacion' => 'Cliente solicito informacion',
-        ]);
-
-        $this->assertSame($this->cliente->id, $interaccion->cliente_id);
-        $this->assertSame('llamada', $interaccion->tipo);
-        $this->assertSame('Cliente solicito informacion', $interaccion->observacion);
-    }
-
-    public function test_obtener_interacciones_por_cliente(): void
-    {
-        $this->service->registrarInteraccion($this->cliente->id, [
-            'usuario_id' => $this->usuario->id, 'tipo' => 'nota', 'observacion' => 'Nota 1',
-        ]);
-        $this->service->registrarInteraccion($this->cliente->id, [
-            'usuario_id' => $this->usuario->id, 'tipo' => 'email', 'observacion' => 'Email 1',
-        ]);
-
-        $interacciones = $this->service->obtenerInteracciones($this->cliente->id);
-
-        $this->assertCount(2, $interacciones);
-    }
-
     public function test_calcular_segmento_nuevo_sin_ventas(): void
     {
         $cliente = Cliente::create(['tenant_id' => $this->tenant->id, 'nombre' => 'Nuevo Cliente']);
@@ -175,19 +146,6 @@ class CrmAvanzadoServiceTest extends TestCase
     {
         $this->expectException(PuntosInsuficientesException::class);
         $this->service->ajustarPuntos($this->cliente->id, -10, 'Sin saldo');
-    }
-
-    public function test_aislamiento_tenant_interacciones(): void
-    {
-        $this->service->registrarInteraccion($this->cliente->id, [
-            'usuario_id' => $this->usuario->id, 'tipo' => 'nota', 'observacion' => 'Test',
-        ]);
-
-        $tenant2 = Tenant::create(['nombre' => 'Otro', 'pais' => 'MX']);
-        app(TenantContext::class)->set($tenant2);
-
-        $this->assertSame(0, CrmInteraccion::all()->count());
-        $this->assertSame(0, LoyaltyTransaccion::all()->count());
     }
 
     public function test_recalcular_segmentos_persiste_en_bd(): void

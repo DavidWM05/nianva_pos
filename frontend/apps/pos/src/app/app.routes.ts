@@ -953,13 +953,6 @@ export const appRoutes: Route[] = [
         ],
       },
       {
-        // Sin lista (ver el docblock de CampanaService) -- solo alta.
-        path: 'crm/campanas/nueva',
-        data: { breadcrumb: 'Nueva campaña' },
-        loadComponent: () =>
-          import('./modules/crm/pages/campana-form/campana-form.component').then((m) => m.CampanaFormComponent),
-      },
-      {
         path: 'cotizaciones',
         data: { breadcrumb: 'Cotizaciones' },
         children: [
