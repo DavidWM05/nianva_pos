@@ -10,7 +10,6 @@ describe('Métricas declaradas por los reportes', () => {
     expect(reportes.map((ruta) => ruta.path).sort()).toEqual(Object.keys(metricasReportes).sort());
     for (const metricas of Object.values(metricasReportes)) {
       expect(metricas.length).toBeGreaterThan(1);
-      expect(metricas).toContain('detalle');
       expect(new Set(metricas).size).toBe(metricas.length);
     }
   });

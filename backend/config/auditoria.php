@@ -11,7 +11,6 @@ use App\Modules\Configuracion\Models\HerramientaTpvTenant;
 use App\Modules\Configuracion\Models\HerramientaTpvTerminal;
 use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Crm\Models\Cliente;
-use App\Modules\CrmAvanzado\Models\CrmInteraccion;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
 use App\Modules\Devoluciones\Models\Devolucion;
@@ -204,7 +203,6 @@ return [
         CajaSesionSaldo::class,
         CajaCierreMetodo::class,
         Cotizacion::class,
-        CrmInteraccion::class,
         CuentaCobrar::class,
         CuentaPagar::class,
         GiftCard::class,

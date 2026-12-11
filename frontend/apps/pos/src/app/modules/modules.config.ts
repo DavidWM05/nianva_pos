@@ -78,16 +78,7 @@ export const NUCLEO_NAV_GROUPS: NucleoNavGroup[] = [
       { key: 'unidades-medida', concesion: 'catalogo', label: 'Unidades de medida', path: 'unidades-medida', icon: 'pi pi-arrows-h', permiso: 'inventario.ver' },
       { key: 'precios', concesion: 'cupones_promociones_mayoreo', label: 'Precios y promociones', path: 'precios', icon: 'pi pi-tags', permiso: 'reglas_precio.ver' },
       { key: 'crm', concesion: 'clientes', label: 'Clientes', path: 'crm/clientes', icon: 'pi pi-users', permiso: 'clientes.ver' },
-      {
-        // Sin lista propia (ver el docblock de CampanaService) -- el link va directo al alta.
-        key: 'crm-campanas',
-        label: 'Campañas',
-        path: 'crm/campanas/nueva',
-        icon: 'pi pi-megaphone',
-        permiso: 'crm_campanas.enviar',
-        modulo: 'crm_avanzado',
-        concesion: 'crm_avanzado',
-      },
+
       {
         key: 'listas-precio',
         label: 'Listas de precio',

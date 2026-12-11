@@ -4621,125 +4621,6 @@
                 }
             }
         },
-        "/clientes/{cliente}/interacciones": {
-            "get": {
-                "operationId": "crmAvanzado.interacciones",
-                "tags": [
-                    "CrmAvanzado"
-                ],
-                "parameters": [
-                    {
-                        "name": "cliente",
-                        "in": "path",
-                        "required": true,
-                        "description": "The cliente ulid",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/CrmInteraccionResource"
-                                            }
-                                        },
-                                        "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "permisos": {
-                                                    "type": "object",
-                                                    "additionalProperties": {
-                                                        "type": "boolean"
-                                                    }
-                                                }
-                                            },
-                                            "required": [
-                                                "permisos"
-                                            ]
-                                        }
-                                    },
-                                    "required": [
-                                        "data",
-                                        "meta"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "crmAvanzado.crearInteraccion",
-                "tags": [
-                    "CrmAvanzado"
-                ],
-                "parameters": [
-                    {
-                        "name": "cliente",
-                        "in": "path",
-                        "required": true,
-                        "description": "The cliente ulid",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/CrearInteraccionRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "`CrmInteraccionResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/CrmInteraccionResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/ModelNotFoundException"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    }
-                }
-            }
-        },
         "/clientes/{cliente}/loyalty": {
             "get": {
                 "operationId": "crmAvanzado.loyalty",
@@ -4993,50 +4874,6 @@
                 }
             }
         },
-        "/crm/campanas/enviar": {
-            "post": {
-                "operationId": "crmAvanzado.enviarCampana",
-                "tags": [
-                    "CrmAvanzado"
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/EnviarCampanaRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "`CrmCampanaResource`",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/CrmCampanaResource"
-                                        }
-                                    },
-                                    "required": [
-                                        "data"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    }
-                }
-            }
-        },
         "/crm/reporte": {
             "get": {
                 "operationId": "crmAvanzado.reporte",
@@ -5103,12 +4940,6 @@
                                                         "inactivo"
                                                     ]
                                                 },
-                                                "interacciones_por_tipo": {
-                                                    "type": "object",
-                                                    "additionalProperties": {
-                                                        "type": "integer"
-                                                    }
-                                                },
                                                 "loyalty": {
                                                     "type": "object",
                                                     "properties": {
@@ -5131,96 +4962,11 @@
                                                         "puntos_vencidos_total",
                                                         "saldo_actual_total"
                                                     ]
-                                                },
-                                                "campanas_recientes": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer"
-                                                            },
-                                                            "asunto": {
-                                                                "type": "string"
-                                                            },
-                                                            "segmento": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ],
-                                                                "enum": [
-                                                                    "todos",
-                                                                    "nuevo",
-                                                                    "frecuente",
-                                                                    "vip",
-                                                                    "inactivo",
-                                                                    null
-                                                                ]
-                                                            },
-                                                            "destinatarios": {
-                                                                "type": "integer"
-                                                            },
-                                                            "enviado_en": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "asunto",
-                                                            "segmento",
-                                                            "destinatarios",
-                                                            "enviado_en"
-                                                        ]
-                                                    }
-                                                },
-                                                "detalle": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "integer"
-                                                            },
-                                                            "asunto": {
-                                                                "type": "string"
-                                                            },
-                                                            "segmento": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ],
-                                                                "enum": [
-                                                                    "todos",
-                                                                    "nuevo",
-                                                                    "frecuente",
-                                                                    "vip",
-                                                                    "inactivo",
-                                                                    null
-                                                                ]
-                                                            },
-                                                            "destinatarios": {
-                                                                "type": "integer"
-                                                            },
-                                                            "enviado_en": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "asunto",
-                                                            "segmento",
-                                                            "destinatarios",
-                                                            "enviado_en"
-                                                        ]
-                                                    }
                                                 }
                                             },
                                             "required": [
                                                 "clientes_por_segmento",
-                                                "interacciones_por_tipo",
-                                                "loyalty",
-                                                "campanas_recientes",
-                                                "detalle"
+                                                "loyalty"
                                             ]
                                         },
                                         "meta": {
@@ -5233,7 +4979,8 @@
                                                     "type": "integer"
                                                 },
                                                 "total": {
-                                                    "type": "integer"
+                                                    "type": "integer",
+                                                    "const": 0
                                                 },
                                                 "filtros_aplicados": {
                                                     "type": "object",
@@ -22524,30 +22271,6 @@
                 ],
                 "title": "CrearInsumoRequest"
             },
-            "CrearInteraccionRequest": {
-                "type": "object",
-                "properties": {
-                    "tipo": {
-                        "type": "string",
-                        "enum": [
-                            "llamada",
-                            "email",
-                            "whatsapp",
-                            "nota",
-                            "visita"
-                        ]
-                    },
-                    "observacion": {
-                        "type": "string",
-                        "maxLength": 5000
-                    }
-                },
-                "required": [
-                    "tipo",
-                    "observacion"
-                ],
-                "title": "CrearInteraccionRequest"
-            },
             "CrearOrdenProduccionRequest": {
                 "type": "object",
                 "properties": {
@@ -22903,184 +22626,6 @@
                     "tiene_cuentas_vencidas"
                 ],
                 "title": "CreditoClienteResource"
-            },
-            "CrmCampana": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "tenant_id": {
-                        "type": "integer"
-                    },
-                    "usuario_id": {
-                        "type": "integer"
-                    },
-                    "asunto": {
-                        "type": "string"
-                    },
-                    "mensaje": {
-                        "type": "string"
-                    },
-                    "segmento": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "cliente_ids": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {}
-                    },
-                    "destinatarios": {
-                        "type": "integer"
-                    },
-                    "enviado_en": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "tenant_id",
-                    "usuario_id",
-                    "asunto",
-                    "mensaje",
-                    "segmento",
-                    "cliente_ids",
-                    "destinatarios",
-                    "enviado_en",
-                    "created_at"
-                ],
-                "title": "CrmCampana"
-            },
-            "CrmCampanaResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "usuario": {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "type": "integer"
-                            },
-                            "nombre": {
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "id",
-                            "nombre"
-                        ]
-                    },
-                    "asunto": {
-                        "type": "string"
-                    },
-                    "segmento": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "enum": [
-                            "todos",
-                            "nuevo",
-                            "frecuente",
-                            "vip",
-                            "inactivo",
-                            null
-                        ]
-                    },
-                    "destinatarios": {
-                        "type": "integer"
-                    },
-                    "enviado_en": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "asunto",
-                    "segmento",
-                    "destinatarios",
-                    "enviado_en",
-                    "created_at"
-                ],
-                "title": "CrmCampanaResource"
-            },
-            "CrmInteraccionResource": {
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer"
-                    },
-                    "cliente_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "DAT-08 (D-10, cambio m\u00ednimo en m\u00f3dulo congelado): el cliente se publica por su ulid."
-                    },
-                    "usuario": {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "type": "integer"
-                            },
-                            "nombre": {
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "id",
-                            "nombre"
-                        ]
-                    },
-                    "tipo": {
-                        "type": "string",
-                        "enum": [
-                            "llamada",
-                            "email",
-                            "whatsapp",
-                            "nota",
-                            "visita"
-                        ]
-                    },
-                    "observacion": {
-                        "type": "string"
-                    },
-                    "fecha": {
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "required": [
-                    "id",
-                    "cliente_id",
-                    "tipo",
-                    "observacion",
-                    "fecha"
-                ],
-                "title": "CrmInteraccionResource"
             },
             "CuentaCobrarResource": {
                 "type": "object",
@@ -23721,47 +23266,6 @@
                     "monto"
                 ],
                 "title": "EmitirGiftCardRequest"
-            },
-            "EnviarCampanaRequest": {
-                "type": "object",
-                "properties": {
-                    "segmento": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "enum": [
-                            "todos",
-                            "nuevo",
-                            "frecuente",
-                            "vip",
-                            "inactivo",
-                            null
-                        ]
-                    },
-                    "cliente_ids": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "asunto": {
-                        "type": "string",
-                        "maxLength": 200
-                    },
-                    "mensaje": {
-                        "type": "string",
-                        "maxLength": 5000
-                    }
-                },
-                "required": [
-                    "asunto",
-                    "mensaje"
-                ],
-                "title": "EnviarCampanaRequest"
             },
             "EnviarTraspasoRequest": {
                 "type": "object",

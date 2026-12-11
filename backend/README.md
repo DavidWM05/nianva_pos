@@ -43,7 +43,7 @@ la sección "Usuarios de prueba para desarrollo" para eso.
 
 | Módulo | Carpeta | Resuelve |
 |---|---|---|
-| CRM Avanzado | `app/Modules/CrmAvanzado` | interacciones con clientes, segmentación automática, loyalty/puntos, campañas por email |
+| CRM Avanzado | `app/Modules/CrmAvanzado` | segmentación automática y loyalty/puntos |
 
 ### Nuevos (10)
 
@@ -214,11 +214,6 @@ resumen por módulo.
 | `cotizacion_ya_convertida` | 422 | Ya fue convertida a venta |
 | `sin_cliente` | 422 | Cotización sin cliente no se puede convertir |
 
-### Delivery / Pedidos
-| error_code | HTTP | Descripción |
-|---|---|---|
-| `transicion_estado_invalida` | 422 | Salto de estado no permitido |
-
 ### Gift Cards
 | error_code | HTTP | Descripción |
 |---|---|---|
@@ -247,20 +242,6 @@ resumen por módulo.
 | error_code | HTTP | Descripción |
 |---|---|---|
 | `unidad_en_uso` | 422 | No se puede eliminar si está referenciada |
-
-### Producción
-| error_code | HTTP | Descripción |
-|---|---|---|
-| `stock_insumos_insuficiente` | 422 | No hay materia prima suficiente |
-| `orden_produccion_no_completable` | 422 | Estado no permite completar la orden |
-
-### Payroll
-| error_code | HTTP | Descripción |
-|---|---|---|
-
-### Préstamos
-| error_code | HTTP | Descripción |
-|---|---|---|
 
 ## Seeders
 
@@ -301,8 +282,6 @@ resumen por módulo.
 | `cuentas_pagar` | ver, registrar_pago |
 | `gift_cards` | ver, emitir, recargar, cancelar |
 | `notas_credito` | ver |
-| `crm_interacciones` | ver, crear |
-| `crm_campanas` | enviar |
 | `loyalty` | ver, ajustar |
 | `produccion` | ver, crear, completar, transformar |
 | `ventas_plazos` | ver, crear |
@@ -347,12 +326,9 @@ resumen por módulo.
 
 | Método | Ruta | Permiso | Descripción |
 |---|---|---|---|
-| GET | `/api/v1/clientes/{cliente}/interacciones` | `crm_interacciones.ver` | Historial de interacciones del cliente |
-| POST | `/api/v1/clientes/{cliente}/interacciones` | `crm_interacciones.crear` | Crear interacción (llamada, email, whatsapp, etc.) |
 | GET | `/api/v1/clientes/{cliente}/loyalty` | `loyalty.ver` | Puntos y transacciones de fidelidad |
 | POST | `/api/v1/clientes/{cliente}/loyalty/ajustar` | `loyalty.ajustar` | Ajuste manual de puntos |
-| POST | `/api/v1/crm/campanas/enviar` | `crm_campanas.enviar` | Enviar campaña por email a un segmento |
-| GET | `/api/v1/crm/reporte` | `reportes_crm.ver` | Reporte CRM: segmentos, interacciones, loyalty, campañas |
+| GET | `/api/v1/crm/reporte` | `reportes_crm.ver` | Reporte CRM: segmentos y loyalty |
 
 | Método | Ruta | Permiso | Descripción |
 |---|---|---|---|
@@ -519,7 +495,6 @@ php artisan test
 php artisan test --filter="Cotizacion"
 php artisan test --filter="GiftCard"
 php artisan test --filter="CuentasCobrar"
-php artisan test --filter="Delivery"
 php artisan test --filter="CrmAvanzado"
 
 # Tests de integración (permisos)

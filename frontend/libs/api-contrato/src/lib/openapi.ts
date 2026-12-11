@@ -825,22 +825,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/clientes/{cliente}/interacciones": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["crmAvanzado.interacciones"];
-        put?: never;
-        post: operations["crmAvanzado.crearInteraccion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/clientes/{cliente}/loyalty": {
         parameters: {
             query?: never;
@@ -867,22 +851,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["crmAvanzado.ajustarPuntos"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/crm/campanas/enviar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["crmAvanzado.enviarCampana"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3918,12 +3886,6 @@ export interface components {
             costo?: number | null;
             stock_minimo?: number | null;
         };
-        /** CrearInteraccionRequest */
-        CrearInteraccionRequest: {
-            /** @enum {string} */
-            tipo: "llamada" | "email" | "whatsapp" | "nota" | "visita";
-            observacion: string;
-        };
         /** CrearOrdenProduccionRequest */
         CrearOrdenProduccionRequest: {
             receta_id: number;
@@ -3997,52 +3959,6 @@ export interface components {
         CreditoClienteResource: {
             credito_disponible: string;
             tiene_cuentas_vencidas: boolean;
-        };
-        /** CrmCampana */
-        CrmCampana: {
-            id: number;
-            tenant_id: number;
-            usuario_id: number;
-            asunto: string;
-            mensaje: string;
-            segmento: string | null;
-            cliente_ids: unknown[] | null;
-            destinatarios: number;
-            /** Format: date-time */
-            enviado_en: string | null;
-            /** Format: date-time */
-            created_at: string;
-        };
-        /** CrmCampanaResource */
-        CrmCampanaResource: {
-            id: number;
-            usuario?: {
-                id: number;
-                nombre: string;
-            };
-            asunto: string;
-            /** @enum {string|null} */
-            segmento: "todos" | "nuevo" | "frecuente" | "vip" | "inactivo" | null;
-            destinatarios: number;
-            /** Format: date-time */
-            enviado_en: string | null;
-            /** Format: date-time */
-            created_at: string;
-        };
-        /** CrmInteraccionResource */
-        CrmInteraccionResource: {
-            id: number;
-            /** @description DAT-08 (D-10, cambio mínimo en módulo congelado): el cliente se publica por su ulid. */
-            cliente_id: string | null;
-            usuario?: {
-                id: number;
-                nombre: string;
-            };
-            /** @enum {string} */
-            tipo: "llamada" | "email" | "whatsapp" | "nota" | "visita";
-            observacion: string;
-            /** Format: date-time */
-            fecha: string;
         };
         /** CuentaCobrarResource */
         CuentaCobrarResource: {
@@ -4202,14 +4118,6 @@ export interface components {
             monto: number;
             /** Format: date-time */
             fecha_expiracion?: string | null;
-        };
-        /** EnviarCampanaRequest */
-        EnviarCampanaRequest: {
-            /** @enum {string|null} */
-            segmento?: "todos" | "nuevo" | "frecuente" | "vip" | "inactivo" | null;
-            cliente_ids?: string[] | null;
-            asunto: string;
-            mensaje: string;
         };
         /** EnviarTraspasoRequest */
         EnviarTraspasoRequest: {
@@ -5707,7 +5615,6 @@ export type CrearCotizacionRequest = components['schemas']['CrearCotizacionReque
 export type CrearDevolucionRequest = components['schemas']['CrearDevolucionRequest'];
 export type CrearGastoRequest = components['schemas']['CrearGastoRequest'];
 export type CrearInsumoRequest = components['schemas']['CrearInsumoRequest'];
-export type CrearInteraccionRequest = components['schemas']['CrearInteraccionRequest'];
 export type CrearOrdenProduccionRequest = components['schemas']['CrearOrdenProduccionRequest'];
 export type CrearPlanPagoRequest = components['schemas']['CrearPlanPagoRequest'];
 export type CrearProveedorRequest = components['schemas']['CrearProveedorRequest'];
@@ -5715,9 +5622,6 @@ export type CrearRecetaRequest = components['schemas']['CrearRecetaRequest'];
 export type CrearTransformacionRequest = components['schemas']['CrearTransformacionRequest'];
 export type CrearVentaRequest = components['schemas']['CrearVentaRequest'];
 export type CreditoClienteResource = components['schemas']['CreditoClienteResource'];
-export type CrmCampana = components['schemas']['CrmCampana'];
-export type CrmCampanaResource = components['schemas']['CrmCampanaResource'];
-export type CrmInteraccionResource = components['schemas']['CrmInteraccionResource'];
 export type CuentaCobrarResource = components['schemas']['CuentaCobrarResource'];
 export type CuentaPagarResource = components['schemas']['CuentaPagarResource'];
 export type CuponResource = components['schemas']['CuponResource'];
@@ -5729,7 +5633,6 @@ export type DevolucionResource = components['schemas']['DevolucionResource'];
 export type DocumentoConsolidadoCajaResource = components['schemas']['DocumentoConsolidadoCajaResource'];
 export type ElegirTerminalRequest = components['schemas']['ElegirTerminalRequest'];
 export type EmitirGiftCardRequest = components['schemas']['EmitirGiftCardRequest'];
-export type EnviarCampanaRequest = components['schemas']['EnviarCampanaRequest'];
 export type EnviarTraspasoRequest = components['schemas']['EnviarTraspasoRequest'];
 export type FechaConsolidadoCajaRequest = components['schemas']['FechaConsolidadoCajaRequest'];
 export type FormatoImpresionTpv = components['schemas']['FormatoImpresionTpv'];
@@ -7980,69 +7883,6 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "crmAvanzado.interacciones": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The cliente ulid */
-                cliente: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CrmInteraccionResource"][];
-                        meta: {
-                            permisos: {
-                                [key: string]: boolean;
-                            };
-                        };
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
-        };
-    };
-    "crmAvanzado.crearInteraccion": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description The cliente ulid */
-                cliente: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CrearInteraccionRequest"];
-            };
-        };
-        responses: {
-            /** @description `CrmInteraccionResource` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CrmInteraccionResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            404: components["responses"]["ModelNotFoundException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
     "crmAvanzado.loyalty": {
         parameters: {
             query?: never;
@@ -8132,34 +7972,6 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "crmAvanzado.enviarCampana": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnviarCampanaRequest"];
-            };
-        };
-        responses: {
-            /** @description `CrmCampanaResource` */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["CrmCampanaResource"];
-                    };
-                };
-            };
-            401: components["responses"]["AuthenticationException"];
-            422: components["responses"]["ValidationException"];
-        };
-    };
     "crmAvanzado.reporte": {
         parameters: {
             query?: {
@@ -8186,36 +7998,18 @@ export interface operations {
                                 vip: number;
                                 inactivo: number;
                             };
-                            interacciones_por_tipo: {
-                                [key: string]: number;
-                            };
                             loyalty: {
                                 puntos_ganados_total: number;
                                 puntos_canjeados_total: number;
                                 puntos_vencidos_total: number;
                                 saldo_actual_total: number;
                             };
-                            campanas_recientes: {
-                                id: number;
-                                asunto: string;
-                                /** @enum {string|null} */
-                                segmento: "todos" | "nuevo" | "frecuente" | "vip" | "inactivo" | null;
-                                destinatarios: number;
-                                enviado_en: string;
-                            }[];
-                            detalle: {
-                                id: number;
-                                asunto: string;
-                                /** @enum {string|null} */
-                                segmento: "todos" | "nuevo" | "frecuente" | "vip" | "inactivo" | null;
-                                destinatarios: number;
-                                enviado_en: string;
-                            }[];
                         };
                         meta: {
                             page: number;
                             rows: number;
-                            total: number;
+                            /** @constant */
+                            total: 0;
                             filtros_aplicados: {
                                 [key: string]: string;
                             };

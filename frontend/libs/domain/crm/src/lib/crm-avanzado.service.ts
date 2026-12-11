@@ -6,8 +6,6 @@ import { Observable, map } from 'rxjs';
 
 import {
   AjustarPuntosPayload,
-  CrmInteraccion,
-  InteraccionFormPayload,
   LoyaltyResumen,
   LoyaltyTransaccion,
   ReporteCrm,
@@ -16,30 +14,6 @@ import {
 @Injectable({ providedIn: 'root' })
 export class CrmAvanzadoService {
   private readonly http = inject(HttpClient);
-
-  /** Sin paginacion: CrmAvanzadoController::interacciones() devuelve la lista completa, no un paginador. */
-  interacciones(clienteId: string): Observable<CrmInteraccion[]> {
-    return this.http
-      .get<RespuestaDe<'/clientes/{cliente}/interacciones', 'get'>>(
-        urlApi(`/clientes/${clienteId}/interacciones`),
-      )
-      .pipe(map((r) => r.data));
-  }
-
-  crearInteraccion(
-    clienteId: string,
-    payload: InteraccionFormPayload,
-  ): Observable<CrmInteraccion> {
-    const cuerpo: CuerpoDe<'/clientes/{cliente}/interacciones', 'post'> =
-      payload;
-
-    return this.http
-      .post<RespuestaDe<'/clientes/{cliente}/interacciones', 'post'>>(
-        urlApi(`/clientes/${clienteId}/interacciones`),
-        cuerpo,
-      )
-      .pipe(map((r) => r.data));
-  }
 
   loyalty(clienteId: string): Observable<LoyaltyResumen> {
     return this.http

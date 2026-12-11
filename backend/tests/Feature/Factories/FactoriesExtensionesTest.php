@@ -4,9 +4,6 @@ namespace Tests\Feature\Factories;
 
 use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\Cotizaciones\Models\CotizacionDetalle;
-use App\Modules\CrmAvanzado\Models\CrmCampana;
-use App\Modules\CrmAvanzado\Models\CrmInteraccion;
-use App\Modules\CrmAvanzado\Models\LoyaltyTransaccion;
 use App\Modules\CuentasCobrar\Models\AbonoCuenta;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\AbonoPagar;
@@ -44,7 +41,6 @@ class FactoriesExtensionesTest extends TestCase
     {
         $modelos = [
             Cotizacion::class, CotizacionDetalle::class,
-            CrmCampana::class, CrmInteraccion::class, LoyaltyTransaccion::class,
             AbonoCuenta::class, CuentaCobrar::class,
             AbonoPagar::class, CuentaPagar::class,
             GiftCard::class, GiftCardRecarga::class,

@@ -9,14 +9,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { ModalComponent } from './modal/modal.component';
 
-// 50l: el alta modal de empleados y nominas tiene un matDatepicker. Escape cerraba el calendario
+// 50l: un alta modal con matDatepicker. Escape cerraba el calendario
 // y tambien el modal, porque ui-modal escucha Escape en todo el documento sin mirar si un
 // overlay interno ya lo atendio (preventDefault): se perdia lo escrito en el formulario.
 @Component({
   standalone: true,
   imports: [ModalComponent, MatDatepickerModule, MatInputModule],
   template: `
-    <ui-modal [visible]="visible()" (visibleChange)="visible.set($event)" titulo="Nuevo empleado">
+    <ui-modal [visible]="visible()" (visibleChange)="visible.set($event)" titulo="Nuevo registro">
       <input matInput [matDatepicker]="calendario" aria-label="Fecha de ingreso" />
       <mat-datepicker #calendario />
     </ui-modal>

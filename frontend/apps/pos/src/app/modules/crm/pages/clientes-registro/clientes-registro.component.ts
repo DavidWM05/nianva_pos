@@ -15,7 +15,6 @@ import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { limitesDe } from '@nianva/api-contrato';
-import { BotonCrearComponent } from '@nianva/ui-actions';
 import {
   CambioListado,
   ColumnaListado,
@@ -28,10 +27,10 @@ import {
   ToastService,
   conUmbral,
 } from '@nianva/ui-feedback';
-import { CampoComponent, SelectFiltroComponent } from '@nianva/ui-forms';
+import { CampoComponent } from '@nianva/ui-forms';
 import { CuentaCobrarService } from '@nianva/domain-cuentas-cobrar';
 import { SesionActualService } from '@nianva/domain-sesion';
-import { CantidadPipe, DineroPipe, FechaHoraPipe } from '@nianva/ui-format';
+import { CantidadPipe, DineroPipe } from '@nianva/ui-format';
 import {
   DatosComponent,
   PageComponent,
@@ -51,30 +50,12 @@ import {
   ClienteFormPayload,
   ClienteService,
   CrmAvanzadoService,
-  CrmInteraccion,
   LoyaltyResumen,
   LoyaltyTransaccion,
-  TipoInteraccion,
   VentaResumen,
 } from '@nianva/domain-crm';
 
 import { ClienteFormComponent } from '../../cliente-form/cliente-form.component';
-
-const ICONO_POR_TIPO: Record<TipoInteraccion, string> = {
-  llamada: 'Llamada',
-  email: 'Email',
-  whatsapp: 'WhatsApp',
-  nota: 'Nota',
-  visita: 'Visita',
-};
-
-const TIPOS_INTERACCION: { label: string; value: TipoInteraccion }[] = [
-  { label: 'Llamada', value: 'llamada' },
-  { label: 'Email', value: 'email' },
-  { label: 'WhatsApp', value: 'whatsapp' },
-  { label: 'Nota', value: 'nota' },
-  { label: 'Visita', value: 'visita' },
-];
 
 /**
  * Vista dedicada, no modal (ver el reporte del punto 1): cliente es una
@@ -113,13 +94,11 @@ const TIPOS_INTERACCION: { label: string; value: TipoInteraccion }[] = [
   imports: [
     AlertComponent,
     AuditLogViewerComponent,
-    BotonCrearComponent,
     CampoComponent,
     CantidadPipe,
     ClienteFormComponent,
     DatosComponent,
     DineroPipe,
-    FechaHoraPipe,
     FormsModule,
     MatButton,
     ModalComponent,
@@ -129,7 +108,6 @@ const TIPOS_INTERACCION: { label: string; value: TipoInteraccion }[] = [
     RegistroCabeceraComponent,
     RegistroComponent,
     SectionComponent,
-    SelectFiltroComponent,
     SkeletonComponent,
     TablaComponent,
   ],
@@ -137,8 +115,6 @@ const TIPOS_INTERACCION: { label: string; value: TipoInteraccion }[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientesRegistroComponent implements OnInit {
-  /** Límites de los cuerpos de interacción y ajuste de puntos, leídos del contrato (UI-11b). */
-  protected readonly limitesInteraccion = limitesDe('/clientes/{cliente}/interacciones', 'post');
   protected readonly limitesAjuste = limitesDe('/clientes/{cliente}/loyalty/ajustar', 'post');
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -164,24 +140,14 @@ export class ClientesRegistroComponent implements OnInit {
   protected readonly titulo = computed(() => this.cliente()?.nombre ?? 'Nuevo cliente');
   protected readonly tabs: RecordTabConfig[] = [
     { label: 'Historial de ventas', icon: 'pi pi-shopping-cart' },
-    { label: 'Interacciones', icon: 'pi pi-comments' },
     { label: 'Loyalty / Puntos', icon: 'pi pi-star' },
     { label: 'Auditoría', icon: 'pi pi-history' },
   ];
 
-  protected readonly tiposInteraccion = TIPOS_INTERACCION;
-  protected readonly iconoPorTipo = ICONO_POR_TIPO;
 
   protected readonly ventas = signal<VentaResumen[]>([]);
   protected readonly cargandoVentas = signal(true);
 
-  // -- Interacciones --
-  protected readonly interacciones = signal<CrmInteraccion[]>([]);
-  protected readonly cargandoInteracciones = signal(true);
-  protected readonly mostrarNuevaInteraccion = signal(false);
-  protected readonly tipoNuevaInteraccion = signal<TipoInteraccion>('llamada');
-  protected readonly observacionNuevaInteraccion = signal('');
-  protected readonly guardandoInteraccion = signal(false);
 
   // -- Loyalty / Puntos --
   protected readonly loyalty = signal<LoyaltyResumen | null>(null);
@@ -192,9 +158,7 @@ export class ClientesRegistroComponent implements OnInit {
   protected readonly ajustandoPuntos = signal(false);
 
   protected readonly errorVentas = signal(false);
-  protected readonly errorInteracciones = signal(false);
   protected readonly errorLoyalty = signal(false);
-  protected readonly indicadorInteraccion = conUmbral(this.guardandoInteraccion);
   protected readonly indicadorPuntos = conUmbral(this.ajustandoPuntos);
   protected readonly paginaVentas = signal<CambioListado>({
     page: 1,
@@ -280,7 +244,6 @@ export class ClientesRegistroComponent implements OnInit {
     });
 
     this.cargarVentas(id);
-    this.cargarInteracciones(id);
     this.cargarLoyalty(id);
   }
 
@@ -345,39 +308,6 @@ export class ClientesRegistroComponent implements OnInit {
     });
   }
 
-  abrirNuevaInteraccion(): void {
-    this.tipoNuevaInteraccion.set('llamada');
-    this.observacionNuevaInteraccion.set('');
-    this.mostrarNuevaInteraccion.set(true);
-  }
-
-  cerrarNuevaInteraccion(): void {
-    this.mostrarNuevaInteraccion.set(false);
-  }
-
-  guardarInteraccion(): void {
-    const cliente = this.cliente();
-    const observacion = this.observacionNuevaInteraccion().trim();
-    if (!cliente || !observacion) return;
-
-    this.guardandoInteraccion.set(true);
-
-    this.crmAvanzadoService
-      .crearInteraccion(cliente.id, { tipo: this.tipoNuevaInteraccion(), observacion })
-      .subscribe({
-        next: (interaccion) => {
-          this.interacciones.update((actuales) => [interaccion, ...actuales]);
-          this.guardandoInteraccion.set(false);
-          this.mostrarNuevaInteraccion.set(false);
-          this.toast.success('Interacción registrada.');
-        },
-        error: (error: HttpErrorResponse) => {
-          this.guardandoInteraccion.set(false);
-          this.toast.error(mensajeError(error, 'No se pudo registrar la interacción.'));
-        },
-      });
-  }
-
   abrirAjustePuntos(): void {
     this.puntosAjuste.set(null);
     this.motivoAjuste.set('');
@@ -426,21 +356,6 @@ export class ClientesRegistroComponent implements OnInit {
       error: () => {
         this.cargandoVentas.set(false);
         this.errorVentas.set(true);
-      },
-    });
-  }
-
-  protected cargarInteracciones(clienteId: string): void {
-    this.errorInteracciones.set(false);
-    this.cargandoInteracciones.set(true);
-    this.crmAvanzadoService.interacciones(clienteId).subscribe({
-      next: (interacciones) => {
-        this.interacciones.set(interacciones);
-        this.cargandoInteracciones.set(false);
-      },
-      error: () => {
-        this.cargandoInteracciones.set(false);
-        this.errorInteracciones.set(true);
       },
     });
   }

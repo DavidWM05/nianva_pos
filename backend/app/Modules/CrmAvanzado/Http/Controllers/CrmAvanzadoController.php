@@ -7,62 +7,21 @@ use App\Aplicacion\Reportes\ObtenerReporteCrm;
 use App\Http\Controllers\Controller;
 use App\Modules\Crm\Models\Cliente;
 use App\Modules\CrmAvanzado\Http\Requests\AjustarPuntosRequest;
-use App\Modules\CrmAvanzado\Http\Requests\CrearInteraccionRequest;
-use App\Modules\CrmAvanzado\Http\Requests\EnviarCampanaRequest;
-use App\Modules\CrmAvanzado\Http\Resources\CrmCampanaResource;
-use App\Modules\CrmAvanzado\Http\Resources\CrmInteraccionResource;
 use App\Modules\CrmAvanzado\Models\LoyaltyTransaccion;
 use App\Modules\CrmAvanzado\Services\CrmAvanzadoService;
-use App\Modules\CrmAvanzado\Support\GuardasCliente;
 use App\Modules\Nucleo\Dtos\ConsultarReporteTenantDto;
 use App\Modules\Nucleo\Http\Requests\ConsultarReporteTenantRequest;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Services\Planes;
 use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CrmAvanzadoController extends Controller
 {
-    private const CAMPOS_ORDENABLES = [];
-
     public function __construct(
         private readonly CrmAvanzadoService $crmAvanzadoService,
     ) {}
-
-    public function interacciones(Cliente $cliente, Request $request)
-    {
-        GuardasCliente::delTenant($cliente, $request->user());
-
-        $interacciones = $this->crmAvanzadoService->obtenerInteracciones(
-            $cliente->id,
-            $request->only(['tipo']),
-        );
-
-        return response()->json([
-            'data' => CrmInteraccionResource::collection($interacciones),
-            'meta' => [
-                'permisos' => $this->permisosDe($request, 'crm_interacciones', ['crear', 'editar', 'eliminar']),
-            ],
-        ]);
-    }
-
-    public function crearInteraccion(CrearInteraccionRequest $request, Cliente $cliente)
-    {
-        $dto = $request->toDto();
-
-        $interaccion = $this->crmAvanzadoService->registrarInteraccion(
-            $cliente->id,
-            [
-                'usuario_id' => $request->user()->id,
-                'tipo' => $dto->tipo,
-                'observacion' => $dto->observacion,
-            ],
-        );
-
-        return (new CrmInteraccionResource($interaccion))->response()->setStatusCode(201);
-    }
 
     public function loyalty(Cliente $cliente)
     {
@@ -101,19 +60,6 @@ class CrmAvanzadoController extends Controller
         ]);
     }
 
-    public function enviarCampana(EnviarCampanaRequest $request)
-    {
-        $dto = $request->toDto();
-
-        $campana = $this->crmAvanzadoService->enviarCampana(
-            $dto->datos(),
-            $request->user()->tenant_id,
-            $request->user()->id,
-        );
-
-        return (new CrmCampanaResource($campana))->response()->setStatusCode(201);
-    }
-
     public function reporte(ConsultarReporteTenantRequest $request, ObtenerReporteCrm $reporte): JsonResponse
     {
         $resultado = $reporte->ejecutar($request->toDto());
@@ -132,23 +78,6 @@ class CrmAvanzadoController extends Controller
         $consulta = $request->toDto();
         $resultado = $reporte->ejecutar(new ConsultarReporteTenantDto(1, ExportarReporteCsv::LIMITE, $consulta->limite));
 
-        return $exportar->ejecutar('crm', $resultado, ['id', 'asunto', 'segmento', 'destinatarios', 'enviado_en'], ['id', 'destinatarios'], ['clientes_por_segmento', 'interacciones_por_tipo', 'loyalty']);
-    }
-
-    /**
-     * Un booleano por acción: el OpenAPI lo documenta como objeto, no como lista.
-     *
-     * @param  list<string>  $acciones
-     * @return array<string, bool>
-     */
-    private function permisosDe(Request $request, string $modulo, array $acciones): array
-    {
-        $usuario = $request->user();
-        $resultado = [];
-        foreach ($acciones as $accion) {
-            $resultado[$accion] = $usuario->tienePermiso("{$modulo}.{$accion}");
-        }
-
-        return $resultado;
+        return $exportar->ejecutar('crm', $resultado, ['segmento', 'clientes'], [], ['clientes_por_segmento', 'loyalty']);
     }
 }

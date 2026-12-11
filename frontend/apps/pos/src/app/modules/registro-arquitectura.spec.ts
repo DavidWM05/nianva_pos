@@ -28,7 +28,6 @@ const EXCEPCIONES: Record<string, string> = {
   'reportes/cuentas-cobrar': 'reporte',
   'reportes/cuentas-pagar': 'reporte',
   'demo/vista-registro': 'demo de RecordTabs',
-  'crm/campanas': 'alta sin ruta /:id',
   'produccion/insumos': 'alta sin ruta /:id',
   'produccion/recetas': 'alta sin ruta /:id',
   'produccion/ordenes': 'alta sin ruta /:id',

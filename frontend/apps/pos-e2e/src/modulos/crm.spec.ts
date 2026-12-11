@@ -60,35 +60,11 @@ test('crm: buscar, abrir, crear y editar un cliente', async ({ page }) => {
   await expect(page.getByText('5559876543', { exact: true })).toBeVisible();
   for (const tab of [
     { nombre: /Historial de ventas/, clave: 'ventas' },
-    { nombre: /Interacciones/, clave: 'interacciones' },
     { nombre: /Loyalty/, clave: 'puntos' },
     { nombre: /Auditoría/, clave: 'auditoria' },
   ]) {
     await page.getByRole('tab', { name: tab.nombre }).click();
     await capturarPantalla50e(page, 'crm-cliente-detalle-' + tab.clave);
-    if (tab.clave === 'interacciones') {
-      await page.getByRole('button', { name: /Nueva interacción$/ }).click();
-      const dialogo = page.getByRole('dialog', {
-        name: 'Nueva interacción',
-        exact: true,
-      });
-      await expect(dialogo).toBeVisible();
-      await capturarPantalla50e(page, 'crm-cliente-nueva-interaccion');
-      await dialogo.getByRole('combobox', { name: /Tipo/ }).click();
-      await expect(
-        page.getByRole('option', { name: 'Todas', exact: true }),
-      ).toHaveCount(0);
-      await page.getByRole('option', { name: 'Nota', exact: true }).click();
-      await dialogo.getByLabel('Observación').fill('Interacción de prueba E2E');
-      await dialogo
-        .getByRole('button', { name: /Guardar interacción$/ })
-        .click();
-      await expect(dialogo).toBeHidden();
-      await expect(
-        page.getByText('Interacción de prueba E2E', { exact: true }),
-      ).toBeVisible();
-      await capturarPantalla50e(page, 'crm-cliente-interaccion-guardada');
-    }
     if (tab.clave === 'puntos') {
       await page
         .getByRole('button', { name: 'Ajustar puntos', exact: true })
@@ -131,32 +107,6 @@ test('crm: buscar, abrir, crear y editar un cliente', async ({ page }) => {
   sinErrores(errores, '/crm', [
     'GET /api/v1/clientes/999999 -> 404',
     'GET /api/v1/clientes/999999/ventas -> 404',
-    'GET /api/v1/clientes/999999/interacciones -> 404',
     'GET /api/v1/clientes/999999/loyalty -> 404',
   ]);
-});
-
-test('crm: enviar campaña al segmento seleccionado', async ({ page }) => {
-  test.setTimeout(90000);
-  await iniciarSesion(page, 'vendedor@abarrotes.test');
-  const errores = vigilarErrores(page);
-  await abrirPantalla(page, '/crm/campanas/nueva');
-  await capturarPantalla50e(page, 'crm-campana-formulario');
-  await page.getByRole('combobox', { name: /Segmento de clientes/ }).click();
-  await expect(
-    page.getByRole('option', { name: 'Todas', exact: true }),
-  ).toHaveCount(0);
-  await page
-    .getByRole('option', { name: 'Todos los clientes', exact: true })
-    .click();
-  const asunto = 'Campaña E2E ' + Date.now();
-  await page.getByLabel('Asunto').fill(asunto);
-  await page.getByLabel('Mensaje').fill('Mensaje de prueba E2E');
-  await page.getByRole('button', { name: /Enviar campaña$/ }).click();
-  await expect(
-    page.locator('ui-alert').filter({ hasText: asunto }),
-  ).toBeVisible();
-  await expect(page.getByLabel('Asunto')).toHaveValue('');
-  await capturarPantalla50e(page, 'crm-campana-confirmacion');
-  sinErrores(errores, '/crm/campanas/nueva');
 });

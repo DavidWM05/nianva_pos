@@ -2332,3 +2332,7 @@ Prestamos (prestamos y prestamo_pagos) se retiro del producto. La migracion de l
 ## TREN-G4: retiro de Delivery
 
 Delivery (pedidos y pedido_items) y el buscador de repartidor se retiraron. La migracion de limpieza elimina las tablas y los permisos `pedidos.*`; las licencias viejas siguen validando y descartan esa feature.
+
+## TREN-G5: retiro de interacciones y campanas de CrmAvanzado
+
+Se retiraron interacciones y campanas de CrmAvanzado. La lealtad, sus rutas/permisos y el reporte CRM de segmentos y lealtad se conservan bajo la feature `crm_avanzado`, que sigue congelada. La migracion de limpieza elimina `crm_interacciones`, `crm_campanas` y los permisos asociados.
