@@ -23,7 +23,7 @@ class ModuloActivo
      * los Route::middleware('modulo:<slug>') en routes/api.php.
      */
     public const MODULOS_DEFAULT = [
-        'cotizaciones', 'cxc', 'cxp', 'crm_avanzado', 'delivery',
+        'cotizaciones', 'cxc', 'cxp', 'crm_avanzado',
         'gift_cards', 'notas_credito', 'produccion', 'ventas_plazos',
     ];
 

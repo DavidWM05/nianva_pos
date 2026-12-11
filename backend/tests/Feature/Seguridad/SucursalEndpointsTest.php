@@ -3,7 +3,6 @@
 namespace Tests\Feature\Seguridad;
 
 use App\Modules\Cotizaciones\Models\Cotizacion;
-use App\Modules\Delivery\Models\Pedido;
 use App\Modules\Nucleo\Models\Sucursal;
 use App\Modules\Nucleo\Models\Terminal;
 use App\Modules\Produccion\Models\InsumoStock;
@@ -25,7 +24,6 @@ class SucursalEndpointsTest extends TestCase
         parent::setUp();
         $this->prepararNegocio([
             'cotizaciones.crear',
-            'pedidos.crear',
             'produccion.crear',
             'reportes.ver',
         ]);
@@ -68,41 +66,6 @@ class SucursalEndpointsTest extends TestCase
 
         $cotizacion = Cotizacion::latest('id')->firstOrFail();
         $this->assertSame($this->sucursalExtra->id, $cotizacion->sucursal_id);
-    }
-
-    public function test_pedido_sin_todas_rechaza_otra_sucursal_y_no_guarda(): void
-    {
-        $this->actingAs($this->usuario);
-
-        $this->postJson('/api/v1/pedidos', $this->payloadPedido($this->sucursalExtra->id))
-            ->assertStatus(422)
-            ->assertJsonPath('error_code', 'sucursal_no_permitida')
-            ->assertJsonPath('sucursal_id', $this->sucursalExtra->id);
-
-        $this->assertSame(0, Pedido::count());
-    }
-
-    public function test_pedido_sin_sucursal_se_guarda_en_la_del_usuario(): void
-    {
-        $this->actingAs($this->usuario);
-
-        $this->postJson('/api/v1/pedidos', $this->payloadPedido())
-            ->assertCreated();
-
-        $pedido = Pedido::latest('id')->firstOrFail();
-        $this->assertSame($this->sucursal->id, $pedido->sucursal_id);
-    }
-
-    public function test_pedido_con_todas_se_guarda_en_la_sucursal_solicitada(): void
-    {
-        $this->darPermisosA($this->usuario, ['sucursales.todas']);
-        $this->actingAs($this->usuario);
-
-        $this->postJson('/api/v1/pedidos', $this->payloadPedido($this->sucursalExtra->id))
-            ->assertCreated();
-
-        $pedido = Pedido::latest('id')->firstOrFail();
-        $this->assertSame($this->sucursalExtra->id, $pedido->sucursal_id);
     }
 
     public function test_insumo_stock_sin_todas_rechaza_otra_sucursal_y_no_guarda(): void
@@ -226,20 +189,6 @@ class SucursalEndpointsTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function payloadPedido(?int $sucursalId = null): array
-    {
-        $payload = [
-            'cliente_id' => $this->cliente->ulid,
-            'direccion_entrega' => 'Av. Siempre Viva 123',
-        ];
-
-        if ($sucursalId !== null) {
-            $payload['sucursal_id'] = $sucursalId;
-        }
-
-        return $payload;
-    }
-
     /**
      * @return array<string, mixed>
      */

@@ -81,13 +81,6 @@ export const REGISTRO_ESTADOS = {
     completada: { etiqueta: 'Completada', tono: 'exito', icono: 'pi pi-check' },
     cancelada: { etiqueta: 'Cancelada', tono: 'peligro', icono: 'pi pi-times' },
   },
-  pedido: {
-    pendiente: null,
-    preparando: { etiqueta: 'Preparando', tono: 'info', icono: 'pi pi-box' },
-    en_camino: { etiqueta: 'En camino', tono: 'info', icono: 'pi pi-truck' },
-    entregado: { etiqueta: 'Entregado', tono: 'exito', icono: 'pi pi-check' },
-    cancelado: { etiqueta: 'Cancelado', tono: 'peligro', icono: 'pi pi-times' },
-  },
   accionAuditoria: {
     create: { etiqueta: 'Creado', tono: 'exito', icono: 'pi pi-plus' },
     update: { etiqueta: 'Modificado', tono: 'info', icono: 'pi pi-pencil' },

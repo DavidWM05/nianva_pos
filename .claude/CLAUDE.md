@@ -13,7 +13,7 @@ Cada módulo vive en `backend/app/Modules/<Modulo>`.
 - **Base:** Nucleo, Auditoria, Configuracion, Inventario, Precios, Crm, Tpv, Apartados,
   Devoluciones, Gastos, Metricas.
 - **Extensiones:** Cotizaciones, CuentasCobrar, CuentasPagar, GiftCards, NotasCredito,
-  Produccion, UnidadesMedida, VentasPlazos, y los congelados CrmAvanzado y Delivery
+  Produccion, UnidadesMedida, VentasPlazos, y el congelado CrmAvanzado
   (cambio mínimo; sin mejoras fuera del encargo).
 
 Dependencias permitidas entre módulos base, y solo estas:

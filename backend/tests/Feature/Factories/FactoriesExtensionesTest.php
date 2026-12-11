@@ -11,8 +11,6 @@ use App\Modules\CuentasCobrar\Models\AbonoCuenta;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\AbonoPagar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
-use App\Modules\Delivery\Models\Pedido;
-use App\Modules\Delivery\Models\PedidoItem;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\GiftCards\Models\GiftCardRecarga;
 use App\Modules\NotasCredito\Models\NotaCredito;
@@ -49,7 +47,6 @@ class FactoriesExtensionesTest extends TestCase
             CrmCampana::class, CrmInteraccion::class, LoyaltyTransaccion::class,
             AbonoCuenta::class, CuentaCobrar::class,
             AbonoPagar::class, CuentaPagar::class,
-            Pedido::class, PedidoItem::class,
             GiftCard::class, GiftCardRecarga::class,
             NotaCredito::class, NotaCreditoUso::class,
             Insumo::class, InsumoStock::class, OrdenProduccion::class,

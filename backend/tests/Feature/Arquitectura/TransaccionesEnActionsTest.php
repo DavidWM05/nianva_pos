@@ -15,7 +15,6 @@ class TransaccionesEnActionsTest extends TestCase
     /** @var array<string, string> Lista cerrada por ARQ-10; no se agregan módulos. */
     private const EXENTOS = [
         'CrmAvanzado' => 'módulo congelado (cambio mínimo)',
-        'Delivery' => 'módulo congelado (cambio mínimo)',
     ];
 
     public function test_transacciones_y_bloqueos_solo_en_actions(): void

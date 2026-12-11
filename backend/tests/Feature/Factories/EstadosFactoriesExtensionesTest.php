@@ -5,7 +5,6 @@ namespace Tests\Feature\Factories;
 use App\Modules\Cotizaciones\Models\Cotizacion;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
-use App\Modules\Delivery\Models\Pedido;
 use App\Modules\GiftCards\Models\GiftCard;
 use App\Modules\NotasCredito\Models\NotaCredito;
 use App\Modules\Produccion\Models\OrdenProduccion;
@@ -94,35 +93,6 @@ class EstadosFactoriesExtensionesTest extends TestCase
 
         $this->assertSame('expirada', $giftCard->estado);
         $this->assertTrue($giftCard->fecha_expiracion->isPast());
-    }
-
-    public function test_pedido_preparando(): void
-    {
-        $pedido = Pedido::factory()->preparando()->create();
-
-        $this->assertSame('preparando', $pedido->estado);
-    }
-
-    public function test_pedido_en_camino(): void
-    {
-        $pedido = Pedido::factory()->enCamino()->create();
-
-        $this->assertSame('en_camino', $pedido->estado);
-    }
-
-    public function test_pedido_entregado(): void
-    {
-        $pedido = Pedido::factory()->entregado()->create();
-
-        $this->assertSame('entregado', $pedido->estado);
-        $this->assertNotNull($pedido->fecha_entrega);
-    }
-
-    public function test_pedido_cancelado(): void
-    {
-        $pedido = Pedido::factory()->cancelado()->create();
-
-        $this->assertSame('cancelado', $pedido->estado);
     }
 
     public function test_orden_produccion_completada(): void

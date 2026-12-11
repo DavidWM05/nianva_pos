@@ -2328,3 +2328,7 @@ Payroll (empleados, nominas y nomina_detalles) se retiro del producto. La migrac
 ## TREN-G3: retiro de Prestamos
 
 Prestamos (prestamos y prestamo_pagos) se retiro del producto. La migracion de limpieza elimina las tablas y los permisos `prestamos.*`; las licencias viejas siguen validando y descartan esa feature. Se elimino el e2e intermitente del modulo.
+
+## TREN-G4: retiro de Delivery
+
+Delivery (pedidos y pedido_items) y el buscador de repartidor se retiraron. La migracion de limpieza elimina las tablas y los permisos `pedidos.*`; las licencias viejas siguen validando y descartan esa feature.

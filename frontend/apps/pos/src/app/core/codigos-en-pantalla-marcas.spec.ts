@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { CotizacionCrearPayload, CotizacionService } from '@nianva/domain-cotizaciones';
-import { PedidoCrearPayload, PedidoService } from '@nianva/domain-delivery';
 import { configurarBaseApi } from './api-config';
 import { CODIGOS_EN_PANTALLA } from './errores.interceptor';
 import { ulidDePrueba } from '../testing/ulid-de-prueba';
@@ -40,11 +39,5 @@ describe('peticiones que manejan `sucursal_requerida` en pantalla', () => {
 
     expect(marcaDe(() => servicio.crear(cotizacion))).toEqual(['sucursal_requerida']);
     expect(marcaDe(() => servicio.actualizar(ulidDePrueba(7), cotizacion))).toEqual(['sucursal_requerida']);
-  });
-
-  it('crear un pedido de delivery', () => {
-    const servicio = TestBed.inject(PedidoService);
-
-    expect(marcaDe(() => servicio.crear({ cliente_id: ulidDePrueba(1), sucursal_id: 1 } as PedidoCrearPayload))).toEqual(['sucursal_requerida']);
   });
 });

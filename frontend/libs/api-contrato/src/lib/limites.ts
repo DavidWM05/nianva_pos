@@ -1270,68 +1270,6 @@ export const LIMITES = {
       }
     }
   },
-  "/pedidos": {
-    "post": {
-      "cliente_id": {
-        "requerido": true
-      },
-      "sucursal_id": {
-        "requerido": false
-      },
-      "direccion_entrega": {
-        "requerido": false,
-        "maxLength": 500
-      },
-      "referencia": {
-        "requerido": false,
-        "maxLength": 255
-      },
-      "costo_delivery": {
-        "requerido": false,
-        "minimum": 0
-      },
-      "tiempo_estimado": {
-        "requerido": false,
-        "minimum": 1
-      },
-      "notas": {
-        "requerido": false,
-        "maxLength": 1000
-      },
-      "items": {
-        "requerido": false,
-        "elemento": {
-          "variante_id": {
-            "requerido": false
-          },
-          "cantidad": {
-            "requerido": false,
-            "minimum": 0.001,
-            "maximum": 99999999999.999,
-            "decimales": 3
-          },
-          "precio_unitario": {
-            "requerido": false,
-            "minimum": 0
-          }
-        }
-      }
-    }
-  },
-  "/pedidos/{id}/estado": {
-    "patch": {
-      "estado": {
-        "requerido": true
-      }
-    }
-  },
-  "/pedidos/{id}/repartidor": {
-    "patch": {
-      "repartidor_id": {
-        "requerido": true
-      }
-    }
-  },
   "/configuracion/perfil-giro": {
     "put": {
       "perfil": {

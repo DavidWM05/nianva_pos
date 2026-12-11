@@ -22,7 +22,6 @@ class ControllersSinConsultasTest extends TestCase
         'app/Modules/CrmAvanzado/Http/Controllers/CrmAvanzadoController.php' => 'Pendiente ARQ-01',
         'app/Modules/CuentasCobrar/Http/Controllers/CuentaCobrarController.php' => 'Pendiente ARQ-01',
         'app/Modules/CuentasPagar/Http/Controllers/CuentaPagarController.php' => 'Pendiente ARQ-01',
-        'app/Modules/Delivery/Http/Controllers/PedidoController.php' => 'Pendiente ARQ-01',
         'app/Modules/Devoluciones/Http/Controllers/DevolucionController.php' => 'Pendiente ARQ-01',
         'app/Modules/Gastos/Http/Controllers/GastoController.php' => 'Pendiente ARQ-01',
         'app/Modules/GiftCards/Http/Controllers/GiftCardController.php' => 'Pendiente ARQ-01',

@@ -17,8 +17,6 @@ use App\Modules\CuentasCobrar\Models\AbonoCuenta;
 use App\Modules\CuentasCobrar\Models\CuentaCobrar;
 use App\Modules\CuentasPagar\Models\AbonoPagar;
 use App\Modules\CuentasPagar\Models\CuentaPagar;
-use App\Modules\Delivery\Models\Pedido;
-use App\Modules\Delivery\Models\PedidoItem;
 use App\Modules\Devoluciones\Models\Devolucion;
 use App\Modules\Devoluciones\Models\DevolucionItem;
 use App\Modules\Devoluciones\Models\DevolucionPago;
@@ -613,37 +611,6 @@ class FactoriesConDatosDadosTest extends TestCase
 
         $this->assertSame($tenantsAntes, Tenant::count());
         $this->assertRelacionEnTenant(Cliente::class, $transaccion->cliente_id, $tenant->id);
-    }
-
-    public function test_pedido_con_tenant_sucursal_y_cliente_dados_crea_usuario_en_ese_tenant(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $sucursal = Sucursal::factory()->create(['tenant_id' => $tenant->id]);
-        $cliente = Cliente::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $pedido = Pedido::factory()->create([
-            'tenant_id' => $tenant->id,
-            'sucursal_id' => $sucursal->id,
-            'cliente_id' => $cliente->id,
-        ]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertRelacionEnTenant(Cliente::class, $pedido->cliente_id, $tenant->id);
-        $this->assertRelacionEnTenant(Usuario::class, $pedido->usuario_id, $tenant->id);
-    }
-
-    public function test_pedido_item_con_pedido_dado_crea_variante_en_el_tenant_del_padre(): void
-    {
-        $tenant = Tenant::factory()->create();
-        $pedido = Pedido::factory()->create(['tenant_id' => $tenant->id]);
-        $tenantsAntes = Tenant::count();
-
-        $item = PedidoItem::factory()->create(['pedido_id' => $pedido->id]);
-
-        $this->assertSame($tenantsAntes, Tenant::count());
-        $this->assertSame($pedido->id, $item->pedido_id);
-        $this->assertVarianteEnTenant($item->variante_id, $tenant->id);
     }
 
     public function test_unidad_medida_con_tenant_dado_no_crea_tenants(): void

@@ -15,7 +15,6 @@ use App\Modules\Crm\Http\Controllers\ClienteController;
 use App\Modules\CrmAvanzado\Http\Controllers\CrmAvanzadoController;
 use App\Modules\CuentasCobrar\Http\Controllers\CuentaCobrarController;
 use App\Modules\CuentasPagar\Http\Controllers\CuentaPagarController;
-use App\Modules\Delivery\Http\Controllers\PedidoController;
 use App\Modules\Devoluciones\Http\Controllers\DevolucionController;
 use App\Modules\Gastos\Http\Controllers\GastoCategoriaController;
 use App\Modules\Gastos\Http\Controllers\GastoController;
@@ -516,15 +515,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/crm/campanas/enviar', [CrmAvanzadoController::class, 'enviarCampana'])->middleware('permiso:crm_campanas.enviar');
             Route::get('/crm/reporte', [CrmAvanzadoController::class, 'reporte'])->middleware('permiso:reportes_crm.ver');
             Route::get('/crm/reporte/exportar', [CrmAvanzadoController::class, 'exportar'])->middleware(['permiso:reportes_crm.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
-        });
-
-        // Delivery / Pedidos
-        Route::middleware('modulo:delivery')->group(function () {
-            Route::get('/pedidos', [PedidoController::class, 'index'])->middleware('permiso:pedidos.ver');
-            Route::post('/pedidos', [PedidoController::class, 'store'])->middleware('permiso:pedidos.crear');
-            Route::get('/pedidos/{pedido}', [PedidoController::class, 'show'])->middleware('permiso:pedidos.ver');
-            Route::patch('/pedidos/{id}/estado', [PedidoController::class, 'cambiarEstado'])->middleware('permiso:pedidos.cambiar_estado');
-            Route::patch('/pedidos/{id}/repartidor', [PedidoController::class, 'asignarRepartidor'])->middleware('permiso:pedidos.asignar_repartidor');
         });
 
         // Gift Cards

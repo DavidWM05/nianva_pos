@@ -93,7 +93,6 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `pago_cuota_insuficiente` | 422 | `App\Modules\VentasPlazos\Exceptions\PagoCuotaInsuficienteException` | VentasPlazos | cuota_id, monto_requerido, monto_recibido |
 | `pago_excede_saldo` | 422 | `App\Modules\CuentasPagar\Exceptions\PagoExcedeSaldoException` | CuentasPagar | saldo_pendiente, monto_pago |
 | `pago_no_cuadra` | 422 | `App\Modules\Tpv\Exceptions\PagoNoCuadraException` | Tpv | total, suma_pagos |
-| `pedido_no_asignable` | 422 | `App\Modules\Delivery\Exceptions\PedidoNoAsignableException` | Delivery | — |
 | `pin_caja_incorrecto` | 422 | `App\Modules\Nucleo\Exceptions\PinCajaIncorrectoException` | Nucleo | — |
 | `pin_caja_intentos_agotados` | 429 | `App\Modules\Nucleo\Exceptions\PinCajaIntentosAgotadosException` | Nucleo | — |
 | `pin_caja_no_configurado` | 409 | `App\Modules\Nucleo\Exceptions\PinCajaNoConfiguradoException` | Nucleo | — |
@@ -133,7 +132,6 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `tiene_movimientos` | 422 | `App\Modules\Nucleo\Exceptions\TieneMovimientosException` | Nucleo | entidad, id |
 | `tipo_contenido_no_soportado` | 415 | `App\Modules\Nucleo\Support\MapaErroresHttp` | Nucleo | - |
 | `tipo_producto_no_cambiable` | 422 | `App\Modules\Inventario\Exceptions\TipoProductoNoCambiableException` | Inventario | motivo, motivo, apartados |
-| `transicion_estado_invalida` | 422 | `App\Modules\Delivery\Exceptions\TransicionEstadoInvalidaException` | Delivery | — |
 | `traspaso_misma_sucursal` | 422 | `App\Modules\Inventario\Exceptions\TraspasoMismaSucursalException` | Inventario | ver clase |
 | `traspaso_no_cancelable` | 422 | `App\Modules\Inventario\Exceptions\TraspasoNoCancelableException` | Inventario | ver clase |
 | `traspaso_no_recibible` | 422 | `App\Modules\Inventario\Exceptions\TraspasoNoRecibibleException` | Inventario | ver clase |

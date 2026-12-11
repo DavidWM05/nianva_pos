@@ -24,14 +24,7 @@ export const BUSCADOR_DEPARTAMENTO = new InjectionToken<BuscadorEntidad>('BUSCAD
 /** Prerrequisito de TPV (buscador de cliente para la pantalla de venta). */
 // DAT-08 (D-2): el cliente se identifica por su ulid.
 export const BUSCADOR_CLIENTE = new InjectionToken<BuscadorEntidad<EntidadBuscable<string>>>('BUSCADOR_CLIENTE');
-export const BUSCADOR_PROVEEDOR = new InjectionToken<BuscadorEntidad>('BUSCADOR_PROVEEDOR');
-/**
- * No hay un rol "repartidor" formal sembrado (solo admin/vendedor) --
- * repartidor_id en Pedidos solo referencia cualquier fila de `usuarios`.
- * Prerrequisito de Delivery (asignar repartidor a un pedido).
- */
-export const BUSCADOR_USUARIO = new InjectionToken<BuscadorEntidad>('BUSCADOR_USUARIO');
-/**
+export const BUSCADOR_PROVEEDOR = new InjectionToken<BuscadorEntidad>('BUSCADOR_PROVEEDOR');/**
  * UnidadMedidaController::index() no pagina ni busca por texto (catalogo
  * chico, <20 filas tipico) -- el adapter filtra client-side sobre la
  * lista completa ya cargada. Prerrequisito de Producción (unidad_medida_id

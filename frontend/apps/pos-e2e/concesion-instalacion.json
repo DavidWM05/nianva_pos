@@ -22,8 +22,7 @@
     "ventas_plazos",
     "produccion",
     "multisucursal",
-    "crm_avanzado",
-    "delivery",
+    "crm_avanzado",,
   ],
   "cuotas": {
     "terminales": 100,
