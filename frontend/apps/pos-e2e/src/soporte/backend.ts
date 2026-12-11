@@ -57,6 +57,15 @@ function enBackend(codigo: string): string {
 const usuario = (correo: string) => `Usuario::sinTenant()->where('correo', ${JSON.stringify(correo)})->firstOrFail()`;
 
 /** Crea la terminal predeterminada si la sucursal del usuario no tiene ninguna. */
+/** Tren G1: baja la inactividad del tenant para no esperar 29 minutos en el e2e. */
+export function conMinutosInactividad(correo: string, minutos: number): void {
+  enBackend(`
+    $usuario = ${usuario(correo)};
+    App\\Modules\\Nucleo\\Models\\ConfiguracionSeguridad::where('tenant_id', $usuario->tenant_id)
+        ->update(['minutos_inactividad' => ${minutos}]);
+  `);
+}
+
 export function crearTerminalDeCaja(correo: string): number {
   return Number(enBackend(String.raw`
     $usuario = ${usuario(correo)};

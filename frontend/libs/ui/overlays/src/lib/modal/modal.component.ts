@@ -10,6 +10,7 @@ import {
   input,
   model,
   output,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
@@ -42,18 +43,25 @@ export class ModalComponent {
   private readonly dialog = inject(MatDialog);
   private dialogRef: MatDialogRef<unknown> | null = null;
   private cerrandoPorUsuario = false;
+  private destruido = false;
 
   constructor() {
     effect(() => {
-      if (this.visible()) {
-        this.abrir();
-      } else {
-        this.dialogRef?.close();
-      }
+      const visible = this.visible();
+      untracked(() => {
+        if (visible) {
+          this.abrir();
+        } else {
+          this.dialogRef?.close();
+        }
+      });
     });
     // UI19-H5-5: si la vista que contiene el modal se destruye con el diálogo abierto, el overlay
     // no puede quedar huérfano tapando la página con aria-hidden.
-    inject(DestroyRef).onDestroy(() => this.dialogRef?.close());
+    inject(DestroyRef).onDestroy(() => {
+      this.destruido = true;
+      this.dialogRef?.close();
+    });
   }
 
   protected alEscape(evento: Event): void {
@@ -69,7 +77,7 @@ export class ModalComponent {
   protected cerrar(): void {
     const ref = this.dialogRef;
 
-    if (!ref) {
+    if (!ref || this.destruido) {
       return;
     }
 
@@ -98,6 +106,11 @@ export class ModalComponent {
     this.dialogRef = ref;
 
     ref.afterClosed().subscribe(() => {
+      if (this.destruido) {
+        this.dialogRef = null;
+
+        return;
+      }
       // Si ya se abrió otro diálogo, el cierre de este no cambia la visibilidad ni avisa.
       if (this.dialogRef !== ref) {
         return;

@@ -58,6 +58,10 @@ class ExpirarSesionInactiva
             $sesion->regenerateToken();
             $sesion->migrate(true);
 
+            if ($this->esRutaPublicaDeSesion($request)) {
+                return $next($request);
+            }
+
             throw new SesionInactivaException;
         }
 
@@ -72,6 +76,11 @@ class ExpirarSesionInactiva
         $sesion->put(self::CLAVE_ULTIMA_ACTIVIDAD, $ahora);
 
         return $next($request);
+    }
+
+    private function esRutaPublicaDeSesion(Request $request): bool
+    {
+        return $request->is('sanctum/csrf-cookie', 'login', 'login/2fa-verify', 'password/*');
     }
 
     private function minutosInactividad(?int $tenantId): int

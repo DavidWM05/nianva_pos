@@ -1,5 +1,6 @@
 import { Injectable, Injector, OnDestroy, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthApiService } from '@nianva/domain-sesion';
 import { Subject } from 'rxjs';
 
 import { AuthStateService } from './auth-state.service';
@@ -55,6 +56,10 @@ export class SesionEntrePestanasService implements OnDestroy {
   }
 
   cerrarSesion(motivo?: MotivoCierre): void {
+    if (motivo === AVISO_INACTIVIDAD) {
+      this.injector.get(AuthApiService).logout().subscribe({ error: () => undefined });
+    }
+
     this.notificar(motivo);
     this.cerrarLocalmente(motivo);
   }

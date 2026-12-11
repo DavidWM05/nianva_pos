@@ -13,14 +13,12 @@ import { AvisoInactividadService } from '../aviso-inactividad.service';
   standalone: true,
   imports: [MatButton, ModalComponent],
   template: `
-    @if (aviso.visible()) {
-      <ui-modal titulo="¿Sigues ahí?" tamano="sm" [visible]="true" (cerrado)="seguir()">
-        <p>Por inactividad, tu sesión se cerrará en <strong class="aviso-inactividad__cuenta">{{ restante() }}</strong>.</p>
-        <div acciones>
-          <button matButton="filled" type="button" (click)="seguir()">Seguir trabajando</button>
-        </div>
-      </ui-modal>
-    }
+    <ui-modal titulo="¿Sigues ahí?" tamano="sm" [visible]="aviso.visible()" (cerrado)="seguir()">
+      <p>Por inactividad, tu sesión se cerrará en <strong class="aviso-inactividad__cuenta">{{ restante() }}</strong>.</p>
+      <div acciones>
+        <button matButton="filled" type="button" (click)="seguir()">Seguir trabajando</button>
+      </div>
+    </ui-modal>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

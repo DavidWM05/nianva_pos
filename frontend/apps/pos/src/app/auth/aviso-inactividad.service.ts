@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthApiService, SesionActualService } from '@nianva/domain-sesion';
 
@@ -33,6 +33,7 @@ export class AvisoInactividadService {
   private vence = 0;
   private espera: ReturnType<typeof setTimeout> | undefined;
   private cuenta: ReturnType<typeof setInterval> | undefined;
+  private difusionPendiente: ReturnType<typeof setTimeout> | undefined;
 
   readonly visible = computed(() => this.mostrando() && !this.bloqueo.activa());
   readonly segundosRestantes = this.segundos.asReadonly();
@@ -46,6 +47,16 @@ export class AvisoInactividadService {
       const minutos = this.sesion.sesion()?.minutos_inactividad;
       untracked(() => (minutos ? this.reprogramar() : this.detener()));
     });
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.alVolverVisible);
+    }
+    inject(DestroyRef).onDestroy(() => {
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', this.alVolverVisible);
+      }
+      clearTimeout(this.difusionPendiente);
+    });
   }
 
   /** El servidor acaba de atender una petición de esta pestaña (o de otra, sin difundir). */
@@ -55,6 +66,7 @@ export class AvisoInactividadService {
     if (difundir && momento - this.ultimaDifusion >= INTERVALO_DIFUSION) {
       this.ultimaDifusion = momento;
       this.pestanas.notificarActividad(momento);
+      this.programarDifusion();
     }
   }
 
@@ -65,6 +77,46 @@ export class AvisoInactividadService {
         if (error instanceof HttpErrorResponse && error.status === 401) this.pestanas.cerrarSesion('inactividad');
       },
     });
+  }
+
+  private programarDifusion(): void {
+    if (this.difusionPendiente !== undefined) return;
+
+    this.difusionPendiente = setTimeout(() => {
+      this.difusionPendiente = undefined;
+      this.ultimaDifusion = Date.now();
+      this.pestanas.notificarActividad(this.ultimaActividad);
+    }, INTERVALO_DIFUSION);
+  }
+
+  private alVolverVisible = (): void => {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    this.recalcular();
+  };
+
+  private recalcular(): void {
+    if (this.vence === 0) return;
+
+    const restantes = this.vence - Date.now();
+    if (restantes <= 0) {
+      this.detener();
+      this.pestanas.cerrarSesion('inactividad');
+
+      return;
+    }
+
+    if (restantes <= MINUTO) {
+      if (this.mostrando()) {
+        this.actualizar();
+      } else {
+        clearTimeout(this.espera);
+        this.mostrar();
+      }
+
+      return;
+    }
+
+    this.reprogramar();
   }
 
   private reprogramar(): void {
