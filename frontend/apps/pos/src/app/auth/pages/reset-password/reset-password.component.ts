@@ -4,6 +4,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AlertComponent } from '@nianva/ui-feedback';
 import { DynamicFormComponent, DynamicFormField } from '@nianva/ui-shared';
 
+import { AuthFrameComponent } from '../../auth-frame/auth-frame.component';
+
 import { AuthService } from '../../auth.service';
 
 /**
@@ -17,7 +19,7 @@ import { AuthService } from '../../auth.service';
 @Component({
   selector: 'nucleo-reset-password',
   standalone: true,
-  imports: [AlertComponent, DynamicFormComponent, RouterLink],
+  imports: [AuthFrameComponent, AlertComponent, DynamicFormComponent, RouterLink],
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

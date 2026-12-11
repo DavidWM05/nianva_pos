@@ -8,13 +8,14 @@ import { MarcaComponent } from '@nianva/ui-layout';
 import { DynamicFormComponent, DynamicFormField, mensajeError } from '@nianva/ui-shared';
 import { map } from 'rxjs';
 
+import { AuthFrameComponent } from '../../auth-frame/auth-frame.component';
 import { AuthStateService } from '../../auth-state.service';
 import { AuthService } from '../../auth.service';
 
 @Component({
   selector: 'nucleo-login',
   standalone: true,
-  imports: [AlertComponent, DynamicFormComponent, MarcaComponent, RouterLink],
+  imports: [AuthFrameComponent, AlertComponent, DynamicFormComponent, MarcaComponent, RouterLink],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

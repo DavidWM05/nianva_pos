@@ -9,6 +9,7 @@ import { AlertComponent, SkeletonComponent, conUmbral } from '@nianva/ui-feedbac
 import { CampoComponent, InputCodigoComponent } from '@nianva/ui-forms';
 
 import { AuthStateService } from '../../auth-state.service';
+import { AuthFrameComponent } from '../../auth-frame/auth-frame.component';
 import { AuthService } from '../../auth.service';
 
 /** Convierte la URI otpauth:// en la imagen del QR. Un token para poder simularlo en tests. */
@@ -26,7 +27,7 @@ export const GENERAR_QR = new InjectionToken<(otpauthUrl: string) => Promise<str
 @Component({
   selector: 'nucleo-two-factor-setup',
   standalone: true,
-  imports: [ReactiveFormsModule, MatButton, AlertComponent, CampoComponent, InputCodigoComponent, SkeletonComponent],
+  imports: [AuthFrameComponent, ReactiveFormsModule, MatButton, AlertComponent, CampoComponent, InputCodigoComponent, SkeletonComponent],
   templateUrl: './two-factor-setup.component.html',
   styleUrl: './two-factor-setup.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
