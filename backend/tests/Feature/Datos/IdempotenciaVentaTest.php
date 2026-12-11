@@ -88,7 +88,7 @@ class IdempotenciaVentaTest extends TestCase
             'POST cuentas-cobrar/cuenta/abonos', 'POST cuentas-cobrar/cuenta/anular',
             'POST cuentas-pagar/cuenta/pagos', 'POST cuentas-pagar/cuenta/anular',
             'POST gift-cards', 'POST gift-cards/tarjeta/recargar', 'POST gift-cards/tarjeta/cancelar',
-            'POST ventas/venta/plan-pago', 'POST planes-pago-cliente/plan/pagar-cuota', 'POST prestamos/1/pagos',
+            'POST ventas/venta/plan-pago', 'POST planes-pago-cliente/plan/pagar-cuota',
         ];
 
         foreach ($rutas as $mutacion) {

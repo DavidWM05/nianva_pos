@@ -93,11 +93,6 @@ export const REGISTRO_ESTADOS = {
     update: { etiqueta: 'Modificado', tono: 'info', icono: 'pi pi-pencil' },
     delete: { etiqueta: 'Eliminado', tono: 'peligro', icono: 'pi pi-trash' },
   },
-  prestamo: {
-    activo: null,
-    pagado: { etiqueta: 'Pagado', tono: 'exito', icono: 'pi pi-check' },
-    cancelado: { etiqueta: 'Cancelado', tono: 'peligro', icono: 'pi pi-times' },
-  },
   licencia: {
     activa: null,
     prueba: { etiqueta: 'Prueba', tono: 'info', icono: 'pi pi-hourglass' },

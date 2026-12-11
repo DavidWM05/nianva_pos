@@ -854,38 +854,6 @@ export const appRoutes: Route[] = [
         ],
       },
       {
-        path: 'prestamos',
-        data: { breadcrumb: 'Préstamos' },
-        children: [
-          {
-            path: '',
-            pathMatch: 'full',
-            loadComponent: () =>
-              import('./modules/prestamos/pages/prestamos-list/prestamos-list.component').then(
-                (m) => m.PrestamosListComponent,
-              ),
-          },
-          {
-            path: 'nuevo',
-            title: 'Nuevo préstamo',
-            data: { breadcrumb: 'Nuevo préstamo' },
-            loadComponent: () =>
-              import('./modules/prestamos/pages/prestamos-registro/prestamos-registro.component').then(
-                (m) => m.PrestamosRegistroComponent,
-              ),
-          },
-          {
-            path: ':id',
-            title: 'Detalle de préstamo',
-            data: { breadcrumb: 'Detalle' },
-            loadComponent: () =>
-              import('./modules/prestamos/pages/prestamos-registro/prestamos-registro.component').then(
-                (m) => m.PrestamosRegistroComponent,
-              ),
-          },
-        ],
-      },
-      {
         path: 'pedidos',
         data: { breadcrumb: 'Pedidos' },
         children: [

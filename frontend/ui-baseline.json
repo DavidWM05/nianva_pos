@@ -42,7 +42,6 @@
     "apps/pos/src/app/modules/precios/pages/precios/precios.component.scss": 0,
     "apps/pos/src/app/modules/precios/pages/reglas-precio-list/reglas-precio-list.component.scss": 0,
     "apps/pos/src/app/modules/precios/regla-precio-form/regla-precio-form.component.scss": 0,
-    "apps/pos/src/app/modules/prestamos/pages/prestamos-list/prestamos-list.component.scss": 12,
     "apps/pos/src/app/modules/tpv/lineas-pago/lineas-pago.component.scss": 18,
     "apps/pos/src/app/modules/tpv/pages/caja/caja.component.scss": 58,
     "apps/pos/src/app/modules/tpv/pages/venta-detalle/venta-detalle.component.scss": 18,

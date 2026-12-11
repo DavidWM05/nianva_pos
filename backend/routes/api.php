@@ -60,7 +60,6 @@ use App\Modules\Precios\Http\Controllers\ListaPrecioController;
 use App\Modules\Precios\Http\Controllers\PrecioEscalonController;
 use App\Modules\Precios\Http\Controllers\ReglaPrecioController;
 use App\Modules\Precios\Http\Middleware\SeleccionarListaPrecio;
-use App\Modules\Prestamos\Http\Controllers\PrestamoController;
 use App\Modules\Produccion\Http\Controllers\ProduccionController;
 use App\Modules\Tpv\Http\Controllers\CajaController;
 use App\Modules\Tpv\Http\Controllers\CajasRemotasController;
@@ -569,12 +568,5 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/planes-pago-cliente/{plan}/pagar-cuota', [PlanPagoController::class, 'pagarCuota'])->middleware('permiso:ventas_plazos.crear')->middleware(Idempotencia::class);
         });
 
-        // Prestamos
-        Route::middleware('modulo:prestamos')->group(function () {
-            Route::get('/prestamos', [PrestamoController::class, 'index'])->middleware('permiso:prestamos.ver');
-            Route::get('/prestamos/{prestamo}', [PrestamoController::class, 'show'])->middleware('permiso:prestamos.ver');
-            Route::post('/prestamos', [PrestamoController::class, 'store'])->middleware('permiso:prestamos.crear');
-            Route::post('/prestamos/{id}/pagos', [PrestamoController::class, 'registrarPago'])->middleware('permiso:prestamos.pagar')->middleware(Idempotencia::class);
-        });
     });
 });

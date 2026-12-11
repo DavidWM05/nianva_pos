@@ -52,7 +52,6 @@ class RespuestasConResourceTest extends TestCase
         'app/Modules/Nucleo/Http/Controllers/UsuarioController.php' => 1,
         'app/Modules/Precios/Http/Controllers/CuponController.php' => 2,
         'app/Modules/Precios/Http/Controllers/ReglaPrecioController.php' => 1,
-        'app/Modules/Prestamos/Http/Controllers/PrestamoController.php' => 1,
         'app/Modules/Produccion/Http/Controllers/ProduccionController.php' => 7,
         'app/Modules/Tpv/Http/Controllers/CajaController.php' => 2,
         'app/Modules/Tpv/Http/Controllers/VentaController.php' => 3,

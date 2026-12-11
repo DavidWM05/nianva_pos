@@ -4249,179 +4249,34 @@ parameters:
 			count: 1
 			path: app/Modules/Precios/Models/ReglaPrecio.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Exceptions\\PagoExcedeSaldoPrestamoException\:\:contexto\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Prestamos/Exceptions/PagoExcedeSaldoPrestamoException.php
 
-		-
-			message: '#^Cannot call method tienePermiso\(\) on App\\Modules\\Nucleo\\Models\\Usuario\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Modules/Prestamos/Http/Controllers/PrestamoController.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Http\\Controllers\\PrestamoController\:\:index\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Prestamos/Http/Controllers/PrestamoController.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Http\\Controllers\\PrestamoController\:\:registrarPago\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Prestamos/Http/Controllers/PrestamoController.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Http\\Controllers\\PrestamoController\:\:show\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Prestamos/Http/Controllers/PrestamoController.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Http\\Controllers\\PrestamoController\:\:store\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Modules/Prestamos/Http/Controllers/PrestamoController.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$estado\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$fecha_prestamo\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$fecha_vencimiento\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$interes\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$monto\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$monto_a_pagar\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$notas\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$proveedor_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$referencia\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:\$saldo_pendiente\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Http\\Resources\\PrestamoResource\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Prestamos/Http/Resources/PrestamoResource.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Models\\Prestamo\:\:pagos\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Prestamos/Models/Prestamo.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Models\\Prestamo\:\:proveedor\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Prestamos/Models/Prestamo.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Models\\Prestamo\:\:tenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Prestamos/Models/Prestamo.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Models\\PrestamoPago\:\:cajaSesion\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Prestamos/Models/PrestamoPago.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Models\\PrestamoPago\:\:prestamo\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Prestamos/Models/PrestamoPago.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Models\\PrestamoPago\:\:sinTenant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Prestamos/Models/PrestamoPago.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Models\\Prestamo\:\:\$estado\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Prestamos/Services/PrestamoService.php
 
-		-
-			message: '#^Access to an undefined property App\\Modules\\Prestamos\\Models\\Prestamo\:\:\$saldo_pendiente\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Modules/Prestamos/Services/PrestamoService.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Services\\PrestamoService\:\:obtenerActivos\(\) return type with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Modules/Prestamos/Services/PrestamoService.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Services\\PrestamoService\:\:registrar\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Prestamos/Services/PrestamoService.php
 
-		-
-			message: '#^Method App\\Modules\\Prestamos\\Services\\PrestamoService\:\:registrarPago\(\) has parameter \$data with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Modules/Prestamos/Services/PrestamoService.php
 
 		-
 			message: '#^Cannot access property \$sucursal_id on App\\Modules\\Nucleo\\Models\\Usuario\|null\.$#'

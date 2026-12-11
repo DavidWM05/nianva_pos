@@ -19,8 +19,6 @@ use App\Modules\NotasCredito\Models\NotaCredito;
 use App\Modules\NotasCredito\Models\NotaCreditoUso;
 use App\Modules\Nucleo\Models\Tenant;
 use App\Modules\Nucleo\Services\TenantContext;
-use App\Modules\Prestamos\Models\Prestamo;
-use App\Modules\Prestamos\Models\PrestamoPago;
 use App\Modules\Produccion\Models\Insumo;
 use App\Modules\Produccion\Models\InsumoStock;
 use App\Modules\Produccion\Models\OrdenProduccion;
@@ -54,7 +52,6 @@ class FactoriesExtensionesTest extends TestCase
             Pedido::class, PedidoItem::class,
             GiftCard::class, GiftCardRecarga::class,
             NotaCredito::class, NotaCreditoUso::class,
-            Prestamo::class, PrestamoPago::class,
             Insumo::class, InsumoStock::class, OrdenProduccion::class,
             Receta::class, RecetaIngrediente::class, TransformacionProducto::class,
             UnidadMedida::class,

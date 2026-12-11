@@ -29,7 +29,6 @@ const OBJETOS_ANULABLES = [
   'cuenta por pagar',
   'pedido',
   'orden de produccion',
-  'prestamo',
   'devolucion',
 ];
 

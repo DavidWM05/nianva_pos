@@ -92,14 +92,12 @@ Generado con `php artisan errores:catalogo` desde las excepciones de negocio y e
 | `orden_produccion_no_completable` | 422 | `App\Modules\Produccion\Exceptions\OrdenProduccionNoCompletableException` | Produccion | — |
 | `pago_cuota_insuficiente` | 422 | `App\Modules\VentasPlazos\Exceptions\PagoCuotaInsuficienteException` | VentasPlazos | cuota_id, monto_requerido, monto_recibido |
 | `pago_excede_saldo` | 422 | `App\Modules\CuentasPagar\Exceptions\PagoExcedeSaldoException` | CuentasPagar | saldo_pendiente, monto_pago |
-| `pago_excede_saldo_prestamo` | 422 | `App\Modules\Prestamos\Exceptions\PagoExcedeSaldoPrestamoException` | Prestamos | saldo_pendiente, monto_pago |
 | `pago_no_cuadra` | 422 | `App\Modules\Tpv\Exceptions\PagoNoCuadraException` | Tpv | total, suma_pagos |
 | `pedido_no_asignable` | 422 | `App\Modules\Delivery\Exceptions\PedidoNoAsignableException` | Delivery | — |
 | `pin_caja_incorrecto` | 422 | `App\Modules\Nucleo\Exceptions\PinCajaIncorrectoException` | Nucleo | — |
 | `pin_caja_intentos_agotados` | 429 | `App\Modules\Nucleo\Exceptions\PinCajaIntentosAgotadosException` | Nucleo | — |
 | `pin_caja_no_configurado` | 409 | `App\Modules\Nucleo\Exceptions\PinCajaNoConfiguradoException` | Nucleo | — |
 | `plan_pago_ya_activo` | 422 | `App\Modules\VentasPlazos\Exceptions\PlanPagoYaActivoException` | VentasPlazos | venta_id, plan_pago_id |
-| `prestamo_ya_pagado` | 422 | `App\Modules\Prestamos\Exceptions\PrestamoPagadoException` | Prestamos | — |
 | `producto_con_existencia_en_lotes` | 422 | `App\Modules\Inventario\Exceptions\ProductoConExistenciaEnLotesException` | Inventario | — |
 | `producto_es_servicio` | 422 | `App\Modules\Inventario\Exceptions\ProductoEsServicioException` | Inventario | variante_id |
 | `producto_inactivo` | 422 | `App\Modules\Inventario\Exceptions\ProductoInactivoException` | Inventario | — |
