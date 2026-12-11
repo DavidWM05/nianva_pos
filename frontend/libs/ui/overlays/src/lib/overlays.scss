@@ -17,6 +17,10 @@
   width: calc(var(--nv-spacing-16) * 12);
 }
 
+.ui-overlay--xl {
+  width: calc(var(--nv-spacing-16) * 16);
+}
+
 .ui-overlay--completo {
   width: 100vw;
   height: 100vh;

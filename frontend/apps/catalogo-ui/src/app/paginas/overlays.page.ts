@@ -28,6 +28,8 @@ import { DrawerComponent, ModalComponent, PantallaBloqueoComponent, TamanoOverla
         <button matButton="filled" type="button" (click)="abrirModal('sm')">Modal sm</button>
         <button matButton="filled" type="button" (click)="abrirModal('md')">Modal md</button>
         <button matButton="filled" type="button" (click)="abrirModal('lg')">Modal lg</button>
+        <button matButton="filled" type="button" (click)="abrirModal('xl')">Modal xl</button>
+        <button matButton="outlined" type="button" (click)="abrirModalLargo('md')">Modal md con scroll</button>
         <button matButton="outlined" type="button" (click)="abrirDrawer('sm')">Drawer sm</button>
         <button matButton="outlined" type="button" (click)="abrirDrawer('md')">Drawer md</button>
         <button matButton="outlined" type="button" (click)="abrirDrawer('lg')">Drawer lg</button>
@@ -58,6 +60,11 @@ import { DrawerComponent, ModalComponent, PantallaBloqueoComponent, TamanoOverla
       [tamano]="tamanoModal()"
     >
       <p>Contenido del modal con sus acciones.</p>
+      @if (modalLargo()) {
+        @for (linea of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track linea) {
+          <p>Linea {{ linea }} de contenido largo para probar el scroll del cuerpo.</p>
+        }
+      }
       <button matButton="filled" acciones type="button">Guardar</button>
     </ui-modal>
 
@@ -77,6 +84,7 @@ export class OverlaysPage {
   protected readonly modalVisible = signal(true);
   protected readonly drawerVisible = signal(true);
   protected readonly tamanoModal = signal<TamanoOverlay>('md');
+  protected readonly modalLargo = signal(false);
   protected readonly tamanoDrawer = signal<TamanoOverlay>('lg');
   protected readonly bloqueada = signal(false);
   protected pin = '';
@@ -84,6 +92,11 @@ export class OverlaysPage {
   protected abrirModal(tamano: TamanoOverlay): void {
     this.tamanoModal.set(tamano);
     this.modalVisible.set(true);
+  }
+
+  protected abrirModalLargo(tamano: TamanoOverlay): void {
+    this.abrirModal(tamano);
+    this.modalLargo.set(true);
   }
 
   protected abrirDrawer(tamano: TamanoOverlay): void {

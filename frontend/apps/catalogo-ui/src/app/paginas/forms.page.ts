@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import {
   BtnEnviarComponent,
@@ -67,6 +67,12 @@ import { FormActionsComponent, PageHeaderComponent, SectionComponent } from '@ni
         <ui-campo etiqueta="Código de verificación">
           <ui-input-codigo formControlName="codigo" />
         </ui-campo>
+        <ui-campo #correoCampo etiqueta="Correo con error" [requerido]="true">
+          <input [id]="correoCampo.controlId()" type="email" formControlName="correo" />
+        </ui-campo>
+        <ui-campo #fechaCampo etiqueta="Fecha">
+          <input [id]="fechaCampo.controlId()" type="date" formControlName="fecha" />
+        </ui-campo>
         <ui-campo etiqueta="Sucursal">
           <ui-select-filtro formControlName="sucursal" [opciones]="opciones" />
         </ui-campo>
@@ -122,9 +128,15 @@ import { FormActionsComponent, PageHeaderComponent, SectionComponent } from '@ni
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormsPage {
+  constructor() {
+    this.form.controls.correo.markAsTouched();
+  }
+
   protected readonly form = new FormGroup({
     precio: new FormControl<number | null>(1250.5),
     cantidad: new FormControl<number | null>(2),
+    correo: new FormControl('no-es-correo', { nonNullable: true, validators: [Validators.email] }),
+    fecha: new FormControl('2026-12-11'),
     password: new FormControl(''),
     pin: new FormControl(''),
     codigo: new FormControl(''),

@@ -337,7 +337,11 @@ ${documento ? `
     [filas]="filas()"
     [meta]="meta()"
     [cargando]="cargando()"
-    [mostrarOrdenTarjetas]="false"${documento ? '' : '\n    [filaInactiva]="esInactiva"'}
+    [mostrarOrdenTarjetas]="false"
+    [hayFiltros]="hayFiltros()"
+    [error]="fallo() ? 'No se pudo cargar el listado. Intenta de nuevo.' : null"
+    (reintentar)="cargar()"
+    (limpiarFiltros)="limpiar()"${documento ? '' : '\n    [filaInactiva]="esInactiva"'}
     mensajeVacio="No hay ${o.plural.replace(/-/g, ' ')} que coincidan con la búsqueda."
     (cambio)="alCambiar($event)"
     (accion)="ejecutar($event)"

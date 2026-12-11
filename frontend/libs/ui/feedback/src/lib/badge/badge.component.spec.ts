@@ -18,7 +18,22 @@ describe('BadgeComponent', () => {
 
     expect(badge?.textContent?.trim()).toBe('Anulada');
     expect(badge?.classList).toContain('ui-badge--peligro');
-    expect(badge?.querySelector('i')?.getAttribute('aria-hidden')).toBe('true');
+    expect(badge?.querySelector('.ui-badge__punto')).not.toBeNull();
+  });
+
+  it('pinta el punto con etiqueta informativa aunque no haya icono', () => {
+    const fixture = TestBed.createComponent(BadgeComponent);
+    fixture.componentRef.setInput('etiquetaInformativa', 'Informativo');
+    fixture.detectChanges();
+    const badge = (fixture.nativeElement as HTMLElement).querySelector('.ui-badge');
+    expect(badge?.querySelector('.ui-badge__punto')).not.toBeNull();
+    expect(badge?.textContent?.trim()).toBe('Informativo');
+  });
+
+  it('pinta el punto en un estado sin icono', () => {
+    const badge = render('venta', 'sin_icono').querySelector('.ui-badge');
+    expect(badge?.querySelector('.ui-badge__punto')).not.toBeNull();
+    expect(badge?.textContent?.trim()).toBe('sin_icono');
   });
 
   it('el estado normal de la entidad no pinta badge', () => {

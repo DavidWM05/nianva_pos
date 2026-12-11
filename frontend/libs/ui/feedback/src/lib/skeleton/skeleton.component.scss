@@ -14,6 +14,37 @@
   border-radius: var(--nv-radius-full);
 }
 
+.ui-skeleton__fila-tabla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--nv-spacing-3);
+}
+
+.ui-skeleton__kpi {
+  display: grid;
+  gap: var(--nv-spacing-2);
+  padding: var(--nv-spacing-4);
+  border: 1px solid var(--nv-borde);
+  border-radius: var(--nv-radius-xl);
+}
+
+.ui-skeleton__espacio-venta,
+.ui-skeleton__espacio-cuerpo {
+  display: grid;
+  gap: var(--nv-spacing-4);
+}
+
+.ui-skeleton__espacio-cuerpo {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.ui-skeleton__espacio-lineas,
+.ui-skeleton__espacio-carrito {
+  display: grid;
+  align-content: start;
+  gap: var(--nv-spacing-2);
+}
+
 @keyframes ui-skeleton-pulso {
   0%,
   100% {

@@ -1,9 +1,29 @@
-@for (fila of filas(); track fila; let ultima = $last) {
-  <span
-    class="ui-skeleton__barra"
-    uiSkeletonBar
-    [ancho]="ultima && filas().length > 1 ? '60%' : anchoFinal()"
-    [alto]="altoFinal()"
-    [class.ui-skeleton__circulo]="forma() === 'circulo'"
-  ></span>
+@if (forma() === 'fila-tabla') {
+  <div class="ui-skeleton__fila-tabla">
+    @for (columna of [1, 2, 3, 4]; track columna) {
+      <span class="ui-skeleton__barra" uiSkeletonBar alto="1rem"></span>
+    }
+  </div>
+} @else if (forma() === 'kpi') {
+  <div class="ui-skeleton__kpi">
+    <span class="ui-skeleton__barra" uiSkeletonBar ancho="40%" alto="1rem"></span>
+    <span class="ui-skeleton__barra" uiSkeletonBar ancho="60%" alto="2rem"></span>
+  </div>
+} @else if (forma() === 'espacio-venta') {
+  <div class="ui-skeleton__espacio-venta">
+    <span class="ui-skeleton__barra" uiSkeletonBar ancho="100%" alto="3rem"></span>
+    <div class="ui-skeleton__espacio-cuerpo">
+      <div class="ui-skeleton__espacio-lineas">
+        @for (linea of [1, 2, 3, 4]; track linea) { <span class="ui-skeleton__barra" uiSkeletonBar alto="1rem"></span> }
+      </div>
+      <div class="ui-skeleton__espacio-carrito">
+        @for (linea of [1, 2, 3]; track linea) { <span class="ui-skeleton__barra" uiSkeletonBar ancho="80%" alto="1rem"></span> }
+        <span class="ui-skeleton__barra" uiSkeletonBar ancho="100%" alto="3rem"></span>
+      </div>
+    </div>
+  </div>
+} @else {
+  @for (fila of filas(); track fila; let ultima = $last) {
+    <span class="ui-skeleton__barra" uiSkeletonBar [ancho]="ultima && filas().length > 1 ? '60%' : anchoFinal()" [alto]="altoFinal()" [class.ui-skeleton__circulo]="forma() === 'circulo'"></span>
+  }
 }

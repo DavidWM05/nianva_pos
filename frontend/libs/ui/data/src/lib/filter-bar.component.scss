@@ -22,4 +22,23 @@
 .ui-filter-bar__icono-limpiar {
   margin-inline-end: var(--nv-spacing-2);
 }
-.ui-filter-bar__secundarios{display:contents}.ui-filter-bar__toggle{display:none}@media (max-width: 767px){.ui-filter-bar__toggle{display:inline-flex}.ui-filter-bar__secundarios{display:none;flex-direction:column;width:100%;gap:var(--nv-spacing-2)}:host(.ui-filter-bar--secundarios-abiertos) .ui-filter-bar__secundarios{display:flex}}
+.ui-filter-bar__secundarios{display:none;flex-direction:column;width:100%;gap:var(--nv-spacing-2)}.ui-filter-bar__toggle{display:inline-flex}:host(.ui-filter-bar--secundarios-abiertos) .ui-filter-bar__secundarios{display:flex}
+
+.ui-filter-bar__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nv-spacing-1);
+  padding: var(--nv-spacing-1) var(--nv-spacing-2);
+  border: 1px solid var(--nv-borde);
+  border-radius: var(--nv-radius-full);
+  background: var(--nv-superficie);
+  color: var(--nv-texto);
+  font-size: var(--nv-font-size-sm);
+}
+
+.ui-filter-bar__chip button {
+  border: 0;
+  background: none;
+  color: var(--nv-texto-suave);
+  cursor: pointer;
+}

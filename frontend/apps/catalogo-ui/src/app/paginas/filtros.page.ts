@@ -141,7 +141,7 @@ export class FiltrosPage {
 
   protected readonly aplicados = computed<FiltroAplicado[]>(() => {
     const filtros: FiltroAplicado[] = [];
-    if (this.activo() === '1') filtros.push({ etiqueta: 'estado', valor: 'Solo activos' });
+    if (this.activo() === '1') filtros.push({ clave: 'activo', etiqueta: 'estado', valor: 'Solo activos' });
     if (this.busqueda().trim()) filtros.push({ etiqueta: 'búsqueda', valor: this.busqueda().trim() });
     if (this.categoriaId() !== null) filtros.push({ etiqueta: 'categoría', valor: 'Bebidas' });
     return filtros;

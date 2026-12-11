@@ -1,4 +1,4 @@
-export type TamanoOverlay = 'sm' | 'md' | 'lg';
+export type TamanoOverlay = 'sm' | 'md' | 'lg' | 'xl';
 
 /**
  * Clases del contenedor de Material (`panelClass`/`class`). El ancho de cada tamano y la

@@ -33,6 +33,7 @@ interface FilaDemo {
     <ui-section titulo="Empty">
       <ui-empty />
       <ui-empty mensaje="Sin ventas en este periodo." icono="pi pi-search" />
+      <ui-empty variante="sin-coincidencias" (limpiar)="limpiar()" />
     </ui-section>
 
     <ui-section titulo="Filter bar">
@@ -76,6 +77,10 @@ interface FilaDemo {
       <ui-tabla [columnas]="columnas" [filas]="[]" [meta]="meta" [cargando]="true" />
     </ui-section>
 
+
+    <ui-section titulo="Tabla con error">
+      <ui-tabla [columnas]="columnas" [filas]="[]" [meta]="metaVacia" [error]="'No se pudo cargar la lista. Código de soporte: demo-123'" />
+    </ui-section>
     <ui-section titulo="Modo tarjeta en celular">
       <p>Debajo de md, ui-tabla pasa a tarjetas; arriba sigue mostrando la tabla.</p>
     </ui-section>

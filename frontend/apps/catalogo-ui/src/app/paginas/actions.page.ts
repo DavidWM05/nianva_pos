@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { MatButton } from '@angular/material/button';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import {
   AtajoTeclado,
   AtajosTecladoComponent,
@@ -7,15 +7,31 @@ import {
   BotonExportarComponent,
   RowActionsComponent,
 } from '@nianva/ui-actions';
+import { BtnEnviarComponent } from '@nianva/ui-forms';
 import { PageHeaderComponent, SectionComponent } from '@nianva/ui-layout';
 
 @Component({
   selector: 'cat-actions-page',
   standalone: true,
-  imports: [AtajosTecladoComponent, BotonCrearComponent, BotonExportarComponent, MatButton, PageHeaderComponent, RowActionsComponent, SectionComponent],
+  imports: [AtajosTecladoComponent, BtnEnviarComponent, BotonCrearComponent, BotonExportarComponent, MatButton, MatIconButton, PageHeaderComponent, RowActionsComponent, SectionComponent],
   template: `
     <ui-page-header clave="catalogo-actions" subtitulo="Acciones de página y de fila" />
 
+
+    <ui-section titulo="Botones: 4 variantes">
+      <p>
+        <button matButton="filled" type="button">Primario</button>
+        <button matButton="outlined" type="button">Secundario</button>
+        <button matButton="text" type="button">Terciario</button>
+        <button matButton="filled" class="nv-boton--peligro" type="button">Destructivo</button>
+      </p>
+      <p>
+        <button matButton="filled" type="button" disabled>Deshabilitado</button>
+        <button matButton="outlined" type="button">Foco con Tab</button>
+        <ui-btn-enviar [enviando]="true" />
+      </p>
+      <p><button matIconButton type="button" aria-label="Ver"><i class="pi pi-eye" aria-hidden="true"></i></button> Solo icono conserva su tamano</p>
+    </ui-section>
     <ui-section titulo="Crear">
       <p><ui-btn-crear objeto="producto" (crear)="ultima.set('Nuevo producto')" /></p>
       <p><ui-btn-crear objeto="orden" genero="f" ruta="/" (crear)="ultima.set('Nueva orden')" /></p>
