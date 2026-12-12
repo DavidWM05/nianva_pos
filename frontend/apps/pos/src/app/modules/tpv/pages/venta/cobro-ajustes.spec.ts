@@ -42,7 +42,7 @@ describe('Ajustes del cobro del TPV', () => {
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
-      const fila = [...document.querySelectorAll('[role="dialog"] .venta__cobro-resumen dt')]
+      const fila = [...document.querySelectorAll('[role="dialog"] :is(.venta__cobro-resumen, .venta__cobro-efectivo) dt')]
         .find((dt) => dt.textContent?.trim() === etiqueta);
       return fila?.nextElementSibling?.textContent?.trim();
     }
