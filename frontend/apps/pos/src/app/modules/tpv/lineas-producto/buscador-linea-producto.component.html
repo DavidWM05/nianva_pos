@@ -1,7 +1,7 @@
 <section class="buscador-linea">
   <h3>Agregar producto</h3>
   @if (presentacionesHabilitadas) {
-    <ui-campo #campoCodigo etiqueta="Código de barras"><input #codigo ngModel [id]="campoCodigo.controlId()" type="text" autocomplete="off" (keydown.enter)="$event.preventDefault(); escanearCodigo(codigo.value); codigo.value=''" /></ui-campo>
+    <ui-campo class="buscador-linea__codigo" #campoCodigo etiqueta="Código de barras"><input #codigo ngModel [id]="campoCodigo.controlId()" type="text" autocomplete="off" (keydown.enter)="$event.preventDefault(); escanearCodigo(codigo.value); codigo.value=''" /></ui-campo>
   }
   <nucleo-entidad-selector
     [buscador]="buscadorProducto"
@@ -39,7 +39,11 @@
   }
 
   <div class="buscador-linea__alta">
-    <ui-campo #cantidad etiqueta="Cantidad">
+    <div class="buscador-linea__cantidad">
+      @if (presentacionesHabilitadas) {
+        <button matButton type="button" aria-label="Disminuir cantidad" [disabled]="cantidadNueva() <= 1" (click)="ajustarCantidad(-1)">−</button>
+      }
+      <ui-campo #cantidad etiqueta="Cantidad">
       <input
         type="number"
         [id]="cantidad.controlId()"
@@ -48,7 +52,11 @@
         [ngModel]="cantidadNueva()"
         (ngModelChange)="cantidadNueva.set($event)"
       />
-    </ui-campo>
+      </ui-campo>
+      @if (presentacionesHabilitadas) {
+        <button matButton type="button" aria-label="Aumentar cantidad" [disabled]="stockVarianteSeleccionada() !== null && cantidadNueva() + 1 > stockVarianteSeleccionada()!" (click)="ajustarCantidad(1)">+</button>
+      }
+    </div>
     @if (cantidadExcedeStock()) {
       <p class="buscador-linea__stock buscador-linea__stock--agotado">
         Solo hay {{ stockVarianteSeleccionada() | cantidad }} disponible(s).

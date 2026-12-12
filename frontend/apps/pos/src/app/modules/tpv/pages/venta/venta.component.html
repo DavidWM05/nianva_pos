@@ -40,7 +40,7 @@
       <section class="venta__catalogo">
         <h1 class="cdk-visually-hidden">Nueva venta</h1>
         @if (puedeRetomarSuspendidas() || puedeSuspender()) {
-          <ui-form-actions>
+          <ui-form-actions class="venta__suspender-acciones">
             @if (puedeRetomarSuspendidas()) {
               <button matButton="outlined" type="button" (click)="abrirSuspendidas()">
                 Suspendidas@if (suspendidas(); as ventas) { ({{ ventas.length | cantidad }}) }

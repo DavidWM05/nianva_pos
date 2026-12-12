@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, model, out
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { FiltrosProductos, ProductoService, ProductosPagina } from '@nianva/domain-inventario';
 import { Sesion } from '@nianva/domain-sesion';
 import { EmptyComponent } from '@nianva/ui-data';
 import { AlertComponent, SkeletonComponent } from '@nianva/ui-feedback';
 import { CantidadPipe, DineroPipe } from '@nianva/ui-format';
 import { CampoComponent, SelectFiltroComponent } from '@nianva/ui-forms';
-import { DatosComponent, FormActionsComponent, TarjetaComponent, TarjetasComponent } from '@nianva/ui-layout';
+import { FormActionsComponent, TarjetaComponent, TarjetasComponent } from '@nianva/ui-layout';
 import { mensajeError } from '@nianva/ui-shared';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
@@ -25,7 +26,7 @@ type EstadoCatalogo =
 
 @Component({
   selector: 'nucleo-catalogo-venta',
-  imports: [FormsModule, MatButton, EmptyComponent, AlertComponent, SkeletonComponent, DineroPipe, CantidadPipe, CampoComponent, SelectFiltroComponent, DatosComponent, FormActionsComponent, TarjetaComponent, TarjetasComponent],
+  imports: [FormsModule, MatButton, MatButtonToggle, MatButtonToggleGroup, EmptyComponent, AlertComponent, SkeletonComponent, DineroPipe, CantidadPipe, CampoComponent, SelectFiltroComponent, FormActionsComponent, TarjetaComponent, TarjetasComponent],
   templateUrl: './catalogo-venta.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -47,7 +48,7 @@ export class CatalogoVentaComponent {
     { value: 'cuadricula', label: 'Cuadrícula' },
     { value: 'lista', label: 'Lista' },
     { value: 'express', label: 'Express' },
-  ];
+  ] as const;
   protected readonly vista = computed(() => this.vistaElegida() ?? this.configuracion().vista_catalogo);
   protected readonly busqueda = signal('');
   protected readonly categoria = signal<number | null>(null);
