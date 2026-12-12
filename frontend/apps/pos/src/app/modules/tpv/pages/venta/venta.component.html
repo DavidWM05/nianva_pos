@@ -38,7 +38,7 @@
   } @else {
     <div class="venta__cuerpo">
       <section class="venta__catalogo">
-        <h2>Nueva venta</h2>
+        <h1 class="cdk-visually-hidden">Nueva venta</h1>
         @if (puedeRetomarSuspendidas() || puedeSuspender()) {
           <ui-form-actions>
             @if (puedeRetomarSuspendidas()) {
@@ -310,6 +310,6 @@
         <ui-btn-enviar etiqueta="Registrar venta" [enviando]="registrando()" [deshabilitado]="!puedeRegistrar()" (click)="registrarVenta()" />
       </div>
     </ui-modal>
-    <ui-atajos-teclado [atajos]="atajos" />
+    <footer class="venta__atajos"><ui-atajos-teclado [atajos]="atajos" /></footer>
   }
 </div>

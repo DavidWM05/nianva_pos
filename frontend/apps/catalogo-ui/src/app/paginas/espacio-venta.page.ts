@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChi
 import { MatButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
+import { AtajosTecladoComponent } from '@nianva/ui-actions';
 import { DineroPipe } from '@nianva/ui-format';
-import { PageHeaderComponent, PantallaService, SectionComponent, TactilComponent } from '@nianva/ui-layout';
+import { MarcaComponent, PageHeaderComponent, PantallaService, SectionComponent, TactilComponent } from '@nianva/ui-layout';
 import { ModalComponent } from '@nianva/ui-overlays';
 
 /**
@@ -15,29 +17,29 @@ import { ModalComponent } from '@nianva/ui-overlays';
 @Component({
   selector: 'cat-espacio-venta-page',
   standalone: true,
-  imports: [DineroPipe, MatButton, MatFormField, MatInput, MatLabel, ModalComponent, PageHeaderComponent, RouterLink, SectionComponent, TactilComponent],
+  imports: [AtajosTecladoComponent, DineroPipe, MarcaComponent, MatButton, MatFormField, MatInput, MatLabel, MatTooltip, ModalComponent, PageHeaderComponent, RouterLink, SectionComponent, TactilComponent],
   template: `
     <ui-page-header clave="catalogo-espacio-venta" subtitulo="Barra de contexto, barra de acciones y total fijo del TPV" />
 
     <ui-section titulo="Marco de la venta">
       <div class="espacio-venta" [class.espacio-venta--angosta]="angosta()" uiTactil>
         <header class="espacio-venta__contexto">
-          <strong class="espacio-venta__titulo">Venta</strong>
+          <ui-marca tamano="sm" />
           <dl class="espacio-venta__datos" aria-label="Contexto de la venta">
             <div><dt>Sucursal</dt><dd>Centro</dd></div>
             <div><dt>Terminal</dt><dd>Caja 1</dd></div>
             <div><dt>Cajero</dt><dd>Ana López</dd></div>
-            <div><dt>Caja</dt><dd>Caja abierta</dd></div>
+            <div><dt>Caja</dt><dd class="espacio-venta__estado-caja espacio-venta__estado-caja--abierta">Caja abierta</dd></div>
           </dl>
         </header>
 
         <div class="espacio-venta__cuerpo">
           <nav class="espacio-venta__acciones" aria-label="Acciones de venta">
-            <button matButton="text" type="button" aria-label="Buscar producto" (click)="buscar()">
+            <button matButton="text" type="button" aria-label="Buscar producto" matTooltip="Buscar producto (F2)" (click)="buscar()">
               <i class="pi pi-search espacio-venta__accion-icono" aria-hidden="true"></i>
               <span class="espacio-venta__accion-texto">Buscar producto</span>
             </button>
-            <button matButton="text" type="button" aria-label="Cobrar" (click)="cobroAbierto.set(true)">
+            <button matButton="text" type="button" aria-label="Cobrar" matTooltip="Cobrar (F4 / F9)" (click)="cobroAbierto.set(true)">
               <i class="pi pi-money-bill espacio-venta__accion-icono" aria-hidden="true"></i>
               <span class="espacio-venta__accion-texto">Cobrar</span>
             </button>
@@ -46,7 +48,7 @@ import { ModalComponent } from '@nianva/ui-overlays';
               <i class="pi pi-times espacio-venta__accion-icono" aria-hidden="true"></i>
               <span class="espacio-venta__accion-texto">Cancelar línea</span>
             </button>
-            <a matButton="text" routerLink="/report/serie" aria-label="Historial de ventas">
+            <a matButton="text" routerLink="/report/serie" aria-label="Historial de ventas" matTooltip="Historial de ventas">
               <i class="pi pi-history espacio-venta__accion-icono" aria-hidden="true"></i>
               <span class="espacio-venta__accion-texto">Historial de ventas</span>
             </a>
@@ -58,6 +60,7 @@ import { ModalComponent } from '@nianva/ui-overlays';
                 <mat-label>Producto</mat-label>
                 <input #buscador matInput type="text" autocomplete="off" />
               </mat-form-field>
+              <footer class="venta__atajos"><ui-atajos-teclado [atajos]="atajos" /></footer>
               <div class="venta__resumen-fijo">
                 <span class="venta__total-fijo">Total: {{ total | dinero }}</span>
                 <button matButton="filled" type="button" aria-label="Cobrar venta" (click)="cobroAbierto.set(true)">Cobrar</button>
@@ -78,6 +81,11 @@ export class EspacioVentaPage {
   protected readonly angosta = inject(PantallaService).angosta;
   protected readonly cobroAbierto = signal(false);
   protected readonly total = 1250.5;
+  protected readonly atajos = [
+    { teclas: ['F2'], accion: 'Buscar producto' },
+    { teclas: ['F4', 'F9'], accion: 'Cobrar' },
+    { teclas: ['Esc'], accion: 'Cancelar línea' },
+  ];
   private readonly buscador = viewChild.required<ElementRef<HTMLInputElement>>('buscador');
 
   protected buscar(): void {

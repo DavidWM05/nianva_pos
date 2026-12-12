@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatDivider } from '@angular/material/divider';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
@@ -54,10 +54,12 @@ export class MenuUsuarioComponent {
     { valor: 'sistema', etiqueta: 'Tema del sistema' },
   ];
 
+  readonly nombreContexto = input<string>();
+
   protected readonly nombre = computed(() => {
     const usuario = this.authState.usuario();
 
-    return usuario ? [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') : '';
+    return this.nombreContexto() ?? (usuario ? [usuario.nombre, usuario.apellido].filter(Boolean).join(' ') : '');
   });
 
   /** UI19-I2: el botón recorta un nombre largo para no empujar la barra; el nombre accesible lo lleva completo. */

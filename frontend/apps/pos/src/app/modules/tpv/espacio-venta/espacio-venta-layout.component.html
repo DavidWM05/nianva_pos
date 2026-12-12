@@ -1,46 +1,45 @@
 <div class="espacio-venta" [class.espacio-venta--angosta]="angosta()" uiTactil>
   <header class="espacio-venta__contexto">
-    <strong class="espacio-venta__titulo">Venta</strong>
+    <ui-marca tamano="sm" />
     <dl class="espacio-venta__datos" aria-label="Contexto de la venta">
-      <div><dt>Sucursal</dt><dd>{{ sucursal() }}</dd></div>
-      <div><dt>Terminal</dt><dd>{{ terminal() }}</dd></div>
-      <div><dt>Cajero</dt><dd>{{ cajero() }}</dd></div>
-      <div><dt>Caja</dt><dd>{{ cajaAbierta() ? 'Caja abierta' : 'Sin caja abierta' }}</dd></div>
+      <div><dt>Sucursal</dt><dd [title]="sucursal()">{{ sucursal() }}</dd></div>
+      <div><dt>Terminal</dt><dd [title]="terminal()">{{ terminal() }}</dd></div>
+      <div class="espacio-venta__contexto-caja"><dt>Caja</dt><dd class="espacio-venta__estado-caja" [class.espacio-venta__estado-caja--abierta]="cajaAbierta()">{{ cajaAbierta() ? 'Caja abierta' : 'Sin caja abierta' }}</dd></div>
     </dl>
     <div class="espacio-venta__contexto-acciones">
       <a matButton="text" routerLink="/nucleo"><i class="pi pi-th-large" aria-hidden="true"></i> Panel</a>
-      <nucleo-menu-usuario />
+      <nucleo-menu-usuario [nombreContexto]="cajero()" />
     </div>
   </header>
 
   <div class="espacio-venta__cuerpo">
     <nav class="espacio-venta__acciones" aria-label="Acciones de venta">
-      <button matButton="text" type="button" aria-label="Buscar producto" (click)="acciones.buscar()">
+      <button matButton="text" type="button" aria-label="Buscar producto" matTooltip="Buscar producto (F2)" (click)="acciones.buscar()">
         <i class="pi pi-search espacio-venta__accion-icono" aria-hidden="true"></i>
         <span class="espacio-venta__accion-texto">Buscar producto</span>
       </button>
-      <button matButton="text" type="button" aria-label="Cobrar" (click)="acciones.cobrar()">
+      <button matButton="text" type="button" aria-label="Cobrar" matTooltip="Cobrar (F4 / F9)" (click)="acciones.cobrar()">
         <i class="pi pi-money-bill espacio-venta__accion-icono" aria-hidden="true"></i>
         <span class="espacio-venta__accion-texto">Cobrar</span>
       </button>
-      <button matButton="text" type="button" aria-label="Cancelar linea" (click)="acciones.cancelarLinea()">
+      <button matButton="text" type="button" aria-label="Cancelar linea" matTooltip="Cancelar línea (Esc)" (click)="acciones.cancelarLinea()">
         <i class="pi pi-times espacio-venta__accion-icono" aria-hidden="true"></i>
         <span class="espacio-venta__accion-texto">Cancelar linea</span>
       </button>
-      <button matButton="text" type="button" aria-label="Cancelar venta" (click)="acciones.cancelarVenta()">
+      <button matButton="text" type="button" aria-label="Cancelar venta" matTooltip="Cancelar venta" (click)="acciones.cancelarVenta()">
         <i class="pi pi-trash espacio-venta__accion-icono" aria-hidden="true"></i>
         <span class="espacio-venta__accion-texto">Cancelar venta</span>
       </button>
       @if (!angosta()) {
         @for (herramienta of herramientas(); track herramienta.clave) {
           @if (herramienta.ruta) {
-            <a matButton="text" [routerLink]="herramienta.ruta" [attr.aria-label]="herramienta.etiqueta"><i class="pi {{ herramienta.icono }} espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">{{ herramienta.etiqueta }}</span></a>
+            <a matButton="text" [routerLink]="herramienta.ruta" [attr.aria-label]="herramienta.etiqueta" [matTooltip]="herramienta.etiqueta"><i class="pi {{ herramienta.icono }} espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">{{ herramienta.etiqueta }}</span></a>
           } @else {
-            <button matButton="text" type="button" [attr.aria-label]="herramienta.etiqueta" (click)="usarHerramienta(herramienta.clave)"><i class="pi {{ herramienta.icono }} espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">{{ herramienta.etiqueta }}</span></button>
+            <button matButton="text" type="button" [attr.aria-label]="herramienta.etiqueta" [matTooltip]="herramienta.etiqueta" (click)="usarHerramienta(herramienta.clave)"><i class="pi {{ herramienta.icono }} espacio-venta__accion-icono" aria-hidden="true"></i><span class="espacio-venta__accion-texto">{{ herramienta.etiqueta }}</span></button>
           }
         }
       } @else if (herramientas().length > 0) {
-        <button matButton="text" type="button" aria-label="Más acciones" [matMenuTriggerFor]="menuHerramientas">
+        <button matButton="text" type="button" aria-label="Más acciones" matTooltip="Más acciones" [matMenuTriggerFor]="menuHerramientas">
           <i class="pi pi-ellipsis-h espacio-venta__accion-icono" aria-hidden="true"></i>
           <span class="espacio-venta__accion-texto">Más acciones</span>
         </button>

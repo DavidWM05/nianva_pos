@@ -270,3 +270,28 @@ export function cargarExistenciaInicial(correo: string, producto: string, cantid
     );
   `);
 }
+
+export function prepararProductosMarco(correo: string, nombres: readonly string[]): void {
+  enBackend(String.raw`
+    $usuario = ${usuario(correo)};
+    $base = App\Modules\Inventario\Models\Producto::sinTenant()
+        ->where('tenant_id', $usuario->tenant_id)->where('nombre', 'Agua 1L')->firstOrFail();
+    foreach (${JSON.stringify(nombres)} as $nombre) {
+        $producto = App\Modules\Inventario\Models\Producto::factory()->create([
+            'tenant_id' => $usuario->tenant_id,
+            'categoria_id' => $base->categoria_id,
+            'departamento_id' => $base->departamento_id,
+            'nombre' => $nombre,
+            'precio_venta' => '120.00',
+        ]);
+        $variante = App\Modules\Inventario\Models\ProductoVariante::factory()->create([
+            'producto_id' => $producto->id,
+        ]);
+        App\Modules\Inventario\Models\InventarioStock::factory()->create([
+            'sucursal_id' => $usuario->sucursal_id,
+            'variante_id' => $variante->id,
+            'stock_actual' => 50,
+        ]);
+    }
+  `);
+}

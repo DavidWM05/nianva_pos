@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { SesionActualService } from '@nianva/domain-sesion';
-import { PantallaService, TactilComponent } from '@nianva/ui-layout';
+import { MarcaComponent, PantallaService, TactilComponent } from '@nianva/ui-layout';
 import { CajaService } from '@nianva/domain-tpv';
 import { BloqueoSesionAccionService } from '../../../auth/bloqueo-sesion-accion.service';
 
@@ -45,7 +46,7 @@ function esHerramienta(clave: string): clave is ClaveHerramienta {
 @Component({
   selector: 'nucleo-espacio-venta',
   standalone: true,
-  imports: [AvisosLicenciaComponent, MatButton, MatMenu, MatMenuItem, MatMenuTrigger, MenuUsuarioComponent, RouterLink, RouterOutlet, TactilComponent, ConsultaPrecioVentaComponent, PanelCajaVentaComponent],
+  imports: [AvisosLicenciaComponent, MarcaComponent, MatButton, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip, MenuUsuarioComponent, RouterLink, RouterOutlet, TactilComponent, ConsultaPrecioVentaComponent, PanelCajaVentaComponent],
   providers: [BloqueoAutomaticoService],
   templateUrl: './espacio-venta-layout.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

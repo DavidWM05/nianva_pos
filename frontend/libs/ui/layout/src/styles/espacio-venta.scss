@@ -1,9 +1,9 @@
 /* Estilos del espacio de venta (UI-21), compartidos por pos y el catalogo. */
 
 /* apps/pos/src/app/modules/tpv/espacio-venta/espacio-venta-layout.component.scss */
-:host {
+nucleo-espacio-venta {
   display: block;
-  height: 100vh;
+  block-size: 100dvh;
 }
 
 .espacio-venta {
@@ -18,6 +18,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  --ui-marca-color: var(--nv-superficie-navegacion-texto);
   gap: var(--nv-spacing-3) var(--nv-spacing-6);
   padding: var(--nv-spacing-2) var(--nv-spacing-4);
   background: var(--nv-superficie-navegacion-fondo);
@@ -137,11 +138,78 @@
 
 .espacio-venta--angosta {
   .espacio-venta__contexto {
-    padding: var(--nv-spacing-2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0 var(--nv-spacing-1);
+    padding-inline: var(--nv-spacing-2);
+    padding-block: 0;
+
+    ui-marca {
+      grid-area: 1 / 1 / 2 / 3;
+    }
+
+    .ui-marca__logo {
+      inline-size: var(--nv-spacing-6);
+      block-size: var(--nv-spacing-6);
+    }
   }
 
   .espacio-venta__datos {
-    gap: var(--nv-spacing-1) var(--nv-spacing-3);
+    display: contents;
+
+    > div {
+      grid-row: 2;
+      min-inline-size: 0;
+      gap: 0;
+    }
+
+    dd {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--nv-font-size-xs);
+    }
+
+    .espacio-venta__contexto-caja {
+      grid-area: 1 / 3;
+      justify-self: end;
+    }
+  }
+
+  .espacio-venta__contexto-caja dt {
+    display: none;
+  }
+
+  .espacio-venta__contexto-acciones {
+    grid-area: 2 / 3;
+    justify-content: end;
+    margin-inline-start: 0;
+    min-inline-size: 0;
+
+    nucleo-menu-usuario {
+      min-inline-size: 0;
+    }
+
+    a,
+    button {
+      min-inline-size: 0;
+      padding-inline: var(--nv-spacing-1);
+    }
+
+    > a {
+      flex: none;
+      white-space: nowrap;
+    }
+
+    nucleo-menu-usuario button {
+      inline-size: 100%;
+    }
+
+    nucleo-menu-usuario .mdc-button__label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   .espacio-venta__cuerpo {
@@ -303,6 +371,8 @@
 }
 
 .venta--angosta {
+  height: auto;
+  min-block-size: 100%;
   padding-bottom: 5rem;
 
   .venta__cuerpo {
@@ -461,6 +531,7 @@
 .venta__cobro-resumen {
   display: flex;
   flex-wrap: wrap;
+  --ui-marca-color: var(--nv-superficie-navegacion-texto);
   gap: var(--nv-spacing-3) var(--nv-spacing-6);
   margin: 0;
   padding-block-end: var(--nv-spacing-3);
@@ -492,4 +563,91 @@
 
 .venta__cobro-cambio--insuficiente dd {
   color: var(--nv-peligro-texto);
+}
+
+.espacio-venta__estado-caja {
+  display: flex;
+  align-items: center;
+  gap: var(--nv-spacing-2);
+
+  &::before {
+    flex: none;
+    inline-size: var(--nv-spacing-2);
+    block-size: var(--nv-spacing-2);
+    border-radius: var(--nv-radius-full);
+    background: var(--nv-superficie-navegacion-texto-suave);
+    content: '';
+  }
+}
+
+.espacio-venta__estado-caja--abierta::before {
+  background: var(--nv-exito);
+}
+
+.venta__atajos {
+  flex: none;
+  padding-block-start: var(--nv-spacing-2);
+  border-block-start: thin solid var(--nv-borde);
+}
+
+.espacio-venta:not(.espacio-venta--angosta) {
+  .espacio-venta__contexto {
+    min-block-size: calc(var(--nv-spacing-16) + var(--nv-spacing-2));
+    padding-block: var(--nv-spacing-1);
+  }
+
+  .espacio-venta__acciones {
+    inline-size: calc(var(--nv-spacing-16) + var(--nv-spacing-4) + var(--nv-spacing-3));
+    overflow-y: auto;
+
+    a,
+    button {
+      flex: none;
+      min-inline-size: 0;
+      padding-inline: var(--nv-spacing-1);
+    }
+
+    .mdc-button__label {
+      white-space: normal;
+    }
+  }
+
+  .espacio-venta__contenido {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: clip;
+  }
+
+  nucleo-venta {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  .venta__cuerpo {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .venta__catalogo,
+  .venta__busqueda {
+    min-block-size: 0;
+  }
+
+  .venta__busqueda {
+    flex: 1;
+  }
+
+  nucleo-catalogo-venta {
+    min-block-size: 0;
+    overflow-y: auto;
+  }
+
+  .venta__cabecera-carrito,
+  .venta__pie-carrito {
+    flex: none;
+  }
+
+  .venta__totales > p {
+    margin-block: 0;
+  }
 }
