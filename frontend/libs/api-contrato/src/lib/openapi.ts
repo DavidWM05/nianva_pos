@@ -2675,6 +2675,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventario/kardex": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteKardexGeneral.reporte"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/kardex/exportar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteKardexGeneral.exportar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/inventario/reorden": {
         parameters: {
             query?: never;
@@ -3505,6 +3537,11 @@ export interface components {
                 categoria?: number | null;
                 q?: string | null;
             };
+        };
+        /** AsignarStockMinimoResource */
+        AsignarStockMinimoResource: {
+            actualizadas: number;
+            omitidas: number;
         };
         /** AtributoResource */
         AtributoResource: {
@@ -5701,6 +5738,7 @@ export type AplicarPerfilGiroRequest = components['schemas']['AplicarPerfilGiroR
 export type AppModulesCuentasCobrarHttpRequestsRegistrarAbonoRequest = components['schemas']['App.Modules.CuentasCobrar.Http.Requests.RegistrarAbonoRequest'];
 export type AsignarListaPrecioClienteRequest = components['schemas']['AsignarListaPrecioClienteRequest'];
 export type AsignarStockMinimoRequest = components['schemas']['AsignarStockMinimoRequest'];
+export type AsignarStockMinimoResource = components['schemas']['AsignarStockMinimoResource'];
 export type AtributoResource = components['schemas']['AtributoResource'];
 export type AuditoriaResource = components['schemas']['AuditoriaResource'];
 export type AutorizacionSupervisorResource = components['schemas']['AutorizacionSupervisorResource'];
@@ -13061,6 +13099,73 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "reporteKardexGeneral.reporte": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                desde?: string | null;
+                hasta?: string | null;
+                filtro_tipo?: "entrada" | "salida" | null;
+                filtro_variante?: number | null;
+                filtro_usuario?: number | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ReporteInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReporteInventarioResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteKardexGeneral.exportar": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                desde?: string | null;
+                hasta?: string | null;
+                filtro_tipo?: "entrada" | "salida" | null;
+                filtro_variante?: number | null;
+                filtro_usuario?: number | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "reporteReorden.reorden": {
         parameters: {
             query?: {
@@ -13138,15 +13243,13 @@ export interface operations {
             };
         };
         responses: {
+            /** @description `AsignarStockMinimoResource` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        actualizadas: number | string;
-                        omitidas: number | string;
-                    };
+                    "application/json": components["schemas"]["AsignarStockMinimoResource"];
                 };
             };
             401: components["responses"]["AuthenticationException"];
