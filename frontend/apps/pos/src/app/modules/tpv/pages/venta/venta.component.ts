@@ -37,10 +37,11 @@ import { aCentavos, CantidadPipe, DineroPipe, FechaHoraPipe } from '@nianva/ui-f
 import {
   EntidadSelectorComponent,
   ToastService,
+  leerErrorNegocio,
   mensajeError,
 } from '@nianva/ui-shared';
 
-import { catchError, finalize, forkJoin, map, of, switchMap, type Subscription } from 'rxjs';
+import { catchError, finalize, forkJoin, map, of, switchMap, tap, type Subscription } from 'rxjs';
 import { CONSULTA_SALDO_GIFT_CARD } from '../../consulta-saldo-gift-card.token';
 import { BUSCADOR_CLIENTE } from '../../../../core/buscadores-entidad.tokens';
 import { esErrorNegocio } from '@nianva/ui-shared';
@@ -204,6 +205,37 @@ export class VentaComponent implements OnInit {
   // Importe en MXN, como lo recibe el servidor (`descuento_manual`), de 0 al subtotal. Arriba del
   // margen que fija el servidor, la venta pide un supervisor (`ventas.descuento`).
   protected get descuentoManual() { return this.ventaEnCurso.descuentoManual; }
+  protected readonly descuentoAbierto = signal(false);
+  protected readonly errorDescuento = signal<string | null>(null);
+  @ViewChild('entradaDescuento', { read: ElementRef }) private entradaDescuento?: ElementRef<HTMLElement>;
+
+  protected alternarDescuento(): void {
+    this.descuentoAbierto.update((abierto) => !abierto);
+    if (this.descuentoAbierto()) {
+      afterNextRender(() => this.entradaDescuento?.nativeElement.querySelector('input')?.focus(), { injector: this.injector });
+    }
+  }
+
+  protected editarDescuento(valor: number | null): void {
+    this.descuentoManual.set(valor);
+    this.errorDescuento.set(null);
+  }
+
+  private mostrarErrorDescuento(error: unknown): void {
+    if (!(error instanceof HttpErrorResponse)) return;
+    const negocio = leerErrorNegocio(error);
+    if (negocio?.codigo === 'venta_total_negativo' && (this.descuentoManual() ?? 0) > 0) {
+      this.errorDescuento.set(negocio.mensaje || 'El descuento supera el subtotal.');
+    } else if (negocio?.codigo === 'supervisor_requerido' && negocio.contexto['accion'] !== 'ventas.credito_excedido') {
+      this.errorDescuento.set(negocio.mensaje || 'El descuento requiere autorización de un supervisor.');
+    } else {
+      const mensajes: unknown = error.error?.errors?.descuento_manual;
+      if (!Array.isArray(mensajes) || typeof mensajes[0] !== 'string') return;
+      this.errorDescuento.set(mensajes[0]);
+    }
+    this.descuentoAbierto.set(true);
+  }
+
   protected readonly descuentoValido = computed(() => {
     const descuento = this.descuentoManual();
     return descuento === null || (descuento >= 0 && aCentavos(descuento) <= aCentavos(this.subtotal()));
@@ -643,6 +675,8 @@ export class VentaComponent implements OnInit {
     this.recibidoEfectivo.set(null);
     this.itemsActuales.set([]);
     this.subtotal.set(0);
+    this.descuentoAbierto.set(false);
+    this.errorDescuento.set(null);
     this.toast.success('Venta cancelada.');
   }
   onPagosCambio(cambio: LineasPagoCambio): void {
@@ -728,7 +762,9 @@ export class VentaComponent implements OnInit {
       .ejecutar(
         this.intentoVenta,
         { accion: 'ventas.descuento', datos: { ...payload }, descripcion: 'Aplicar un descuento fuera del margen' },
-        (llave, token) => this.ventaService.registrar(payload, llave, token),
+        (llave, token) => this.ventaService.registrar(payload, llave, token).pipe(
+          tap({ error: (error: unknown) => this.mostrarErrorDescuento(error) }),
+        ),
       )
       // Si se cancela el dialogo del supervisor no hay respuesta: se libera el boton igual.
       .pipe(finalize(() => this.registrando.set(false)))
@@ -781,6 +817,8 @@ export class VentaComponent implements OnInit {
     afterNextRender(() => this.focusBuscador(), { injector: this.injector });
   }
   private reiniciarCarrito(): void {
+    this.descuentoAbierto.set(false);
+    this.errorDescuento.set(null);
     this.ventaEnCurso.limpiar();
     this.lineasPagoRef?.reiniciar();
     this.recibidoEfectivo.set(null);

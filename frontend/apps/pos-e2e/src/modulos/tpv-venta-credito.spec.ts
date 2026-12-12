@@ -31,6 +31,7 @@ test('cobra el anticipo, autoriza descuento y crédito por separado y publica la
   await page.getByRole('combobox', { name: 'Variante' }).click();
   await page.getByRole('option').first().click();
   await page.getByRole('button', { name: /Agregar línea$/ }).click();
+  await page.getByRole('button', { name: 'Editar descuento', exact: true }).click();
   await page.getByRole('textbox', { name: /^Descuento/ }).fill('10');
 
   await abrirCobro50f(page);

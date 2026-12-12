@@ -957,3 +957,140 @@ nucleo-espacio-venta {
 .venta__carrito .venta__totales {
   padding-block-end: 0;
 }
+
+.venta__carrito {
+  .venta__cabecera-carrito,
+  .venta__pie-carrito,
+  .venta__totales {
+    gap: var(--nv-spacing-1);
+  }
+
+  .venta__cabecera-carrito .venta__seccion {
+    padding-block-end: 0;
+  }
+
+  .venta__cabecera-carrito .entidad-selector {
+    margin-block-end: var(--nv-spacing-1);
+  }
+
+  .venta__cupon-panel summary {
+    cursor: pointer;
+  }
+
+  .venta__total {
+    font-size: var(--nv-font-size-4xl);
+  }
+
+  .venta__registrar button {
+    inline-size: 100%;
+    min-block-size: calc(var(--nv-spacing-12) + var(--nv-spacing-2));
+  }
+
+  .venta__error-descuento {
+    margin-block: var(--nv-spacing-1);
+    color: var(--nv-peligro-texto);
+  }
+}
+
+.venta:not(.venta--angosta) .venta__carrito {
+  .venta__cabecera-carrito .entidad-selector {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .editor-lineas__input-cantidad {
+    inline-size: 100%;
+    min-block-size: var(--nv-spacing-8);
+  }
+
+  .editor-lineas__tabla {
+    table-layout: fixed;
+
+    th:first-child {
+      inline-size: 36%;
+    }
+
+    th:last-child {
+      inline-size: var(--nv-spacing-8);
+    }
+
+    th,
+    td {
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      inline-size: 100%;
+      padding-inline: 0;
+    }
+    td,
+    th {
+      padding-block: var(--nv-spacing-1);
+    }
+
+    td:first-child {
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+.venta:not(.venta--angosta) {
+  .venta__carrito-contenido .editor-lineas > h3 {
+    margin: 0;
+  }
+
+  .editor-lineas__tabla {
+    --ui-alto-tactil: var(--nv-spacing-8);
+    font-size: var(--nv-font-size-xs);
+
+    th {
+      white-space: nowrap;
+    }
+
+    td {
+      padding-block: 0;
+      line-height: 1.1;
+    }
+
+    .editor-lineas__nombre {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    tr {
+      block-size: var(--nv-spacing-8);
+    }
+
+    .editor-lineas__input-cantidad,
+    button {
+      padding-block: 0;
+      box-sizing: border-box;
+      min-block-size: 0;
+      block-size: var(--nv-spacing-8);
+    }
+  }
+
+  .venta__pie-carrito .venta__total {
+    font-size: var(--nv-font-size-3xl);
+    margin: 0;
+  }
+
+  .venta__cabecera-carrito .entidad-selector {
+    margin: 0;
+  }
+}
+
+/* R4d: en escritorio, el carrito gana alto con un encabezado de líneas más junto y un «Editar descuento» compacto. */
+.venta:not(.venta--angosta) .venta__carrito {
+  .venta__carrito-contenido .editor-lineas {
+    gap: var(--nv-spacing-1);
+  }
+
+  .venta__editar-descuento {
+    --mat-button-text-container-height: var(--nv-spacing-8);
+  }
+}

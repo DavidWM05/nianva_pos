@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconButton } from '@angular/material/button';
 import { CantidadPipe, DineroPipe } from '@nianva/ui-format';
@@ -19,6 +19,10 @@ import { LineaProductoEnCarrito } from './lineas-producto.types';
 })
 export class EditorLineasProductoComponent {
   readonly lineas = input.required<LineaProductoEnCarrito[]>();
+  protected readonly conDescuento = computed(() => this.lineas().some((linea) => this.tieneDescuento(linea.descuento_aplicado)));
+  protected nombreVisible(etiqueta: string): string {
+    return etiqueta.replace(/\s*\(Variante #\d+\)/g, '').replace(/Variante #\d+/g, '').trim();
+  }
   readonly quitar = output<number>();
   readonly cantidad = output<{ indice: number; cantidad: number }>();
 

@@ -7,7 +7,7 @@
     <ul uiTarjetas aria-label="Líneas del carrito">
       @for (linea of lineas(); track $index) {
         <li uiTarjeta>
-          <h4 class="ui-tarjeta__titulo">Línea {{ $index + 1 }}: {{ linea.etiqueta }}</h4>
+          <h4 class="ui-tarjeta__titulo">Línea {{ $index + 1 }}: {{ nombreVisible(linea.etiqueta) }}</h4>
           @if (linea.mayoreo_desde) {
             <p>Mayoreo desde {{ linea.mayoreo_desde | cantidad }}</p>
           }
@@ -44,9 +44,9 @@
       <thead>
         <tr>
           <th>Producto</th>
-          <th>Cantidad</th>
-          <th>Precio unitario</th>
-          <th>Descuento</th>
+          <th>Cant.</th>
+          <th>Precio</th>
+          @if (conDescuento()) { <th>Desc.</th> }
           <th>Subtotal</th>
           <th></th>
         </tr>
@@ -55,7 +55,7 @@
         @for (linea of lineas(); track $index) {
           <tr>
             <td>
-              {{ linea.etiqueta }}
+              <span class="editor-lineas__nombre" [title]="nombreVisible(linea.etiqueta)">{{ nombreVisible(linea.etiqueta) }}</span>
               @if (linea.mayoreo_desde) {
                 <br />Mayoreo desde {{ linea.mayoreo_desde | cantidad }}
               }
@@ -74,13 +74,13 @@
             <td>
               @if (linea.precio_unitario === undefined) { — } @else { {{ linea.precio_unitario | dinero }} }
             </td>
-            <td>
+            @if (conDescuento()) { <td>
               @if (tieneDescuento(linea.descuento_aplicado)) {
                 -{{ linea.descuento_aplicado! | dinero }}
               } @else {
                 —
               }
-            </td>
+            </td> }
             <td>
               @if (linea.subtotal === undefined) { — } @else { {{ linea.subtotal | dinero }} }
             </td>

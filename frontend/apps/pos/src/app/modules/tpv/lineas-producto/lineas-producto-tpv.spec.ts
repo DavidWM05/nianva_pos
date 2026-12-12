@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../core/buscadores-entidad.tokens';
+import { EditorLineasProductoComponent } from './editor-lineas-producto.component';
 import { LineasProductoComponent } from './lineas-producto.component';
 
 // Fase 4, B1 (UI-04 y UI-17): el carrito del TPV en pantalla angosta y con teclado o escaner.
@@ -92,9 +93,27 @@ describe('LineasProductoComponent (TPV táctil y con teclado)', () => {
     agregarLineaDeEjemplo();
 
     expect(raiz().textContent).not.toContain('-$0.00');
-    expect(raiz().textContent).toContain('—');
+    expect([...raiz().querySelectorAll('th')].some((celda) => celda.textContent?.trim() === 'Desc.')).toBe(false);
   });
 
+  it('con descuentos mixtos muestra la columna, el importe y un guion para el cero', async () => {
+    await TestBed.configureTestingModule({
+      imports: [EditorLineasProductoComponent],
+      providers: [provideAnimationsAsync(), { provide: PantallaService, useValue: { angosta: signal(false) } }],
+    }).compileComponents();
+    const editor = TestBed.createComponent(EditorLineasProductoComponent);
+    editor.componentRef.setInput('lineas', [
+      { variante_id: 1, etiqueta: 'Playera roja', cantidad: 1, precio_unitario: 100, descuento_aplicado: 10, subtotal: 90 },
+      { variante_id: 2, etiqueta: 'Playera azul', cantidad: 1, precio_unitario: 100, descuento_aplicado: '0.00', subtotal: 100 },
+    ]);
+    editor.detectChanges();
+    const vista = editor.nativeElement as HTMLElement;
+    expect([...vista.querySelectorAll('th')].some((celda) => celda.textContent?.trim() === 'Desc.')).toBe(true);
+    const filas = vista.querySelectorAll<HTMLTableRowElement>('tbody tr');
+    expect(filas[0].cells[3].textContent?.trim()).toBe('-$10.00');
+    expect(filas[1].cells[3].textContent?.trim()).toBe('—');
+    expect(vista.textContent).not.toContain('-$0.00');
+  });
   it('la etiqueta "Código de barras" apunta a su input', async () => {
     await crearComponente();
 
