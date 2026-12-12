@@ -1876,6 +1876,24 @@ export const LIMITES = {
       }
     }
   },
+  "/inventario/stock-minimo": {
+    "put": {
+      "sucursal_id": {
+        "requerido": true
+      },
+      "stock_minimo": {
+        "requerido": true,
+        "minimum": 0,
+        "decimales": 3
+      },
+      "variante_ids": {
+        "requerido": false
+      },
+      "filtro": {
+        "requerido": false
+      }
+    }
+  },
   "/roles": {
     "post": {
       "nombre": {
