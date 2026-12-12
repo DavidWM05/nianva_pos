@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { EmptyComponent, TablaComponent, type ColumnaListado } from '@nianva/ui-data';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
-import { KpiComponent, SkeletonComponent, type ComparacionKpi } from '@nianva/ui-feedback';
+import { AlertComponent, KpiComponent, SkeletonComponent, type ComparacionKpi } from '@nianva/ui-feedback';
 import { CantidadPipe, DineroPipe, FORMATO_REGIONAL, FechaPipe } from '@nianva/ui-format';
 import { DatosComponent, PageComponent, PageHeaderComponent, SectionComponent, TarjetaComponent, TarjetasComponent } from '@nianva/ui-layout';
 
@@ -37,14 +37,14 @@ import { RentabilidadComponent } from '../../../../core/rentabilidad/rentabilida
   standalone: true,
   imports: [
     CantidadPipe, DatosComponent, DineroPipe, EmptyComponent, FechaPipe, GraficaSerieComponent,
-    KpiComponent, MatButton, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, NgTemplateOutlet,
+    AlertComponent, KpiComponent, MatButton, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, NgTemplateOutlet,
     PageComponent, PageHeaderComponent, RentabilidadComponent, RouterLink, SectionComponent,
     SkeletonComponent, TablaComponent, TarjetaComponent, TarjetasComponent,
   ],
   templateUrl: './inicio.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InicioComponent implements OnInit {
+export class InicioComponent implements OnInit, OnDestroy {
   private readonly inicioService = inject(InicioService);
   private readonly cajaService = inject(CajaService);
   private readonly sesionActual = inject(SesionActualService);
@@ -93,6 +93,11 @@ export class InicioComponent implements OnInit {
       ? this.serie()
       : remota.puntos.map(({ fecha, vendido }) => ({ fecha, importe: vendido }));
   });
+  protected readonly puedeVender = computed(() =>
+    this.sesionActual.sesion() !== null && this.sesionActual.visible('ventas.crear', undefined, 'tpv'));
+  protected readonly fechaHoy = computed(() => new Intl.DateTimeFormat(this.formato.locale, {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  }).format(new Date()));
   protected readonly puedeVerLotes = computed(() => this.sesionActual.sesion() !== null
     && this.sesionActual.visible('inventario.ver', undefined, 'inventario'));
   protected readonly puedeVerReporteVentas = computed(() =>
@@ -107,17 +112,52 @@ export class InicioComponent implements OnInit {
       ? { filtro_estado: 'en_transito' }
       : { filtro_estado: 'en_transito', filtro_sucursal_destino_id: sucursal };
   });
-  protected readonly columnasRanking: ColumnaListado<VarianteRankingInicio>[] = [
-    { tipo: 'principal', campo: 'producto_nombre', encabezado: 'Producto' },
-    { tipo: 'texto', campo: 'variante_id', encabezado: 'Variante' },
-    { tipo: 'cantidad', campo: 'cantidad_base', encabezado: 'Cantidad base' },
-  ];
+  protected columnasRanking(grupo: { variantes: readonly VarianteRankingInicio[] }): ColumnaListado<VarianteRankingInicio>[] {
+    return [
+      { tipo: 'principal', campo: 'producto_nombre', encabezado: 'Producto' },
+      ...(grupo.variantes.some((fila) => fila.variante_nombre !== null && fila.variante_nombre !== undefined)
+        ? [{ tipo: 'texto' as const, campo: 'variante_nombre' as const, encabezado: 'Variante' }]
+        : []),
+      { tipo: 'cantidad', campo: 'cantidad_base', encabezado: 'Cantidad base' },
+    ];
+  }
+
+  protected filasRanking(grupo: { variantes: readonly VarianteRankingInicio[] }): VarianteRankingInicio[] {
+    return grupo.variantes.map((fila) => ({ ...fila, variante_nombre: fila.variante_nombre ?? '—' }));
+  }
 
   protected readonly cargandoCaja = signal(true);
   protected readonly caja = signal<CajaActual | null>(null);
+  protected readonly terminalCaja = computed(() => this.sesionActual.sesion()?.terminal?.nombre ?? 'Sin terminal');
+  private readonly ahora = signal(Date.now());
+  private temporizador: ReturnType<typeof setInterval> | null = null;
+  protected readonly duracionCaja = computed(() => {
+    const apertura = this.caja()?.sesion?.fecha_apertura;
+    if (apertura === undefined) return null;
+    const inicio = Date.parse(apertura);
+    if (Number.isNaN(inicio)) return null;
+    return Math.max(0, this.ahora() - inicio);
+  });
+  protected readonly duracionTexto = computed(() => {
+    const ms = this.duracionCaja();
+    if (ms === null) return 'Duración no disponible';
+    const minutos = Math.floor(ms / 60000);
+    const horas = Math.floor(minutos / 60);
+    const dias = Math.floor(horas / 24);
+    if (dias >= 2) return 'más de 2 días';
+    return horas >= 1 ? `${horas} h ${minutos % 60} min` : `${minutos} min`;
+  });
+  protected readonly avisoCaja = computed(() => {
+    const ms = this.duracionCaja();
+    if (ms === null) return null;
+    if (ms >= 48 * 3600000) return 'Esta caja lleva más de 2 días abierta.';
+    if (ms >= 24 * 3600000) return 'Esta caja lleva más de 24 horas abierta.';
+    return null;
+  });
 
   ngOnInit(): void {
     this.cargarResumen();
+    this.temporizador = setInterval(() => this.ahora.set(Date.now()), 60000);
 
     this.cajaService.actual().subscribe({
       next: (caja) => {
@@ -141,6 +181,15 @@ export class InicioComponent implements OnInit {
         this.cargandoResumen.set(false);
       },
     });
+  }
+
+  @HostListener('window:focus')
+  protected alRecuperarFoco(): void {
+    this.ahora.set(Date.now());
+  }
+
+  ngOnDestroy(): void {
+    if (this.temporizador !== null) clearInterval(this.temporizador);
   }
 
   /** 7 días sale del resumen; 30 días y 12 meses se piden al servidor. Si falla, vuelve al periodo mostrado. */

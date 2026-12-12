@@ -15003,6 +15003,7 @@ export interface operations {
                             top_productos: {
                                 variante_id: number;
                                 producto_nombre: string | null;
+                                variante_nombre: string | null;
                                 nombre: string | null;
                                 cantidad_vendida: string;
                                 total_vendido: string;

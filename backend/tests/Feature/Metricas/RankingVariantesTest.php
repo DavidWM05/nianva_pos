@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature\Metricas;
 
 use App\Aplicacion\Ventas\PresentarRankingVariantes;
+use App\Modules\Inventario\Models\Atributo;
+use App\Modules\Inventario\Models\AtributoValor;
 use App\Modules\Inventario\Models\Producto;
 use App\Modules\Inventario\Models\ProductoVariante;
+use App\Modules\Inventario\Models\VarianteAtributoValor;
 use App\Modules\Metricas\Valores\ContextoMetricas;
 use App\Modules\Metricas\Valores\PeriodoMetricas;
 use App\Modules\Nucleo\Models\Tenant;
@@ -40,6 +43,13 @@ final class RankingVariantesTest extends TestCase
                 'factor' => $factor,
             ]);
         }
+        $atributo = Atributo::factory()->create(['tenant_id' => $tenant->id, 'nombre' => 'Talla', 'orden' => 1]);
+        $valor = AtributoValor::factory()->create(['atributo_id' => $atributo->id, 'valor' => 'M']);
+        VarianteAtributoValor::factory()->create([
+            'variante_id' => $primera->id,
+            'atributo_id' => $atributo->id,
+            'atributo_valor_id' => $valor->id,
+        ]);
         $producto->update(['nombre' => 'Nombre vigente']);
 
         $zona = new DateTimeZone('UTC');
@@ -51,5 +61,6 @@ final class RankingVariantesTest extends TestCase
         self::assertSame(['6.000', '6.000'], array_column($grupos[0]['variantes'], 'cantidad_base'));
         self::assertSame('3.000', $grupos[1]['variantes'][0]['cantidad_base']);
         self::assertSame('Nombre vigente', $grupos[0]['variantes'][0]['producto_nombre']);
+        self::assertSame('M', $grupos[0]['variantes'][0]['variante_nombre']);
     }
 }

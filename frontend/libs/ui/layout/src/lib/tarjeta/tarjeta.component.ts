@@ -25,10 +25,13 @@ import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@a
     class: 'ui-tarjetas',
     '[class.ui-tarjetas--resumen]': "disposicion() === 'resumen'",
     '[class.ui-tarjetas--paneles]': "disposicion() === 'paneles'",
+    '[class.ui-tarjetas--cuadricula]': "disposicion() === 'cuadricula'",
+    '[class.ui-tarjetas--kpis]': "disposicion() === 'kpis'",
+    '[class.ui-tarjetas--kpis-2]': "disposicion() === 'kpis-2'",
   },
 })
 export class TarjetasComponent {
-  readonly disposicion = input<'lista' | 'resumen' | 'paneles'>('lista');
+  readonly disposicion = input<'lista' | 'resumen' | 'paneles' | 'cuadricula' | 'kpis' | 'kpis-2'>('lista');
 }
 
 /** Una tarjeta de la lista: borde, relleno, titulo (`ui-tarjeta__titulo`) y pie (`ui-tarjeta__pie`). */
@@ -40,6 +43,13 @@ export class TarjetasComponent {
   styleUrl: './tarjeta.component.scss',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ui-tarjeta' },
+  host: {
+    class: 'ui-tarjeta',
+    '[class.ui-tarjeta--5]': 'tamano() === 5',
+    '[class.ui-tarjeta--6]': 'tamano() === 6',
+    '[class.ui-tarjeta--7]': 'tamano() === 7',
+  },
 })
-export class TarjetaComponent {}
+export class TarjetaComponent {
+  readonly tamano = input<3 | 4 | 5 | 6 | 7 | 12 | null>(null);
+}

@@ -19977,6 +19977,12 @@
                                                                     "null"
                                                                 ]
                                                             },
+                                                            "variante_nombre": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "nombre": {
                                                                 "type": [
                                                                     "string",
@@ -19995,6 +20001,7 @@
                                                         "required": [
                                                             "variante_id",
                                                             "producto_nombre",
+                                                            "variante_nombre",
                                                             "nombre",
                                                             "cantidad_vendida",
                                                             "total_vendido"

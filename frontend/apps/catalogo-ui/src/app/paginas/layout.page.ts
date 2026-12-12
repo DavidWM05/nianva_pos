@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { KpiComponent } from '@nianva/ui-feedback';
 import { DineroPipe } from '@nianva/ui-format';
 import {
   DatosComponent,
@@ -32,6 +33,7 @@ import {
     SectionComponent,
     TactilComponent,
     TarjetaComponent,
+    KpiComponent,
     TarjetasComponent,
   ],
   template: `
@@ -93,6 +95,13 @@ import {
       </ui-form-actions>
     </ui-section>
 
+
+    <ui-section titulo="Tarjetas KPI 2 columnas">
+      <ul uiTarjetas disposicion="kpis-2" aria-label="Dos columnas">
+        <li uiTarjeta><ui-kpi etiqueta="Uno" valor="1" formato="cantidad" /></li>
+        <li uiTarjeta><ui-kpi etiqueta="Dos" valor="2" formato="cantidad" /></li>
+      </ul>
+    </ui-section>
     <ui-section titulo="Tarjetas">
       <ul uiTarjetas aria-label="Líneas de ejemplo">
         @for (linea of lineas; track linea.nombre; let i = $index) {

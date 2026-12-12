@@ -12,6 +12,7 @@ export type ApartadoPorVencer = InicioResumen['apartados_por_vencer'][number];
 export interface VarianteRankingInicio {
   variante_id: number;
   producto_nombre: string | null;
+  variante_nombre: string | null;
   cantidad_base: string;
 }
 

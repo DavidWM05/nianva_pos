@@ -1,6 +1,6 @@
 <ui-section [titulo]="titulo()">
   @let cifras = datos();
-  <ul uiTarjetas disposicion="resumen" role="list">
+  <ul uiTarjetas disposicion="kpis-2" role="list">
     @if (detallada()) {
       <li uiTarjeta><ui-kpi etiqueta="Ingreso sin IVA" [valor]="cifras.ingreso_sin_iva" formato="dinero" /></li>
       <li uiTarjeta><ui-kpi etiqueta="Costo neto de ventas" [valor]="cifras.costo_neto_ventas" formato="dinero" /></li>

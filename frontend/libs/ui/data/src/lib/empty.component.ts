@@ -18,6 +18,7 @@ import { MatButton } from '@angular/material/button';
     </div>
   `,
   styleUrl: './empty.component.scss',
+  host: { '[class.ui-empty--compacto]': 'compacto()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmptyComponent {
@@ -25,5 +26,6 @@ export class EmptyComponent {
   readonly icono = input('pi pi-inbox');
   readonly mensajeSinCoincidencias = input('Ningún resultado coincide con los filtros.');
   readonly variante = input<'inicial' | 'sin-coincidencias'>('inicial');
+  readonly compacto = input(false);
   readonly limpiar = output<void>();
 }

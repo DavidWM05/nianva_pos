@@ -1,4 +1,33 @@
-<ui-page-header clave="nucleo" subtitulo="Resumen del negocio" />
+<ui-page-header clave="nucleo" subtitulo="Resumen del negocio">
+  <span acciones class="inicio-fecha">{{ fechaHoy() }}</span>
+  @if (puedeVender()) {
+    <a matButton="filled" acciones routerLink="/tpv/venta">Nueva venta</a>
+  }
+</ui-page-header>
+
+<ui-section titulo="Caja">
+  <ul uiTarjetas disposicion="resumen" role="list">
+    <li uiTarjeta><dl uiDatos><dt>Estado de caja</dt><dd>{{ caja()?.sesion ? 'Abierta' : 'Cerrada' }}</dd></dl></li>
+    @if (caja()?.sesion; as sesion) {
+      <li uiTarjeta><dl uiDatos><dt>Terminal</dt><dd>{{ terminalCaja() }}</dd></dl></li>
+      <li uiTarjeta><dl uiDatos><dt>Tiempo abierta</dt><dd>{{ duracionTexto() }}</dd></dl></li>
+      @if (caja()?.resumen; as resumenCaja) {
+        <li uiTarjeta>
+          <dl uiDatos>
+            <dt>Ventas de esta sesión</dt>
+            <dd><p>{{ resumenCaja.ventas_count }} ventas@if (resumenCaja.total_ventas; as totalVentas) { · {{ totalVentas | dinero }} }</p></dd>
+          </dl>
+        </li>
+      }
+    }
+  </ul>
+  @if (avisoCaja(); as aviso) {
+    <ui-alert tono="advertencia">{{ aviso }}</ui-alert>
+  }
+  @if (caja() && !caja()?.sesion) {
+    <a matButton="text" routerLink="/tpv/caja">Abrir caja</a>
+  }
+</ui-section>
 
 <ui-page [estado]="estadoResumen()" forma="detalle" [mensajeError]="errorResumen() ?? ''" (reintentar)="cargarResumen()">
   @if (resumen(); as datos) {
@@ -14,15 +43,15 @@
       <ui-section titulo="Resumen del día">
         @if (datos.ventas_hoy || hayIngresos) {
           <ui-section titulo="Ventas" [nivel]="3">
-            <ul uiTarjetas disposicion="resumen" role="list">
+            <ul uiTarjetas disposicion="kpis" role="list">
               @if (datos.ventas_hoy; as ventas) {
-                <li uiTarjeta>
+                <li uiTarjeta >
                   <ui-kpi etiqueta="Ventas de hoy" [valor]="ventas.total" formato="dinero"
                     [comparacion]="comparaciones().ventas" [serie]="serieMinigrafica()">
                     <ng-container ngProjectAs="[uiKpiAcciones]" *ngTemplateOutlet="accionesVentas; context: { $implicit: 'Ventas de hoy' }" />
                   </ui-kpi>
                 </li>
-                <li uiTarjeta>
+                <li uiTarjeta >
                   <ui-kpi etiqueta="Tickets de hoy" [valor]="ventas.cantidad" formato="cantidad" unidad="ticket" unidadPlural="tickets"
                     [comparacion]="comparaciones().tickets">
                     <ng-container ngProjectAs="[uiKpiAcciones]" *ngTemplateOutlet="accionesVentas; context: { $implicit: 'Tickets de hoy' }" />
@@ -30,7 +59,7 @@
                 </li>
               }
               @if (hayIngresos) {
-                <li uiTarjeta>
+                <li uiTarjeta >
                   <ui-kpi etiqueta="Ingresos del mes" [valor]="datos.ventas_netas_comerciales_mes" formato="dinero"
                     [comparacion]="comparaciones().ingresos">
                     <ng-container ngProjectAs="[uiKpiAcciones]" *ngTemplateOutlet="accionesVentas; context: { $implicit: 'Ingresos del mes' }" />
@@ -52,50 +81,57 @@
           </ui-section>
         }
 
-        @if (hayProductos || hayAlertas || hayLotes || traspasos !== null) {
-          <ui-section titulo="Inventario" [nivel]="3">
-            <ul uiTarjetas disposicion="resumen" role="list">
-              @if (hayProductos) {
-                <li uiTarjeta><ui-kpi etiqueta="Catálogo activo" [valor]="datos.productos_activos" formato="cantidad" /></li>
-              }
-              @if (hayLotes) {
-                <li uiTarjeta>
-                  <a routerLink="/inventario/lotes" [queryParams]="{ filtro_por_caducar: 1 }">
-                    <ui-kpi etiqueta="Lotes por caducar" [valor]="datos.lotes_por_caducar ?? 0" formato="cantidad" />
-                  </a>
-                </li>
-              }
-              @if (hayAlertas) {
-                <li uiTarjeta><ui-kpi etiqueta="Stock bajo" [valor]="datos.alertas_stock_bajo" formato="cantidad" /></li>
-              }
-              @if (traspasos !== null) {
-                <li uiTarjeta>
-                  <a routerLink="/inventario/traspasos" [queryParams]="filtroTraspasos()">
-                    <ui-kpi etiqueta="Traspasos por recibir" [valor]="traspasos" formato="cantidad" />
-                  </a>
-                </li>
-              }
-            </ul>
-          </ui-section>
+        <div class="ui-columnas-12">
+          <div class="ui-columna-6">
+            @if (hayProductos || hayAlertas || hayLotes || traspasos !== null) {
+              <ui-section titulo="Inventario" [nivel]="3">
+                <ul uiTarjetas disposicion="kpis-2" role="list">
+                  @if (hayProductos) {
+                    <li uiTarjeta ><a routerLink="/inventario/productos"><ui-kpi etiqueta="Catálogo activo" [valor]="datos.productos_activos" formato="cantidad" /></a></li>
+                  }
+                  @if (hayLotes) {
+                    <li uiTarjeta >
+                      <a routerLink="/inventario/lotes" [queryParams]="{ filtro_por_caducar: 1 }">
+                        <ui-kpi etiqueta="Lotes por caducar" [valor]="datos.lotes_por_caducar ?? 0" formato="cantidad" />
+                      </a>
+                    </li>
+                  }
+                  @if (hayAlertas) {
+                    <li uiTarjeta ><a routerLink="/inventario/productos" [queryParams]="{ filtro_stock_bajo: 1 }"><ui-kpi etiqueta="Stock bajo" [valor]="datos.alertas_stock_bajo" formato="cantidad" /></a></li>
+                  }
+                  @if (traspasos !== null) {
+                    <li uiTarjeta >
+                      <a routerLink="/inventario/traspasos" [queryParams]="filtroTraspasos()">
+                        <ui-kpi etiqueta="Traspasos por recibir" [valor]="traspasos" formato="cantidad" />
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </ui-section>
+            }
+          </div>
+          <div class="ui-columna-6">
+        @if (datos.rentabilidad_mes; as rentabilidad) {
+          <nucleo-rentabilidad [datos]="rentabilidad" titulo="Rentabilidad del mes" />
         }
+          </div>
+        </div>
 
         @if (hayGastos) {
           <ui-section titulo="Gastos" [nivel]="3">
-            <ul uiTarjetas disposicion="resumen" role="list">
-              <li uiTarjeta><ui-kpi etiqueta="Gastos de hoy" [valor]="datos.gastos_hoy" formato="dinero" [comparacion]="comparaciones().gastos" /></li>
+            <ul uiTarjetas disposicion="kpis" role="list">
+              <li uiTarjeta ><ui-kpi etiqueta="Gastos de hoy" [valor]="datos.gastos_hoy" formato="dinero" [comparacion]="comparaciones().gastos" /></li>
             </ul>
           </ui-section>
         }
       </ui-section>
     }
 
-    @if (datos.rentabilidad_mes; as rentabilidad) {
-      <nucleo-rentabilidad [datos]="rentabilidad" titulo="Rentabilidad del mes" />
-    }
+
 
     <ui-section titulo="Rendimiento de ventas">
-      <ul uiTarjetas disposicion="paneles" role="list">
-        <li uiTarjeta>
+      <ul uiTarjetas disposicion="cuadricula" role="list">
+        <li uiTarjeta [tamano]="7">
           <div class="ui-tarjeta__acciones" role="group" aria-label="Periodo de la gráfica">
             @for (opcion of periodos; track opcion.valor) {
               <button type="button" [matButton]="periodo() === opcion.valor ? 'filled' : 'outlined'"
@@ -112,50 +148,32 @@
             <ui-grafica-serie [titulo]="tituloGrafica()" [puntos]="puntosGrafica()" [agrupacion]="agrupacionGrafica()" />
           }
         </li>
-        <li uiTarjeta>
-          <ui-section titulo="Productos más vendidos por variante">
+        <li uiTarjeta [tamano]="5">
+          <h3 class="ui-tarjeta__titulo">Productos más vendidos por variante</h3>
             @for (grupo of datos.ranking_variantes; track grupo.unidad.id) {
               <h3 class="ui-tarjeta__titulo">{{ grupo.unidad.nombre ?? 'Unidad ' + grupo.unidad.id }}</h3>
               <ui-tabla
-                [columnas]="columnasRanking"
-                [filas]="grupo.variantes"
+                [columnas]="columnasRanking(grupo)"
+                [filas]="filasRanking(grupo)"
                 [mostrarPaginador]="false"
               />
             } @empty {
               <ui-empty mensaje="Aún no hay productos vendidos." />
             }
-          </ui-section>
         </li>
       </ul>
     </ui-section>
   }
 </ui-page>
 
-<ui-section titulo="Caja">
-  <ui-kpi
-    etiqueta="Estado de caja"
-    [valor]="caja()?.sesion ? 'Abierta' : 'Cerrada'"
-    formato="texto"
-    [cargando]="cargandoCaja()"
-  />
-  @if (caja(); as cajaActual) {
-    @if (cajaActual.sesion) {
-      @if (cajaActual.resumen) {
-        <!-- D25: con el cierre ciego, sin caja.ver_esperado el total de ventas llega null. -->
-        <p>{{ cajaActual.resumen.ventas_count }} ventas@if (cajaActual.resumen.total_ventas; as totalVentas) { · {{ totalVentas | dinero }} }</p>
-      }
-    } @else {
-      <a matButton="text" routerLink="/tpv/caja">Abrir caja</a>
-    }
-  }
-</ui-section>
+
 
 <ui-section titulo="Apartados por vencer (próximos 7 días)">
   @if (cargandoResumen()) {
     <ui-skeleton forma="texto" [lineas]="3" />
   } @else if (resumen(); as resumenActual) {
     @if (resumenActual.apartados_por_vencer.length === 0) {
-      <ui-empty mensaje="No hay apartados próximos a vencer." />
+      <ui-empty [compacto]="true" mensaje="No hay apartados próximos a vencer." />
     } @else {
       <ul uiTarjetas role="list">
         @for (apartado of resumenActual.apartados_por_vencer; track apartado.id) {

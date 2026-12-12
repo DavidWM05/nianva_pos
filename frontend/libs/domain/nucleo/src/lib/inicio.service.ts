@@ -10,6 +10,7 @@ function esVariante(valor: unknown): valor is VarianteRankingInicio {
   return typeof valor === 'object' && valor !== null
     && 'variante_id' in valor && typeof valor.variante_id === 'number'
     && 'producto_nombre' in valor && (valor.producto_nombre === null || typeof valor.producto_nombre === 'string')
+    && 'variante_nombre' in valor && (valor.variante_nombre === null || typeof valor.variante_nombre === 'string')
     && 'cantidad_base' in valor && typeof valor.cantidad_base === 'string';
 }
 
