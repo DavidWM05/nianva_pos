@@ -36,6 +36,7 @@ use App\Modules\Inventario\Http\Controllers\ProductoController;
 use App\Modules\Inventario\Http\Controllers\ProductoVarianteController;
 use App\Modules\Inventario\Http\Controllers\ProveedorController;
 use App\Modules\Inventario\Http\Controllers\ReporteInventarioController;
+use App\Modules\Inventario\Http\Controllers\ReporteKardexGeneralController;
 use App\Modules\Inventario\Http\Controllers\ReporteReordenController;
 use App\Modules\Inventario\Http\Controllers\TraspasoController;
 use App\Modules\NotasCredito\Http\Controllers\NotaCreditoController;
@@ -241,6 +242,9 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('permiso:inventario.editar')->middleware('feature:catalogo');
         Route::patch('/departamentos/{departamento}/desactivar', [DepartamentoController::class, 'desactivar'])
             ->middleware('permiso:inventario.eliminar')->middleware('feature:catalogo');
+
+        Route::get('/inventario/kardex', [ReporteKardexGeneralController::class, 'reporte'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
+        Route::get('/inventario/kardex/exportar', [ReporteKardexGeneralController::class, 'exportar'])->middleware(['permiso:reportes.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
 
         Route::get('/inventario/reorden', [ReporteReordenController::class, 'reorden'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
         Route::get('/inventario/reorden/exportar', [ReporteReordenController::class, 'exportar'])->middleware(['permiso:reportes.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
