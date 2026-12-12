@@ -21,7 +21,7 @@ import { VentaEnCursoService } from '../venta-en-curso.service';
   standalone: true,
   imports: [FormsModule, MatButton, CampoComponent, EntidadSelectorComponent, SelectorPresentacionComponent, DatosComponent, ModalComponent, TactilComponent, CantidadPipe, DineroPipe],
   template: `
-    <ui-modal titulo="Consulta de precio" [(visible)]="visible">
+    <ui-modal titulo="Consulta de precio" tamano="md" [(visible)]="visible">
       <div class="consulta-precio" uiTactil>
         <nucleo-entidad-selector [buscador]="buscadorProducto" [buscadorHijos]="buscadorVariante" label="Producto" labelHijos="Variante" placeholder="Buscar producto por nombre..." [valorInicial]="productoId()" (seleccionado)="onProducto($event)" (hijoSeleccionado)="onVariante($event)" />
         @if (varianteId() !== null) {
@@ -37,15 +37,15 @@ import { VentaEnCursoService } from '../venta-en-curso.service';
           </dl>
         }
         @if (precio() !== null) {
-          <dl uiDatos>
-            <dt>Precio</dt><dd>{{ precio()! | dinero }}</dd>
+          <dl uiDatos class="consulta-precio__resultado">
+            <dt>Precio</dt><dd class="consulta-precio__importe">{{ precio()! | dinero }}</dd>
             <dt>Unidad</dt><dd>{{ presentacion()?.nombre ?? 'Unidad' }}</dd>
             @if (verExistencias() && existencia() !== null) { <dt>Existencia</dt><dd>{{ existencia() }}</dd> }
           </dl>
         }
       </div>
       <div acciones uiTactil>
-        <button matButton="filled" type="button" [disabled]="varianteId() === null || precio() === null" (click)="agregar()">Agregar</button>
+        <button matButton="filled" type="button" [disabled]="varianteId() === null || precio() === null" (click)="agregar()">Agregar a la venta</button>
       </div>
     </ui-modal>
   `,

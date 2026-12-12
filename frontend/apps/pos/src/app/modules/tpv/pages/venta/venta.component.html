@@ -198,9 +198,9 @@
         <p role="alert">{{ error }}</p>
         <button matButton type="button" (click)="cargarSuspendidas()">Reintentar</button>
       } @else if (suspendidas(); as ventas) {
-        <ul>
+        <ul class="venta__suspendidas">
           @for (fila of ventas; track fila.venta.id) {
-            <li>
+            <li class="venta__suspendida">
               <strong>{{ fila.venta.etiqueta || fila.venta.cliente_nombre || 'Venta suspendida' }}</strong>
               <p>{{ fila.venta.cliente_nombre }} · {{ fila.venta.creada_en | fechaHora }}</p>
               @if (fila.total === null) {
@@ -210,11 +210,11 @@
               }
               <ui-form-actions>
                 <button matButton type="button" [disabled]="operandoSuspendidas()" (click)="retomarSuspendida(fila.venta.id, fila.total)">Retomar</button>
-                <button matButton type="button" [disabled]="operandoSuspendidas()" (click)="descartarSuspendida(fila.venta.id)">Descartar</button>
+                <button matButton type="button" [disabled]="operandoSuspendidas()" class="nv-boton--peligro" (click)="descartarSuspendida(fila.venta.id)">Descartar</button>
               </ui-form-actions>
             </li>
           } @empty {
-            <li>No hay ventas suspendidas.</li>
+            <li class="venta__suspendida">No hay ventas suspendidas.</li>
           }
         </ul>
       }
@@ -229,23 +229,20 @@
     </ui-modal>
 
     <!-- UI-04: el modal se dibuja fuera de .venta; sus controles repiten el contenedor táctil. -->
-    <ui-modal titulo="Cobro" [(visible)]="cobroAbierto">
+    <ui-modal titulo="Cobro" tamano="lg" [(visible)]="cobroAbierto">
       <div class="venta__cobro-panel" uiTactil>
         <!-- UI19-H5-10: Total, Pendiente y Cambio en un solo resumen; el cambio destaca y, si el efectivo no alcanza, dice cuánto falta. -->
+        <!-- R4e: Cambio y Falta se muestran junto al efectivo recibido debajo de los métodos. -->
         <dl class="venta__cobro-resumen" aria-live="polite">
           <div><dt>Total</dt><dd>{{ total() | dinero }}</dd></div>
           @if (impuestoCotizado() > 0) {
             <div><dt>IVA incluido</dt><dd>{{ impuestoCotizado() | dinero }}</dd></div>
           }
+          <div><dt>Pagado</dt><dd>{{ pagado() | dinero }}</dd></div>
           <div><dt>Pendiente</dt><dd>{{ pendientePago() | dinero }}</dd></div>
-          @if (recibidoEfectivo() !== null && montoEfectivo() > 0) {
-            @if (cambioEfectivo() < 0) {
-              <div class="venta__cobro-cambio venta__cobro-cambio--insuficiente"><dt>Falta</dt><dd>{{ -cambioEfectivo() | dinero }}</dd></div>
-            } @else {
-              <div class="venta__cobro-cambio"><dt>Cambio</dt><dd>{{ cambioEfectivo() | dinero }}</dd></div>
-            }
-          }
+
         </dl>
+        <div class="venta__cobro-metodos">
         @if (errorCredito(); as error) {
           <p role="alert">{{ error }}</p>
         }
@@ -266,9 +263,21 @@
           }
         }
         <nucleo-lineas-pago [proponerMontoEfectivo]="true" [montoObjetivo]="montoObjetivoPago()" [efectivoRecibido]="recibidoEfectivo()" [metodoPredeterminadoId]="metodoPagoPredeterminadoId()" (cambio)="onPagosCambio($event)" />
+        <div class="venta__cobro-efectivo">
         <ui-campo etiqueta="Efectivo recibido" ayuda="Solo aplica al pago en efectivo.">
           <ui-input-dinero [min]="0" [ngModel]="recibidoEfectivo()" (ngModelChange)="recibidoEfectivo.set($event)" />
         </ui-campo>
+          <dl aria-live="polite">
+          @if (recibidoEfectivo() !== null && montoEfectivo() > 0) {
+            @if (cambioEfectivo() < 0) {
+              <div class="venta__cobro-cambio venta__cobro-cambio--insuficiente"><dt>Falta</dt><dd>{{ -cambioEfectivo() | dinero }}</dd></div>
+            } @else {
+              <div class="venta__cobro-cambio"><dt>Cambio</dt><dd>{{ cambioEfectivo() | dinero }}</dd></div>
+            }
+          }
+          </dl>
+        </div>
+
         @if (notasCreditoDisponibles().length > 0) {
           <ui-campo etiqueta="Nota de crédito">
             <ui-select-filtro [opciones]="opcionesNotaCredito()" [todas]="false" [ngModel]="notaCreditoSeleccionadaId()" (ngModelChange)="notaCreditoSeleccionadaId.set($event)" />
@@ -278,11 +287,11 @@
           }
         }
         @if (giftCardsConcedidas()) {
-          <ui-campo etiqueta="Código de la gift card">
+          <div class="venta__gift-card-consulta"><ui-campo etiqueta="Código de la gift card">
             <input type="text" [maxlength]="limitesVenta.gift_card_codigo.maxLength" [ngModel]="giftCardCodigo()" (ngModelChange)="cambiarCodigoGiftCard($event)" placeholder="Código de la gift card" />
           </ui-campo>
           @if (puedeConsultarGiftCard()) {
-            <ui-btn-enviar etiqueta="Consultar" [enviando]="consultandoGiftCard()"
+            <ui-btn-enviar class="venta__gift-card-consultar" etiqueta="Consultar" [enviando]="consultandoGiftCard()"
               [deshabilitado]="!giftCardCodigo().trim()" (click)="consultarGiftCard()" />
             @if (saldoGiftCard() !== null) {
               <p role="status">Saldo: {{ saldoGiftCard() | dinero }}. Aplica: {{ montoGiftCard() | dinero }}.</p>
@@ -295,6 +304,7 @@
               <input type="number" min="0.01" step="0.01" [ngModel]="giftCardMontoEstimado()" (ngModelChange)="giftCardMontoEstimado.set($event)" />
             </ui-campo>
           }
+          </div>
         }
         @if (mensajeBloqueo(); as mensaje) {
           <p class="venta__bloqueo-mensaje" role="status">{{ mensaje }}</p>
@@ -302,8 +312,10 @@
         @if (cajaBloqueada()) {
           <a matButton="outlined" routerLink="/tpv/caja"><i class="pi pi-arrow-right" aria-hidden="true"></i> Ir a Caja</a>
         }
+        </div>
       </div>
-      <div acciones uiTactil>
+      <div acciones class="venta__cobro-pie" uiTactil>
+
         <button matButton="text" type="button" (click)="cobroAbierto.set(false)">Cancelar</button>
         <ui-btn-enviar etiqueta="Registrar venta" [enviando]="registrando()" [deshabilitado]="!puedeRegistrar()" (click)="registrarVenta()" />
       </div>

@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BUSCADOR_CLIENTE, BUSCADOR_PRODUCTO, BUSCADOR_VARIANTE_DE_PRODUCTO } from '../../../../core/buscadores-entidad.tokens';
 import { VentaComponent } from './venta.component';
 
-// UI19-H5-10: el cobro resume Total, Pendiente y Cambio en un mismo bloque; el cambio destaca y,
+// UI19-H5-10 / R4e: Total, Pagado y Pendiente van en el resumen; Cambio destaca junto al efectivo y,
 // si el efectivo no alcanza, lo dice con texto («Falta») en lugar de un cambio negativo.
 const caja: CajaActual = { sesion: { id: '01J00000000000000000000100', folio: 'C1', sucursal_id: 1, usuario_id: 1, monto_apertura: '0', monto_cierre: null, total_ventas_sistema: null, diferencia: null, fecha_apertura: '2026-01-01T00:00:00Z', fecha_cierre: null, estado: 'abierta' }, resumen: null, permisos: { abrir: true, cerrar: true, gastos_ver: true, gastos_crear: true } };
 
@@ -48,15 +48,16 @@ describe('Cobro: resumen con Total, Pendiente y Cambio', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const resumen = document.querySelector<HTMLElement>('[role="dialog"] .venta__cobro-resumen');
-    const filas = Object.fromEntries([...(resumen?.querySelectorAll('dt') ?? [])].map((dt) => [dt.textContent?.trim(), dt.nextElementSibling?.textContent?.trim()]));
-    return { resumen, filas };
+    const efectivo = document.querySelector<HTMLElement>('[role="dialog"] .venta__cobro-efectivo');
+    const filas = Object.fromEntries([...(resumen?.querySelectorAll('dt') ?? []), ...(efectivo?.querySelectorAll('dt') ?? [])].map((dt) => [dt.textContent?.trim(), dt.nextElementSibling?.textContent?.trim()]));
+    return { resumen: efectivo, filas };
   }
 
   afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach((el) => (el.innerHTML = '')));
 
   it('muestra el cambio destacado junto al total y el pendiente', async () => {
     const { resumen, filas } = await abrirCobro(100, 150);
-    expect(Object.keys(filas)).toEqual(['Total', 'Pendiente', 'Cambio']);
+    expect(Object.keys(filas)).toEqual(['Total', 'Pagado', 'Pendiente', 'Cambio']);
     expect(filas['Cambio']).toBe('$50.00');
     expect(resumen?.querySelector('.venta__cobro-cambio')).not.toBeNull();
   });
@@ -71,6 +72,6 @@ describe('Cobro: resumen con Total, Pendiente y Cambio', () => {
 
   it('sin efectivo recibido no muestra cambio', async () => {
     const { filas } = await abrirCobro(100, null);
-    expect(Object.keys(filas)).toEqual(['Total', 'Pendiente']);
+    expect(Object.keys(filas)).toEqual(['Total', 'Pagado', 'Pendiente']);
   });
 });

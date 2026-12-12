@@ -71,8 +71,24 @@ import { ModalComponent } from '@nianva/ui-overlays';
       </div>
     </ui-section>
 
-    <ui-modal titulo="Cobro de ejemplo" [visible]="cobroAbierto()" (visibleChange)="cobroAbierto.set($event)">
-      <p>Total a cobrar: {{ total | dinero }}</p>
+    <ui-modal titulo="Cobro de ejemplo" tamano="lg" [visible]="cobroAbierto()" (visibleChange)="cobroAbierto.set($event)">
+      <div class="venta__cobro-panel">
+        <dl class="venta__cobro-resumen">
+          <div><dt>Total</dt><dd>{{ total | dinero }}</dd></div>
+          <div><dt>Pagado</dt><dd>{{ total | dinero }}</dd></div>
+          <div><dt>Pendiente</dt><dd>{{ 0 | dinero }}</dd></div>
+        </dl>
+        <div class="venta__cobro-metodos">
+          <p>Efectivo aplicado: {{ total | dinero }}</p>
+        </div>
+      </div>
+      <div acciones class="venta__cobro-pie">
+        <div class="venta__cobro-efectivo">
+          <span>Efectivo recibido: {{ total + 50 | dinero }}</span>
+          <dl><div class="venta__cobro-cambio"><dt>Cambio</dt><dd>{{ 50 | dinero }}</dd></div></dl>
+        </div>
+        <button matButton type="button" (click)="cobroAbierto.set(false)">Cerrar</button>
+      </div>
     </ui-modal>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

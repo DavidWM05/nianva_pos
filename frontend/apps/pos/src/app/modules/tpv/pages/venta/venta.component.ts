@@ -304,6 +304,7 @@ export class VentaComponent implements OnInit {
 
   // -- Pagos (delegado a LineasPagoComponent) --
   protected readonly pagosActuales = signal<VentaPagoPayload[]>([]);
+  protected readonly pagado = computed(() => this.pagosActuales().reduce((suma, pago) => suma + aCentavos(pago.monto), 0) / 100);
   protected readonly pendientePago = computed(() => {
     const pagado = this.pagosActuales().reduce((suma, pago) => suma + aCentavos(pago.monto), 0);
     return Math.max(0, aCentavos(this.montoObjetivoPago()) - pagado) / 100;
