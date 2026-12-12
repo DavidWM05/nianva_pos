@@ -2675,6 +2675,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventario/reorden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteReorden.reorden"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/reorden/exportar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteReorden.exportar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/stock-minimo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["reporteReorden.asignar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/roles": {
         parameters: {
             query?: never;
@@ -3447,6 +3495,16 @@ export interface components {
         /** AsignarListaPrecioClienteRequest */
         AsignarListaPrecioClienteRequest: {
             cliente_id: string;
+        };
+        /** AsignarStockMinimoRequest */
+        AsignarStockMinimoRequest: {
+            sucursal_id: number;
+            stock_minimo: number;
+            variante_ids?: number[];
+            filtro?: {
+                categoria?: number | null;
+                q?: string | null;
+            };
         };
         /** AtributoResource */
         AtributoResource: {
@@ -5642,6 +5700,7 @@ export type ApartadoResource = components['schemas']['ApartadoResource'];
 export type AplicarPerfilGiroRequest = components['schemas']['AplicarPerfilGiroRequest'];
 export type AppModulesCuentasCobrarHttpRequestsRegistrarAbonoRequest = components['schemas']['App.Modules.CuentasCobrar.Http.Requests.RegistrarAbonoRequest'];
 export type AsignarListaPrecioClienteRequest = components['schemas']['AsignarListaPrecioClienteRequest'];
+export type AsignarStockMinimoRequest = components['schemas']['AsignarStockMinimoRequest'];
 export type AtributoResource = components['schemas']['AtributoResource'];
 export type AuditoriaResource = components['schemas']['AuditoriaResource'];
 export type AutorizacionSupervisorResource = components['schemas']['AutorizacionSupervisorResource'];
@@ -12996,6 +13055,98 @@ export interface operations {
                 };
                 content: {
                     "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteReorden.reorden": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                filtro_categoria?: number | null;
+                filtro_proveedor?: number | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ReporteInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReporteInventarioResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteReorden.exportar": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                filtro_categoria?: number | null;
+                filtro_proveedor?: number | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteReorden.asignar": {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ULID obligatorio. Repetir la misma operación conserva la respuesta durante 24 horas. Una carga diferente con la misma llave devuelve 409. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AsignarStockMinimoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        actualizadas: number | string;
+                        omitidas: number | string;
+                    };
                 };
             };
             401: components["responses"]["AuthenticationException"];
