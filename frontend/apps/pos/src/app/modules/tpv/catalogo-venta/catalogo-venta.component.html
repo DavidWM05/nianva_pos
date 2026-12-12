@@ -1,23 +1,21 @@
-<section [attr.data-vista]="vista()">
-  <ui-select-filtro
-    ariaLabel="Vista del catálogo"
-    [todas]="false"
-    [opciones]="vistas"
-    [ngModel]="vista()"
-    (ngModelChange)="vistaElegida.set($event)"
-  />
+<section class="catalogo" [class.catalogo--compacto]="configuracion().densidad === 'compacta'" [attr.data-vista]="vista()">
+  <mat-button-toggle-group aria-label="Vista del catálogo" [value]="vista()" (change)="vistaElegida.set($event.value)">
+    @for (opcion of vistas; track opcion.value) {
+      <mat-button-toggle [value]="opcion.value">{{ opcion.label }}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
 
   @if (vista() === 'express') {
-    <div role="grid" aria-label="Captura express">
+    <div class="catalogo__express" role="grid" aria-label="Captura express">
       <div role="row">
         <div role="gridcell" tabindex="0"
         (keydown)="activarExpress($event)" (click)="buscarEnExpress.emit()">
-          Buscar o escanear producto
+          <i class="pi pi-barcode" aria-hidden="true"></i> Buscar o escanear producto
         </div>
       </div>
     </div>
   } @else {
-    <ui-form-actions>
+    <ui-form-actions class="catalogo__filtros">
       <ui-campo #buscarCampo etiqueta="Filtrar catálogo">
         <input type="search" [id]="buscarCampo.controlId()" [value]="busqueda()" (input)="buscar($any($event.target).value)" />
       </ui-campo>
@@ -52,6 +50,12 @@
         } @else {
           <div uiTarjetas [disposicion]="vista() === 'lista' ? 'lista' : 'resumen'"
             role="grid" aria-label="Productos del catálogo">
+            @if (vista() === 'lista') {
+              <div class="catalogo__cabecera-lista" role="row">
+                <span role="columnheader">Producto</span>
+                <span role="columnheader">Precio y existencia</span>
+              </div>
+            }
             @for (producto of estado.pagina.data; track producto.id; let indice = $index) {
               <div uiTarjeta role="row">
               <div class="catalogo__producto" role="gridcell"
@@ -64,27 +68,18 @@
                   <img [src]="producto.imagen_url" [width]="vista() === 'lista' ? 48 : 110" alt="" (error)="ocultarImagen(producto.imagen_url)" />
                 }
                 <strong class="ui-tarjeta__titulo">{{ producto.nombre }}</strong>
-                @if (configuracion().densidad === 'compacta') {
-                  <div class="ui-tarjeta__pie">
-                    <span>{{ producto.precio_venta | dinero }}</span>
-                    @if (configuracion().mostrar_existencias && producto.stock_total !== undefined) {
-                      <span>Existencia total: {{ producto.stock_total | cantidad }}</span>
-                    }
-                  </div>
-                } @else {
-                  <dl uiDatos>
-                    <dt>Precio</dt><dd>{{ producto.precio_venta | dinero }}</dd>
-                    @if (configuracion().mostrar_existencias && producto.stock_total !== undefined) {
-                      <dt>Existencia total</dt><dd>{{ producto.stock_total | cantidad }}</dd>
-                    }
-                  </dl>
-                }
+                <div class="catalogo__importes">
+                  <strong class="catalogo__precio">{{ producto.precio_venta | dinero }}</strong>
+                  @if (configuracion().mostrar_existencias && producto.stock_total !== undefined) {
+                    <span>Existencia total: {{ producto.stock_total | cantidad }}</span>
+                  }
+                </div>
               </div>
               </div>
             }
           </div>
           @if (estado.pagina.total > filas) {
-            <ui-form-actions>
+            <ui-form-actions class="catalogo__filtros">
               <button type="button" matButton [disabled]="primeraFila() === 0" (click)="primeraFila.update(retroceder)">Anterior</button>
               <button type="button" matButton [disabled]="primeraFila() + filas >= estado.pagina.total" (click)="primeraFila.update(avanzar)">Siguiente</button>
             </ui-form-actions>

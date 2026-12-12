@@ -205,6 +205,10 @@ export class BuscadorLineaProductoComponent {
     };
   }
 
+  protected ajustarCantidad(paso: number): void {
+    this.cantidadNueva.update((cantidad) => Math.max(1, cantidad + paso));
+  }
+
   focus(): void {
     this.selectorProductoRef?.focus();
   }
