@@ -1,6 +1,17 @@
 <div class="venta" [class.venta--angosta]="ventaAngosta()" [style.--venta-carrito-ancho]="anchoCarrito()" uiTactil>
   @if (cargandoCaja()) {
-    <ui-skeleton forma="bloque" alto="16rem" etiqueta="Verificando estado de caja" />
+    <ui-skeleton forma="espacio-venta" etiqueta="Verificando estado de caja" />
+  } @else if (errorCaja(); as error) {
+    <ui-alert tono="peligro" titulo="No se pudo consultar la caja">
+      <p>{{ error }}</p>
+      <button matButton="text" type="button" (click)="cargarCaja()">Reintentar</button>
+    </ui-alert>
+  } @else if (sinTerminal()) {
+    <div class="venta__bloqueo">
+      <h2>Elige una terminal</h2>
+      <p>Selecciona la terminal de esta caja para comenzar a vender.</p>
+      <a matButton="filled" routerLink="/tpv/caja">Elegir terminal</a>
+    </div>
   } @else if (!cajaAbierta()) {
     <div class="venta__bloqueo">
       <h2>No se puede vender todavía</h2>
