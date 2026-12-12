@@ -34,6 +34,7 @@ async function capturarVenta(page: Page, cantidad: number, descuento: number | n
   }
   await expect(page.locator('.venta__total')).not.toHaveText(/\$0\.00/, { timeout: 20000 });
   if (descuento !== null) {
+    await page.getByRole('button', { name: 'Editar descuento', exact: true }).click();
     await page.locator('.venta__totales').getByRole('textbox', { name: /^Descuento/ }).fill(String(descuento));
     await page.keyboard.press('Tab');
   }

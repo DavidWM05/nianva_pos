@@ -86,7 +86,6 @@
           }
           @if (clientesConcedidos()) {
             <section class="venta__seccion">
-              <h3>Cliente</h3>
               <nucleo-entidad-selector
                 [buscador]="buscadorCliente"
                 label="Cliente"
@@ -107,16 +106,12 @@
             (cantidad)="onEditorCantidad($event)"
             (quitar)="onEditorQuitar($event)"
           />
+        </div>
 
-          <section class="venta__seccion venta__panel-contextual" aria-label="Cupón, promociones y descuento">
-            <h3>Cupón, promociones y descuento</h3>
-            <p class="venta__ayuda">Las promociones automáticas se aplican solas y no se eligen a mano.</p>
-            @if (descuentosDeLineas() > 0) {
-              <p class="venta__ayuda">Promociones automáticas incluidas: {{ descuentosDeLineas() | dinero }}</p>
-            }
+        <footer class="venta__pie-carrito">
           @if (ofertasConcedidas()) {
-            <div class="venta__cupon-panel">
-              <h4>Cupón</h4>
+            <details class="venta__cupon-panel">
+              <summary>Cupón</summary>
               @if (cuponAplicado(); as cupon) {
                 <p>
                   Cupón <strong>{{ cupon.cupon.codigo }}</strong> aplicado: -{{ cupon.descuento | dinero }}
@@ -137,14 +132,8 @@
                   <ui-btn-enviar etiqueta="Aplicar" [enviando]="validandoCupon()" [deshabilitado]="!cuponCodigo().trim()" (click)="aplicarCupon()" />
                 </div>
               }
-            </div>
+            </details>
           }
-          </section>
-
-
-        </div>
-
-        <footer class="venta__pie-carrito">
           <section class="venta__seccion venta__totales">
             <p>Subtotal: {{ subtotal() | dinero }}</p>
             @if (descuentosDeLineas() > 0) {
@@ -157,9 +146,18 @@
               <p>Descuento manual: -{{ descuentoManual() | dinero }}</p>
             }
             <!-- SEG-05: arriba del margen del servidor, registrar pide la autorizacion de un supervisor. -->
-            <ui-campo etiqueta="Descuento" ayuda="Importe en pesos, de 0 al subtotal.">
-              <ui-input-dinero [min]="0" [ngModel]="descuentoManual()" (ngModelChange)="descuentoManual.set($event)" />
-            </ui-campo>
+            <button matButton="text" type="button" class="venta__editar-descuento" [attr.aria-expanded]="descuentoAbierto()" aria-controls="venta-descuento"
+              (click)="alternarDescuento()">
+              @if (descuentoManual(); as importe) { Descuento: {{ importe | dinero }} · Editar } @else { Editar descuento }
+            </button>
+            <div id="venta-descuento" [hidden]="!descuentoAbierto()">
+              <ui-campo etiqueta="Descuento" ayuda="Importe en pesos, de 0 al subtotal.">
+                <ui-input-dinero #entradaDescuento [min]="0" [ngModel]="descuentoManual()" (ngModelChange)="editarDescuento($event)" />
+              </ui-campo>
+              @if (errorDescuento(); as error) {
+                <p class="venta__error-descuento" role="alert">{{ error }}</p>
+              }
+            </div>
             @if (impuestoCotizado() > 0) {
               <p>IVA incluido {{ impuestoCotizado() | dinero }}</p>
             }
@@ -173,7 +171,7 @@
           <p class="venta__bloqueo-mensaje" role="status">{{ mensajeBloqueo() }}</p>
 
           <div class="venta__registrar">
-            <button matButton="filled" type="button" aria-label="Cobrar venta" (click)="abrirCobro()"><i class="pi pi-money-bill" aria-hidden="true"></i> Cobrar</button>
+            <button matButton="filled" type="button" aria-label="Cobrar venta" (click)="abrirCobro()"><i class="pi pi-money-bill" aria-hidden="true"></i> Cobrar · F9</button>
           </div>
         </footer>
       </aside>
