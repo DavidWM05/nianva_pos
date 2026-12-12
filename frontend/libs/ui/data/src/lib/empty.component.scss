@@ -15,3 +15,12 @@
 .ui-empty p {
   margin: 0;
 }
+
+:host(.ui-empty--compacto) .ui-empty {
+  padding: var(--nv-spacing-3);
+  gap: var(--nv-spacing-1);
+}
+
+:host(.ui-empty--compacto) .ui-empty > i {
+  display: none;
+}

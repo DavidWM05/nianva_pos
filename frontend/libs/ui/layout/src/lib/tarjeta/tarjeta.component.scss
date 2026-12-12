@@ -53,3 +53,102 @@
 .ui-tarjetas--paneles {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--nv-spacing-16) * 5)), 1fr));
 }
+
+@media (max-width: 767px) {
+  .ui-tarjetas--resumen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ui-tarjetas--cuadricula {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+}
+
+.ui-tarjeta--3 { grid-column: span 3; }
+.ui-tarjeta--4 { grid-column: span 4; }
+.ui-tarjeta--5 { grid-column: span 5; }
+.ui-tarjeta--6 { grid-column: span 6; }
+.ui-tarjeta--7 { grid-column: span 7; }
+.ui-tarjeta--12 { grid-column: span 12; }
+
+@media (max-width: 1023px) {
+  .ui-tarjeta--3, .ui-tarjeta--4, .ui-tarjeta--5, .ui-tarjeta--6, .ui-tarjeta--7 {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 767px) {
+  .ui-tarjeta--3, .ui-tarjeta--4, .ui-tarjeta--5, .ui-tarjeta--6, .ui-tarjeta--7, .ui-tarjeta--12 {
+    grid-column: span 12;
+  }
+}
+
+.ui-tarjetas--kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+
+.ui-tarjetas--kpis > .ui-tarjeta {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+.ui-columnas-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--nv-spacing-3);
+  align-items: start;
+}
+
+.ui-columnas-12 > .ui-columna-5 { grid-column: span 5; }
+.ui-columnas-12 > .ui-columna-6 { grid-column: span 6; }
+.ui-columnas-12 > .ui-columna-7 { grid-column: span 7; }
+
+@media (max-width: 1023px) {
+  .ui-columnas-12 > .ui-columna-5,
+  .ui-columnas-12 > .ui-columna-6,
+  .ui-columnas-12 > .ui-columna-7 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 767px) {
+  .ui-columnas-12 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ui-columnas-12 > .ui-columna-5,
+  .ui-columnas-12 > .ui-columna-6,
+  .ui-columnas-12 > .ui-columna-7 {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 1023px) {
+  .ui-tarjetas--kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .ui-tarjetas--kpis { grid-template-columns: minmax(0, 1fr); }
+}
+
+.ui-tarjetas--kpis-2 {
+  display: flex;
+  flex-wrap: wrap;
+  container-type: inline-size;
+}
+
+.ui-tarjetas--kpis-2 > .ui-tarjeta {
+  flex: 0 0 calc(50% - var(--nv-spacing-3) / 2);
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+@container (max-width: 30rem) {
+  .ui-tarjetas--kpis-2 > .ui-tarjeta {
+    flex-basis: 100%;
+  }
+}

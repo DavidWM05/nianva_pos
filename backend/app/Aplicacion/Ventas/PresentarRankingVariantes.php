@@ -13,7 +13,7 @@ final readonly class PresentarRankingVariantes
 {
     public function __construct(private VentasComerciales $ventas) {}
 
-    /** @return list<array{unidad: array{id: int, nombre: ?string}, variantes: list<array{variante_id: int, producto_nombre: ?string, cantidad_base: string}>}> */
+    /** @return list<array{unidad: array{id: int, nombre: ?string}, variantes: list<array{variante_id: int, producto_nombre: ?string, variante_nombre: ?string, cantidad_base: string}>}> */
     public function ejecutar(ContextoMetricas $contexto): array
     {
         $grupos = $this->ventas->rankingVariantes($contexto);

@@ -24,7 +24,7 @@ function resumen(cantidad: number): InicioResumenMetricas {
     })),
     ranking_variantes: [{
       unidad: { id: 2, nombre: 'Kilogramo' },
-      variantes: [{ variante_id: 21, producto_nombre: 'Frijol negro', cantidad_base: '14.750' }],
+      variantes: [{ variante_id: 21, producto_nombre: 'Frijol negro', variante_nombre: null, cantidad_base: '14.750' }],
     }],
     apartados_por_vencer: [],
   };

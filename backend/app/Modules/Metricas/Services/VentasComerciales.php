@@ -114,6 +114,7 @@ final class VentasComerciales
             $topProductos[] = [
                 'variante_id' => (int) $fila->getAttribute('variante_id'),
                 'producto_nombre' => $producto instanceof Producto ? (string) $producto->getAttribute('nombre') : null,
+                'variante_nombre' => $variante instanceof ProductoVariante ? $variante->nombreDeAtributos() : null,
                 'nombre' => $variante instanceof ProductoVariante ? $variante->nombreDeAtributos() : null,
                 'cantidad_vendida' => DecimalApi::cantidad($fila->getAttribute('cantidad_vendida')),
                 'total_vendido' => DecimalApi::dinero($fila->getAttribute('total_vendido')),
@@ -202,7 +203,7 @@ final class VentasComerciales
         return (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone($zona)->format('Y-m-d');
     }
 
-    /** @return array<int, list<array{variante_id: int, producto_nombre: ?string, cantidad_base: string}>> */
+    /** @return array<int, list<array{variante_id: int, producto_nombre: ?string, variante_nombre: ?string, cantidad_base: string}>> */
     public function rankingVariantes(ContextoMetricas $contexto): array
     {
         $filas = VentaDetalle::query()->whereIn('venta_id', $this->ventas($contexto)->select('id'))
@@ -212,7 +213,7 @@ final class VentasComerciales
             ->orderBy('unidad_medida_id')
             ->orderByDesc('cantidad_base')
             ->orderBy('variante_id')
-            ->with('variante.producto')
+            ->with(['variante.producto', 'variante.valoresAtributo.valor.atributo'])
             ->get();
 
         $grupos = [];
@@ -226,6 +227,7 @@ final class VentasComerciales
             $grupos[$unidad][] = [
                 'variante_id' => (int) $fila->getAttribute('variante_id'),
                 'producto_nombre' => $producto instanceof Producto ? (string) $producto->getAttribute('nombre') : null,
+                'variante_nombre' => $variante instanceof ProductoVariante ? $variante->nombreDeAtributos() : null,
                 'cantidad_base' => DecimalApi::cantidad($fila->getAttribute('cantidad_base')),
             ];
         }
