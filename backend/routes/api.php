@@ -35,6 +35,7 @@ use App\Modules\Inventario\Http\Controllers\PresentacionController;
 use App\Modules\Inventario\Http\Controllers\ProductoController;
 use App\Modules\Inventario\Http\Controllers\ProductoVarianteController;
 use App\Modules\Inventario\Http\Controllers\ProveedorController;
+use App\Modules\Inventario\Http\Controllers\ReporteInventarioController;
 use App\Modules\Inventario\Http\Controllers\TraspasoController;
 use App\Modules\NotasCredito\Http\Controllers\NotaCreditoController;
 use App\Modules\Nucleo\Http\Controllers\AutorizacionSupervisorController;
@@ -239,6 +240,11 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('permiso:inventario.editar')->middleware('feature:catalogo');
         Route::patch('/departamentos/{departamento}/desactivar', [DepartamentoController::class, 'desactivar'])
             ->middleware('permiso:inventario.eliminar')->middleware('feature:catalogo');
+
+        Route::get('/inventario/valorizado', [ReporteInventarioController::class, 'valorizado'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
+        Route::get('/inventario/valorizado/exportar', [ReporteInventarioController::class, 'valorizadoExportar'])->middleware(['permiso:reportes.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
+        Route::get('/inventario/sin-movimiento', [ReporteInventarioController::class, 'sinMovimiento'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
+        Route::get('/inventario/sin-movimiento/exportar', [ReporteInventarioController::class, 'sinMovimientoExportar'])->middleware(['permiso:reportes.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
 
         Route::get('/productos', [ProductoController::class, 'index'])->middleware('permiso:inventario.ver')->middleware('feature:catalogo');
         Route::post('/productos', [ProductoController::class, 'store'])->middleware('permiso:inventario.crear')->middleware('feature:catalogo');
