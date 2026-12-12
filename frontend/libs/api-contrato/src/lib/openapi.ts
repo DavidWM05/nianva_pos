@@ -2611,6 +2611,70 @@ export interface paths {
         patch: operations["reglaPrecio.desactivar"];
         trace?: never;
     };
+    "/inventario/valorizado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteInventario.valorizado"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/valorizado/exportar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteInventario.valorizadoExportar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/sin-movimiento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteInventario.sinMovimiento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventario/sin-movimiento/exportar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteInventario.sinMovimientoExportar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/roles": {
         parameters: {
             query?: never;
@@ -5149,6 +5213,10 @@ export interface components {
             fecha_fin: string | null;
             activo: boolean;
         };
+        /** ReporteInventarioResource */
+        ReporteInventarioResource: {
+            [key: string]: unknown;
+        };
         /** ResumenConteoResource */
         ResumenConteoResource: {
             cantidad_sobrante: string;
@@ -5714,6 +5782,7 @@ export type RegistrarMovimientoEfectivoRequest = components['schemas']['Registra
 export type RegistrarMovimientoRequest = components['schemas']['RegistrarMovimientoRequest'];
 export type RegistrarPagoRequest = components['schemas']['RegistrarPagoRequest'];
 export type ReglaPrecioResource = components['schemas']['ReglaPrecioResource'];
+export type ReporteInventarioResource = components['schemas']['ReporteInventarioResource'];
 export type ResumenConteoResource = components['schemas']['ResumenConteoResource'];
 export type RevisarCorteRequest = components['schemas']['RevisarCorteRequest'];
 export type RevisionConteoLineaResource = components['schemas']['RevisionConteoLineaResource'];
@@ -12809,6 +12878,128 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "reporteInventario.valorizado": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                filtro_categoria?: number | null;
+                q?: string | null;
+                filtro_solo_con_valor?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ReporteInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReporteInventarioResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteInventario.valorizadoExportar": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                filtro_categoria?: number | null;
+                q?: string | null;
+                filtro_solo_con_valor?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteInventario.sinMovimiento": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                filtro_categoria?: number | null;
+                q?: string | null;
+                dias?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ReporteInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReporteInventarioResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteInventario.sinMovimientoExportar": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                filtro_categoria?: number | null;
+                q?: string | null;
+                dias?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "rol.index": {
