@@ -1,6 +1,6 @@
 import { CuerpoDe, RespuestaDe } from '@nianva/api-contrato';
-import { urlApi, opcionesIdempotencia, opcionesOperacionSupervisada } from '@nianva/core-http';
-import { HttpClient } from '@angular/common/http';
+import { ERROR_EN_PANTALLA, urlApi, opcionesIdempotencia, opcionesOperacionSupervisada } from '@nianva/core-http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -11,9 +11,10 @@ export class CajaService {
   private readonly http = inject(HttpClient);
 
   /** sesion=null = no hay caja abierta para la sucursal del usuario actual. */
-  actual(): Observable<CajaActual> {
+  actual(opciones: { errorEnPantalla?: boolean } = {}): Observable<CajaActual> {
+    const context = opciones.errorEnPantalla ? new HttpContext().set(ERROR_EN_PANTALLA, true) : undefined;
     return this.http
-      .get<RespuestaDe<'/caja/actual', 'get'>>(urlApi(`/caja/actual`))
+      .get<RespuestaDe<'/caja/actual', 'get'>>(urlApi(`/caja/actual`), { context })
       .pipe(map((r) => ({ sesion: r.data, resumen: r.meta.resumen, permisos: r.meta.permisos, suspendidasTerminal: r.meta.suspendidas_terminal })));
   }
 

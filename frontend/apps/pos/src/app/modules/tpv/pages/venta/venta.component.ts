@@ -24,7 +24,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { AtajosTecladoComponent, AtajoTeclado } from '@nianva/ui-actions';
-import { ConfirmDialogService, SkeletonComponent } from '@nianva/ui-feedback';
+import { AlertComponent, ConfirmDialogService, SkeletonComponent } from '@nianva/ui-feedback';
 import { FormActionsComponent, PantallaService, TactilComponent } from '@nianva/ui-layout';
 import { ModalComponent } from '@nianva/ui-overlays';
 import {
@@ -81,6 +81,7 @@ import { VentaEnCursoService } from '../../venta-en-curso.service';
   selector: 'nucleo-venta',
   standalone: true,
   imports: [
+    AlertComponent,
     FormsModule,
     SelectorListaPrecioComponent,
     RouterLink,
@@ -156,6 +157,11 @@ export class VentaComponent implements OnInit {
 
   protected readonly cargandoCaja = signal(true);
   protected readonly cajaAbierta = signal<CajaSesion | null>(null);
+  protected readonly errorCaja = signal<string | null>(null);
+  protected readonly sinTerminal = computed(() => {
+    const sesion = this.sesionActual.sesion();
+    return sesion !== null && sesion.terminal === null;
+  });
   private readonly sesionActual = inject(SesionActualService);
   private readonly ventaEnCurso = inject(VentaEnCursoService);
   private readonly accionesEspacio = inject(AccionesEspacioVentaService);
@@ -368,15 +374,24 @@ export class VentaComponent implements OnInit {
     this.accionesEspacio.agregarLinea$.pipe(takeUntilDestroyed()).subscribe((linea) => this.onLineaAgregada(linea));
   }
   ngOnInit(): void {
-    this.cajaService.actual().subscribe({
+    this.cargarCaja();
+    this.sembrarClientePorDefecto();
+  }
+  protected cargarCaja(): void {
+    this.cargandoCaja.set(true);
+    this.errorCaja.set(null);
+    this.cajaService.actual({ errorEnPantalla: true }).subscribe({
       next: (estado) => {
         this.cajaAbierta.set(estado.sesion);
         this.cargandoCaja.set(false);
       },
-      error: () => this.cargandoCaja.set(false),
+      error: (error: unknown) => {
+        this.errorCaja.set(mensajeError(error, 'No se pudo consultar la caja.'));
+        this.cargandoCaja.set(false);
+      },
     });
-    this.sembrarClientePorDefecto();
   }
+
   private sembrarClientePorDefecto(): void {
     // Default a "Publico General" si el usuario no elige un cliente --
     // ver ClienteObserver/TenantObserver en el backend, que siembra ese
@@ -473,7 +488,7 @@ export class VentaComponent implements OnInit {
   }
 
   protected abrirCobro(): void {
-    this.cajaService.actual().subscribe({
+    this.cajaService.actual({ errorEnPantalla: true }).subscribe({
       next: (estado) => {
         this.cajaBloqueada.set(estado.sesion === null);
         this.cobroAbierto.set(true);
