@@ -40,6 +40,7 @@ use App\Modules\Inventario\Http\Controllers\ReporteInventarioController;
 use App\Modules\Inventario\Http\Controllers\ReporteKardexGeneralController;
 use App\Modules\Inventario\Http\Controllers\ReporteReordenController;
 use App\Modules\Inventario\Http\Controllers\TraspasoController;
+use App\Modules\Metricas\Http\Controllers\ClientesFrecuentesController;
 use App\Modules\NotasCredito\Http\Controllers\NotaCreditoController;
 use App\Modules\Nucleo\Http\Controllers\AutorizacionSupervisorController;
 use App\Modules\Nucleo\Http\Controllers\ConfiguracionSeguridadController;
@@ -71,6 +72,7 @@ use App\Modules\Tpv\Http\Controllers\ConsolidadoCajaController;
 use App\Modules\Tpv\Http\Controllers\CorteCajaController;
 use App\Modules\Tpv\Http\Controllers\ImpresosTpvController;
 use App\Modules\Tpv\Http\Controllers\MovimientoEfectivoController;
+use App\Modules\Tpv\Http\Controllers\ReporteVentasCajerosController;
 use App\Modules\Tpv\Http\Controllers\VentaController;
 use App\Modules\Tpv\Http\Controllers\VentaSuspendidaController;
 use App\Modules\UnidadesMedida\Http\Controllers\UnidadMedidaController;
@@ -198,6 +200,9 @@ Route::middleware('auth:sanctum')->group(function () {
         // CRM: primer modulo de negocio real conectado al shell.
         Route::get('/clientes', [ClienteController::class, 'index'])->middleware('permiso:clientes.ver')->middleware('feature:clientes');
         Route::post('/clientes', [ClienteController::class, 'store'])->middleware('permiso:clientes.crear')->middleware('feature:clientes');
+        Route::get('/clientes/frecuentes', [ClientesFrecuentesController::class, 'reporte'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
+        Route::get('/clientes/frecuentes/exportar', [ClientesFrecuentesController::class, 'exportar'])->middleware(['permiso:reportes.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
+
         Route::get('/clientes/{cliente}', [ClienteController::class, 'show'])->middleware('permiso:clientes.ver')->middleware('feature:clientes');
         Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->middleware('permiso:clientes.editar')->middleware('feature:clientes');
         Route::patch('/clientes/{cliente}/desactivar', [ClienteController::class, 'desactivar'])
@@ -419,6 +424,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/ventas', [VentaController::class, 'store'])->middleware(['permiso:ventas.crear', SeleccionarListaPrecio::class])->middleware(Idempotencia::class)->middleware('feature:tpv');
         Route::get('/ventas/codigo', CodigoVentaController::class)->middleware('permiso:ventas.crear')->middleware('feature:tpv');
         Route::post('/ventas/cotizar', [VentaController::class, 'cotizar'])->middleware(['permiso:ventas.crear', SeleccionarListaPrecio::class])->middleware('feature:tpv');
+        Route::get('/ventas/reporte-cajeros', [ReporteVentasCajerosController::class, 'reporte'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
+        Route::get('/ventas/reporte-cajeros/exportar', [ReporteVentasCajerosController::class, 'exportar'])->middleware(['permiso:reportes.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
         Route::get('/ventas/reporte', [VentaController::class, 'reporte'])->middleware('permiso:reportes.ver')->middleware('feature:reportes');
         Route::get('/ventas/reporte/exportar', [VentaController::class, 'exportar'])->middleware(['permiso:reportes.ver', 'permiso:reportes.exportar'])->middleware('feature:reportes,reportes_csv');
         Route::get('/ventas/{venta}/impreso', [ImpresosTpvController::class, 'venta'])->middleware('permiso:ventas.ver')->middleware('feature:tpv');

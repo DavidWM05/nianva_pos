@@ -429,6 +429,38 @@ export interface paths {
         patch: operations["cliente.desactivar"];
         trace?: never;
     };
+    "/clientes/frecuentes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["clientesFrecuentes.reporte"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/clientes/frecuentes/exportar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["clientesFrecuentes.exportar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ventas/codigo": {
         parameters: {
             query?: never;
@@ -2780,6 +2812,38 @@ export interface paths {
         };
         get?: never;
         put: operations["reporteReorden.asignar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ventas/reporte-cajeros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteVentasCajeros.reporte"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ventas/reporte-cajeros/exportar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reporteVentasCajeros.exportar"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -7051,6 +7115,67 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "clientesFrecuentes.reporte": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                desde?: string | null;
+                hasta?: string | null;
+                minimo_compras?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ReporteInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReporteInventarioResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "clientesFrecuentes.exportar": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                desde?: string | null;
+                hasta?: string | null;
+                minimo_compras?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "tpv.codigoVenta": {
@@ -13345,6 +13470,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AsignarStockMinimoResource"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteVentasCajeros.reporte": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                desde?: string | null;
+                hasta?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ReporteInventarioResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReporteInventarioResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "reporteVentasCajeros.exportar": {
+        parameters: {
+            query?: {
+                page?: number;
+                rows?: number;
+                sucursal_id?: number | null;
+                desde?: string | null;
+                hasta?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    /** @example attachment; filename=.csv */
+                    "Content-Disposition": string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
                 };
             };
             401: components["responses"]["AuthenticationException"];
