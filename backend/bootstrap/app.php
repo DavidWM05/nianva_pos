@@ -12,6 +12,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -40,6 +41,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // tambien -- nadie tiene que acordarse de agregarlo ruta por ruta.
         $middleware->appendToGroup('web', ResolveTenant::class);
         $middleware->appendToGroup('api', ResolveTenant::class);
+        // SEG-01: el tenant se resuelve antes del binding implícito de la ruta (después de la
+        // autenticación); si no, un `{modelo}` de otro negocio se cargaba sin el scope del tenant.
+        $middleware->prependToPriorityList(SubstituteBindings::class, ResolveTenant::class);
 
         // SEG-06: va después de ResolveTenant y de StartSession (web) o de
         // EnsureFrontendRequestsAreStateful (api), porque necesita el tenant
