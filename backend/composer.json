@@ -86,6 +86,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "DoS por memoria al leer un XLSX/ODS manipulado. La corrección (5.16.1) exige PHP 8.4. La importación exige sesión, permiso y archivo ≤ 10 MB; se retira al pasar a PHP 8.4."
+            }
         }
     },
     "minimum-stability": "stable",
