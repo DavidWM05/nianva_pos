@@ -21,6 +21,9 @@ final class ReporteVentasClientesTest extends TestCase
 
     public function test_cajeros_cuadra_con_reporte_de_ventas(): void
     {
+        // Corrección (PRO-01, autorizada por el responsable): fecha fija; con la fecha real, del 1 al 3 de
+        // cada mes (o al cambiar de año) los datos de prueba caen fuera del periodo por defecto.
+        $this->travelTo('2026-12-15 12:00:00');
         $this->prepararNegocio(['reportes.ver']);
         $otro = Usuario::factory()->create(['tenant_id' => $this->tenant->id, 'sucursal_id' => $this->sucursal->id]);
         Venta::factory()->create(['tenant_id' => $this->tenant->id, 'sucursal_id' => $this->sucursal->id, 'usuario_id' => $this->usuario->id, 'total' => '100.00', 'fecha' => '2026-12-02 10:00:00']);

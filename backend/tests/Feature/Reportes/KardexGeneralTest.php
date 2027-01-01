@@ -51,6 +51,9 @@ final class KardexGeneralTest extends TestCase
 
     public function test_sucursal_filtros_orden_pagina_y_exportacion(): void
     {
+        // Corrección (PRO-01, autorizada por el responsable): fecha fija; con la fecha real, del 1 al 3 de
+        // cada mes (o al cambiar de año) los datos de prueba caen fuera del periodo por defecto.
+        $this->travelTo('2026-12-15 12:00:00');
         $this->prepararNegocio(['reportes.ver']);
         Kardex::query()->delete();
         foreach ([1, 2, 3] as $i) {

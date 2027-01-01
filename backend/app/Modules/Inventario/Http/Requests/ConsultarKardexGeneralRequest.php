@@ -10,6 +10,7 @@ use App\Modules\Nucleo\Http\Requests\SolicitudNegocio;
 use App\Modules\Nucleo\Models\Usuario;
 use App\Modules\Nucleo\Support\ReglasTenant;
 use App\Modules\Nucleo\Support\SucursalOperacion;
+use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Validation\ValidationException;
@@ -28,7 +29,8 @@ final class ConsultarKardexGeneralRequest extends SolicitudNegocio
         abort_unless($u instanceof Usuario, 401);
         $d = $this->validated();
         $zona = new DateTimeZone(ConfiguracionTenant::actual()->zona_horaria ?? 'America/Mexico_City');
-        $hoy = (new DateTimeImmutable('now', $zona))->format('Y-m-d');
+        // Hoy sale del reloj de Laravel (como el resto del sistema), así las pruebas pueden fijar la fecha.
+        $hoy = CarbonImmutable::now($zona)->format('Y-m-d');
         $desde = (string) ($d['desde'] ?? substr($hoy, 0, 7).'-01');
         $hasta = (string) ($d['hasta'] ?? $hoy);
         $inicio = new DateTimeImmutable($desde, $zona);
